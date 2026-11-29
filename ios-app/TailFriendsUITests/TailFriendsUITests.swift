@@ -1,6 +1,46 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testWithdrawalFinalConfirmationPreviewShowsFigmaCopyAndActions() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-withdrawal-final-confirmation")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["withdrawalFinalConfirmation.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["withdrawalFinalConfirmation.message"].exists)
+        XCTAssertTrue(app.buttons["withdrawalFinalConfirmation.cancel"].exists)
+        XCTAssertTrue(app.buttons["withdrawalFinalConfirmation.confirm"].exists)
+    }
+
+    func testWithdrawalFinalConfirmationCancelReturnsToWithdrawalScreen() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-withdrawal-final-confirmation")
+        app.launch()
+
+        let cancel = app.buttons["withdrawalFinalConfirmation.cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        cancel.tap()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.staticTexts["withdrawalFinalConfirmation.title"].exists)
+    }
+
+    func testWithdrawalFinalConfirmationPreviewDoesNotDeleteAccount() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-withdrawal-final-confirmation")
+        app.launch()
+
+        let confirm = app.buttons["withdrawalFinalConfirmation.confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+
+        let notice = app.alerts["미리보기"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 2))
+        XCTAssertTrue(notice.staticTexts["미리보기에서는 실제 회원 탈퇴를 실행하지 않아요."].exists)
+        notice.buttons["확인"].tap()
+        XCTAssertTrue(app.buttons["withdrawalFinalConfirmation.confirm"].exists)
+    }
+
     func testAccountWithdrawalPreviewShowsFigmaCopyAndControls() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-account-withdrawal")
