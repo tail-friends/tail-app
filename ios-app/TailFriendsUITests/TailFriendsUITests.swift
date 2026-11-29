@@ -39,6 +39,21 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(firstReason.value as? String, "선택 안 됨")
     }
 
+    func testAccountWithdrawalPreviewRequiresAcknowledgementToContinue() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 5))
+        let acknowledgement = app.buttons["accountWithdrawal.acknowledgement"]
+        let submit = app.buttons["accountWithdrawal.submit"]
+
+        acknowledgement.tap()
+        XCTAssertFalse(submit.isEnabled)
+        acknowledgement.tap()
+        XCTAssertTrue(submit.isEnabled)
+    }
+
     func testLogoutConfirmationPreviewCanCancelAndReturnToAccountManagement() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-logout-confirmation")
