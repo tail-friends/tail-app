@@ -54,6 +54,23 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(submit.isEnabled)
     }
 
+    func testAccountWithdrawalPreviewCanCancelFinalConfirmation() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        let submit = app.buttons["accountWithdrawal.submit"]
+        XCTAssertTrue(submit.waitForExistence(timeout: 5))
+        submit.tap()
+
+        let confirmation = app.alerts["탈퇴할까요?"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 2))
+        XCTAssertTrue(confirmation.staticTexts["모든 기록과 캐릭터가 즉시 삭제돼요."].exists)
+        confirmation.buttons["취소"].tap()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 2))
+    }
+
     func testLogoutConfirmationPreviewCanCancelAndReturnToAccountManagement() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-logout-confirmation")
