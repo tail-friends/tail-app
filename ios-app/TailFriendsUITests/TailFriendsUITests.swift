@@ -25,6 +25,20 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["accountWithdrawal.submit"].isEnabled)
     }
 
+    func testAccountWithdrawalPreviewCanChangeOptionalReason() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 5))
+        let firstReason = app.buttons["accountWithdrawal.reason.stoppedKeepingReptiles"]
+        let secondReason = app.buttons["accountWithdrawal.reason.missingFeatures"]
+        secondReason.tap()
+
+        XCTAssertEqual(secondReason.value as? String, "선택됨")
+        XCTAssertEqual(firstReason.value as? String, "선택 안 됨")
+    }
+
     func testLogoutConfirmationPreviewCanCancelAndReturnToAccountManagement() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-logout-confirmation")
