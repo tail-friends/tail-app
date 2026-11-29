@@ -9,6 +9,8 @@ struct TailFriendsApp: App {
                 NotificationSettingsView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-habitat-theme") {
                 HabitatThemeView(onBack: {})
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-account-management") {
+                AccountManagementPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-care-weekly") {
                 MainTabHostView(initialTab: .records, startsWithCareWeekly: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-care-calendar") {
