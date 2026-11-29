@@ -91,6 +91,17 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 2))
     }
 
+    func testAccountWithdrawalPreviewBackReturnsToAccountManagement() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 5))
+        app.buttons["accountWithdrawal.back"].tap()
+
+        XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 2))
+    }
+
     func testLogoutConfirmationPreviewCanCancelAndReturnToAccountManagement() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-logout-confirmation")
