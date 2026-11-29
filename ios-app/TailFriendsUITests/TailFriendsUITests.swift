@@ -1,6 +1,107 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testAccountWithdrawalPreviewShowsFigmaCopyAndControls() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.subtitle"].exists)
+        XCTAssertTrue(app.staticTexts["친구 7마리와 캐릭터가 모두 삭제돼요"].exists)
+        XCTAssertTrue(app.buttons["accountWithdrawal.reason.stoppedKeepingReptiles"].exists)
+        XCTAssertTrue(app.buttons["accountWithdrawal.acknowledgement"].exists)
+        XCTAssertTrue(app.buttons["accountWithdrawal.submit"].exists)
+    }
+
+    func testAccountWithdrawalPreviewStartsWithFigmaDefaults() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["accountWithdrawal.reason.stoppedKeepingReptiles"].value as? String, "선택됨")
+        XCTAssertEqual(app.buttons["accountWithdrawal.acknowledgement"].value as? String, "선택됨")
+        XCTAssertTrue(app.buttons["accountWithdrawal.submit"].isEnabled)
+    }
+
+    func testAccountWithdrawalPreviewCanChangeOptionalReason() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 5))
+        let firstReason = app.buttons["accountWithdrawal.reason.stoppedKeepingReptiles"]
+        let secondReason = app.buttons["accountWithdrawal.reason.missingFeatures"]
+        secondReason.tap()
+
+        XCTAssertEqual(secondReason.value as? String, "선택됨")
+        XCTAssertEqual(firstReason.value as? String, "선택 안 됨")
+    }
+
+    func testAccountWithdrawalPreviewRequiresAcknowledgementToContinue() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 5))
+        let acknowledgement = app.buttons["accountWithdrawal.acknowledgement"]
+        let submit = app.buttons["accountWithdrawal.submit"]
+
+        acknowledgement.tap()
+        XCTAssertFalse(submit.isEnabled)
+        acknowledgement.tap()
+        XCTAssertTrue(submit.isEnabled)
+    }
+
+    func testAccountWithdrawalPreviewCanCancelFinalConfirmation() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        let submit = app.buttons["accountWithdrawal.submit"]
+        XCTAssertTrue(submit.waitForExistence(timeout: 5))
+        submit.tap()
+
+        let confirmation = app.alerts["탈퇴할까요?"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 2))
+        XCTAssertTrue(confirmation.staticTexts["모든 기록과 캐릭터가 즉시 삭제돼요."].exists)
+        confirmation.buttons["취소"].tap()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 2))
+    }
+
+    func testAccountWithdrawalPreviewDoesNotDeleteAccount() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        let submit = app.buttons["accountWithdrawal.submit"]
+        XCTAssertTrue(submit.waitForExistence(timeout: 5))
+        submit.tap()
+
+        let confirmation = app.alerts["탈퇴할까요?"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 2))
+        confirmation.buttons["탈퇴"].tap()
+
+        let previewNotice = app.alerts["미리보기"]
+        XCTAssertTrue(previewNotice.waitForExistence(timeout: 3))
+        XCTAssertTrue(previewNotice.staticTexts["미리보기에서는 실제 회원 탈퇴를 실행하지 않아요."].exists)
+        previewNotice.buttons["확인"].tap()
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 2))
+    }
+
+    func testAccountWithdrawalPreviewBackReturnsToAccountManagement() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 5))
+        app.buttons["accountWithdrawal.back"].tap()
+
+        XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 2))
+    }
+
     func testLogoutConfirmationPreviewCanCancelAndReturnToAccountManagement() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-logout-confirmation")
