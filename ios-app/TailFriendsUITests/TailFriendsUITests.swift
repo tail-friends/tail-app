@@ -1,6 +1,50 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testLogoutConfirmationPreviewCanCancelAndReturnToAccountManagement() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-logout-confirmation")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["logoutConfirmation.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["logoutConfirmation.message"].exists)
+        XCTAssertTrue(app.buttons["logoutConfirmation.cancel"].exists)
+        XCTAssertTrue(app.buttons["logoutConfirmation.confirm"].exists)
+        XCTAssertTrue(app.buttons["logoutConfirmation.cancel"].isHittable)
+
+        app.buttons["logoutConfirmation.cancel"].tap()
+
+        XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 2))
+        let confirmationTitle = app.staticTexts["logoutConfirmation.title"]
+        let confirmationDismissed = expectation(
+            for: NSPredicate(format: "exists == false"),
+            evaluatedWith: confirmationTitle
+        )
+        wait(for: [confirmationDismissed], timeout: 2)
+
+        let logoutRow = app.buttons["account.logout"]
+        XCTAssertTrue(logoutRow.waitForExistence(timeout: 2))
+        XCTAssertTrue(logoutRow.isHittable)
+        logoutRow.tap()
+
+        XCTAssertTrue(app.staticTexts["logoutConfirmation.title"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["logoutConfirmation.cancel"].exists)
+        XCTAssertTrue(app.buttons["logoutConfirmation.confirm"].exists)
+    }
+
+    func testLogoutConfirmationPreviewDoesNotLogOut() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-logout-confirmation")
+        app.launch()
+
+        XCTAssertTrue(app.buttons["logoutConfirmation.confirm"].waitForExistence(timeout: 5))
+        app.buttons["logoutConfirmation.confirm"].tap()
+
+        XCTAssertTrue(app.alerts["로그아웃 미리보기"].waitForExistence(timeout: 2))
+        app.alerts.buttons["확인"].tap()
+        XCTAssertTrue(app.buttons["logoutConfirmation.confirm"].exists)
+    }
+
     func testAccountManagementPreviewShowsAccountAndSafeActionAlerts() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-account-management")
