@@ -14,6 +14,17 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["accountWithdrawal.submit"].exists)
     }
 
+    func testAccountWithdrawalPreviewStartsWithFigmaDefaults() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["accountWithdrawal.reason.stoppedKeepingReptiles"].value as? String, "선택됨")
+        XCTAssertEqual(app.buttons["accountWithdrawal.acknowledgement"].value as? String, "선택됨")
+        XCTAssertTrue(app.buttons["accountWithdrawal.submit"].isEnabled)
+    }
+
     func testLogoutConfirmationPreviewCanCancelAndReturnToAccountManagement() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-logout-confirmation")
