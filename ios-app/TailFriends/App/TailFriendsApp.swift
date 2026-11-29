@@ -15,6 +15,8 @@ struct TailFriendsApp: App {
                 LogoutConfirmationPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-account-withdrawal") {
                 AccountWithdrawalPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-withdrawal-final-confirmation") {
+                WithdrawalFinalConfirmationPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-care-weekly") {
                 MainTabHostView(initialTab: .records, startsWithCareWeekly: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-care-calendar") {
