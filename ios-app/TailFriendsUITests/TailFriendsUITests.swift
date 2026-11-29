@@ -1,6 +1,25 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testAccountManagementPreviewShowsAccountAndSafeActionAlerts() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-management")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["계정 관리"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["로그인 정보"].exists)
+        XCTAssertTrue(app.staticTexts["카카오"].exists)
+        XCTAssertTrue(app.staticTexts["연결됨 · 2025년 9월 6일 가입"].exists)
+
+        app.buttons["account.logout"].tap()
+        XCTAssertTrue(app.alerts["로그아웃 확인"].waitForExistence(timeout: 2))
+        app.alerts.buttons["확인"].tap()
+
+        app.buttons["account.withdrawal"].tap()
+        XCTAssertTrue(app.alerts["회원 탈퇴"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.alerts.staticTexts["미리보기에서는 계정 작업을 실행하지 않아요."].exists)
+    }
+
     func testHabitatThemePreviewShowsCurrentAndUnavailableThemes() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-habitat-theme")
