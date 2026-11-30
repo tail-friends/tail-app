@@ -238,7 +238,13 @@ class _ResultState extends State<HealthPhotoCheckResultScreen> {
                               Expanded(
                                 child: AppButton(
                                   key: const ValueKey('result_record'),
-                                  label: '진료 기록 남기기',
+                                  label:
+                                      MediaQuery.textScalerOf(
+                                            context,
+                                          ).scale(14) >
+                                          14
+                                      ? '진료 기록\n남기기'
+                                      : '진료 기록 남기기',
                                   onPressed: () =>
                                       _notice(healthPhotoResultRecordNotice),
                                   backgroundColor: _green,
