@@ -1,6 +1,33 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testNoticeListPreviewShowsFigmaRowsAndUnreadStates() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notice-list")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["noticeList.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["noticeList.row.꼬리친구 1.0.1 출시됐어요"].exists)
+        XCTAssertTrue(app.buttons["noticeList.row.사진 캐릭터 생성 품질 개선"].exists)
+        XCTAssertTrue(app.buttons["noticeList.row.개인정보 처리방침 개정 안내"].exists)
+        XCTAssertTrue(app.buttons["noticeList.row.서버 점검 안내 (11/12 02:00–04:00)"].exists)
+        XCTAssertTrue(app.buttons["noticeList.back"].exists)
+    }
+
+    func testNoticeListRowShowsSafePreviewDetail() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notice-list")
+        app.launch()
+
+        let row = app.buttons["noticeList.row.꼬리친구 1.0.1 출시됐어요"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+
+        let preview = app.alerts["꼬리친구 1.0.1 출시됐어요"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 2))
+        XCTAssertTrue(preview.staticTexts["공지 상세 화면은 준비 중이에요."].exists)
+    }
+
     func testWithdrawalFinalConfirmationPreviewShowsFigmaCopyAndActions() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-withdrawal-final-confirmation")
