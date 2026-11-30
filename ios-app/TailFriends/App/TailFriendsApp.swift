@@ -9,6 +9,8 @@ struct TailFriendsApp: App {
                 NotificationSettingsView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-notice-list") {
                 NoticeListView()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-privacy-policy") {
+                PrivacyPolicyPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-contact-inquiry") {
                 ContactInquiryPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-habitat-theme") {
