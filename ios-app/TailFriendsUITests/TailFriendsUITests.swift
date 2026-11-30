@@ -1,6 +1,68 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testContactInquiryPreviewShowsTheFigmaFormAndDefaults() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-contact-inquiry")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["inquiry.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["inquiry.type.label"].exists)
+        XCTAssertTrue(app.buttons["inquiry.type.appError"].exists)
+        XCTAssertTrue(app.buttons["inquiry.type.character"].exists)
+        XCTAssertTrue(app.buttons["inquiry.type.account"].exists)
+        XCTAssertTrue(app.buttons["inquiry.type.suggestion"].exists)
+        XCTAssertTrue(app.textFields["inquiry.subject"].exists)
+        XCTAssertTrue(app.textViews["inquiry.message"].exists)
+        XCTAssertTrue(app.buttons["inquiry.attach"].exists)
+        XCTAssertTrue(app.staticTexts["inquiry.replyEmailNote"].exists)
+        XCTAssertTrue(app.buttons["inquiry.send"].exists)
+        XCTAssertEqual(app.buttons["inquiry.type.appError"].value as? String, "선택됨")
+    }
+
+    func testContactInquiryCanChangeCategoryAndEditBothFields() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-contact-inquiry")
+        app.launch()
+
+        let characterType = app.buttons["inquiry.type.character"]
+        XCTAssertTrue(characterType.waitForExistence(timeout: 5))
+        characterType.tap()
+        XCTAssertEqual(characterType.value as? String, "선택됨")
+
+        let subject = app.textFields["inquiry.subject"]
+        subject.tap()
+        subject.typeText("앱이 느려요")
+
+        let message = app.textViews["inquiry.message"]
+        message.tap()
+        message.typeText("사용 중 오류가 발생해요.")
+
+        XCTAssertTrue(app.staticTexts["inquiry.message.characterCount"].exists)
+        XCTAssertEqual(message.value as? String, "사용 중 오류가 발생해요.")
+    }
+
+    func testContactInquiryActionsDoNotAccessPhotosOrSendContent() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-contact-inquiry")
+        app.launch()
+
+        app.buttons["inquiry.attach"].tap()
+        let attachmentAlert = app.alerts["첨부 기능 안내"]
+        XCTAssertTrue(attachmentAlert.waitForExistence(timeout: 2))
+        app.alerts.buttons["확인"].tap()
+
+        let message = app.textViews["inquiry.message"]
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        message.tap()
+        message.typeText("화면에 남아 있어야 하는 문의 내용")
+
+        app.buttons["inquiry.send"].tap()
+        let sendAlert = app.alerts["문의 전송 안내"]
+        XCTAssertTrue(sendAlert.waitForExistence(timeout: 2))
+        app.alerts.buttons["확인"].tap()
+    }
+
     func testNoticeListPreviewShowsFigmaRowsAndUnreadStates() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-notice-list")
