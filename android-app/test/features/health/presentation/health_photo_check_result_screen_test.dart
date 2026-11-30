@@ -193,6 +193,10 @@ void main() {
         tester,
       ) async {
         await open(tester, size: size, scale: scale);
+        expect(
+          find.text(scale > 1 ? '진료 기록\n남기기' : '진료 기록 남기기'),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
         await tester.ensureVisible(key('record'));
         await tester.pumpAndSettle();
