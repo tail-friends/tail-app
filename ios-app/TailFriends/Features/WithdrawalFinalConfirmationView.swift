@@ -13,7 +13,7 @@ struct WithdrawalFinalConfirmationView: View {
                     .accessibilityHidden(true)
 
                 confirmationCard
-                    .frame(width: min(310, geometry.size.width - 48), height: 148)
+                    .frame(width: min(310, geometry.size.width - 48), height: 138)
                     .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
