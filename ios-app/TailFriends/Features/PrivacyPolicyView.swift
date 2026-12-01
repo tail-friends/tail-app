@@ -77,22 +77,24 @@ struct PrivacyPolicyView: View {
     private var articleCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             ForEach(PrivacyPolicyContent.articles) { article in
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 12) {
                     Text(article.title)
                         .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .tracking(-0.1)
                         .foregroundStyle(ink)
                         .accessibilityAddTraits(.isHeader)
                         .accessibilityIdentifier("privacyPolicy.article.\(article.number).title")
 
                     Text(article.body)
                         .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .tracking(-0.1)
                         .foregroundStyle(secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("privacyPolicy.article.\(article.number).body")
                 }
             }
         }
-        .padding(21)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .background {
