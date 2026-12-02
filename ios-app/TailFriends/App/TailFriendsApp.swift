@@ -5,7 +5,9 @@ struct TailFriendsApp: App {
     var body: some Scene {
         WindowGroup {
 #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("--preview-notification-settings") {
+            if ProcessInfo.processInfo.arguments.contains("--preview-profile-edit") {
+                ProfileEditPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-notification-settings") {
                 NotificationSettingsView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-notice-list") {
                 NoticeListView()
