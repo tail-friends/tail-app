@@ -1,6 +1,593 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testContactInquiryPreviewShowsTheFigmaFormAndDefaults() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-contact-inquiry")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["inquiry.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["inquiry.type.label"].exists)
+        XCTAssertTrue(app.buttons["inquiry.type.appError"].exists)
+        XCTAssertTrue(app.buttons["inquiry.type.character"].exists)
+        XCTAssertTrue(app.buttons["inquiry.type.account"].exists)
+        XCTAssertTrue(app.buttons["inquiry.type.suggestion"].exists)
+        XCTAssertTrue(app.textFields["inquiry.subject"].exists)
+        XCTAssertTrue(app.textViews["inquiry.message"].exists)
+        XCTAssertTrue(app.buttons["inquiry.attach"].exists)
+        XCTAssertTrue(app.staticTexts["inquiry.replyEmailNote"].exists)
+        XCTAssertTrue(app.buttons["inquiry.send"].exists)
+        XCTAssertEqual(app.buttons["inquiry.type.appError"].value as? String, "선택됨")
+    }
+
+    func testContactInquiryCanChangeCategoryAndEditBothFields() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-contact-inquiry")
+        app.launch()
+
+        let characterType = app.buttons["inquiry.type.character"]
+        XCTAssertTrue(characterType.waitForExistence(timeout: 5))
+        characterType.tap()
+        XCTAssertEqual(characterType.value as? String, "선택됨")
+
+        let subject = app.textFields["inquiry.subject"]
+        subject.tap()
+        subject.typeText("앱이 느려요")
+
+        let message = app.textViews["inquiry.message"]
+        message.tap()
+        message.typeText("사용 중 오류가 발생해요.")
+
+        XCTAssertTrue(app.staticTexts["inquiry.message.characterCount"].exists)
+        XCTAssertEqual(message.value as? String, "사용 중 오류가 발생해요.")
+    }
+
+    func testContactInquiryActionsDoNotAccessPhotosOrSendContent() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-contact-inquiry")
+        app.launch()
+
+        app.buttons["inquiry.attach"].tap()
+        let attachmentAlert = app.alerts["첨부 기능 안내"]
+        XCTAssertTrue(attachmentAlert.waitForExistence(timeout: 2))
+        app.alerts.buttons["확인"].tap()
+
+        let message = app.textViews["inquiry.message"]
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        message.tap()
+        message.typeText("화면에 남아 있어야 하는 문의 내용")
+
+        app.buttons["inquiry.send"].tap()
+        let sendAlert = app.alerts["문의 전송 안내"]
+        XCTAssertTrue(sendAlert.waitForExistence(timeout: 2))
+        app.alerts.buttons["확인"].tap()
+    }
+
+    func testNoticeListPreviewShowsFigmaRowsAndUnreadStates() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notice-list")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["noticeList.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["noticeList.row.꼬리친구 1.0.1 출시됐어요"].exists)
+        XCTAssertTrue(app.buttons["noticeList.row.사진 캐릭터 생성 품질 개선"].exists)
+        XCTAssertTrue(app.buttons["noticeList.row.개인정보 처리방침 개정 안내"].exists)
+        XCTAssertTrue(app.buttons["noticeList.row.서버 점검 안내 (11/12 02:00–04:00)"].exists)
+        XCTAssertTrue(app.buttons["noticeList.back"].exists)
+    }
+
+    func testNoticeListRowShowsSafePreviewDetail() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notice-list")
+        app.launch()
+
+        let row = app.buttons["noticeList.row.꼬리친구 1.0.1 출시됐어요"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+
+        let preview = app.alerts["꼬리친구 1.0.1 출시됐어요"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 2))
+        XCTAssertTrue(preview.staticTexts["공지 상세 화면은 준비 중이에요."].exists)
+    }
+
+    func testWithdrawalFinalConfirmationPreviewShowsFigmaCopyAndActions() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-withdrawal-final-confirmation")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["withdrawalFinalConfirmation.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["withdrawalFinalConfirmation.message"].exists)
+        XCTAssertTrue(app.buttons["withdrawalFinalConfirmation.cancel"].exists)
+        XCTAssertTrue(app.buttons["withdrawalFinalConfirmation.confirm"].exists)
+    }
+
+    func testWithdrawalFinalConfirmationCancelReturnsToWithdrawalScreen() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-withdrawal-final-confirmation")
+        app.launch()
+
+        let cancel = app.buttons["withdrawalFinalConfirmation.cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        cancel.tap()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.staticTexts["withdrawalFinalConfirmation.title"].exists)
+    }
+
+    func testWithdrawalFinalConfirmationPreviewDoesNotDeleteAccount() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-withdrawal-final-confirmation")
+        app.launch()
+
+        let confirm = app.buttons["withdrawalFinalConfirmation.confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+
+        let notice = app.alerts["미리보기"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 2))
+        XCTAssertTrue(notice.staticTexts["미리보기에서는 실제 회원 탈퇴를 실행하지 않아요."].exists)
+        notice.buttons["확인"].tap()
+        XCTAssertTrue(app.buttons["withdrawalFinalConfirmation.confirm"].exists)
+    }
+
+    func testAccountWithdrawalPreviewShowsFigmaCopyAndControls() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.subtitle"].exists)
+        XCTAssertTrue(app.staticTexts["친구 7마리와 캐릭터가 모두 삭제돼요"].exists)
+        XCTAssertTrue(app.buttons["accountWithdrawal.reason.stoppedKeepingReptiles"].exists)
+        XCTAssertTrue(app.buttons["accountWithdrawal.acknowledgement"].exists)
+        XCTAssertTrue(app.buttons["accountWithdrawal.submit"].exists)
+    }
+
+    func testAccountWithdrawalPreviewStartsWithFigmaDefaults() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["accountWithdrawal.reason.stoppedKeepingReptiles"].value as? String, "선택됨")
+        XCTAssertEqual(app.buttons["accountWithdrawal.acknowledgement"].value as? String, "선택됨")
+        XCTAssertTrue(app.buttons["accountWithdrawal.submit"].isEnabled)
+    }
+
+    func testAccountWithdrawalPreviewCanChangeOptionalReason() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 5))
+        let firstReason = app.buttons["accountWithdrawal.reason.stoppedKeepingReptiles"]
+        let secondReason = app.buttons["accountWithdrawal.reason.missingFeatures"]
+        secondReason.tap()
+
+        XCTAssertEqual(secondReason.value as? String, "선택됨")
+        XCTAssertEqual(firstReason.value as? String, "선택 안 됨")
+    }
+
+    func testAccountWithdrawalPreviewRequiresAcknowledgementToContinue() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 5))
+        let acknowledgement = app.buttons["accountWithdrawal.acknowledgement"]
+        let submit = app.buttons["accountWithdrawal.submit"]
+
+        acknowledgement.tap()
+        XCTAssertFalse(submit.isEnabled)
+        acknowledgement.tap()
+        XCTAssertTrue(submit.isEnabled)
+    }
+
+    func testAccountWithdrawalPreviewCanCancelFinalConfirmation() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        let submit = app.buttons["accountWithdrawal.submit"]
+        XCTAssertTrue(submit.waitForExistence(timeout: 5))
+        submit.tap()
+
+        let confirmation = app.alerts["탈퇴할까요?"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 2))
+        XCTAssertTrue(confirmation.staticTexts["모든 기록과 캐릭터가 즉시 삭제돼요."].exists)
+        confirmation.buttons["취소"].tap()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 2))
+    }
+
+    func testAccountWithdrawalPreviewDoesNotDeleteAccount() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        let submit = app.buttons["accountWithdrawal.submit"]
+        XCTAssertTrue(submit.waitForExistence(timeout: 5))
+        submit.tap()
+
+        let confirmation = app.alerts["탈퇴할까요?"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 2))
+        confirmation.buttons["탈퇴"].tap()
+
+        let previewNotice = app.alerts["미리보기"]
+        XCTAssertTrue(previewNotice.waitForExistence(timeout: 3))
+        XCTAssertTrue(previewNotice.staticTexts["미리보기에서는 실제 회원 탈퇴를 실행하지 않아요."].exists)
+        previewNotice.buttons["확인"].tap()
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 2))
+    }
+
+    func testAccountWithdrawalPreviewBackReturnsToAccountManagement() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-withdrawal")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 5))
+        app.buttons["accountWithdrawal.back"].tap()
+
+        XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 2))
+    }
+
+    func testLogoutConfirmationPreviewCanCancelAndReturnToAccountManagement() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-logout-confirmation")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["logoutConfirmation.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["logoutConfirmation.message"].exists)
+        XCTAssertTrue(app.buttons["logoutConfirmation.cancel"].exists)
+        XCTAssertTrue(app.buttons["logoutConfirmation.confirm"].exists)
+        XCTAssertTrue(app.buttons["logoutConfirmation.cancel"].isHittable)
+
+        app.buttons["logoutConfirmation.cancel"].tap()
+
+        XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 2))
+        let confirmationTitle = app.staticTexts["logoutConfirmation.title"]
+        let confirmationDismissed = expectation(
+            for: NSPredicate(format: "exists == false"),
+            evaluatedWith: confirmationTitle
+        )
+        wait(for: [confirmationDismissed], timeout: 2)
+
+        let logoutRow = app.buttons["account.logout"]
+        XCTAssertTrue(logoutRow.waitForExistence(timeout: 2))
+        XCTAssertTrue(logoutRow.isHittable)
+        logoutRow.tap()
+
+        XCTAssertTrue(app.staticTexts["logoutConfirmation.title"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["logoutConfirmation.cancel"].exists)
+        XCTAssertTrue(app.buttons["logoutConfirmation.confirm"].exists)
+    }
+
+    func testLogoutConfirmationPreviewDoesNotLogOut() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-logout-confirmation")
+        app.launch()
+
+        XCTAssertTrue(app.buttons["logoutConfirmation.confirm"].waitForExistence(timeout: 5))
+        app.buttons["logoutConfirmation.confirm"].tap()
+
+        XCTAssertTrue(app.alerts["로그아웃 미리보기"].waitForExistence(timeout: 2))
+        app.alerts.buttons["확인"].tap()
+        XCTAssertTrue(app.buttons["logoutConfirmation.confirm"].exists)
+    }
+
+    func testAccountManagementPreviewShowsAccountAndSafeActionAlerts() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-management")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["계정 관리"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["로그인 정보"].exists)
+        XCTAssertTrue(app.staticTexts["카카오"].exists)
+        XCTAssertTrue(app.staticTexts["연결됨 · 2025년 9월 6일 가입"].exists)
+
+        app.buttons["account.logout"].tap()
+        XCTAssertTrue(app.alerts["로그아웃 확인"].waitForExistence(timeout: 2))
+        app.alerts.buttons["확인"].tap()
+
+        app.buttons["account.withdrawal"].tap()
+        XCTAssertTrue(app.alerts["회원 탈퇴"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.alerts.staticTexts["미리보기에서는 계정 작업을 실행하지 않아요."].exists)
+    }
+
+    func testHabitatThemePreviewShowsCurrentAndUnavailableThemes() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-habitat-theme")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["사육장 테마"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["개체 상세 맨 위 사육장 배경이 바뀌어요"].exists)
+        XCTAssertTrue(app.buttons["habitatTheme.desert"].exists)
+        XCTAssertTrue(app.buttons["habitatTheme.rainforest"].exists)
+        XCTAssertEqual(app.buttons["habitatTheme.desert"].label, "사막, 사용 중")
+
+        app.buttons["habitatTheme.rainforest"].tap()
+        XCTAssertTrue(app.staticTexts["habitatTheme.toast"].waitForExistence(timeout: 2))
+    }
+
+    func testNotificationSettingsPreviewUpdatesTogglesAndOpensTimePickers() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notification-settings")
+        app.launch()
+
+        let feeding = app.switches["notification.feeding"]
+        let shedding = app.switches["notification.shedding"]
+        let weight = app.switches["notification.weight"]
+        let growthNews = app.switches["notification.growthNews"]
+        let events = app.switches["notification.events"]
+
+        XCTAssertTrue(app.staticTexts["알림 설정"].waitForExistence(timeout: 5))
+        XCTAssertEqual(feeding.value as? String, "1")
+        XCTAssertEqual(shedding.value as? String, "1")
+        XCTAssertEqual(weight.value as? String, "0")
+        XCTAssertEqual(growthNews.value as? String, "1")
+        XCTAssertEqual(events.value as? String, "0")
+
+        weight.tap()
+        XCTAssertEqual(weight.value as? String, "1")
+        events.tap()
+        XCTAssertEqual(events.value as? String, "1")
+
+        app.buttons["notification.feedingTime"].tap()
+        XCTAssertTrue(app.datePickers["notification.time.feedingPicker"].waitForExistence(timeout: 3))
+        app.buttons["notification.time.done"].tap()
+
+        app.buttons["notification.quietHours"].tap()
+        XCTAssertTrue(app.datePickers["notification.time.quietStartPicker"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.datePickers["notification.time.quietEndPicker"].exists)
+        app.buttons["notification.time.done"].tap()
+    }
+
+    func testRecordListPreviewFiltersRecordsAndReturnsHome() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-record-list")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["recordList.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["오늘 · 10월 20일"].exists)
+        XCTAssertTrue(app.buttons["recordList.record.weight-1020"].exists)
+        XCTAssertTrue(app.buttons["recordList.record.feeding-1020"].exists)
+
+        app.buttons["recordList.filter.weight"].tap()
+        XCTAssertTrue(app.buttons["recordList.record.weight-1020"].exists)
+        XCTAssertFalse(app.buttons["recordList.record.feeding-1020"].exists)
+        XCTAssertTrue(app.staticTexts["10월 13일"].exists)
+
+        app.buttons["recordList.filter.memo"].tap()
+        XCTAssertTrue(app.buttons["recordList.record.feeding-1017"].exists)
+        XCTAssertTrue(app.buttons["recordList.record.shedding-1008"].exists)
+        XCTAssertFalse(app.buttons["recordList.record.weight-1020"].exists)
+
+        app.buttons["recordList.back"].tap()
+        XCTAssertTrue(app.staticTexts["오늘의 사육장"].waitForExistence(timeout: 5))
+    }
+
+    func testRecordListFriendSelectionOpensAndUpdatesTemporarySelection() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-record-list")
+        app.launch()
+
+        let petSelector = app.buttons["recordList.petSelector"]
+        XCTAssertTrue(petSelector.waitForExistence(timeout: 5))
+        petSelector.tap()
+
+        XCTAssertTrue(app.staticTexts["friendSelection.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["friendSelection.subtitle"].exists)
+        XCTAssertTrue(app.buttons["friendSelection.all"].exists)
+        XCTAssertEqual(
+            app.staticTexts["friendSelection.title"].frame.minX,
+            app.staticTexts["friendSelection.subtitle"].frame.minX,
+            accuracy: 1
+        )
+        XCTAssertEqual(app.buttons["friendSelection.friend.yukyi"].value as? String, "선택됨")
+
+        let chito = app.buttons["friendSelection.friend.chito"]
+        XCTAssertTrue(chito.isHittable)
+        chito.tap()
+        XCTAssertEqual(chito.value as? String, "선택됨")
+        XCTAssertEqual(app.buttons["friendSelection.friend.yukyi"].value as? String, "선택 안 됨")
+        XCTAssertEqual(petSelector.label, "친구 치토 선택")
+
+        let friendScroll = app.scrollViews["friendSelection.scroll"]
+        friendScroll.swipeUp()
+        XCTAssertTrue(app.buttons["friendSelection.friend.haru"].isHittable)
+
+        app.buttons["friendSelection.close"].tap()
+        XCTAssertTrue(app.staticTexts["recordList.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(petSelector.label, "친구 치토 선택")
+        XCTAssertEqual(
+            app.staticTexts["recordList.empty"].waitForExistence(timeout: 5) ? app.staticTexts["recordList.empty"].label : nil,
+            "아직 기록이 없어요"
+        )
+        XCTAssertFalse(app.buttons["recordList.record.feeding-1017"].exists)
+
+        petSelector.tap()
+        XCTAssertTrue(app.staticTexts["friendSelection.title"].waitForExistence(timeout: 5))
+        app.buttons["friendSelection.friend.yukyi"].tap()
+        app.buttons["friendSelection.close"].tap()
+        XCTAssertEqual(petSelector.label, "친구 육이 선택")
+        XCTAssertTrue(app.buttons["recordList.record.feeding-1017"].waitForExistence(timeout: 5))
+
+        petSelector.tap()
+        XCTAssertTrue(app.staticTexts["friendSelection.title"].waitForExistence(timeout: 5))
+        let allFriends = app.buttons["friendSelection.all"]
+        allFriends.tap()
+        XCTAssertEqual(allFriends.value as? String, "선택됨")
+
+        let selectionScroll = app.scrollViews["friendSelection.scroll"]
+        for friendID in ["yukyi", "chito", "leo", "sera"] {
+            XCTAssertEqual(app.buttons["friendSelection.friend.\(friendID)"].value as? String, "선택됨")
+        }
+        selectionScroll.swipeUp()
+        for friendID in ["toto", "ruby", "haru"] {
+            XCTAssertEqual(app.buttons["friendSelection.friend.\(friendID)"].value as? String, "선택됨")
+        }
+
+        app.buttons["friendSelection.close"].tap()
+        XCTAssertEqual(petSelector.label, "친구 전체 친구 선택")
+        XCTAssertTrue(app.buttons["recordList.record.feeding-1017"].waitForExistence(timeout: 5))
+
+        petSelector.tap()
+        XCTAssertTrue(app.staticTexts["friendSelection.title"].waitForExistence(timeout: 5))
+        let allFriendsToClear = app.buttons["friendSelection.all"]
+        XCTAssertEqual(allFriendsToClear.value as? String, "선택됨")
+        allFriendsToClear.tap()
+        XCTAssertEqual(allFriendsToClear.value as? String, "선택 안 됨")
+        let noneSelectionScroll = app.scrollViews["friendSelection.scroll"]
+        for friendID in ["yukyi", "chito", "leo", "sera"] {
+            XCTAssertEqual(app.buttons["friendSelection.friend.\(friendID)"].value as? String, "선택 안 됨")
+        }
+        noneSelectionScroll.swipeUp()
+        for friendID in ["toto", "ruby", "haru"] {
+            XCTAssertEqual(app.buttons["friendSelection.friend.\(friendID)"].value as? String, "선택 안 됨")
+        }
+        app.buttons["friendSelection.close"].tap()
+        XCTAssertEqual(petSelector.label, "선택된 친구 없음")
+        XCTAssertEqual(app.staticTexts["recordList.empty"].waitForExistence(timeout: 5) ? app.staticTexts["recordList.empty"].label : nil, "아직 기록이 없어요")
+        XCTAssertFalse(app.buttons["recordList.record.feeding-1017"].exists)
+
+        petSelector.tap()
+        XCTAssertTrue(app.staticTexts["friendSelection.title"].waitForExistence(timeout: 5))
+        let reselectAllFriends = app.buttons["friendSelection.all"]
+        XCTAssertEqual(reselectAllFriends.value as? String, "선택 안 됨")
+        reselectAllFriends.tap()
+        XCTAssertEqual(reselectAllFriends.value as? String, "선택됨")
+        let reselectScroll = app.scrollViews["friendSelection.scroll"]
+        for friendID in ["yukyi", "chito", "leo", "sera"] {
+            XCTAssertEqual(app.buttons["friendSelection.friend.\(friendID)"].value as? String, "선택됨")
+        }
+        reselectScroll.swipeUp()
+        for friendID in ["toto", "ruby", "haru"] {
+            XCTAssertEqual(app.buttons["friendSelection.friend.\(friendID)"].value as? String, "선택됨")
+        }
+        app.buttons["friendSelection.close"].tap()
+        XCTAssertEqual(petSelector.label, "친구 전체 친구 선택")
+        XCTAssertTrue(app.buttons["recordList.record.feeding-1017"].waitForExistence(timeout: 5))
+    }
+
+    func testFeedingRecordEditLoadsSelectedRecordAndSavesChangesToList() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-record-list")
+        app.launch()
+
+        let feedingRecord = app.buttons["recordList.record.feeding-1017"]
+        XCTAssertTrue(feedingRecord.waitForExistence(timeout: 5))
+        feedingRecord.tap()
+
+        XCTAssertTrue(app.staticTexts["feedingEdit.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["feedingEdit.date"].label, "날짜, 10월 17일 (토)")
+        XCTAssertEqual(app.buttons["feedingEdit.food.귀뚜라미"].value as? String, "선택됨")
+        XCTAssertEqual(app.staticTexts["feedingEdit.quantity.value"].label, "50")
+
+        let memo = app.descendants(matching: .any)["feedingEdit.memo"]
+        XCTAssertEqual(memo.value as? String, "잘 받아먹음")
+
+        app.buttons["feedingEdit.date"].tap()
+        XCTAssertTrue(app.buttons["feedingEdit.date.done"].waitForExistence(timeout: 3))
+        app.buttons["feedingEdit.date.done"].tap()
+
+        app.buttons["feedingEdit.food.밀웜"].tap()
+        app.buttons["feedingEdit.quantity.increase"].tap()
+        app.buttons["feedingEdit.notEaten"].tap()
+        XCTAssertEqual(app.buttons["feedingEdit.notEaten"].value as? String, "켬")
+
+        app.buttons["feedingEdit.save"].tap()
+        XCTAssertTrue(
+            app.staticTexts["recordList.title"].waitForExistence(timeout: 5),
+            "Saving should return to the record list. Current screen: \(app.debugDescription)"
+        )
+        XCTAssertTrue(
+            feedingRecord.waitForExistence(timeout: 5),
+            "The edited feeding row should remain visible. Current screen: \(app.debugDescription)"
+        )
+        let updatedLabel = feedingRecord.label
+        XCTAssertTrue(updatedLabel.contains("밀웜"), updatedLabel)
+        XCTAssertTrue(updatedLabel.contains("안 먹음"), updatedLabel)
+        XCTAssertTrue(updatedLabel.contains("잘 받아먹음"), updatedLabel)
+
+        feedingRecord.tap()
+        XCTAssertEqual(app.staticTexts["feedingEdit.quantity.value"].label, "51")
+        XCTAssertEqual(app.buttons["feedingEdit.notEaten"].value as? String, "켬")
+    }
+
+    func testCareWeeklyPreviewSupportsDaySelectionAndCalendarNavigation() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-care-dial")
+        app.launch()
+
+        let weekButton = app.buttons["careDial.period.주간"]
+        XCTAssertTrue(weekButton.waitForExistence(timeout: 5))
+        weekButton.tap()
+
+        XCTAssertTrue(app.staticTexts["careWeekly.headline"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["careWeekly.dateRange"].exists)
+        XCTAssertTrue(app.staticTexts["careWeekly.recordedDays"].exists)
+        XCTAssertTrue(app.staticTexts["careWeekly.nextShedding"].exists)
+
+        let selectedDay = app.buttons["careWeekly.day.20"]
+        let anotherDay = app.buttons["careWeekly.day.17"]
+        XCTAssertTrue(selectedDay.exists)
+        XCTAssertTrue(anotherDay.exists)
+        XCTAssertEqual(selectedDay.value as? String, "선택됨")
+
+        anotherDay.tap()
+        XCTAssertEqual(anotherDay.value as? String, "선택됨")
+        XCTAssertEqual(selectedDay.value as? String, "선택 안 됨")
+
+        app.buttons["careWeekly.calendar"].tap()
+        XCTAssertTrue(app.staticTexts["careCalendar.month"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["careCalendar.month"].label, "2026년 10월")
+        app.buttons["careCalendar.back"].tap()
+        XCTAssertTrue(app.staticTexts["careWeekly.headline"].waitForExistence(timeout: 5))
+
+        app.buttons["careWeekly.period.today"].tap()
+        XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
+    }
+
+    func testCareCalendarPreviewSelectsDaysAndNavigatesMonths() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-care-calendar")
+        app.launch()
+
+        let month = app.staticTexts["careCalendar.month"]
+        XCTAssertTrue(month.waitForExistence(timeout: 5))
+        XCTAssertEqual(month.label, "2026년 10월")
+        XCTAssertEqual(app.staticTexts["careCalendar.selectedDate"].label, "10월 20일 화요일")
+        XCTAssertEqual(app.staticTexts["careCalendar.record.weight.detail"].label, "53.4g · +1.4g")
+        XCTAssertEqual(app.staticTexts["careCalendar.record.feeding.detail"].label, "귀뚜라미 50마리 · 칼슘")
+
+        let selectedDay = app.buttons["careCalendar.day.20"]
+        let anotherDay = app.buttons["careCalendar.day.21"]
+        XCTAssertEqual(selectedDay.value as? String, "선택됨")
+        anotherDay.tap()
+        XCTAssertEqual(anotherDay.value as? String, "선택됨")
+        XCTAssertEqual(selectedDay.value as? String, "선택 안 됨")
+        XCTAssertEqual(app.staticTexts["careCalendar.selectedDate"].label, "10월 21일 수요일")
+        XCTAssertTrue(app.staticTexts["careCalendar.emptyRecords"].exists)
+
+        app.buttons["careCalendar.month.previous"].tap()
+        XCTAssertEqual(month.label, "2026년 9월")
+        XCTAssertEqual(app.staticTexts["careCalendar.selectedDate"].label, "9월 21일 월요일")
+        app.buttons["careCalendar.month.next"].tap()
+        XCTAssertEqual(month.label, "2026년 10월")
+
+        app.buttons["careCalendar.day.20"].tap()
+        app.buttons["careCalendar.today"].tap()
+
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: "ko_KR")
+        let today = calendar.startOfDay(for: Date())
+        let dateFormatter = DateFormatter()
+        dateFormatter.locale = Locale(identifier: "ko_KR")
+        dateFormatter.calendar = calendar
+        dateFormatter.dateFormat = "M월 d일 EEEE"
+        XCTAssertEqual(app.staticTexts["careCalendar.selectedDate"].label, dateFormatter.string(from: today))
+    }
+
     func testLaunchShowsLoginScreen() {
         let app = XCUIApplication()
         app.launch()
@@ -197,6 +784,11 @@ final class TailFriendsUITests: XCTestCase {
         let clearInterval = app.buttons["registration.feedingInterval.clear"]
         XCTAssertTrue(clearInterval.waitForExistence(timeout: 3))
         clearInterval.tap()
+        let intervalWasCleared = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value != %@", "4"),
+            object: feedingInterval
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [intervalWasCleared], timeout: 2), .completed)
         feedingInterval.typeText("6")
         XCTAssertEqual(feedingInterval.value as? String, "6")
 

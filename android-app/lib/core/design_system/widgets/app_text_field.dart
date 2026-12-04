@@ -29,10 +29,12 @@ class AppTextField extends StatefulWidget {
     this.requiredStyle,
     this.counterStyle,
     this.contentPadding,
+    this.labelSpacing = AppSpacing.x2,
     this.suffixText,
     this.suffixStyle,
     super.key,
-  }) : assert(!showCounter || maxLength != null);
+  }) : assert(!showCounter || maxLength != null),
+       assert(labelSpacing >= 0);
 
   final String label;
   final TextEditingController? controller;
@@ -54,6 +56,9 @@ class AppTextField extends StatefulWidget {
   final TextStyle? requiredStyle;
   final TextStyle? counterStyle;
   final EdgeInsetsGeometry? contentPadding;
+
+  /// Keeps the existing 8px gap unless a screen specifies its Figma spacing.
+  final double labelSpacing;
   final String? suffixText;
   final TextStyle? suffixStyle;
 
@@ -146,7 +151,7 @@ class _AppTextFieldState extends State<AppTextField> {
               ],
             ],
           ),
-          const SizedBox(height: AppSpacing.x2),
+          SizedBox(height: widget.labelSpacing),
           AnimatedOpacity(
             opacity: widget.enabled ? 1 : 0.5,
             duration: const Duration(milliseconds: 150),

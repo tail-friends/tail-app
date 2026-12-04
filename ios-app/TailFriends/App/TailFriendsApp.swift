@@ -5,7 +5,49 @@ struct TailFriendsApp: App {
     var body: some Scene {
         WindowGroup {
 #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-empty") {
+            if ProcessInfo.processInfo.arguments.contains("--preview-profile-edit") {
+                ProfileEditPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-notification-settings") {
+                NotificationSettingsView()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-notice-list") {
+                NoticeListView()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-privacy-policy") {
+                PrivacyPolicyPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-contact-inquiry") {
+                ContactInquiryPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-habitat-theme") {
+                HabitatThemeView(onBack: {})
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-account-management") {
+                AccountManagementPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-logout-confirmation") {
+                LogoutConfirmationPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-account-withdrawal") {
+                AccountWithdrawalPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-withdrawal-final-confirmation") {
+                WithdrawalFinalConfirmationPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-care-weekly") {
+                MainTabHostView(initialTab: .records, startsWithCareWeekly: true)
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-care-calendar") {
+                MainTabHostView(initialTab: .records, startsWithCareCalendar: true)
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-record-edit") {
+                FeedingRecordEditView(
+                    initialData: FeedingRecordEditData(
+                        date: Calendar.current.date(
+                            from: DateComponents(year: 2026, month: 10, day: 17)
+                        ) ?? .now,
+                        food: "귀뚜라미",
+                        quantity: 50,
+                        didNotEat: false,
+                        memo: "잘 받아먹음"
+                    ),
+                    onBack: {},
+                    onSave: { _ in }
+                )
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-record-list") {
+                MainTabHostView(initialTab: .habitat, startsWithRecordList: true)
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-care-dial") {
+                MainTabHostView(initialTab: .records)
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-empty") {
                 MainTabHostView(initialTab: .pets)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-error") {
                 MainTabHostView(initialTab: .pets, showsCreatureListErrorPreview: true)
@@ -67,9 +109,13 @@ enum MainTab: String {
 
 private struct MainTabHostView: View {
     @State private var selectedTab: MainTab
+    @State private var showsCreatureListErrorPreview: Bool
+    @State private var isCareWeeklyVisible: Bool
+    @State private var isCareCalendarVisible: Bool
+    @State private var isRecordListVisible: Bool
+    @State private var careCalendarOrigin: CareCalendarOrigin
     @State private var isUnavailableNoticePresented = false
     @State private var unavailableNoticeMessage = ""
-    private let showsCreatureListErrorPreview: Bool
     private let showsCreatureListLoadingPreview: Bool
     private let automaticallyAdvances: Bool
 
@@ -77,10 +123,17 @@ private struct MainTabHostView: View {
         initialTab: MainTab,
         showsCreatureListErrorPreview: Bool = false,
         showsCreatureListLoadingPreview: Bool = false,
-        automaticallyAdvances: Bool = true
+        automaticallyAdvances: Bool = true,
+        startsWithCareWeekly: Bool = false,
+        startsWithCareCalendar: Bool = false,
+        startsWithRecordList: Bool = false
     ) {
         _selectedTab = State(initialValue: initialTab)
-        self.showsCreatureListErrorPreview = showsCreatureListErrorPreview
+        _showsCreatureListErrorPreview = State(initialValue: showsCreatureListErrorPreview)
+        _isCareWeeklyVisible = State(initialValue: startsWithCareWeekly)
+        _isCareCalendarVisible = State(initialValue: startsWithCareCalendar)
+        _isRecordListVisible = State(initialValue: startsWithRecordList)
+        _careCalendarOrigin = State(initialValue: startsWithCareWeekly ? .weekly : .today)
         self.showsCreatureListLoadingPreview = showsCreatureListLoadingPreview
         self.automaticallyAdvances = automaticallyAdvances
     }
@@ -97,10 +150,41 @@ private struct MainTabHostView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                HomeView(showsBottomNavigation: false)
+                Group {
+                    if isRecordListVisible {
+                        RecordListView(onBack: returnFromRecordList)
+                    } else {
+                        HomeView(
+                            showsBottomNavigation: false,
+                            onAllRecordsTap: showRecordList
+                        )
+                    }
+                }
                     .opacity(selectedTab == .habitat ? 1 : 0)
                     .allowsHitTesting(selectedTab == .habitat)
                     .accessibilityHidden(selectedTab != .habitat)
+
+                Group {
+                    if isCareCalendarVisible {
+                        CareCalendarView(onBack: returnFromCareCalendar)
+                    } else if isCareWeeklyVisible {
+                        CareWeeklyView(
+                            onTodayTap: {
+                                withAnimation(.easeInOut(duration: 0.18)) {
+                                    isCareWeeklyVisible = false
+                                }
+                            },
+                            onCalendarTap: {
+                                showCareCalendar(from: .weekly)
+                            }
+                        )
+                    } else {
+                        CareDialView(onDestinationTap: handleCareDialDestination)
+                    }
+                }
+                    .opacity(selectedTab == .records ? 1 : 0)
+                    .allowsHitTesting(selectedTab == .records)
+                    .accessibilityHidden(selectedTab != .records)
 
                 Group {
                     if showsCreatureListErrorPreview {
@@ -117,15 +201,18 @@ private struct MainTabHostView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .animation(.easeInOut(duration: 0.18), value: selectedTab)
+            .animation(.easeInOut(duration: 0.18), value: isRecordListVisible)
             .overlay(alignment: .bottom) {
-                MainTabBar(
-                    selectedTab: $selectedTab,
-                    accessibilityPrefix: navigationAccessibilityPrefix,
-                    onUnavailableTabTap: showUnavailableNotice(for:)
-                )
-                .padding(.horizontal, 24)
-                .offset(y: geometry.safeAreaInsets.bottom - 24)
-                .frame(maxWidth: .infinity)
+                if !isCareCalendarVisible && !isRecordListVisible {
+                    MainTabBar(
+                        selectedTab: $selectedTab,
+                        accessibilityPrefix: navigationAccessibilityPrefix,
+                        onUnavailableTabTap: showUnavailableNotice(for:)
+                    )
+                    .padding(.horizontal, 24)
+                    .offset(y: geometry.safeAreaInsets.bottom - 24)
+                    .frame(maxWidth: .infinity)
+                }
             }
         }
         .alert("준비 중", isPresented: $isUnavailableNoticePresented) {
@@ -137,10 +224,57 @@ private struct MainTabHostView: View {
     }
 
     private func showUnavailableNotice(for tab: MainTab) {
-        unavailableNoticeMessage = tab == .records
-            ? "기록 화면은 준비 중이에요."
-            : "마이 화면은 준비 중이에요."
+        unavailableNoticeMessage = "마이 화면은 준비 중이에요."
         isUnavailableNoticePresented = true
+    }
+
+    private func showCareDialDestinationNotice(_ destination: CareDialDestination) {
+        unavailableNoticeMessage = destination.noticeMessage
+        isUnavailableNoticePresented = true
+    }
+
+    private func showRecordList() {
+        withAnimation(.easeInOut(duration: 0.18)) {
+            isRecordListVisible = true
+        }
+    }
+
+    private func returnFromRecordList() {
+        withAnimation(.easeInOut(duration: 0.18)) {
+            isRecordListVisible = false
+        }
+    }
+
+    private func showCareCalendar(from origin: CareCalendarOrigin) {
+        careCalendarOrigin = origin
+        withAnimation(.easeInOut(duration: 0.18)) {
+            isCareCalendarVisible = true
+        }
+    }
+
+    private func returnFromCareCalendar() {
+        withAnimation(.easeInOut(duration: 0.18)) {
+            isCareCalendarVisible = false
+            isCareWeeklyVisible = careCalendarOrigin == .weekly
+        }
+    }
+
+    private func handleCareDialDestination(_ destination: CareDialDestination) {
+        switch destination {
+        case .week:
+            withAnimation(.easeInOut(duration: 0.18)) {
+                isCareWeeklyVisible = true
+            }
+        case .calendar:
+            showCareCalendar(from: .today)
+        case .feeding:
+            showCareDialDestinationNotice(destination)
+        }
+    }
+
+    private enum CareCalendarOrigin {
+        case today
+        case weekly
     }
 }
 
@@ -192,9 +326,9 @@ private struct MainTabBar: View {
 
         return Button {
             switch tab {
-            case .habitat, .pets:
+            case .habitat, .records, .pets:
                 selectedTab = tab
-            case .records, .profile:
+            case .profile:
                 onUnavailableTabTap(tab)
             }
         } label: {
