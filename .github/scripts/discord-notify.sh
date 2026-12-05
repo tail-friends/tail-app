@@ -97,7 +97,7 @@ send_payload() {
     printf '%s\n' "$payload"
     return
   fi
-  curl --fail --silent --show-error \
+  curl --fail --silent --show-error --connect-timeout 10 --max-time 30 \
     --header 'Content-Type: application/json' \
     --data "$payload" \
     "$webhook_url"
@@ -305,13 +305,21 @@ project_status() {
       ')
       color=10181046
       ;;
+    merge-digest)
+      title=$(printf '%s' "$notification" | jq -r '"PR 머지 현황 · " + (.pr_numbers | length | tostring) + "건"')
+      url="$page_url"
+      description=$(printf '%s' "$notification" | jq -r '.details | join("\n")')
+      description=${description:0:3500}
+      color=10181046
+      ;;
     figma-change)
       title=$(printf '%s' "$notification" | jq -r '
         "Figma 버전 변경 · " + (.version.label // .version.id)
       ')
       url=$(printf '%s' "$notification" | jq -r '.figma_url')
       description=$(printf '%s' "$notification" | jq -r '
-        "재검토 필요:\n" + (.details | join("\n"))
+        "재검토 필요:\n" + (.details | join("\n")) +
+        (if (.merge_details // [] | length) > 0 then "\n함께 반영된 머지:\n" + (.merge_details | join("\n")) else "" end)
       ')
       color=15844367
       ;;
@@ -336,7 +344,7 @@ project_status() {
     value=$(printf '%s' "$status" | jq -r --arg kind "$kind" --arg platform "$platform" '
       .progress[$kind][$platform] |
       if .state == "ready" then
-        "\(.percent)% 완료 · \(.remaining_percent)% 남음"
+        "\(.merged // .complete)/\(.total) · \(.percent)% · \(.remaining_percent)% 남음"
       else
         "집계 준비 중"
       end
@@ -367,6 +375,9 @@ case "$kind" in
   pr-merged) pr_merged ;;
   review) review ;;
   project-status) project_status ;;
+  project-status-failure)
+    send_payload "$(message '⚠️ 개발 현황 갱신에 실패했습니다. 최신 진행률은 확인되지 않았습니다.' '개발 현황 자동화 확인 필요' "$STATUS_RUN_URL" '기존 이력은 유지됩니다. 실패 실행을 확인해 주세요.' 15548997 '[]')"
+    ;;
   *)
     echo "::error::알 수 없는 알림 종류: $kind"
     exit 1

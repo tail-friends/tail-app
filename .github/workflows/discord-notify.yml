@@ -1,11 +1,14 @@
 name: Discord 알림
 
 on:
+  workflow_run:
+    workflows: [개발 현황 갱신]
+    types: [completed]
+    branches: [develop]
   pull_request:
     branches: [develop, main]
     types: [opened, ready_for_review, review_requested, closed]
   pull_request_review:
-    branches: [develop, main]
     types: [submitted]
 
 permissions:
@@ -139,7 +142,9 @@ jobs:
 
   review:
     name: Notify review
-    if: github.event_name == 'pull_request_review'
+    if: >-
+      github.event_name == 'pull_request_review'
+      && contains(fromJSON('["develop", "main"]'), github.event.pull_request.base.ref)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout trusted notification script
@@ -173,3 +178,23 @@ jobs:
           REVIEW_BODY: ${{ github.event.review.body }}
           REVIEW_URL: ${{ github.event.review.html_url }}
         run: .github/scripts/discord-notify.sh review
+
+  status-failure:
+    name: Notify status automation failure
+    if: >-
+      github.event_name == 'workflow_run'
+      && contains(fromJSON('["failure", "startup_failure", "timed_out"]'), github.event.workflow_run.conclusion)
+      && github.event.workflow_run.event != 'workflow_dispatch'
+      && vars.PROJECT_STATUS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/heads/develop
+          persist-credentials: false
+      - name: Send failure notice without claiming progress
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          STATUS_RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: .github/scripts/discord-notify.sh project-status-failure

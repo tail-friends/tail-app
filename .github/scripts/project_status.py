@@ -951,6 +951,7 @@ def build_notification(
     previous: dict[str, Any] | None,
     status: dict[str, Any],
     figma_changes: list[str],
+    pulls: Iterable[dict[str, Any]] = (),
 ) -> dict[str, Any]:
     notification: dict[str, Any] = {"kind": "none"}
     previous_prs = set((previous or {}).get("applied_prs", []))
@@ -998,6 +999,7 @@ def build_notification(
             }
 
     if figma_changes:
+        merge_notice = build_notification(event_name, event, previous, status, [], pulls)
         version = status["figma"].get("current_version") or {}
         previous_version = ((previous or {}).get("figma") or {}).get(
             "current_version"
@@ -1026,7 +1028,32 @@ def build_notification(
                 "figma_numbers": figma_changes,
                 "details": details,
                 "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/",
+                "pr_numbers": merge_notice.get("pr_numbers", []),
+                "merge_details": merge_notice.get("details", []),
             }
+    if event_name in {"push", "schedule", "workflow_dispatch", "repository_dispatch"}:
+        if event_name == "push" and event.get("ref") != "refs/heads/develop":
+            return notification
+        if not previous:
+            return notification  # bootstrap requires an approved preserved baseline
+        notified = set(previous.get("notification_events", []))
+        known = set(previous.get("applied_prs", [])) | {
+            item["pr_number"] for item in previous.get("review_items", [])
+        }
+        tracked = set(status["applied_prs"]) | {
+            item["pr_number"] for item in status["review_items"]
+        }
+        pending = {}
+        for pull in pulls:
+            number = int(pull["number"])
+            if (pull.get("merged_at") and pull.get("base", {}).get("ref") == "develop"
+                    and number in tracked and number not in known
+                    and f"pr:{number}" not in notified):
+                pending[number] = pull
+        if pending:
+            ordered = sorted(pending.values(), key=lambda p: (p["merged_at"], p["number"]))
+            return {"kind": "merge-digest", "pr_numbers": [p["number"] for p in ordered],
+                    "details": [f"#{p['number']} {p.get('title', '')}" for p in ordered]}
     return notification
 
 
@@ -1148,14 +1175,14 @@ def build(args: argparse.Namespace) -> None:
         "notification_events": list((previous or {}).get("notification_events", [])),
     }
     notification = build_notification(
-        args.event_name, event, previous, status, figma_changes
+        args.event_name, event, previous, status, figma_changes, pulls
     )
     if getattr(args, "dry_run", False):
         notification = {"kind": "none"}
-    elif notification["kind"] != "none":
-        event_key = (f'figma:{notification["version"]["id"]}' if notification["kind"] == "figma-change"
-                     else f'pr:{notification["pr_number"]}')
-        _append_unique(status["notification_events"], event_key)
+    if notification["kind"] != "none":
+        status["pending_notification"] = True
+    # Delivery receipts are added only by the successful notify job. The build
+    # and Pages output must never claim an unsent notification was delivered.
 
     output = Path(args.output)
     resolved_output = output.resolve()
