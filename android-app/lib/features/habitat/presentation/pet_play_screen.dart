@@ -376,7 +376,7 @@ class _PreviewState extends State<PetPlayScreen> {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 20),
+                                const SizedBox(height: 6),
                                 Text(
                                   '화면 속 급여는 실제 기록에 자동 저장되지 않아요',
                                   textAlign: TextAlign.center,
