@@ -70,4 +70,3 @@ class MergeRecoveryTests(unittest.TestCase):
         self.assertLess(workflow.index('Record successful delivery'), workflow.index('name: project-status-state'))
         self.assertIn("needs: [build, deploy]", workflow)
         self.assertNotIn('pull_request.head', workflow)
-
