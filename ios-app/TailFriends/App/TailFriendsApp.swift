@@ -49,6 +49,8 @@ struct TailFriendsApp: App {
                 MainTabHostView(initialTab: .records)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-empty") {
                 MainTabHostView(initialTab: .pets)
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-error") {
+                MainTabHostView(initialTab: .pets, showsCreatureListErrorPreview: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-loading") {
                 MainTabHostView(
                     initialTab: .pets,
@@ -107,6 +109,7 @@ enum MainTab: String {
 
 private struct MainTabHostView: View {
     @State private var selectedTab: MainTab
+    @State private var showsCreatureListErrorPreview: Bool
     @State private var isCareWeeklyVisible: Bool
     @State private var isCareCalendarVisible: Bool
     @State private var isRecordListVisible: Bool
@@ -118,6 +121,7 @@ private struct MainTabHostView: View {
 
     init(
         initialTab: MainTab,
+        showsCreatureListErrorPreview: Bool = false,
         showsCreatureListLoadingPreview: Bool = false,
         automaticallyAdvances: Bool = true,
         startsWithCareWeekly: Bool = false,
@@ -125,6 +129,7 @@ private struct MainTabHostView: View {
         startsWithRecordList: Bool = false
     ) {
         _selectedTab = State(initialValue: initialTab)
+        _showsCreatureListErrorPreview = State(initialValue: showsCreatureListErrorPreview)
         _isCareWeeklyVisible = State(initialValue: startsWithCareWeekly)
         _isCareCalendarVisible = State(initialValue: startsWithCareCalendar)
         _isRecordListVisible = State(initialValue: startsWithRecordList)
@@ -182,7 +187,9 @@ private struct MainTabHostView: View {
                     .accessibilityHidden(selectedTab != .records)
 
                 Group {
-                    if showsCreatureListLoadingPreview {
+                    if showsCreatureListErrorPreview {
+                        CreatureListErrorView()
+                    } else if showsCreatureListLoadingPreview {
                         CreatureListLoadingView(automaticallyAdvances: automaticallyAdvances)
                     } else {
                         CreatureListEmptyView(showsBottomNavigation: false)
