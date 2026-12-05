@@ -466,6 +466,7 @@ private struct EditableFormField: View {
             if isFocused && !text.isEmpty {
                 Button {
                     text = ""
+                    focusedInput = focusValue
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 15, weight: .regular))
