@@ -783,6 +783,10 @@ final class TailFriendsUITests: XCTestCase {
         feedingInterval.tap()
         let clearInterval = app.buttons["registration.feedingInterval.clear"]
         XCTAssertTrue(clearInterval.waitForExistence(timeout: 3))
+        if !clearInterval.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(clearInterval.isHittable, "Feeding interval clear control must be hittable")
         clearInterval.tap()
         let intervalWasCleared = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "value != %@", "4"),
