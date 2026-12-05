@@ -68,6 +68,10 @@ void main() {
       const Offset(96, 440),
     );
     expect(find.text('3마리 먹었어요'), findsOneWidget);
+    expect(
+      t.getRect(find.text('화면 속 급여는 실제 기록에 자동 저장되지 않아요')).bottom,
+      lessThanOrEqualTo(810),
+    );
     expect(k('virtual_food'), findsNothing);
   });
   testWidgets(
