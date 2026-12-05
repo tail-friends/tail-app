@@ -2,6 +2,78 @@
 
 ## 구성
 
+### Issue #221: 머지 이벤트 복구와 운영 승인
+
+`project-status.yml`은 `develop` **push**에서 실행한다. push payload의 커밋 제목이나
+PR 번호를 추측하지 않고 GitHub API의 `merged_at`과 `base.ref == develop`을 확인한
+PR 전체를 이전 성공 상태와 재조정한다. merge/squash/rebase 방식에 독립적이다.
+직접 push 자체는 UI 분자를 늘리지 않는다. 미머지·main 릴리스 PR은 제외한다.
+여러 push는 동일 concurrency 그룹에서 직렬화하고, 최신 API 결과를 한 digest로
+합쳐 대기 실행이 교체돼도 PR 누락을 막는다. 같은 화면/PR은 한 번만 집계한다.
+
+GitHub는 2026-12-02부터 대상 공개 저장소의 기본 Event Policy에서
+`pull_request_target`을 차단한다.
+공식 안내: https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target
+실패 실행47521333525의 `startup_failure`, Job0개를 API로 확인했다.
+API에는 정책 차단 사유 본문이 없으므로 관리자는 Settings → Actions → General의
+Event Policy 및 정책 insights에서 원인을 최종 확인한다. 전체 허용으로 우회하지 않는다.
+추가로 기존 Discord workflow의 `pull_request_review.branches`는 유효하지 않은
+필터여서 제거하고 review Job 조건에서 develop/main을 제한했다.
+
+상태 보존은 **Pages 배포 → Discord 성공 → 발송 receipt 기록 → state artifact**
+순서다. 빌드에서 receipt를 미리 기록하지 않는다. 배포/발송 실패는 이전 성공
+artifact를 유지하며 다음 push/예약/수동 실행에서 누락 PR을 다시 요약한다.
+최신20개 성공 실행에서 실제 state artifact를 찾으므로 수동 dry-run이 상태를
+가리지 않는다. artifact가 없고 Pages에 `pending_notification:true`가 있으면
+무음 누락을 방지하기 위해 중단한다. 관리자는 마지막 성공 artifact를 복원해야 한다.
+Pages의 공개 JSON은 발송 전 데이터이고, **receipt의 기준은 성공 state artifact**다.
+
+`PROJECT_STATUS_ENABLED=true`일 때 develop 일반 머지 알림은 digest로 통합한다.
+집계·배포·발송 실패/timeout은 Discord workflow의 신뢰된 `workflow_run` 실패
+알림으로 알린다. 실패 메시지는 최신 진행률을 성공했다고 표시하지 않는다.
+수동 dry-run 실패는 운영 알림을 보내지 않는다. main/비활성화 상태의 기존
+일반 머지·리뷰·Approve·Changes requested 알림은 유지한다.
+PR 제목/본문은 데이터로만 다루며, PR head/외부 artifact를 높은 권한으로 실행하지 않는다.
+
+HTTP 전송과 artifact 저장은 단일 트랜잭션이 아니다. Discord가 수신했으나
+응답이 유실되거나 receipt 업로드가 실패하면 재시도 중복 가능성이 있다.
+Discord webhook은 idempotency key를 지원하지 않으므로 엄밀한 exactly-once를
+보장하지 않는다. 일반 재실행은 PR receipt/성공 스냅샷으로 중복을 막으며,
+이 애매한 전송 실패에서는 운영자가 Discord 메시지를 확인한 후 재실행한다.
+실패 알림은 실패 실행 단위이며, 관리자가 실패 실행을 다시 돌리면 새 경고가 생길 수 있다.
+
+#### 배포 및 누락분 승인 절차
+
+1. develop 복구 PR을 리뷰·Merge한다. 이 PR의 **push 트리거는 Merge 즉시 실행**될 수
+   있다. 현재 enabled=true라면 운영 배포/Discord 발송도 시도되므로, Merge 전에
+   관리자가 검증·발송 승인을 완료해야 한다. 이번 작업에서는 실제 발송을 하지 않는다.
+2. 승인된 별도 자동화 릴리스 PR을 **최신 main에서** 생성해 이 수정의 workflow,
+   스크립트, 테스트, 문서만 반영한다. develop 전체를 main에 Merge하지 않는다.
+   main/develop parser·registry 호환성을 검사하고 앱 파일0개를 확인한다.
+   main 직접 Push/이 릴리스 PR 생성·Merge는 추가 승인 대상이다.
+3. 기본 브랜치 main 반영 후 `workflow_dispatch`, schedule, Figma
+   repository_dispatch, 실패 감시 workflow_run 등록을 검증한다. 설정/Secret/Variable은
+   기존 값을 유지한다. 메타데이터 workflow의 pull_request_target도 정책 영향을
+   받는다. **이번 복구와 별개로**, 신뢰된 workflow_run 소비자 방식으로 전환하거나
+   관리자 승인 수동 workflow_dispatch를 사용한다. 메타데이터 자동입력이 복구됐다고
+   주장하지 않는다. Codex PR은 기존 로컬 pr_metadata.py 규칙으로 생성한다.
+4. Settings → Pages → Source가 GitHub Actions인지, github-pages Environment의
+   deployment branch policy가 develop을 허용하는지 확인한다. 보호 규칙은 임의로 변경하지 않는다.
+5. Actions → 개발 현황 갱신 → Run workflow에서 `dry_run:true`(기본값),
+   `sync_figma:false`, `accept_figma_baseline:false`로 시작한다. preview artifact의
+   status.json·기존 이력·Figma baseline·API 상태를 비교한다. dry-run은 발송하지 않는다.
+6. 관리자 승인을 받은 뒤 `dry_run:false`로 한 번 실행한다. 실제 Pages
+   `/data/status.json`과 Discord count/percent/link를 대조하고 state artifact를 보관한다.
+   Figma sync/baseline 승인은 이 복구에서 변경하지 않는다.
+
+2026-12-05 읽기 전용 실제 API 재집계: Android51/89 → **63/89(70.8%)**,
+검증 완료6개 유지, iOS21/89(23.6%) 유지, API는 양쪽 모두 집계 준비 중.
+PR198/203/206/208/209/212/213/214/217/218/219/220은 전부 develop 머지이고
+12개 Figma 번호가 중복되지 않는다. 이전 history/적용 PR/Figma 상태를 보존했다.
+기준 스냅샷 이후 이전 PR195/197/120도 누락 알림 후보라 **최초 digest는15건**이다.
+15건을 새 Android 화면15개로 세지 않는다. 실제 게시 Pages는 검증 시점51/89로,
+63/89는 아직 로컬 dry-run 결과이며 운영 배포 성공 주장이 아니다.
+
 - `project-status/data/designs.json`: Figma `App · MVP`의 추적 대상 89개 화면·상태
 - `project-status/data/api-tasks.json`: 확정된 OpenAPI 작업만 등록하는 API 목록
 - `.github/scripts/project_status.py`: Merge 메타데이터 집계, Figma 버전 비교, JSON/XLSX 생성

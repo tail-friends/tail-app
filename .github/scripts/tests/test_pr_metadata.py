@@ -400,7 +400,8 @@ class TransportTests(unittest.TestCase):
         self.assertNotIn("deploy-pages", workflow)
         self.assertNotIn("repository_dispatch:", workflow)
         self.assertNotIn("edited", discord.split("permissions:", 1)[0])
-        self.assertIn("types: [closed]", status.split("workflow_dispatch:", 1)[0])
+        self.assertIn("push:", status.split("workflow_dispatch:", 1)[0])
+        self.assertNotIn("pull_request_target:", status)
 
 
 class DeploymentReadinessTests(unittest.TestCase):

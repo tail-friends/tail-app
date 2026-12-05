@@ -13,6 +13,25 @@ ROOT = Path(__file__).resolve().parents[3]
 
 @unittest.skipUnless(shutil.which("bash") and shutil.which("jq"), "Bash and jq required")
 class DiscordDryRunTests(unittest.TestCase):
+    def test_merge_digest_matches_dashboard_and_failure_never_claims_progress(self):
+        ui = {"state": "ready", "merged": 63, "total": 89,
+              "percent": 70.8, "remaining_percent": 29.2}
+        data = {"progress": {"ui": {"android": ui, "ios": {**ui, "merged": 21, "percent": 23.6}},
+                             "api": {"android": {"state": "preparing"}, "ios": {"state": "preparing"}}}}
+        event = {"kind": "merge-digest", "pr_numbers": [198, 203],
+                 "details": ["#198 UI $(exit 99)", "#203 @everyone"]}
+        payload = self.run_message("project-status", STATUS_DATA_JSON=json.dumps(data),
+                                  STATUS_NOTIFICATION_JSON=json.dumps(event),
+                                  STATUS_PAGE_URL="https://tail-friends.github.io/tail-app/")
+        fields = {f["name"]: f["value"] for f in payload["embeds"][0]["fields"]}
+        self.assertIn("63/89", fields["Android UI"])
+        self.assertIn("70.8%", fields["Android UI"])
+        self.assertIn("#198", payload["embeds"][0]["description"])
+        self.assertEqual([], payload["allowed_mentions"]["parse"])
+        failure = self.run_message("project-status-failure", STATUS_RUN_URL="https://github.com/tail-friends/tail-app/actions/runs/1")
+        self.assertIn("실패", failure["content"])
+        self.assertNotIn("70.8%", json.dumps(failure))
+
     def run_message(self, kind, **changes):
         env = {**os.environ, "DRY_RUN":"1", "DISCORD_WEBHOOK_URL":"",
                "PR_TITLE":"UI preview $(exit 99)", "PR_NUMBER":"100", "PR_BASE":"develop",
