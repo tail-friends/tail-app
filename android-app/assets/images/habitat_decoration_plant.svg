@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="60" viewBox="0 0 40 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="illust/plant">
+<path id="Vector" d="M20 58C17 44 9 35 3 30C12 31 18 40 20 50V58Z" fill="#2F6B57"/>
+<path id="Vector_2" d="M20 58C23 44 31 34 37 28C28 31 22 40 20 50V58Z" fill="#2F6B57"/>
+<path id="Vector_3" d="M20 58C16 42 17 22 20 6C23 22 24 42 20 58Z" fill="#A8C69F"/>
+<path id="Vector_4" d="M20 58C15 48 10 44 7 45C12 48 16 53 20 58Z" fill="#2F6B57"/>
+<path id="Vector_5" d="M20 58C25 48 30 45 33 46C28 49 24 53 20 58Z" fill="#2F6B57"/>
+<g id="Vector_6">
+<path d="M12 59H28Z" fill="#2B2A26"/>
+<path d="M12 59H28" stroke-width="2" stroke-linecap="round" stroke="#2F6B57"/>
+</g>
+</g>
+</svg>
