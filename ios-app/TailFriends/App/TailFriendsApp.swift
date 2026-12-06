@@ -9,6 +9,8 @@ struct TailFriendsApp: App {
                 ProfileEditPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-vet-pdf-report") {
                 VeterinarianPDFReportPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-today-tasks-all-done") {
+                TodayTasksAllDonePreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-csv-export") {
                 CSVExportPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-data-photos") {
@@ -91,6 +93,46 @@ struct TailFriendsApp: App {
 }
 
 #if DEBUG
+private struct TodayTasksAllDonePreviewHost: View {
+    @State private var isShowingScreen = true
+    @State private var showsDisclosure = true
+
+    var body: some View {
+        Group {
+            if isShowingScreen {
+                TodayTasksAllDoneView(onBack: { isShowingScreen = false })
+            } else {
+                VStack(spacing: 12) {
+                    Text("10-1 · 오늘 할 일 · 다 챙김")
+                        .font(.custom("Jua", size: 18))
+                        .foregroundStyle(Color(red: 0.17, green: 0.16, blue: 0.14))
+
+                    Text("날짜와 개체 이름, 완료 상태는 Figma 예시예요. 실제 개체 상태나 기록은 바뀌지 않아요.")
+                        .font(.custom("Jua", size: 12))
+                        .foregroundStyle(Color(red: 0.45, green: 0.43, blue: 0.40))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                        .accessibilityIdentifier("todayTasks.preview.disclosure")
+
+                    Button("다시 열기") {
+                        isShowingScreen = true
+                    }
+                    .font(.custom("Jua", size: 16))
+                    .accessibilityIdentifier("todayTasks.preview.reopen")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(red: 250.0 / 255.0, green: 247.0 / 255.0, blue: 240.0 / 255.0))
+            }
+        }
+        .preferredColorScheme(.light)
+        .alert("예시 미리보기", isPresented: $showsDisclosure) {
+            Button("계속 보기", role: .cancel) { }
+        } message: {
+            Text("날짜와 개체 이름, 완료 상태는 Figma 예시예요. 실제 개체 상태나 기록은 바뀌지 않아요.")
+        }
+    }
+}
+
 private struct VeterinarianPDFReportPreviewHost: View {
     @State private var isShowingReport = true
 
