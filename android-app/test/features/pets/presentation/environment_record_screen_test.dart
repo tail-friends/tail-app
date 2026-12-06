@@ -35,6 +35,13 @@ Future<void> open(
 }
 
 void main() {
+  testWidgets('environment hint follows the original 270px text width', (
+    t,
+  ) async {
+    await open(t);
+    final hint = find.text('쿨존이 낮아서 캐릭터가 웅크리고 있어요. 적당해지면 바스킹 바위로 올라가요.');
+    expect(t.getSize(hint).width, 270);
+  });
   setUpAll(() async {
     await (FontLoader(
       'Jua',
