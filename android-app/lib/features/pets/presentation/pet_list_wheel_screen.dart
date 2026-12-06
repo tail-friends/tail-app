@@ -21,6 +21,57 @@ TextStyle _text(double size, {Color color = const Color(0xFF2B2A26)}) =>
       color: color,
     );
 
+Widget _periodOption({
+  required String label,
+  required bool selected,
+  required Key optionKey,
+  required VoidCallback onPressed,
+}) => Semantics(
+  selected: selected,
+  button: true,
+  label: label,
+  child: InkWell(
+    key: optionKey,
+    onTap: onPressed,
+    borderRadius: BorderRadius.circular(999),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      child: Align(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: selected ? Colors.white : Colors.transparent,
+            border: Border.all(
+              color: selected ? const Color(0xE6E6E1D6) : Colors.transparent,
+            ),
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: selected
+                ? const [
+                    BoxShadow(
+                      color: Color(0x193D2E1F),
+                      offset: Offset(0, 2),
+                      blurRadius: 8,
+                    ),
+                  ]
+                : null,
+          ),
+          child: Text(
+            label,
+            style: _text(11).copyWith(
+              color: selected
+                  ? const Color(0xFF2B2A26)
+                  : const Color(0xFF736E65),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
 class PetListWheelScreen extends StatefulWidget {
   const PetListWheelScreen.preview({super.key});
   @override
@@ -220,33 +271,41 @@ class _PreviewState extends State<PetListWheelScreen> {
       final controls = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _glass(
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final label in ['목록', '휠'])
-                  Semantics(
-                    selected: label == '휠',
-                    button: true,
-                    child: TextButton(
-                      key: ValueKey('wheel_mode_$label'),
-                      onPressed: label == '휠'
-                          ? () {}
-                          : () => _notice('목록 보기는 별도 디자인 미리보기에서 확인해 주세요.'),
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(44, 44),
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        backgroundColor: label == '휠' ? Colors.white : null,
-                      ),
-                      child: Text(label, style: _text(11)),
-                    ),
+          Stack(
+            children: [
+              Positioned.fill(
+                top: 4,
+                bottom: 4,
+                child: AppGlassSurface(
+                  borderRadius: BorderRadius.circular(999),
+                  gradient: AppColors.glassSoftGradient,
+                  child: const SizedBox(),
+                ),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _periodOption(
+                    label: '목록',
+                    selected: false,
+                    optionKey: const ValueKey('wheel_mode_목록'),
+                    onPressed: () => _notice('목록 보기는 별도 디자인 미리보기에서 확인해 주세요.'),
                   ),
-              ],
-            ),
+                  _periodOption(
+                    label: '휠',
+                    selected: true,
+                    optionKey: const ValueKey('wheel_mode_휠'),
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ],
           ),
           const SizedBox(width: 8),
           IconButton(
             tooltip: '개체 추가',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             onPressed: () => _notice(),
             icon: DecoratedBox(
               decoration: BoxDecoration(
@@ -378,6 +437,7 @@ class _PreviewState extends State<PetListWheelScreen> {
                   Expanded(
                     child: SingleChildScrollView(
                       key: const ValueKey('wheel_scroll'),
+                      clipBehavior: Clip.none,
                       padding: EdgeInsets.only(
                         top: math.max(
                           4,

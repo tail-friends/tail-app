@@ -29,6 +29,33 @@ Future<void> host(
 String selected(WidgetTester t) =>
     t.widget<Text>(find.byKey(const ValueKey('wheel_selected_name'))).data!;
 void main() {
+  testWidgets('선택 휠 탭을 흰색과 그림자로 강조하고 원호를 자르지 않는다', (t) async {
+    await host(t);
+    final selected = find.byKey(const ValueKey('wheel_mode_휠'));
+    final decoration =
+        t
+                .widget<Container>(
+                  find
+                      .descendant(
+                        of: selected,
+                        matching: find.byType(Container),
+                      )
+                      .first,
+                )
+                .decoration!
+            as BoxDecoration;
+    expect(decoration.color, Colors.white);
+    expect(decoration.boxShadow, isNotEmpty);
+    expect(t.getSize(selected).height, greaterThanOrEqualTo(44));
+    expect(
+      t
+          .widget<SingleChildScrollView>(
+            find.byKey(const ValueKey('wheel_scroll')),
+          )
+          .clipBehavior,
+      Clip.none,
+    );
+  });
   testWidgets('7개 한 글자 아바타와 기본 욱이 선택 및 탭 상태', (t) async {
     await host(t);
     expect(find.text('함께하는 친구 7마리'), findsOneWidget);
