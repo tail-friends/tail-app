@@ -28,6 +28,37 @@ Future<void> host(
 }
 
 void main() {
+  testWidgets('선택 탭과 44px 터치 영역 및 다이얼 양쪽 눈금을 유지한다', (t) async {
+    await host(t);
+    final selected = find.byKey(const ValueKey('care_period_오늘'));
+    final decoration =
+        t
+                .widget<Container>(
+                  find
+                      .descendant(
+                        of: selected,
+                        matching: find.byType(Container),
+                      )
+                      .first,
+                )
+                .decoration!
+            as BoxDecoration;
+    expect(decoration.color, Colors.white);
+    expect(
+      t.widget<Text>(find.text('다음 급여까지')).style!.color,
+      const Color(0xFF736E65),
+    );
+    expect(decoration.boxShadow, isNotEmpty);
+    expect(t.getSize(selected).height, greaterThanOrEqualTo(44));
+    expect(
+      t
+          .widget<SingleChildScrollView>(
+            find.byKey(const ValueKey('care_main_scroll')),
+          )
+          .clipBehavior,
+      Clip.none,
+    );
+  });
   testWidgets('시안의 시간·주기·범례와 기록 탭을 표시한다', (t) async {
     await host(t);
     for (final text in [

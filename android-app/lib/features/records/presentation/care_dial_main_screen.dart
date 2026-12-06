@@ -25,6 +25,57 @@ TextStyle _text(double size, {double? height}) => TextStyle(
   color: const Color(0xFF2B2A26),
 );
 
+Widget _periodOption({
+  required String label,
+  required bool selected,
+  required Key optionKey,
+  required VoidCallback onPressed,
+}) => Semantics(
+  selected: selected,
+  button: true,
+  label: label,
+  child: InkWell(
+    key: optionKey,
+    onTap: onPressed,
+    borderRadius: BorderRadius.circular(999),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      child: Align(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(
+            color: selected ? Colors.white : Colors.transparent,
+            border: Border.all(
+              color: selected ? const Color(0xE6E6E1D6) : Colors.transparent,
+            ),
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: selected
+                ? const [
+                    BoxShadow(
+                      color: Color(0x193D2E1F),
+                      offset: Offset(0, 2),
+                      blurRadius: 8,
+                    ),
+                  ]
+                : null,
+          ),
+          child: Text(
+            label,
+            style: _text(12).copyWith(
+              color: selected
+                  ? const Color(0xFF2B2A26)
+                  : const Color(0xFF736E65),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
 class CareDialMainScreen extends StatelessWidget {
   const CareDialMainScreen.preview({super.key});
   void _notice(BuildContext c) => ScaffoldMessenger.of(c)
@@ -93,7 +144,12 @@ class CareDialMainScreen extends StatelessWidget {
                     top: 19,
                     width: 300,
                     height: 300,
-                    child: _asset('care_dial_main_4', 300, 300),
+                    child: Image.asset(
+                      'assets/images/care_dial_main_ring.png',
+                      width: 300,
+                      height: 300,
+                      excludeFromSemantics: true,
+                    ),
                   ),
                   Positioned(
                     left: 59,
@@ -119,7 +175,9 @@ class CareDialMainScreen extends StatelessWidget {
                           Text(
                             '다음 급여까지',
                             textAlign: TextAlign.center,
-                            style: _text(15),
+                            style: _text(
+                              15,
+                            ).copyWith(color: const Color(0xFF736E65)),
                           ),
                           const SizedBox(height: 4),
                           Text.rich(
@@ -200,6 +258,7 @@ class CareDialMainScreen extends StatelessWidget {
                   Expanded(
                     child: SingleChildScrollView(
                       key: const ValueKey('care_main_scroll'),
+                      clipBehavior: Clip.none,
                       padding: EdgeInsets.only(
                         top: math.max(
                           4,
@@ -212,34 +271,48 @@ class CareDialMainScreen extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              _glass(
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    for (final label in ['오늘', '주간'])
-                                      Semantics(
-                                        selected: label == '오늘',
-                                        button: true,
-                                        child: TextButton(
-                                          key: ValueKey('care_period_$label'),
-                                          onPressed: label == '오늘'
-                                              ? () {}
-                                              : () => _notice(context),
-                                          style: TextButton.styleFrom(
-                                            minimumSize: const Size(44, 44),
-                                            backgroundColor: label == '오늘'
-                                                ? Colors.white
-                                                : null,
-                                          ),
-                                          child: Text(label, style: _text(12)),
+                              Stack(
+                                children: [
+                                  Positioned.fill(
+                                    top: 4,
+                                    bottom: 4,
+                                    child: AppGlassSurface(
+                                      borderRadius: BorderRadius.circular(999),
+                                      gradient: AppColors.glassSoftGradient,
+                                      child: const SizedBox(),
+                                    ),
+                                  ),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      _periodOption(
+                                        label: '오늘',
+                                        selected: true,
+                                        optionKey: const ValueKey(
+                                          'care_period_오늘',
                                         ),
+                                        onPressed: () {},
                                       ),
-                                  ],
-                                ),
+                                      _periodOption(
+                                        label: '주간',
+                                        selected: false,
+                                        optionKey: const ValueKey(
+                                          'care_period_주간',
+                                        ),
+                                        onPressed: () => _notice(context),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                               const Spacer(),
                               IconButton(
                                 tooltip: '케어 캘린더',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                  minWidth: 44,
+                                  minHeight: 44,
+                                ),
                                 onPressed: () => _notice(context),
                                 icon: _glass(
                                   SizedBox.square(
