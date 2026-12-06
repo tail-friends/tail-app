@@ -5,7 +5,9 @@ struct TailFriendsApp: App {
     var body: some Scene {
         WindowGroup {
 #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("--preview-profile-edit") {
+            if ProcessInfo.processInfo.arguments.contains("--preview-batch-record-selection") {
+                BatchRecordSelectionPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-profile-edit") {
                 ProfileEditPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-vet-pdf-report") {
                 VeterinarianPDFReportPreviewHost()
@@ -130,6 +132,40 @@ private struct TodayTasksAllDonePreviewHost: View {
         } message: {
             Text("날짜와 개체 이름, 완료 상태는 Figma 예시예요. 실제 개체 상태나 기록은 바뀌지 않아요.")
         }
+    }
+}
+
+private struct BatchRecordSelectionPreviewHost: View {
+    @State private var isShowingScreen = true
+
+    var body: some View {
+        Group {
+            if isShowingScreen {
+                BatchRecordSelectionView(onCancel: { isShowingScreen = false })
+            } else {
+                VStack(spacing: 12) {
+                    Text("10-2 · 일괄 기록 선택")
+                        .font(.custom("Jua", size: 18))
+                        .foregroundStyle(Color(red: 0.17, green: 0.16, blue: 0.14))
+
+                    Text("개체와 일정은 Figma 예시예요. 실제 기록은 바뀌지 않아요.")
+                        .font(.custom("Jua", size: 12))
+                        .foregroundStyle(Color(red: 0.45, green: 0.43, blue: 0.40))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                        .accessibilityIdentifier("batchRecord.preview.disclosure")
+
+                    Button("다시 열기") {
+                        isShowingScreen = true
+                    }
+                    .font(.custom("Jua", size: 16))
+                    .accessibilityIdentifier("batchRecord.preview.reopen")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(red: 250.0 / 255.0, green: 247.0 / 255.0, blue: 240.0 / 255.0))
+            }
+        }
+        .preferredColorScheme(.light)
     }
 }
 
