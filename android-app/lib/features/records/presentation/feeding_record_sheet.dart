@@ -14,6 +14,7 @@ import 'weight_record_sheet.dart';
 Future<void> showFeedingRecordSheet(
   BuildContext context, {
   bool designPreview = false,
+  bool initiallyRefused = false,
 }) {
   final navigator = Navigator.of(context);
   late final _RecordSheetRoute route;
@@ -24,6 +25,7 @@ Future<void> showFeedingRecordSheet(
     ),
     builder: (_) => FeedingRecordSheet(
       designPreview: designPreview,
+      initiallyRefused: initiallyRefused,
       onRecordTypeChanged: route.setRecordType,
     ),
   );
@@ -57,12 +59,16 @@ class _RecordSheetRoute extends ModalBottomSheetRoute<void> {
 class FeedingRecordSheet extends StatefulWidget {
   const FeedingRecordSheet({
     this.designPreview = false,
+    this.initiallyRefused = false,
     this.onRecordTypeChanged,
     super.key,
   });
 
   /// Figma sample memo, pet name and date are allowed only in Debug previews.
   final bool designPreview;
+
+  /// Initial local UI state only; does not represent a saved feeding record.
+  final bool initiallyRefused;
   final ValueChanged<int>? onRecordTypeChanged;
 
   @override
@@ -100,16 +106,33 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
   // Local UI choices only, not server-approved food IDs or API enum values.
   static const _foods = ['귀뚜라미', '밀웜', '듀비아', '슈퍼웜'];
   late final TextEditingController _memo;
+  final _memoRegion = GlobalKey();
+  bool _memoFocused = false;
+  double _keyboardInset = 0;
   int _food = 0;
   int _quantity = 5;
-  bool _didNotEat = false;
+  late bool _didNotEat;
   int _recordType = 0;
 
   bool get _isDesignPreview => kDebugMode && widget.designPreview;
 
+  void _revealMemo() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final memoContext = _memoRegion.currentContext;
+      if (!mounted ||
+          !_memoFocused ||
+          _recordType != 0 ||
+          memoContext == null) {
+        return;
+      }
+      Scrollable.ensureVisible(memoContext, alignment: 1);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    _didNotEat = widget.initiallyRefused;
     _memo = TextEditingController(text: _isDesignPreview ? '잘 받아먹음' : '');
   }
 
@@ -124,6 +147,7 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
     return showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        scrollable: true,
         title: const Text('기록 추가 미리보기'),
         content: Text(message),
         actions: [
@@ -180,6 +204,10 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
 
   Widget _feedingBody(BuildContext context) {
     final media = MediaQuery.of(context);
+    if (_keyboardInset != media.viewInsets.bottom) {
+      _keyboardInset = media.viewInsets.bottom;
+      if (_memoFocused) _revealMemo();
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final available = math.max(
@@ -192,6 +220,9 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
         final bottom = media.viewInsets.bottom > 0
             ? 12.0
             : math.max(35.0, media.padding.bottom);
+        // A tall IME can leave less room than the fixed header and footer.
+        // Keep save reachable and let the header join the scrollable form.
+        final compact = height < 280;
         return Padding(
           padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
           child: SizedBox(
@@ -216,24 +247,7 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SizedBox(height: 13),
-                      Center(
-                        child: Container(
-                          key: const ValueKey('feeding_grabber'),
-                          width: 32,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: _border,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 25),
-                        child: _header(),
-                      ),
-                      const SizedBox(height: 16),
+                      if (!compact) _heading(horizontalPadding: 25),
                       Expanded(
                         child: SingleChildScrollView(
                           key: const ValueKey('feeding_scroll'),
@@ -243,6 +257,7 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              if (compact) _heading(horizontalPadding: 0),
                               _recordTypes(),
                               const SizedBox(height: 20),
                               _foodChoices(),
@@ -251,17 +266,24 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
                               const SizedBox(height: 20),
                               _refusedControl(),
                               const SizedBox(height: 20),
-                              AppTextField(
-                                key: const ValueKey('feeding_memo'),
-                                label: '메모',
-                                controller: _memo,
-                                hintText: '메모를 입력해 주세요',
-                                labelStyle: _label,
-                                textStyle: _body,
-                                textInputAction: TextInputAction.done,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 14.5,
+                              Focus(
+                                key: _memoRegion,
+                                onFocusChange: (focused) {
+                                  _memoFocused = focused;
+                                  if (focused) _revealMemo();
+                                },
+                                child: AppTextField(
+                                  key: const ValueKey('feeding_memo'),
+                                  label: '메모',
+                                  controller: _memo,
+                                  hintText: '메모를 입력해 주세요',
+                                  labelStyle: _label,
+                                  textStyle: _body,
+                                  textInputAction: TextInputAction.done,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 14.5,
+                                  ),
                                 ),
                               ),
                             ],
@@ -293,6 +315,29 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
       },
     );
   }
+
+  Widget _heading({required double horizontalPadding}) => Column(
+    children: [
+      const SizedBox(height: 13),
+      Center(
+        child: Container(
+          key: const ValueKey('feeding_grabber'),
+          width: 32,
+          height: 4,
+          decoration: BoxDecoration(
+            color: _border,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+        child: _header(),
+      ),
+      const SizedBox(height: 16),
+    ],
+  );
 
   Widget _header() => Row(
     key: const ValueKey('feeding_header'),
@@ -338,96 +383,107 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
     onSelected: _selectRecordType,
   );
 
-  Widget _foodChoices() => Column(
-    key: const ValueKey('feeding_food_choices'),
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text('먹이', style: _caption.copyWith(color: _secondary)),
-      const SizedBox(height: 1),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final (index, food) in _foods.indexed)
-            RecordTouchTarget(
-              key: ValueKey('feeding_food_$index'),
-              label: food,
-              selected: _food == index,
-              onTap: () => setState(() => _food = index),
-              child: AppGlassSurface(
-                key: ValueKey('feeding_food_${index}_surface'),
-                borderRadius: BorderRadius.circular(AppRadius.full),
-                gradient: _food == index
-                    ? const LinearGradient(colors: [Colors.white, Colors.white])
-                    : AppColors.glassSoftGradient,
-                borderColor: _food == index ? _selectedBorder : Colors.white,
-                boxShadow: _food == index ? _selectedShadow : const [],
-                padding: EdgeInsets.symmetric(
-                  horizontal: _food == index ? 13 : 15,
-                  vertical: 7,
-                ),
-                child: Text(
-                  food,
-                  style: _label.copyWith(
-                    color: _food == index ? _ink : _secondary,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    ],
-  );
-
-  Widget _quantityControl() => AppGlassSurface(
-    key: const ValueKey('feeding_quantity'),
-    borderRadius: BorderRadius.circular(22),
-    gradient: AppColors.glassSoftGradient,
-    padding: const EdgeInsets.fromLTRB(19, 2, 4, 2),
-    child: Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 12,
-      runSpacing: 8,
+  Widget _foodChoices() => Opacity(
+    key: const ValueKey('feeding_food_opacity'),
+    opacity: _didNotEat ? .4 : 1,
+    child: Column(
+      key: const ValueKey('feeding_food_choices'),
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('수량', style: _body),
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        Text('먹이', style: _caption.copyWith(color: _secondary)),
+        const SizedBox(height: 1),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            _stepperButton(
-              'decrease',
-              '수량 줄이기',
-              'feeding_minus.svg',
-              () => setState(() => _quantity = math.max(0, _quantity - 1)),
-            ),
-            const SizedBox(width: 7),
-            Semantics(
-              label: '수량 $_quantity마리',
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    '$_quantity',
-                    key: const ValueKey('feeding_quantity_value'),
-                    style: _title,
+            for (final (index, food) in _foods.indexed)
+              RecordTouchTarget(
+                key: ValueKey('feeding_food_$index'),
+                label: food,
+                selected: _food == index,
+                enabled: !_didNotEat,
+                onTap: () => setState(() => _food = index),
+                child: AppGlassSurface(
+                  key: ValueKey('feeding_food_${index}_surface'),
+                  borderRadius: BorderRadius.circular(AppRadius.full),
+                  gradient: _food == index
+                      ? const LinearGradient(
+                          colors: [Colors.white, Colors.white],
+                        )
+                      : AppColors.glassSoftGradient,
+                  borderColor: _food == index ? _selectedBorder : Colors.white,
+                  boxShadow: _food == index ? _selectedShadow : const [],
+                  padding: EdgeInsets.symmetric(
+                    horizontal: _food == index ? 13 : 15,
+                    vertical: 7,
                   ),
-                  const SizedBox(width: 2),
-                  Text('마리', style: _label),
-                ],
+                  child: Text(
+                    food,
+                    style: _label.copyWith(
+                      color: _food == index ? _ink : _secondary,
+                    ),
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(width: 7),
-            _stepperButton(
-              'increase',
-              '수량 늘리기',
-              'feeding_plus.svg',
-              () => setState(() => _quantity++),
-            ),
           ],
         ),
       ],
+    ),
+  );
+
+  Widget _quantityControl() => Opacity(
+    key: const ValueKey('feeding_quantity_opacity'),
+    opacity: _didNotEat ? .4 : 1,
+    child: AppGlassSurface(
+      key: const ValueKey('feeding_quantity'),
+      borderRadius: BorderRadius.circular(22),
+      gradient: AppColors.glassSoftGradient,
+      padding: const EdgeInsets.fromLTRB(19, 2, 4, 2),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        runSpacing: 8,
+        children: [
+          Text('수량', style: _body),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _stepperButton(
+                'decrease',
+                '수량 줄이기',
+                'feeding_minus.svg',
+                () => setState(() => _quantity = math.max(0, _quantity - 1)),
+              ),
+              const SizedBox(width: 7),
+              Semantics(
+                label: '수량 ${_didNotEat ? 0 : _quantity}마리',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      '${_didNotEat ? 0 : _quantity}',
+                      key: const ValueKey('feeding_quantity_value'),
+                      style: _title,
+                    ),
+                    const SizedBox(width: 2),
+                    Text('마리', style: _label),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 7),
+              _stepperButton(
+                'increase',
+                '수량 늘리기',
+                'feeding_plus.svg',
+                () => setState(() => _quantity++),
+              ),
+            ],
+          ),
+        ],
+      ),
     ),
   );
 
@@ -439,6 +495,7 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
   ) => RecordTouchTarget(
     key: ValueKey('feeding_$id'),
     label: label,
+    enabled: !_didNotEat,
     onTap: onTap,
     child: Container(
       width: 30,
@@ -454,7 +511,9 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
 
   Widget _refusedControl() => RecordTouchTarget(
     key: const ValueKey('feeding_not_eaten'),
-    label: '안 먹음, 체크하면 다음 급여일 계산에서 빠져요',
+    label: _didNotEat
+        ? '안 먹음, 수량 0 표시. 실제 기록은 저장되지 않습니다.'
+        : '안 먹음, 체크하면 다음 급여일 계산에서 빠져요',
     toggled: _didNotEat,
     onTap: () => setState(() => _didNotEat = !_didNotEat),
     child: AppGlassSurface(
@@ -469,7 +528,12 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('안 먹음', style: _body),
-                Text('체크하면 다음 급여일 계산에서 빠져요', style: _caption),
+                Text(
+                  _didNotEat
+                      ? '안 먹음으로 기록하면 수량은 0으로 저장돼요'
+                      : '체크하면 다음 급여일 계산에서 빠져요',
+                  style: _caption,
+                ),
               ],
             ),
           ),
