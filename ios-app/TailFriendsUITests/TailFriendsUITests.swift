@@ -29,6 +29,12 @@ final class TailFriendsUITests: XCTestCase {
         screenshot.name = "Figma 09-17 iPhone 17e"
         screenshot.lifetime = .keepAlways
         add(screenshot)
+
+        app.buttons["vetPDF.back"].tap()
+        let reopenButton = app.buttons["vetPDF.preview.reopen"]
+        XCTAssertTrue(reopenButton.waitForExistence(timeout: 2))
+        reopenButton.tap()
+        XCTAssertTrue(app.staticTexts["vetPDF.title"].waitForExistence(timeout: 2))
     }
 
     func testCSVExportPreviewShowsFigmaContentAndSampleValues() {

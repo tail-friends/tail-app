@@ -1,7 +1,13 @@
 import SwiftUI
 
 struct VeterinarianPDFReportView: View {
+    @Environment(\.dismiss) private var dismiss
+    private let onBack: (() -> Void)?
     @State private var notice: ReportNotice?
+
+    init(onBack: (() -> Void)? = nil) {
+        self.onBack = onBack
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -41,7 +47,13 @@ struct VeterinarianPDFReportView: View {
 
     private var header: some View {
         HStack {
-            Button {} label: {
+            Button {
+                if let onBack {
+                    onBack()
+                } else {
+                    dismiss()
+                }
+            } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Color(red: 0.17, green: 0.16, blue: 0.14))
@@ -49,6 +61,7 @@ struct VeterinarianPDFReportView: View {
                     .background(.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 18))
             }
             .accessibilityIdentifier("vetPDF.back")
+            .accessibilityLabel("뒤로 가기")
             Spacer()
             Text("PDF 리포트")
                 .font(.custom("Jua", size: 14))
