@@ -1,6 +1,36 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testVeterinarianPDFReportPreviewShowsSampleReportAndActionsStayPreviewOnly() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-vet-pdf-report")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["vetPDF.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["욱이 건강 리포트"].exists)
+        XCTAssertTrue(app.staticTexts["레오파드 게코 · 수컷 · 2024.07.12 해칭"].exists)
+        XCTAssertTrue(app.staticTexts["2026.07–10"].exists)
+        XCTAssertTrue(app.otherElements["vetPDF.weightChart"].exists)
+        XCTAssertTrue(app.staticTexts["체중, 48.1g → 53.4g (+5.3g)"].exists)
+        XCTAssertTrue(app.staticTexts["급여, 22회 · 안 먹음 2회"].exists)
+        XCTAssertTrue(app.staticTexts["탈피, 4회 · 평균 21일 · 부분 탈피 1회"].exists)
+        XCTAssertTrue(app.staticTexts["진료, 없음"].exists)
+        XCTAssertTrue(app.staticTexts["꼬리친구에서 생성 · 참고용 자료예요"].exists)
+
+        app.buttons["vetPDF.share"].tap()
+        XCTAssertTrue(app.alerts["미리보기"].waitForExistence(timeout: 2))
+        app.alerts.buttons["확인"].tap()
+
+        app.buttons["vetPDF.save"].tap()
+        XCTAssertTrue(app.alerts.staticTexts["디자인 미리보기로 실제 PDF 파일을 저장하지 않습니다."].waitForExistence(timeout: 2))
+        app.alerts.buttons["확인"].tap()
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-17 iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testCSVExportPreviewShowsFigmaContentAndSampleValues() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-csv-export")
