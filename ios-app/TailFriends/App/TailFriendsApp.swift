@@ -7,6 +7,8 @@ struct TailFriendsApp: App {
 #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("--preview-profile-edit") {
                 ProfileEditPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-csv-export") {
+                CSVExportPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-data-photos") {
                 DataPhotosSettingsView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-health-warning-settings") {
