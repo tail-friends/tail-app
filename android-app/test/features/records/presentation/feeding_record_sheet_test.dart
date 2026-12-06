@@ -238,7 +238,7 @@ void main() {
     expect(tester.widget<Text>(_key('feeding_quantity_value')).data, '1');
   });
 
-  testWidgets('안 먹음은 원본 스위치 ON/OFF 자산과 접근성 상태만 변경한다', (tester) async {
+  testWidgets('안 먹음은 수량 0을 표시하고 OFF 시 기존 수량을 복원한다', (tester) async {
     await _open(tester);
     final toggle = _key('feeding_not_eaten');
     expect(
@@ -257,13 +257,14 @@ void main() {
       (tester.widget<Image>(onImage).image as AssetImage).assetName,
       'assets/images/feeding_switch_on.png',
     );
-    expect(tester.widget<Text>(_key('feeding_quantity_value')).data, '5');
+    expect(tester.widget<Text>(_key('feeding_quantity_value')).data, '0');
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(
       tester.getSemantics(toggle).flagsCollection.isToggled,
       ui.Tristate.isFalse,
     );
+    expect(tester.widget<Text>(_key('feeding_quantity_value')).data, '5');
   });
 
   testWidgets('메모 수정과 저장 안내 후 입력 및 기존 홈 기록을 보존한다', (tester) async {
