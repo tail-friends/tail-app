@@ -369,48 +369,56 @@ private struct BatchRecordSelectionRow: Identifiable {
     var badge: (title: String, tone: BatchRecordSelectionBadgeTone)? = nil
     var avatarInitial: String? = nil
 
+    static let leo = BatchRecordSelectionRow(
+        id: .leo,
+        name: "레오",
+        detail: "크레스티드 게코 · 귀뚜라미 4마리",
+        badge: ("2일 지남", .danger)
+    )
+    static let wook = BatchRecordSelectionRow(
+        id: .wook,
+        name: "욱이",
+        detail: "레오파드 게코 · 귀뚜라미 5마리",
+        badge: ("오늘 급여", .warning)
+    )
+    static let haru = BatchRecordSelectionRow(
+        id: .haru,
+        name: "하루",
+        detail: "펫테일 게코 · 밀웜 3마리",
+        badge: ("오늘 급여", .warning)
+    )
+    static let calcium = BatchRecordSelectionRow(
+        id: .calcium,
+        name: "칼슘 더스팅",
+        detail: "욱이 · 하루 · 매주 월·목"
+    )
+    static let uvb = BatchRecordSelectionRow(
+        id: .uvb,
+        name: "UVB 램프 점검",
+        detail: "치토 · 180일마다"
+    )
+    static let chito = BatchRecordSelectionRow(
+        id: .chito,
+        name: "치토",
+        detail: "최근 30일 체중 12% 감소",
+        badge: ("확인 필요", .danger),
+        avatarInitial: "치"
+    )
+    static let sera = BatchRecordSelectionRow(
+        id: .sera,
+        name: "세라",
+        detail: "급여 · 냉동 마우스 1마리",
+        avatarInitial: "세"
+    )
+
     static let samples: [ID: BatchRecordSelectionRow] = [
-        .leo: BatchRecordSelectionRow(
-            id: .leo,
-            name: "레오",
-            detail: "크레스티드 게코 · 귀뚜라미 4마리",
-            badge: ("2일 지남", .danger)
-        ),
-        .wook: BatchRecordSelectionRow(
-            id: .wook,
-            name: "욱이",
-            detail: "레오파드 게코 · 귀뚜라미 5마리",
-            badge: ("오늘 급여", .warning)
-        ),
-        .haru: BatchRecordSelectionRow(
-            id: .haru,
-            name: "하루",
-            detail: "펫테일 게코 · 밀웜 3마리",
-            badge: ("오늘 급여", .warning)
-        ),
-        .calcium: BatchRecordSelectionRow(
-            id: .calcium,
-            name: "칼슘 더스팅",
-            detail: "욱이 · 하루 · 매주 월·목"
-        ),
-        .uvb: BatchRecordSelectionRow(
-            id: .uvb,
-            name: "UVB 램프 점검",
-            detail: "치토 · 180일마다"
-        ),
-        .chito: BatchRecordSelectionRow(
-            id: .chito,
-            name: "치토",
-            detail: "최근 30일 체중 12% 감소",
-            badge: ("확인 필요", .danger),
-            avatarInitial: "치"
-        ),
-        .sera: BatchRecordSelectionRow(
-            id: .sera,
-            name: "세라",
-            detail: "급여 · 냉동 마우스 1마리",
-            avatarInitial: "세"
-        )
+        .leo: leo,
+        .wook: wook,
+        .haru: haru,
+        .calcium: calcium,
+        .uvb: uvb,
+        .chito: chito,
+        .sera: sera
     ]
 
     static let initialSelection: Set<ID> = [.leo, .wook, .haru]
