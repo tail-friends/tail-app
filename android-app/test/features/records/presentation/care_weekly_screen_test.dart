@@ -27,6 +27,25 @@ Future<void> host(
 }
 
 void main() {
+  testWidgets('주간 선택 탭은 원본의 흰색/그림자와 44px 터치를 유지한다', (t) async {
+    await host(t);
+    final selected = find.byKey(const ValueKey('weekly_period_주간'));
+    final decoration =
+        t
+                .widget<Container>(
+                  find
+                      .descendant(
+                        of: selected,
+                        matching: find.byType(Container),
+                      )
+                      .first,
+                )
+                .decoration!
+            as BoxDecoration;
+    expect(decoration.color, Colors.white);
+    expect(decoration.boxShadow, isNotEmpty);
+    expect(t.getSize(selected).height, greaterThanOrEqualTo(44));
+  });
   testWidgets('주간 범위·요일·정적 집계값 표시', (t) async {
     await host(t);
     for (final text in [

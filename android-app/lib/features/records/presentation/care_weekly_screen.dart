@@ -21,6 +21,57 @@ TextStyle _text(double size, {Color color = const Color(0xFF2B2A26)}) =>
       color: color,
     );
 
+Widget _periodOption({
+  required String label,
+  required bool selected,
+  required Key optionKey,
+  required VoidCallback onPressed,
+}) => Semantics(
+  selected: selected,
+  button: true,
+  label: label,
+  child: InkWell(
+    key: optionKey,
+    onTap: onPressed,
+    borderRadius: BorderRadius.circular(999),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      child: Align(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(
+            color: selected ? Colors.white : Colors.transparent,
+            border: Border.all(
+              color: selected ? const Color(0xE6E6E1D6) : Colors.transparent,
+            ),
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: selected
+                ? const [
+                    BoxShadow(
+                      color: Color(0x193D2E1F),
+                      offset: Offset(0, 2),
+                      blurRadius: 8,
+                    ),
+                  ]
+                : null,
+          ),
+          child: Text(
+            label,
+            style: _text(12).copyWith(
+              color: selected
+                  ? const Color(0xFF2B2A26)
+                  : const Color(0xFF736E65),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
 class CareWeeklyScreen extends StatelessWidget {
   const CareWeeklyScreen.preview({super.key});
   void _notice(BuildContext c) => ScaffoldMessenger.of(c)
@@ -162,35 +213,48 @@ class CareWeeklyScreen extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              _glass(
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    for (final label in ['오늘', '주간'])
-                                      Semantics(
-                                        selected: label == '주간',
-                                        button: true,
-                                        child: TextButton(
-                                          key: ValueKey('weekly_period_$label'),
-                                          onPressed: label == '주간'
-                                              ? () {}
-                                              : () => _notice(context),
-                                          style: TextButton.styleFrom(
-                                            minimumSize: const Size(44, 44),
-                                            backgroundColor: label == '주간'
-                                                ? Colors.white
-                                                : null,
-                                          ),
-                                          child: Text(label, style: _text(12)),
+                              Stack(
+                                children: [
+                                  Positioned.fill(
+                                    top: 4,
+                                    bottom: 4,
+                                    child: AppGlassSurface(
+                                      borderRadius: BorderRadius.circular(999),
+                                      gradient: AppColors.glassSoftGradient,
+                                      child: const SizedBox(),
+                                    ),
+                                  ),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      _periodOption(
+                                        label: '오늘',
+                                        selected: false,
+                                        optionKey: const ValueKey(
+                                          'weekly_period_오늘',
                                         ),
+                                        onPressed: () => _notice(context),
                                       ),
-                                  ],
-                                ),
-                                radius: 999,
+                                      _periodOption(
+                                        label: '주간',
+                                        selected: true,
+                                        optionKey: const ValueKey(
+                                          'weekly_period_주간',
+                                        ),
+                                        onPressed: () {},
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                               const Spacer(),
                               IconButton(
                                 tooltip: '케어 캘린더',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                  minWidth: 44,
+                                  minHeight: 44,
+                                ),
                                 onPressed: () => _notice(context),
                                 icon: _glass(
                                   SizedBox.square(
