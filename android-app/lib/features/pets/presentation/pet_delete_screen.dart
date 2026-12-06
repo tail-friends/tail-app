@@ -530,7 +530,7 @@ class _PreviewState extends State<PetDeleteScreen> {
                                       child: const Text('삭제 확인 다시 열기 · 미리보기'),
                                     ),
                                   ),
-                                const SizedBox(height: 90),
+                                SizedBox(height: widget._editable ? 64 : 90),
                                 AppButton(
                                   key: const ValueKey('save'),
                                   label: '저장',
