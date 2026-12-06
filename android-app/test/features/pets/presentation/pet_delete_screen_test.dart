@@ -41,6 +41,15 @@ void main() {
     )..addFont(rootBundle.load('assets/fonts/Jua-Regular.ttf'))).load();
   });
 
+  testWidgets('character edit pill stays at the trailing edge at design size', (
+    t,
+  ) async {
+    await open(t);
+    final edit = t.getRect(k('character_edit'));
+    expect(edit.right, closeTo(390 - 24 - 17, 1));
+    expect(edit.height, greaterThanOrEqualTo(44));
+  });
+
   testWidgets('static fields and cancel/reopen preserve example data', (
     t,
   ) async {

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'widgets/dial_asset_shadow.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -348,12 +349,15 @@ class _PreviewState extends State<FeedingDialScreen> {
       ),
     ),
   );
-  Widget _vector(String name, double width, double height) => SvgPicture.asset(
-    'assets/images/feeding_dial_$name.svg',
-    key: ValueKey('asset_$name'),
-    width: width,
-    height: height,
-    excludeFromSemantics: true,
+  Widget _vector(String name, double width, double height) => DialAssetShadow(
+    assetName: name,
+    child: SvgPicture.asset(
+      'assets/images/feeding_dial_$name.svg',
+      key: ValueKey('asset_$name'),
+      width: width,
+      height: height,
+      excludeFromSemantics: true,
+    ),
   );
   Widget _switch(bool value, VoidCallback tap, String key, String label) =>
       Semantics(
@@ -701,11 +705,11 @@ class _ProgressPainter extends CustomPainter {
     final start = 135 * math.pi / 180;
     final sweep = count / 12 * 1.5 * math.pi;
     final shadow = Paint()
-      ..color = const Color(0x193D3329)
+      ..color = const Color(0x592F6B57)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10
       ..strokeCap = StrokeCap.round
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
     canvas.drawArc(rect.shift(const Offset(0, 4)), start, sweep, false, shadow);
     final paint = Paint()
       ..shader = const LinearGradient(

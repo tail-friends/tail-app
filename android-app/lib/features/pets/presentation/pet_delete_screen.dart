@@ -158,6 +158,65 @@ class _PreviewState extends State<PetDeleteScreen> {
       ),
     ),
   );
+  Widget _character() => _glass(
+    LayoutBuilder(
+      builder: (context, box) {
+        final avatar = Container(
+          width: 56,
+          height: 56,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: const Color(0xFF2F6B57),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Text(
+            '욱',
+            style: _text(15, Colors.white).copyWith(height: 19 / 15),
+          ),
+        );
+        final info = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('캐릭터', style: _text(11, const Color(0xFF736E65))),
+            const SizedBox(height: 2),
+            Text('게코 · 점박이', style: _text(13)),
+          ],
+        );
+        final edit = _pill(
+          '캐릭터 수정',
+          () => _notice('이 화면의 수정 폼은 읽기 전용 디자인 예시입니다.'),
+          key: const ValueKey('character_edit'),
+        );
+        if (box.maxWidth >= 308 &&
+            MediaQuery.textScalerOf(context).scale(13) <= 16) {
+          return Row(
+            children: [
+              avatar,
+              const SizedBox(width: 14),
+              Expanded(child: info),
+              edit,
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                avatar,
+                const SizedBox(width: 14),
+                Expanded(child: info),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Align(alignment: Alignment.centerRight, child: edit),
+          ],
+        );
+      },
+    ),
+    padding: const EdgeInsets.all(17),
+  );
+
   Widget _header() => ConstrainedBox(
     key: const ValueKey('header'),
     constraints: const BoxConstraints(minHeight: 44),
@@ -252,58 +311,7 @@ class _PreviewState extends State<PetDeleteScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                _glass(
-                                  Padding(
-                                    padding: const EdgeInsets.all(17),
-                                    child: Wrap(
-                                      crossAxisAlignment:
-                                          WrapCrossAlignment.center,
-                                      spacing: 14,
-                                      runSpacing: 10,
-                                      children: [
-                                        Container(
-                                          width: 56,
-                                          height: 56,
-                                          alignment: Alignment.center,
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFF2F6B57),
-                                            borderRadius: BorderRadius.circular(
-                                              18,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            '욱',
-                                            style: _text(
-                                              15,
-                                              Colors.white,
-                                            ).copyWith(height: 19 / 15),
-                                          ),
-                                        ),
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              '캐릭터',
-                                              style: _text(
-                                                11,
-                                                const Color(0xFF736E65),
-                                              ),
-                                            ),
-                                            const SizedBox(height: 2),
-                                            Text('게코 · 점박이', style: _text(13)),
-                                          ],
-                                        ),
-                                        _pill(
-                                          '캐릭터 수정',
-                                          () => _notice(
-                                            '이 화면의 수정 폼은 읽기 전용 디자인 예시입니다.',
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
+                                _character(),
                                 const SizedBox(height: 20),
                                 _field(
                                   '이름',

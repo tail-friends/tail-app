@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'widgets/dial_asset_shadow.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -304,11 +305,14 @@ class _PreviewState extends State<NotEatenScreen> {
     }
   }
 
-  Widget _asset(String name, double w, double h) => SvgPicture.asset(
-    'assets/images/not_eaten_$name.svg',
-    width: w,
-    height: h,
-    excludeFromSemantics: true,
+  Widget _asset(String name, double w, double h) => DialAssetShadow(
+    assetName: name,
+    child: SvgPicture.asset(
+      'assets/images/not_eaten_$name.svg',
+      width: w,
+      height: h,
+      excludeFromSemantics: true,
+    ),
   );
   Widget _food(int i) {
     void pick() => setState(() => _foodIndex = i);
@@ -718,6 +722,18 @@ class _LocalArc extends CustomPainter {
   final int count;
   @override
   void paint(Canvas c, Size size) {
+    c.drawArc(
+      Rect.fromCircle(center: const Offset(170, 174), radius: 112),
+      135 * math.pi / 180,
+      count / 12 * math.pi * 1.5,
+      false,
+      Paint()
+        ..color = const Color(0x592F6B57)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..strokeCap = StrokeCap.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
     c.drawArc(
       Rect.fromCircle(center: const Offset(170, 170), radius: 112),
       135 * math.pi / 180,

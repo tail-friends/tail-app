@@ -465,9 +465,15 @@ class _SheetState extends State<_Sheet> {
                         const SizedBox(width: 14.4, height: 21.6),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(
-                            '쿨존이 낮아서 캐릭터가 웅크리고 있어요. 적당해지면 바스킹 바위로 올라가요.',
-                            style: _style(13, const Color(0xFF6B675E)),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 270),
+                              child: Text(
+                                '쿨존이 낮아서 캐릭터가 웅크리고 있어요. 적당해지면 바스킹 바위로 올라가요.',
+                                style: _style(13, const Color(0xFF6B675E)),
+                              ),
+                            ),
                           ),
                         ),
                       ],
