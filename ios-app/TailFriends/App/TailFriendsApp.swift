@@ -7,6 +7,8 @@ struct TailFriendsApp: App {
 #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("--preview-profile-edit") {
                 ProfileEditPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-vet-pdf-report") {
+                VeterinarianPDFReportPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-csv-export") {
                 CSVExportPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-data-photos") {
@@ -87,6 +89,34 @@ struct TailFriendsApp: App {
         }
     }
 }
+
+#if DEBUG
+private struct VeterinarianPDFReportPreviewHost: View {
+    @State private var isShowingReport = true
+
+    var body: some View {
+        Group {
+            if isShowingReport {
+                VeterinarianPDFReportView(onBack: { isShowingReport = false })
+            } else {
+                VStack(spacing: 16) {
+                    Text("수의사용 PDF 리포트 미리보기")
+                        .font(.custom("Jua", size: 18))
+                        .foregroundStyle(Color(red: 0.17, green: 0.16, blue: 0.14))
+
+                    Button("다시 열기") {
+                        isShowingReport = true
+                    }
+                    .font(.custom("Jua", size: 16))
+                    .accessibilityIdentifier("vetPDF.preview.reopen")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(red: 250.0 / 255.0, green: 247.0 / 255.0, blue: 240.0 / 255.0))
+            }
+        }
+    }
+}
+#endif
 
 enum MainTab: String {
     case habitat
