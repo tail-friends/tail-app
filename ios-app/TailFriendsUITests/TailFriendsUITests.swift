@@ -1,6 +1,60 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testBatchRecordSelectionPreviewTogglesRowsAndResetsAfterCancel() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-batch-record-selection")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["batchRecord.date"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["batchRecord.title"].label, "오늘 할 일")
+        XCTAssertEqual(app.staticTexts["batchRecord.selectedCount"].label, "3마리 선택")
+
+        let overdueRow = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "레오, 크레스티드 게코")
+        ).firstMatch
+        XCTAssertTrue(overdueRow.exists)
+        overdueRow.tap()
+        XCTAssertEqual(app.staticTexts["batchRecord.selectedCount"].label, "2마리 선택")
+
+        let scheduleRow = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "칼슘 더스팅, 욱이")
+        ).firstMatch
+        XCTAssertTrue(scheduleRow.exists)
+        scheduleRow.tap()
+        XCTAssertEqual(app.staticTexts["batchRecord.selectedCount"].label, "3마리 선택")
+
+        app.buttons["batchRecord.cleaningAction"].tap()
+        let cleaningNotice = app.alerts["예시 미리보기"]
+        XCTAssertTrue(cleaningNotice.waitForExistence(timeout: 2))
+        XCTAssertTrue(cleaningNotice.staticTexts["청소 동작은 예시 화면에서 실제 기록을 만들지 않아요."].exists)
+        cleaningNotice.buttons["확인"].tap()
+
+        app.buttons["batchRecord.feedingAction"].tap()
+        let feedingNotice = app.alerts["예시 미리보기"]
+        XCTAssertTrue(feedingNotice.waitForExistence(timeout: 2))
+        XCTAssertTrue(feedingNotice.staticTexts["급여 완료 동작은 예시 화면에서 실제 기록을 만들지 않아요."].exists)
+        feedingNotice.buttons["확인"].tap()
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 10-2 batch record selection"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        app.buttons["batchRecord.cancel"].tap()
+        XCTAssertTrue(app.buttons["batchRecord.preview.reopen"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["batchRecord.preview.disclosure"].exists)
+
+        app.buttons["batchRecord.preview.reopen"].tap()
+        XCTAssertTrue(app.staticTexts["batchRecord.date"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["batchRecord.selectedCount"].label, "3마리 선택")
+        let resetOverdueRow = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "레오, 크레스티드 게코")
+        ).firstMatch
+        resetOverdueRow.tap()
+        XCTAssertEqual(app.staticTexts["batchRecord.selectedCount"].label, "2마리 선택")
+    }
+
     func testTodayTasksAllDonePreviewShowsSampleRowsAndReturnsToLauncher() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-today-tasks-all-done")
