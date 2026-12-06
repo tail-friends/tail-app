@@ -1,6 +1,64 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testHealthWarningSettingsPreviewShowsFigmaDefaultsAndTemperatureUnit() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-health-warning-settings")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["healthWarning.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["건강 경고 기준"].exists)
+        XCTAssertTrue(app.staticTexts["거식 경고"].exists)
+        XCTAssertTrue(app.staticTexts["연속 안 먹음 횟수"].exists)
+        XCTAssertTrue(app.staticTexts["체중 감소 경고"].exists)
+        XCTAssertTrue(app.staticTexts["최근 30일 기준"].exists)
+        XCTAssertTrue(app.staticTexts["묽은 변 경고"].exists)
+        XCTAssertTrue(app.staticTexts["연속 횟수"].exists)
+        XCTAssertTrue(app.staticTexts["단위"].exists)
+        XCTAssertTrue(app.staticTexts["온도 단위"].exists)
+        XCTAssertTrue(app.staticTexts["서버에는 °C로 저장돼요"].exists)
+        XCTAssertEqual(app.staticTexts["healthWarning.anorexia.value"].label, "3번")
+        XCTAssertEqual(app.staticTexts["healthWarning.weightLoss.value"].label, "10%")
+        XCTAssertEqual(app.staticTexts["healthWarning.looseStool.value"].label, "2번")
+        XCTAssertEqual(app.buttons["healthWarning.temperatureUnit.celsius"].value as? String, "선택됨")
+        XCTAssertEqual(app.buttons["healthWarning.temperatureUnit.fahrenheit"].value as? String, "선택 안 됨")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-14 iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testHealthWarningSettingsControlsUpdateLocallyAndRespectLowerBound() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-health-warning-settings")
+        app.launch()
+
+        let anorexiaValue = app.staticTexts["healthWarning.anorexia.value"]
+        let weightLossValue = app.staticTexts["healthWarning.weightLoss.value"]
+        let looseStoolValue = app.staticTexts["healthWarning.looseStool.value"]
+        let anorexiaDecrement = app.buttons["healthWarning.anorexia.decrement"]
+
+        XCTAssertTrue(anorexiaValue.waitForExistence(timeout: 5))
+        app.buttons["healthWarning.anorexia.increment"].tap()
+        XCTAssertEqual(anorexiaValue.label, "4번")
+        app.buttons["healthWarning.weightLoss.increment"].tap()
+        XCTAssertEqual(weightLossValue.label, "11%")
+        app.buttons["healthWarning.looseStool.increment"].tap()
+        XCTAssertEqual(looseStoolValue.label, "3번")
+
+        for _ in 0..<4 { anorexiaDecrement.tap() }
+        XCTAssertEqual(anorexiaValue.label, "0번")
+        XCTAssertFalse(anorexiaDecrement.isEnabled)
+
+        let fahrenheit = app.buttons["healthWarning.temperatureUnit.fahrenheit"]
+        XCTAssertTrue(fahrenheit.waitForExistence(timeout: 5))
+        XCTAssertTrue(fahrenheit.isHittable)
+        fahrenheit.tap()
+        XCTAssertEqual(fahrenheit.value as? String, "선택됨")
+        XCTAssertEqual(app.buttons["healthWarning.temperatureUnit.celsius"].value as? String, "선택 안 됨")
+    }
+
     func testContactInquiryPreviewShowsTheFigmaFormAndDefaults() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-contact-inquiry")

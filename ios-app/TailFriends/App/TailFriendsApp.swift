@@ -7,6 +7,8 @@ struct TailFriendsApp: App {
 #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("--preview-profile-edit") {
                 ProfileEditPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-health-warning-settings") {
+                HealthWarningSettingsView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-notification-settings") {
                 NotificationSettingsView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-notice-list") {
