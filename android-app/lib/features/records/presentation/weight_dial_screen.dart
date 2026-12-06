@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'widgets/dial_asset_shadow.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -366,11 +367,14 @@ class _PreviewState extends State<WeightDialScreen> {
     }
   }
 
-  Widget _asset(String name, double w, double h) => SvgPicture.asset(
-    'assets/images/weight_dial_$name.svg',
-    width: w,
-    height: h,
-    excludeFromSemantics: true,
+  Widget _asset(String name, double w, double h) => DialAssetShadow(
+    assetName: name,
+    child: SvgPicture.asset(
+      'assets/images/weight_dial_$name.svg',
+      width: w,
+      height: h,
+      excludeFromSemantics: true,
+    ),
   );
   void _change(int value) => setState(() => _tenths = value.clamp(500, 550));
   void _drag(Offset p, double side) {
@@ -819,6 +823,18 @@ class _WeightArc extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (value == 500) return;
     final r = Rect.fromCircle(center: const Offset(170, 170), radius: 112);
+    canvas.drawArc(
+      r.shift(const Offset(0, 4)),
+      120 * math.pi / 180,
+      (value - 500) * 6 * math.pi / 180,
+      false,
+      Paint()
+        ..color = const Color(0x592F6B57)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..strokeCap = StrokeCap.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
     final p = Paint()
       ..shader = const LinearGradient(
         colors: [Color(0xFF5A9E82), Color(0xFF2F6B57)],
