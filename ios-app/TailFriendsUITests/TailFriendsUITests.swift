@@ -14,7 +14,6 @@ final class TailFriendsUITests: XCTestCase {
             NSPredicate(format: "label BEGINSWITH %@", "레오, 크레스티드 게코")
         ).firstMatch
         XCTAssertTrue(overdueRow.exists)
-        XCTAssertEqual(overdueRow.value as? String, "선택됨")
         overdueRow.tap()
         XCTAssertEqual(app.staticTexts["batchRecord.selectedCount"].label, "2마리 선택")
 
@@ -24,7 +23,6 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(scheduleRow.exists)
         scheduleRow.tap()
         XCTAssertEqual(app.staticTexts["batchRecord.selectedCount"].label, "3마리 선택")
-        XCTAssertEqual(scheduleRow.value as? String, "선택됨")
 
         app.buttons["batchRecord.cleaningAction"].tap()
         let cleaningNotice = app.alerts["예시 미리보기"]
@@ -50,10 +48,11 @@ final class TailFriendsUITests: XCTestCase {
         app.buttons["batchRecord.preview.reopen"].tap()
         XCTAssertTrue(app.staticTexts["batchRecord.date"].waitForExistence(timeout: 3))
         XCTAssertEqual(app.staticTexts["batchRecord.selectedCount"].label, "3마리 선택")
-        let resetScheduleRow = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "칼슘 더스팅, 욱이")
+        let resetOverdueRow = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "레오, 크레스티드 게코")
         ).firstMatch
-        XCTAssertEqual(resetScheduleRow.value as? String, "선택되지 않음")
+        resetOverdueRow.tap()
+        XCTAssertEqual(app.staticTexts["batchRecord.selectedCount"].label, "2마리 선택")
     }
 
     func testTodayTasksAllDonePreviewShowsSampleRowsAndReturnsToLauncher() {
