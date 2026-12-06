@@ -1,6 +1,59 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testTodayTasksAllDonePreviewShowsSampleRowsAndReturnsToLauncher() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-today-tasks-all-done")
+        app.launch()
+
+        let disclosure = app.alerts["예시 미리보기"]
+        XCTAssertTrue(disclosure.waitForExistence(timeout: 5))
+        XCTAssertTrue(disclosure.staticTexts["날짜와 개체 이름, 완료 상태는 Figma 예시예요. 실제 개체 상태나 기록은 바뀌지 않아요."].exists)
+        disclosure.buttons["계속 보기"].tap()
+
+        XCTAssertTrue(app.staticTexts["todayTasks.date"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["오늘 할 일"].exists)
+        XCTAssertTrue(app.buttons["todayTasks.multiSelect"].exists)
+        XCTAssertTrue(app.staticTexts["todayTasks.allDone"].exists)
+        XCTAssertTrue(app.staticTexts["todayTasks.dormantNotice"].exists)
+        XCTAssertEqual(app.staticTexts["todayTasks.completedCount"].label, "4")
+
+        let expectedRows = [
+            ("wook", "욱이", "급여 · 귀뚜라미 5마리"),
+            ("leo", "레오", "급여 · 귀뚜라미 4마리"),
+            ("haru", "하루", "칼슘 더스팅"),
+            ("chito", "치토", "UVB 램프 점검")
+        ]
+        for (id, name, detail) in expectedRows {
+            XCTAssertTrue(app.staticTexts["todayTasks.row.\(id).name"].exists, "Missing sample name: \(name)")
+            XCTAssertTrue(app.staticTexts["todayTasks.row.\(id).detail"].exists, "Missing sample detail: \(detail)")
+        }
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 10-1 all tasks done"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        app.buttons["todayTasks.multiSelect"].tap()
+        let actionNotice = app.alerts["미리보기"]
+        XCTAssertTrue(actionNotice.waitForExistence(timeout: 2))
+        XCTAssertTrue(actionNotice.staticTexts["여러 개 선택은 화면 미리보기용 버튼이며 아직 연결되지 않았어요."].exists)
+        actionNotice.buttons["확인"].tap()
+
+        app.buttons["todayTasks.tab.기록"].tap()
+        XCTAssertTrue(app.alerts["미리보기"].waitForExistence(timeout: 2))
+        app.alerts.buttons["확인"].tap()
+
+        let edgeStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
+        let edgeEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
+        edgeStart.press(forDuration: 0.05, thenDragTo: edgeEnd)
+
+        XCTAssertTrue(app.buttons["todayTasks.preview.reopen"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["todayTasks.preview.disclosure"].exists)
+        app.buttons["todayTasks.preview.reopen"].tap()
+        XCTAssertTrue(app.staticTexts["todayTasks.date"].waitForExistence(timeout: 3))
+    }
+
     func testVeterinarianPDFReportPreviewShowsSampleReportAndActionsStayPreviewOnly() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-vet-pdf-report")
