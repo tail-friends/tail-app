@@ -40,6 +40,15 @@ Future<void> tapVisible(WidgetTester t, Finder f) async {
 }
 
 void main() {
+  testWidgets('편집 가능한 성별 선택은 최소 44px 터치 영역을 확보한다', (t) async {
+    await host(t);
+    for (final label in ['수컷', '암컷', '미구분']) {
+      final target = find
+          .ancestor(of: find.text(label), matching: find.byType(InkWell))
+          .first;
+      expect(t.getSize(target).height, greaterThanOrEqualTo(44));
+    }
+  });
   testWidgets('예시 정보 편집과 카운터를 표시하고 실제 저장하지 않는다', (t) async {
     await host(t);
     expect(find.text('정보 수정'), findsOneWidget);
