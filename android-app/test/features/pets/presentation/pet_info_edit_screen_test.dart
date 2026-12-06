@@ -40,6 +40,13 @@ Future<void> tapVisible(WidgetTester t, Finder f) async {
 }
 
 void main() {
+  testWidgets('원본 390×1159에서 저장 버튼이 첫 프레임에 온전히 보인다', (t) async {
+    await host(t, size: const Size(390, 1159));
+    expect(
+      t.getBottomLeft(find.byKey(const ValueKey('save'))).dy,
+      lessThanOrEqualTo(1149),
+    );
+  });
   testWidgets('편집 가능한 성별 선택은 최소 44px 터치 영역을 확보한다', (t) async {
     await host(t);
     for (final label in ['수컷', '암컷', '미구분']) {
