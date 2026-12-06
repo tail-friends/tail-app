@@ -15,22 +15,34 @@ part 'home_first_visit_content.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({this.now, super.key})
     : _data = null,
+      _savedFeedback = null,
       _firstVisitPreview = false;
 
   const HomeScreen.preview({super.key})
     : now = null,
       _data = _previewData,
+      _savedFeedback = null,
+      _firstVisitPreview = false;
+
+  /// Static Figma 04-3 example, never a result of an actual save operation.
+  const HomeScreen.recordSavedPreview({required Widget feedback, super.key})
+    : now = null,
+      _data = _savedPreviewData,
+      _savedFeedback = feedback,
       _firstVisitPreview = false;
 
   /// Figma sample name/date are used only in Debug, never as account data.
   const HomeScreen.firstVisitPreview({super.key})
     : now = null,
       _data = null,
+      _savedFeedback = null,
       _firstVisitPreview = true;
 
   final DateTime? now;
   final _HomeDisplayData? _data;
   final bool _firstVisitPreview;
+  final Widget? _savedFeedback;
+  bool get _isSavedPreview => _savedFeedback != null;
 
   static const _backgroundColor = Color(0xFFFAF7F0);
   static const _forestColor = Color(0xFF2F6B57);
@@ -116,6 +128,35 @@ class HomeScreen extends StatelessWidget {
 
   bool get _hasData => _data != null;
 
+  static const _savedPreviewData = _HomeDisplayData(
+    avatarLabel: '욱',
+    dateLabel: '10월 20일 화요일',
+    petName: '욱이',
+    speciesAndAge: '레오파드 게코 · 2살 3개월',
+    status: '배부름',
+    speech: '냠냠, 잘 먹었어요',
+    feedingTitle: '다음 급여는 10월 24일이에요',
+    feedingDetail: '오늘 급여 완료 · 귀뚜라미 5마리',
+    weightValue: '52',
+    weightTrend: '지난주보다 +2g',
+    shedDays: '12',
+    shedEstimate: '약 9일 뒤 탈피',
+    records: [
+      _HomeRecordData(
+        title: '급여',
+        meta: '귀뚜라미 5마리 · 잘 받아먹음',
+        trailing: '10.17',
+        iconAsset: 'assets/icons/record_feed.svg',
+      ),
+      _HomeRecordData(
+        title: '체중',
+        meta: '52g · +1g',
+        trailing: '10.13',
+        iconAsset: 'assets/icons/record_weight.svg',
+      ),
+    ],
+  );
+
   void _openNotifications(BuildContext context) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => kDebugMode && (_hasData || _firstVisitPreview)
@@ -138,6 +179,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (_isSavedPreview && !kDebugMode) return const HomeScreen();
     const overlayStyle = SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.dark,
@@ -147,7 +189,9 @@ class HomeScreen extends StatelessWidget {
       systemNavigationBarIconBrightness: Brightness.dark,
     );
     final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final heroHeight = (214 + math.max(0, textScale - 1) * 54).toDouble();
+    final heroHeight =
+        ((_isSavedPreview ? 232 : 214) + math.max(0, textScale - 1) * 54)
+            .toDouble();
     final metricHeight = (140 + math.max(0, textScale - 1) * 200).toDouble();
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -162,17 +206,22 @@ class HomeScreen extends StatelessWidget {
               top: 0,
               left: 0,
               right: 0,
-              height: 844,
+              height: _isSavedPreview ? 961 : 844,
               child: IgnorePointer(
                 child: ExcludeSemantics(
-                  child: Image.asset(
-                    _hasData
-                        ? 'assets/images/home_background.png'
-                        : 'assets/images/home_first_visit_background.png',
-                    key: const ValueKey('home_background'),
-                    fit: BoxFit.fill,
-                    filterQuality: FilterQuality.high,
-                  ),
+                  child: _isSavedPreview
+                      ? Image.asset(
+                          'assets/images/record_saved_background.png',
+                          fit: BoxFit.fill,
+                        )
+                      : Image.asset(
+                          _hasData
+                              ? 'assets/images/home_background.png'
+                              : 'assets/images/home_first_visit_background.png',
+                          key: const ValueKey('home_background'),
+                          fit: BoxFit.fill,
+                          filterQuality: FilterQuality.high,
+                        ),
                 ),
               ),
             ),
@@ -184,14 +233,19 @@ class HomeScreen extends StatelessWidget {
                       key: const ValueKey('home_scroll_view'),
                       padding: EdgeInsets.fromLTRB(
                         AppSpacing.x6,
-                        _hasData
+                        _isSavedPreview
+                            ? math.max(
+                                6,
+                                60 - MediaQuery.paddingOf(context).top,
+                              )
+                            : _hasData
                             ? 4
                             : math.max(
                                 0,
                                 54 - MediaQuery.paddingOf(context).top,
                               ),
                         AppSpacing.x6,
-                        104,
+                        _isSavedPreview ? 220 * textScale : 104,
                       ),
                       child: Center(
                         child: ConstrainedBox(
@@ -224,13 +278,13 @@ class HomeScreen extends StatelessWidget {
                                       CrossAxisAlignment.stretch,
                                   children: [
                                     _buildHeader(context),
-                                    const SizedBox(height: 25),
+                                    SizedBox(height: _isSavedPreview ? 40 : 25),
                                     _buildHero(heroHeight),
-                                    const SizedBox(height: 33),
+                                    SizedBox(height: _isSavedPreview ? 18 : 33),
                                     _buildFeedingCallToAction(context),
-                                    const SizedBox(height: 40),
+                                    SizedBox(height: _isSavedPreview ? 18 : 40),
                                     _buildMetrics(context, metricHeight),
-                                    const SizedBox(height: 12),
+                                    SizedBox(height: _isSavedPreview ? 18 : 12),
                                     _buildRecentHeader(context),
                                     _buildRecentRecords(context),
                                   ],
@@ -243,37 +297,48 @@ class HomeScreen extends StatelessWidget {
                     left: AppSpacing.x6,
                     right: AppSpacing.x6,
                     bottom: _hasData ? 4 : 0,
-                    child: AppBottomNavigation(
-                      key: const ValueKey('home_bottom_navigation'),
-                      currentTab: AppTab.habitat,
-                      selectedLabelColor: _hasData
-                          ? AppColors.textComponentPrimary
-                          : _primaryTextColor,
-                      unselectedLabelColor: _hasData
-                          ? AppColors.textTertiary
-                          : _secondaryTextColor,
-                      selectedBackgroundColor: _hasData
-                          ? AppColors.surface
-                          : Colors.white,
-                      iconAssets: _hasData
-                          ? const {}
-                          : const {
-                              AppTab.habitat:
-                                  'assets/icons/home_first_visit_nav_home.svg',
-                              AppTab.records:
-                                  'assets/icons/home_first_visit_nav_record.svg',
-                              AppTab.pets:
-                                  'assets/icons/home_first_visit_nav_pets.svg',
-                              AppTab.profile:
-                                  'assets/icons/home_first_visit_nav_profile.svg',
-                            },
-                      labelStyle: _dateStyle.copyWith(
-                        fontSize: 10,
-                        height: 13 / 10,
-                      ),
-                      onTabSelected: (tab) {
-                        if (tab != AppTab.habitat) _showComingSoon(context);
-                      },
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_savedFeedback case final feedback?)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Center(child: feedback),
+                          ),
+                        AppBottomNavigation(
+                          key: const ValueKey('home_bottom_navigation'),
+                          currentTab: AppTab.habitat,
+                          labelMaxLines: _isSavedPreview ? 2 : 1,
+                          selectedLabelColor: _hasData
+                              ? AppColors.textComponentPrimary
+                              : _primaryTextColor,
+                          unselectedLabelColor: _hasData
+                              ? AppColors.textTertiary
+                              : _secondaryTextColor,
+                          selectedBackgroundColor: _hasData
+                              ? AppColors.surface
+                              : Colors.white,
+                          iconAssets: _hasData
+                              ? const {}
+                              : const {
+                                  AppTab.habitat:
+                                      'assets/icons/home_first_visit_nav_home.svg',
+                                  AppTab.records:
+                                      'assets/icons/home_first_visit_nav_record.svg',
+                                  AppTab.pets:
+                                      'assets/icons/home_first_visit_nav_pets.svg',
+                                  AppTab.profile:
+                                      'assets/icons/home_first_visit_nav_profile.svg',
+                                },
+                          labelStyle: _dateStyle.copyWith(
+                            fontSize: 10,
+                            height: 13 / 10,
+                          ),
+                          onTabSelected: (tab) {
+                            if (tab != AppTab.habitat) _showComingSoon(context);
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -296,8 +361,8 @@ class HomeScreen extends StatelessWidget {
           padding: const EdgeInsets.only(top: 3),
           child: Container(
             key: const ValueKey('home_avatar'),
-            width: 36,
-            height: 36,
+            width: _isSavedPreview ? 40 : 36,
+            height: _isSavedPreview ? 40 : 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: _forestColor,
@@ -345,41 +410,44 @@ class HomeScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _data?.petName ?? '등록된 친구가 없어요',
-                        style: _heroTitleStyle,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _data?.speciesAndAge ?? '친구를 등록하면 여기에 표시돼요',
-                        style: _captionStyle,
-                      ),
-                    ],
-                  ),
-                ),
-                if (_data?.speech case final message?) ...[
-                  const SizedBox(width: AppSpacing.x2),
-                  Flexible(
-                    child: AppSpeechBubble(
-                      message: message,
-                      textStyle: _dateStyle.copyWith(
-                        fontSize: 12,
-                        height: 16 / 12,
-                        color: _primaryTextColor,
-                      ),
+            if (_isSavedPreview)
+              _buildSavedHeroHeader()
+            else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _data?.petName ?? '등록된 친구가 없어요',
+                          style: _heroTitleStyle,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _data?.speciesAndAge ?? '친구를 등록하면 여기에 표시돼요',
+                          style: _captionStyle,
+                        ),
+                      ],
                     ),
                   ),
+                  if (_data?.speech case final message?) ...[
+                    const SizedBox(width: AppSpacing.x2),
+                    Flexible(
+                      child: AppSpeechBubble(
+                        message: message,
+                        textStyle: _dateStyle.copyWith(
+                          fontSize: 12,
+                          height: 16 / 12,
+                          color: _primaryTextColor,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
-            ),
+              ),
             const Expanded(
               child: Center(
                 child: SizedBox(
@@ -394,6 +462,7 @@ class HomeScreen extends StatelessWidget {
               child: _StatusPill(
                 label: _data?.status ?? '기록 없음',
                 active: _hasData,
+                savedExample: _isSavedPreview,
               ),
             ),
           ],
@@ -401,6 +470,44 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildSavedHeroHeader() => LayoutBuilder(
+    builder: (context, box) {
+      final identity = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(_data!.petName, style: _heroTitleStyle),
+          const SizedBox(height: 2),
+          Text(_data.speciesAndAge, style: _captionStyle),
+        ],
+      );
+      final speech = AppSpeechBubble(
+        message: _data.speech,
+        textStyle: _dateStyle.copyWith(
+          fontSize: 12,
+          height: 16 / 12,
+          color: _primaryTextColor,
+        ),
+      );
+      if (box.maxWidth >= 300 &&
+          MediaQuery.textScalerOf(context).scale(12) <= 15) {
+        return SizedBox(
+          width: double.infinity,
+          child: Stack(
+            children: [
+              identity,
+              Positioned(top: 2, right: 0, child: speech),
+            ],
+          ),
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [identity, const SizedBox(height: 8), speech],
+      );
+    },
+  );
 
   Widget _buildFeedingCallToAction(BuildContext context) {
     return Semantics(
@@ -475,17 +582,19 @@ class HomeScreen extends StatelessWidget {
             key: const ValueKey('home_weight_card'),
             height: height,
             type: _MetricType.weight,
+            savedExample: _isSavedPreview,
             value: _data?.weightValue,
             helper: _data?.weightTrend,
             onTap: () => _showComingSoon(context),
           ),
         ),
-        const SizedBox(width: AppSpacing.x2),
+        SizedBox(width: _isSavedPreview ? 10 : AppSpacing.x2),
         Expanded(
           child: _MetricCard(
             key: const ValueKey('home_shed_card'),
             height: height,
             type: _MetricType.shed,
+            savedExample: _isSavedPreview,
             value: _data?.shedDays,
             helper: _data?.shedEstimate,
             onTap: () => _showComingSoon(context),
@@ -612,10 +721,15 @@ class _RoundIconButton extends StatelessWidget {
 }
 
 class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.label, required this.active});
+  const _StatusPill({
+    required this.label,
+    required this.active,
+    this.savedExample = false,
+  });
 
   final String label;
   final bool active;
+  final bool savedExample;
 
   @override
   Widget build(BuildContext context) {
@@ -626,7 +740,11 @@ class _StatusPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (active)
-            SvgPicture.asset('assets/icons/home_status_dot.svg')
+            SvgPicture.asset(
+              savedExample
+                  ? 'assets/icons/record_saved_status_dot.svg'
+                  : 'assets/icons/home_status_dot.svg',
+            )
           else
             const SizedBox.square(
               dimension: 6,
@@ -654,6 +772,7 @@ class _MetricCard extends StatelessWidget {
     required this.value,
     required this.helper,
     required this.onTap,
+    this.savedExample = false,
     super.key,
   });
 
@@ -662,6 +781,7 @@ class _MetricCard extends StatelessWidget {
   final String? value;
   final String? helper;
   final VoidCallback onTap;
+  final bool savedExample;
 
   bool get _hasValue => value != null;
   String get _title => type == _MetricType.weight ? '체중' : '탈피';
@@ -701,7 +821,12 @@ class _MetricCard extends StatelessWidget {
                 spacing: 3,
                 crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
-                  Text(value!, style: HomeScreen._metricNumberStyle),
+                  Text(
+                    value!,
+                    style: savedExample
+                        ? HomeScreen._metricNumberStyle.copyWith(fontSize: 28)
+                        : HomeScreen._metricNumberStyle,
+                  ),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 3),
                     child: Text(
@@ -714,12 +839,14 @@ class _MetricCard extends StatelessWidget {
               const Spacer(),
               if (type == _MetricType.weight)
                 SizedBox(
-                  height: 27,
+                  height: savedExample ? 22.5 : 27,
                   width: double.infinity,
                   child: FittedBox(
                     fit: BoxFit.fill,
                     child: SvgPicture.asset(
-                      'assets/icons/home_weight_sparkline.svg',
+                      savedExample
+                          ? 'assets/icons/record_saved_sparkline.svg'
+                          : 'assets/icons/home_weight_sparkline.svg',
                     ),
                   ),
                 )
