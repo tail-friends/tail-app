@@ -330,6 +330,11 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
                               SizedBox(height: _validationPreview ? 20 : 14),
                               _LabeledSelectionField(
                                 key: const ValueKey('pet_species_field'),
+                                requiredStyle: _validationPreview
+                                    ? _requiredStyle.copyWith(
+                                        color: _primaryTextColor,
+                                      )
+                                    : null,
                                 label: '종',
                                 value: _species,
                                 hintText: '종을 선택해 주세요',
@@ -389,7 +394,11 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
                                 ],
                                 textStyle: _fieldStyle,
                                 labelStyle: _labelStyle,
-                                requiredStyle: _requiredStyle,
+                                requiredStyle: _validationPreview
+                                    ? _requiredStyle.copyWith(
+                                        color: _primaryTextColor,
+                                      )
+                                    : _requiredStyle,
                                 suffixText: '일',
                                 suffixStyle: _fieldStyle.copyWith(
                                   color: _secondaryTextColor,
@@ -455,7 +464,7 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
                   Positioned(
                     left: AppSpacing.x6,
                     right: AppSpacing.x6,
-                    bottom: AppSpacing.x1,
+                    bottom: _validationPreview ? 24 : AppSpacing.x1,
                     child: _buildFooter(),
                   ),
                 ],
@@ -480,12 +489,17 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
           style: _captionStyle,
         ),
         const SizedBox(height: AppSpacing.x2),
-        AppButton(
-          key: const ValueKey('pet_registration_save_button'),
-          label: '저장',
-          backgroundColor: _saveColor,
-          textStyle: _saveStyle,
-          onPressed: _validationPreview && !_previewValid ? null : _handleSave,
+        Opacity(
+          opacity: _validationPreview && !_previewValid ? 0.75 : 1,
+          child: AppButton(
+            key: const ValueKey('pet_registration_save_button'),
+            label: '저장',
+            backgroundColor: _saveColor,
+            textStyle: _saveStyle,
+            onPressed: _validationPreview && !_previewValid
+                ? null
+                : _handleSave,
+          ),
         ),
       ],
     );
@@ -546,6 +560,7 @@ class _LabeledSelectionField extends StatelessWidget {
     required this.hintText,
     required this.onTap,
     this.isRequired = false,
+    this.requiredStyle,
     this.errorText,
     super.key,
   });
@@ -555,6 +570,7 @@ class _LabeledSelectionField extends StatelessWidget {
   final String hintText;
   final VoidCallback onTap;
   final bool isRequired;
+  final TextStyle? requiredStyle;
   final String? errorText;
 
   @override
@@ -571,9 +587,10 @@ class _LabeledSelectionField extends StatelessWidget {
             Text(label, style: _PetRegistrationScreenState._labelStyle),
             if (isRequired) ...[
               const SizedBox(width: 3),
-              const Text(
+              Text(
                 '필수',
-                style: _PetRegistrationScreenState._requiredStyle,
+                style:
+                    requiredStyle ?? _PetRegistrationScreenState._requiredStyle,
               ),
             ],
           ],
