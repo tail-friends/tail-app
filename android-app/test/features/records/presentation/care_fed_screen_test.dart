@@ -41,6 +41,27 @@ void main() {
     )..addFont(rootBundle.load('assets/fonts/Jua-Regular.ttf'))).load();
   });
 
+  testWidgets('period keeps the 36px surface and 44px touch targets', (
+    t,
+  ) async {
+    await open(t);
+    expect(t.getSize(k('period_surface')).height, 36);
+    for (final label in ['오늘', '주간']) {
+      expect(t.getSize(k(label)).height, greaterThanOrEqualTo(44));
+    }
+  });
+
+  testWidgets('large text summary uses full-width readable values', (t) async {
+    await open(t, size: const Size(320, 640), scale: 2);
+    await t.ensureVisible(find.text('귀뚜라미 5'));
+    await t.pumpAndSettle();
+    final food = t.getRect(find.text('귀뚜라미 5'));
+    final cycle = t.getRect(find.text('96시간'));
+    expect(food.height, closeTo(38, 1));
+    expect(cycle.top, greaterThan(food.bottom));
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('static completed design, toast and selected record tab', (
     t,
   ) async {
