@@ -424,6 +424,11 @@ class _PreviewState extends State<PetDeleteScreen> {
                                                 borderRadius:
                                                     BorderRadius.circular(999),
                                                 child: Container(
+                                                  constraints: BoxConstraints(
+                                                    minHeight: widget._editable
+                                                        ? 44
+                                                        : 0,
+                                                  ),
                                                   alignment: Alignment.center,
                                                   padding:
                                                       const EdgeInsets.symmetric(
