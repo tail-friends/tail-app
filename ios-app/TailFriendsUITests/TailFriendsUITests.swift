@@ -1,6 +1,81 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testDataPhotosPreviewShowsFigmaContentAndSampleValues() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-data-photos")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["dataPhotos.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["원본 사진"].exists)
+        XCTAssertTrue(app.staticTexts["원본 사진 보관"].exists)
+        XCTAssertTrue(app.staticTexts["실사풍 캐릭터 전환 때 다시 올리지 않아도 돼요"].exists)
+        XCTAssertTrue(app.buttons["dataPhotos.deleteAll"].exists)
+        XCTAssertTrue(app.staticTexts["현재 7장 · 약 2.1MB"].exists)
+        XCTAssertTrue(app.staticTexts["dataPhotos.confirmation.title"].exists)
+        XCTAssertTrue(app.staticTexts["캐릭터와 썸네일은 그대로 남아요"].exists)
+        XCTAssertTrue(app.buttons["dataPhotos.delete.cancel"].exists)
+        XCTAssertTrue(app.buttons["dataPhotos.delete.confirm"].exists)
+        XCTAssertTrue(app.staticTexts["기록 내보내기 · 이후"].exists)
+        XCTAssertTrue(app.buttons["dataPhotos.export.csv"].exists)
+        XCTAssertTrue(app.buttons["dataPhotos.export.pdf"].exists)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-15 iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testDataPhotosDeletePreviewNeverDeletesSamplePhotos() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-data-photos")
+        app.launch()
+
+        let cancel = app.buttons["dataPhotos.delete.cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        cancel.tap()
+        XCTAssertFalse(app.staticTexts["dataPhotos.confirmation.title"].exists)
+
+        app.buttons["dataPhotos.deleteAll"].tap()
+        let confirm = app.buttons["dataPhotos.delete.confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 2))
+        confirm.tap()
+
+        let notice = app.alerts["미리보기"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 2))
+        XCTAssertTrue(notice.staticTexts["미리보기에서는 원본 사진을 실제로 삭제하지 않아요."].exists)
+        notice.buttons["확인"].tap()
+
+        XCTAssertTrue(app.staticTexts["현재 7장 · 약 2.1MB"].exists)
+    }
+
+    func testDataPhotosRetentionToggleChangesOnlyPreviewState() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-data-photos")
+        app.launch()
+
+        let retentionToggle = app.switches["dataPhotos.keepOriginalPhotos"]
+        XCTAssertTrue(retentionToggle.waitForExistence(timeout: 5))
+        XCTAssertEqual(retentionToggle.value as? String, "1")
+        retentionToggle.tap()
+        XCTAssertEqual(retentionToggle.value as? String, "0")
+    }
+
+    func testDataPhotosExportActionsOnlyShowPreviewNotice() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-data-photos")
+        app.launch()
+
+        let csv = app.buttons["dataPhotos.export.csv"]
+        XCTAssertTrue(csv.waitForExistence(timeout: 5))
+        csv.tap()
+
+        let notice = app.alerts["미리보기"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 2))
+        XCTAssertTrue(notice.staticTexts["내보내기 기능은 아직 연결되지 않았어요."].exists)
+        notice.buttons["확인"].tap()
+    }
+
     func testHealthWarningSettingsPreviewShowsFigmaDefaultsAndTemperatureUnit() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-health-warning-settings")
