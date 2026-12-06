@@ -34,6 +34,18 @@ Future<void> host(
 }
 
 void main() {
+  testWidgets('시안 필수 표시와 하단 24px 및 비활성 농도를 유지한다', (t) async {
+    await host(t, size: const Size(390, 1014));
+    for (final element in find.text('필수').evaluate()) {
+      expect((element.widget as Text).style!.color, const Color(0xFF2B2A26));
+    }
+    final button = find.byKey(const ValueKey('pet_registration_save_button'));
+    expect(t.getBottomLeft(button).dy, closeTo(990, 0.01));
+    final opacity = find
+        .ancestor(of: button, matching: find.byType(Opacity))
+        .first;
+    expect(t.widget<Opacity>(opacity).opacity, 0.75);
+  });
   testWidgets('시안 초기 오류, 예시 값과 비활성 저장을 표시한다', (t) async {
     await host(t);
     expect(find.text('레오파드 게코'), findsOneWidget);
