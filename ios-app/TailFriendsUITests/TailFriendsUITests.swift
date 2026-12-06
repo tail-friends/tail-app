@@ -1,6 +1,83 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testCSVExportPreviewShowsFigmaContentAndSampleValues() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-csv-export")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["csvExport.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["선택한 기간의 모든 기록"].exists)
+        XCTAssertTrue(app.buttons["csvExport.period.최근 1개월"].exists)
+        XCTAssertTrue(app.buttons["csvExport.period.3개월"].isSelected)
+        XCTAssertTrue(app.buttons["csvExport.period.올해"].exists)
+        XCTAssertTrue(app.buttons["csvExport.period.직접 선택"].exists)
+        XCTAssertEqual(app.staticTexts["csvExport.startDate.value"].label, "2026.07.21")
+        XCTAssertEqual(app.staticTexts["csvExport.endDate.value"].label, "2026.10.20")
+        XCTAssertEqual(app.switches["csvExport.category.feedingSheddingWeight"].value as? String, "1")
+        XCTAssertEqual(app.switches["csvExport.category.cleaningWasteMemo"].value as? String, "1")
+        XCTAssertEqual(app.switches["csvExport.category.temperatureHumidity"].value as? String, "0")
+        XCTAssertTrue(app.staticTexts["csvExport.sampleRecordCount"].label.contains("214개 · 7마리"))
+        XCTAssertTrue(app.buttons["csvExport.export"].exists)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-16 iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testCSVExportPreviewSelectionsRemainLocalAndKeepSampleCount() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-csv-export")
+        app.launch()
+
+        let oneMonth = app.buttons["csvExport.period.최근 1개월"]
+        XCTAssertTrue(oneMonth.waitForExistence(timeout: 5))
+        oneMonth.tap()
+        XCTAssertTrue(oneMonth.isSelected)
+
+        let feeding = app.switches["csvExport.category.feedingSheddingWeight"]
+        XCTAssertEqual(feeding.value as? String, "1")
+        feeding.tap()
+        XCTAssertEqual(feeding.value as? String, "0")
+        XCTAssertTrue(app.staticTexts["csvExport.sampleRecordCount"].label.contains("214개 · 7마리"))
+
+        app.buttons["csvExport.period.직접 선택"].tap()
+        app.buttons["csvExport.startDate"].tap()
+        XCTAssertTrue(app.navigationBars["시작 날짜"].waitForExistence(timeout: 3))
+        app.buttons["완료"].tap()
+        XCTAssertTrue(app.buttons["csvExport.period.직접 선택"].isSelected)
+    }
+
+    func testCSVExportActionShowsPreviewNoticeAndDoesNotExport() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-csv-export")
+        app.launch()
+
+        let exportButton = app.buttons["csvExport.export"]
+        XCTAssertTrue(exportButton.waitForExistence(timeout: 5))
+        exportButton.tap()
+
+        let notice = app.alerts["미리보기"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 2))
+        XCTAssertTrue(notice.staticTexts["디자인 미리보기로 실제 CSV 파일을 생성하지 않습니다."].exists)
+        notice.buttons["확인"].tap()
+        XCTAssertTrue(app.staticTexts["csvExport.sampleRecordCount"].exists)
+    }
+
+    func testCSVExportSheetCanBeClosedWithoutChangingUnderlyingScreen() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-csv-export")
+        app.launch()
+
+        let closeButton = app.buttons["csvExport.close"]
+        XCTAssertTrue(closeButton.waitForExistence(timeout: 5))
+        closeButton.tap()
+
+        XCTAssertTrue(app.staticTexts["dataPhotos.title"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["csvExport.title"].exists)
+    }
+
     func testDataPhotosPreviewShowsFigmaContentAndSampleValues() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-data-photos")
