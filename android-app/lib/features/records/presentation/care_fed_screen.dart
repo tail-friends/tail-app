@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'widgets/dial_asset_shadow.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -112,13 +113,29 @@ class _PreviewState extends State<CareFedScreen> {
     constraints: const BoxConstraints(minHeight: 44),
     child: Row(
       children: [
-        _glass(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [_period('오늘', true), _period('주간', false)],
-          ),
-          radius: 999,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              child: SizedBox(
+                key: const ValueKey('period_surface'),
+                height: math.max(
+                  36,
+                  MediaQuery.textScalerOf(context).scale(16) + 20,
+                ),
+                child: _glass(const SizedBox.expand(), radius: 999),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [_period('오늘', true), _period('주간', false)],
+              ),
+            ),
+          ],
         ),
         const Spacer(),
         Semantics(
@@ -254,11 +271,14 @@ class _PreviewState extends State<CareFedScreen> {
     );
   }
 
-  Widget _asset(String name, double w, double h) => SvgPicture.asset(
-    'assets/images/care_fed_$name.svg',
-    width: w,
-    height: h,
-    excludeFromSemantics: true,
+  Widget _asset(String name, double w, double h) => DialAssetShadow(
+    assetName: name,
+    child: SvgPicture.asset(
+      'assets/images/care_fed_$name.svg',
+      width: w,
+      height: h,
+      excludeFromSemantics: true,
+    ),
   );
   Widget _period(String label, bool selected) => Semantics(
     button: true,
@@ -271,7 +291,7 @@ class _PreviewState extends State<CareFedScreen> {
       behavior: HitTestBehavior.opaque,
       onTap: () => _periodTap(label),
       child: SizedBox(
-        height: 44,
+        height: math.max(44, MediaQuery.textScalerOf(context).scale(16) + 20),
         child: Center(
           child: Container(
             decoration: BoxDecoration(
@@ -290,7 +310,7 @@ class _PreviewState extends State<CareFedScreen> {
                     ]
                   : [],
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             child: Text(
               label,
               style: _text(
@@ -887,7 +907,15 @@ class _PreviewState extends State<CareFedScreen> {
       }
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [tiles, const SizedBox(height: 10), _toast()],
+        children: [
+          _info('마지막 급여', '방금'),
+          const SizedBox(height: 8),
+          _info('먹이', '귀뚜라미 5'),
+          const SizedBox(height: 8),
+          _info('주기', '96시간'),
+          const SizedBox(height: 10),
+          _toast(),
+        ],
       );
     },
   );
