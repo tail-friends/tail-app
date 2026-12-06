@@ -233,6 +233,7 @@ class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
               child: AppButton(
                 key: const ValueKey('detail_feeding_cancel'),
                 label: '취소',
+                textStyle: _text(14),
                 variant: AppButtonVariant.secondary,
                 minHeight: 48,
                 onPressed: () => setState(() => _formOpen = false),
@@ -243,6 +244,7 @@ class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
               child: AppButton(
                 key: const ValueKey('detail_feeding_save'),
                 label: '저장',
+                textStyle: _text(14),
                 backgroundColor: const Color(0xFF2F6B57),
                 minHeight: 48,
                 onPressed: () =>

@@ -36,6 +36,15 @@ Future<void> tapVisible(WidgetTester t, String key) async {
 }
 
 void main() {
+  testWidgets('급여 폼의 두 버튼은 시안 Jua 글꼴을 사용한다', (t) async {
+    await host(t);
+    for (final key in ['detail_feeding_save', 'detail_feeding_cancel']) {
+      expect(
+        t.widget<AppButton>(find.byKey(ValueKey(key))).textStyle!.fontFamily,
+        'Jua',
+      );
+    }
+  });
   testWidgets('안 먹음 초기 체크와 0마리 및 비활성 입력', (t) async {
     await host(t);
     expect(find.text('0마리'), findsOneWidget);
