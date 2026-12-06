@@ -229,6 +229,7 @@ class _SheetState extends State<FeedingCycleSettingsSheet> {
             AppGlassSurface(
               borderRadius: BorderRadius.circular(22),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   InkWell(
                     key: const ValueKey('feeding_cycle_time'),
@@ -257,7 +258,7 @@ class _SheetState extends State<FeedingCycleSettingsSheet> {
                           Text(_timeLabel, style: _text(13)),
                           const SizedBox(width: 4),
                           SvgPicture.asset(
-                            'assets/icons/chevron_right.svg',
+                            'assets/icons/home_metric_chevron_right.svg',
                             width: 14,
                             height: 14,
                           ),
