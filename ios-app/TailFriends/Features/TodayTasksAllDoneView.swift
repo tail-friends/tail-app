@@ -74,6 +74,7 @@ struct TodayTasksAllDoneView: View {
                     .accessibilityIdentifier("todayTasks.date")
 
                 Text("오늘 할 일")
+                    .offset(y: 3)
                     .font(.custom("Jua", size: 13, relativeTo: .body))
                     .foregroundStyle(TodayTasksPalette.ink)
                     .accessibilityIdentifier("todayTasks.title")
