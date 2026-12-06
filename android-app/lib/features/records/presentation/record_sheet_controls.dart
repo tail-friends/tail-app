@@ -104,6 +104,7 @@ class RecordTouchTarget extends StatelessWidget {
     required this.child,
     this.selected,
     this.toggled,
+    this.enabled = true,
     this.alignment = Alignment.center,
     super.key,
   });
@@ -113,6 +114,7 @@ class RecordTouchTarget extends StatelessWidget {
   final Widget child;
   final bool? selected;
   final bool? toggled;
+  final bool enabled;
   final Alignment alignment;
 
   @override
@@ -121,10 +123,11 @@ class RecordTouchTarget extends StatelessWidget {
     button: toggled == null,
     selected: selected,
     toggled: toggled,
+    enabled: enabled,
     excludeSemantics: true,
-    onTap: onTap,
+    onTap: enabled ? onTap : null,
     child: InkWell(
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
       borderRadius: BorderRadius.circular(AppRadius.full),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
