@@ -46,7 +46,21 @@ Future<void> showPetDetailEmptyScreenPreview(BuildContext context) async {
 }
 
 class PetDetailEmptyScreen extends StatefulWidget {
-  const PetDetailEmptyScreen.preview({super.key});
+  const PetDetailEmptyScreen.preview({super.key})
+    : recordForm = null,
+      chart = null,
+      recent = null;
+
+  /// Debug-only static record design; existing empty state remains the default.
+  const PetDetailEmptyScreen.recordDesignPreview({
+    required this.recordForm,
+    required this.chart,
+    required this.recent,
+    super.key,
+  });
+  final Widget? recordForm;
+  final Widget? chart;
+  final Widget? recent;
   @override
   State<PetDetailEmptyScreen> createState() => _PreviewState();
 }
@@ -214,7 +228,9 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
                   children: [
                     Positioned.fill(
                       child: Image.asset(
-                        'assets/images/pet_detail_empty_background.png',
+                        widget.recordForm == null
+                            ? 'assets/images/pet_detail_empty_background.png'
+                            : 'assets/images/pet_detail_refusal_background.png',
                         fit: BoxFit.cover,
                         alignment: Alignment.topCenter,
                         excludeFromSemantics: true,
@@ -243,7 +259,9 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '레오파드 게코 · 탠저린 · 수컷 · 생후 1년 7개월',
+                              widget.recordForm == null
+                                  ? '레오파드 게코 · 탠저린 · 수컷 · 생후 1년 7개월'
+                                  : '레오파드 게코 · 탠저린 · 수컷 · 생후 2년 3개월',
                               style: _text(11, const Color(0xFF6B675E)),
                             ),
                             const SizedBox(height: 20),
@@ -271,11 +289,31 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              '기록 없음',
+                                              widget.recordForm == null
+                                                  ? '기록 없음'
+                                                  : {
+                                                      '다음 급여': '오늘',
+                                                      '마지막 탈피': '12일 전',
+                                                      '체중': '53.4g',
+                                                    }[label]!,
                                               style: _text(
                                                 16,
                                               ).copyWith(height: 1.3),
                                             ),
+                                            if (widget.recordForm != null) ...[
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                {
+                                                  '다음 급여': '4일 주기',
+                                                  '마지막 탈피': '평균 21일',
+                                                  '체중': '+1.4g',
+                                                }[label]!,
+                                                style: _text(
+                                                  11,
+                                                  const Color(0xFF6B675E),
+                                                ),
+                                              ),
+                                            ],
                                           ],
                                         ),
                                       ),
@@ -333,26 +371,37 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
                               padding: const EdgeInsets.all(7),
                             ),
                             const SizedBox(height: 20),
-                            _glass(
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Text('체중 변화', style: _text(13)),
-                                  const SizedBox(height: 10),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 26,
+                            if (widget.recordForm != null) ...[
+                              widget.recordForm!,
+                              const SizedBox(height: 20),
+                            ],
+                            if (widget.chart != null)
+                              widget.chart!
+                            else
+                              _glass(
+                                Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text('체중 변화', style: _text(13)),
+                                    const SizedBox(height: 10),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 26,
+                                      ),
+                                      child: Text(
+                                        '체중을 두 번 이상 기록하면 그래프가 그려져요',
+                                        textAlign: TextAlign.center,
+                                        style: _text(
+                                          11,
+                                          const Color(0xFF6B675E),
+                                        ),
+                                      ),
                                     ),
-                                    child: Text(
-                                      '체중을 두 번 이상 기록하면 그래프가 그려져요',
-                                      textAlign: TextAlign.center,
-                                      style: _text(11, const Color(0xFF6B675E)),
-                                    ),
-                                  ),
-                                ],
+                                  ],
+                                ),
+                                padding: const EdgeInsets.all(19),
                               ),
-                              padding: const EdgeInsets.all(19),
-                            ),
                             const SizedBox(height: 20),
                             ConstrainedBox(
                               constraints: const BoxConstraints(minHeight: 44),
@@ -397,31 +446,42 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
                                 ],
                               ),
                             ),
-                            _glass(
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 24,
+                            if (widget.recent != null)
+                              widget.recent!
+                            else
+                              _glass(
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 24,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Text(
+                                        '아직 기록이 없어요',
+                                        textAlign: TextAlign.center,
+                                        style: _text(16),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '위 버튼으로 첫 기록을 남겨 보세요',
+                                        textAlign: TextAlign.center,
+                                        style: _text(
+                                          11,
+                                          const Color(0xFF6B675E),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Text(
-                                      '아직 기록이 없어요',
-                                      textAlign: TextAlign.center,
-                                      style: _text(16),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      '위 버튼으로 첫 기록을 남겨 보세요',
-                                      textAlign: TextAlign.center,
-                                      style: _text(11, const Color(0xFF6B675E)),
-                                    ),
-                                  ],
+                                padding: const EdgeInsets.fromLTRB(
+                                  17,
+                                  5,
+                                  11,
+                                  5,
                                 ),
                               ),
-                              padding: const EdgeInsets.fromLTRB(17, 5, 11, 5),
-                            ),
                             const SizedBox(height: 20),
                             Padding(
                               padding: const EdgeInsets.only(top: 4),
@@ -613,6 +673,19 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
             ),
           ),
           Positioned(left: 12, right: 12, top: 8, child: _header()),
+          if (widget.recordForm != null)
+            Positioned(
+              right: 24,
+              top: 73,
+              child: _glass(
+                Text('오늘 밥 먹는 날!', style: _text(12)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                radius: 999,
+              ),
+            ),
           Positioned(
             left: 12,
             bottom: 6,
