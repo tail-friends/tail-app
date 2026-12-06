@@ -7,7 +7,9 @@ import 'feeding_record_sheet.dart';
 
 /// Independent Debug route. No authentication, record storage or home rewrite.
 class FeedingRecordPreviewScreen extends StatefulWidget {
-  const FeedingRecordPreviewScreen({super.key});
+  const FeedingRecordPreviewScreen({this.initiallyRefused = false, super.key});
+
+  final bool initiallyRefused;
 
   @override
   State<FeedingRecordPreviewScreen> createState() =>
@@ -21,7 +23,13 @@ class _FeedingRecordPreviewScreenState
     super.initState();
     if (kDebugMode) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) showFeedingRecordSheet(context, designPreview: true);
+        if (mounted) {
+          showFeedingRecordSheet(
+            context,
+            designPreview: true,
+            initiallyRefused: widget.initiallyRefused,
+          );
+        }
       });
     }
   }
