@@ -26,6 +26,13 @@ Future<void> host(
 }
 
 void main() {
+  testWidgets('알림 시간과 다음 급여의 왼쪽 라벨을 같은 위치에 정렬한다', (t) async {
+    await host(t);
+    expect(
+      t.getTopLeft(find.text('다음 급여')).dx,
+      closeTo(t.getTopLeft(find.text('알림 시간')).dx, 0.01),
+    );
+  });
   testWidgets('초기 주기 및 예시 날짜와 시간 표시', (t) async {
     await host(t);
     expect(find.byKey(const ValueKey('feeding_cycle_sheet')), findsOneWidget);
