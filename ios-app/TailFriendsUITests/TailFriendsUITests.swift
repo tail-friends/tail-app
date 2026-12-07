@@ -52,6 +52,12 @@ final class TailFriendsUITests: XCTestCase {
         let notice = "이 화면은 예시예요. 다시 촬영하거나 진료 기록을 저장하는 기능은 아직 연결되지 않았어요."
         XCTAssertEqual(previewAlert.staticTexts[notice].label, notice)
     }
+    func testPhotoHealthCheckBackReturnsToPreviewDisclosure() {
+        let app = launchPhotoHealthCheckPreview()
+        app.buttons["photoHealth.back"].tap()
+        XCTAssertTrue(app.staticTexts["11-1 · 사진 건강 체크"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["다시 열기"].exists)
+    }
 
     func testBatchCleaningConfirmationPreviewSupportsLocalSelectionsOnly() {
         let app = XCUIApplication()
