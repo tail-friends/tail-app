@@ -1,6 +1,52 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testBatchFeedingConfirmationPreviewUsesSampleStateAndNeverClaimsSaved() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-batch-feeding-confirmation")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["batchFeeding.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["batchFeeding.title"].label, "3마리 급여 완료")
+        XCTAssertTrue(app.staticTexts["batchFeeding.hint"].exists)
+        XCTAssertTrue(app.staticTexts["batchFeeding.sampleCopy"].label.hasPrefix("안내 시안 ·"))
+        XCTAssertTrue(app.descendants(matching: .any)["batchFeeding.staticToastPreview"].exists)
+        XCTAssertEqual(app.buttons["batchFeeding.back"].frame.minY, 62, accuracy: 8)
+        XCTAssertEqual(app.staticTexts["batchFeeding.hint"].frame.minY, 120, accuracy: 8)
+
+        let leoSwitch = app.buttons["batchFeeding.didNotEat.0"]
+        let haruSwitch = app.buttons["batchFeeding.didNotEat.2"]
+        XCTAssertEqual(leoSwitch.value as? String, "꺼짐")
+        XCTAssertEqual(haruSwitch.value as? String, "켜짐")
+        XCTAssertEqual(app.buttons["batchFeeding.save"].frame.minY, 760, accuracy: 12)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 10-3 batch feeding confirmation iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        leoSwitch.tap()
+        XCTAssertEqual(leoSwitch.value as? String, "켜짐")
+        leoSwitch.tap()
+        XCTAssertEqual(leoSwitch.value as? String, "꺼짐")
+
+        let leoFood = app.buttons["batchFeeding.food.0"]
+        XCTAssertEqual(leoFood.label, "귀뚜라미")
+        leoFood.tap()
+        app.collectionViews.buttons["밀웜"].tap()
+        XCTAssertEqual(leoFood.label, "밀웜")
+
+        app.buttons["batchFeeding.save"].tap()
+        let saveNotice = app.alerts["저장 미리보기"]
+        XCTAssertTrue(saveNotice.waitForExistence(timeout: 3))
+        XCTAssertTrue(saveNotice.staticTexts["저장 기능은 아직 연결되지 않았어요. 이 화면의 예시 데이터는 저장되지 않아요."].exists)
+        saveNotice.buttons["확인"].tap()
+
+        app.buttons["batchFeeding.back"].tap()
+        XCTAssertTrue(app.buttons["batchFeeding.preview.reopen"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["batchFeeding.preview.disclosure"].exists)
+    }
+
     func testBatchRecordSelectionPreviewTogglesRowsAndResetsAfterCancel() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-batch-record-selection")
