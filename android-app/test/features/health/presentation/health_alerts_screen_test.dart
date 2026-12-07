@@ -36,6 +36,27 @@ Future<void> open(
 }
 
 void main() {
+  testWidgets('기준 화면의 경고 보조 버튼은 Figma처럼 한 줄로 배치한다', (t) async {
+    await open(t);
+    final vet = find.byKey(const ValueKey('health_action_진료 기록'));
+    final guide = find.byKey(const ValueKey('health_action_사육 가이드'));
+    expect(t.getTopLeft(vet).dy, t.getTopLeft(guide).dy);
+    expect(t.getTopLeft(guide).dx, greaterThan(t.getTopRight(vet).dx));
+    expect(t.getSize(vet).height, greaterThanOrEqualTo(44));
+    expect(t.getSize(guide).height, greaterThanOrEqualTo(44));
+    final semantics = t.ensureSemantics();
+    await t.pump();
+    expect(t.getSemantics(guide).getSemanticsData().label, '사육 가이드');
+    expect(t.getSemantics(vet).getSemanticsData().label, '진료 기록');
+    expect(
+      t
+          .getSemantics(find.byKey(const ValueKey('health_tab_0')))
+          .getSemanticsData()
+          .label,
+      '경고',
+    );
+    semantics.dispose();
+  });
   setUpAll(() async {
     await (FontLoader(
       'Jua',

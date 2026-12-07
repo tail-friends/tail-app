@@ -175,6 +175,8 @@ void main() {
     ('11', 'health_tab_1', '11-0'),
     ('11', 'health_tab_2', '11-3'),
     ('11', 'health_tab_3', '11-4'),
+    ('11', 'health_action_사육 가이드', '15'),
+    ('11', 'health_action_진료 기록', '11-2'),
     ('11-0', 'photo_tab_0', '11'),
     ('11-3', 'vet_list_tab_3', '11-4'),
     ('11-4', 'environment_tab_2', '11-3'),

@@ -240,7 +240,10 @@ class HomeScreen extends StatelessWidget {
                                 60 - MediaQuery.paddingOf(context).top,
                               )
                             : _hasData
-                            ? 4
+                            ? math.max(
+                                4,
+                                67 - MediaQuery.paddingOf(context).top,
+                              )
                             : math.max(
                                 0,
                                 54 - MediaQuery.paddingOf(context).top,
@@ -279,11 +282,11 @@ class HomeScreen extends StatelessWidget {
                                       CrossAxisAlignment.stretch,
                                   children: [
                                     _buildHeader(context),
-                                    SizedBox(height: _isSavedPreview ? 40 : 25),
+                                    SizedBox(height: _isSavedPreview ? 40 : 24),
                                     _buildHero(heroHeight),
-                                    SizedBox(height: _isSavedPreview ? 18 : 33),
+                                    SizedBox(height: _isSavedPreview ? 18 : 24),
                                     _buildFeedingCallToAction(context),
-                                    SizedBox(height: _isSavedPreview ? 18 : 40),
+                                    SizedBox(height: _isSavedPreview ? 18 : 24),
                                     _buildMetrics(context, metricHeight),
                                     SizedBox(height: _isSavedPreview ? 18 : 12),
                                     _buildRecentHeader(context),
@@ -359,11 +362,11 @@ class HomeScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 3),
+          padding: EdgeInsets.only(top: _isSavedPreview ? 3 : 0),
           child: Container(
             key: const ValueKey('home_avatar'),
-            width: _isSavedPreview ? 40 : 36,
-            height: _isSavedPreview ? 40 : 36,
+            width: 40,
+            height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: _forestColor,
@@ -379,7 +382,7 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: EdgeInsets.only(top: _isSavedPreview ? 4 : 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
