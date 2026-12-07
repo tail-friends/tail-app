@@ -1,6 +1,52 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testBatchCleaningConfirmationPreviewSupportsLocalSelectionsOnly() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-batch-cleaning-confirmation")
+        app.launch()
+
+        let title = app.staticTexts["batchCleaning.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "3마리 청소 기록")
+        XCTAssertEqual(app.buttons["batchCleaning.back"].frame.minY, 62, accuracy: 8)
+        XCTAssertEqual(app.buttons["batchCleaning.mode.partial"].frame.minY, 120, accuracy: 8)
+        XCTAssertEqual(app.buttons["batchCleaning.save"].frame.minY, 760, accuracy: 12)
+        XCTAssertEqual(app.buttons["batchCleaning.mode.partial"].value as? String, "선택됨")
+        XCTAssertEqual(app.buttons["batchCleaning.mode.full"].value as? String, "선택 안 됨")
+        XCTAssertTrue(app.staticTexts["batchCleaning.sampleCopy"].label.hasPrefix("미리보기 ·"))
+        XCTAssertTrue(app.buttons["batchCleaning.save"].exists)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 10-4 batch cleaning confirmation iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        let leoSoft = app.buttons["batchCleaning.condition.0.soft"]
+        let leoNormal = app.buttons["batchCleaning.condition.0.normal"]
+        let wookieNormal = app.buttons["batchCleaning.condition.1.normal"]
+        XCTAssertEqual(leoNormal.value as? String, "선택됨")
+        XCTAssertEqual(wookieNormal.value as? String, "선택됨")
+        leoSoft.tap()
+        XCTAssertEqual(leoSoft.value as? String, "선택됨")
+        XCTAssertEqual(leoNormal.value as? String, "선택 안 됨")
+        XCTAssertEqual(wookieNormal.value as? String, "선택됨")
+
+        app.buttons["batchCleaning.mode.full"].tap()
+        XCTAssertEqual(app.buttons["batchCleaning.mode.full"].value as? String, "선택됨")
+        XCTAssertEqual(app.buttons["batchCleaning.mode.partial"].value as? String, "선택 안 됨")
+
+        app.buttons["batchCleaning.save"].tap()
+        let saveNotice = app.alerts["저장 미리보기"]
+        XCTAssertTrue(saveNotice.waitForExistence(timeout: 3))
+        XCTAssertTrue(saveNotice.staticTexts["저장 기능은 아직 연결되지 않았어요. 이 화면의 예시 데이터는 저장되지 않아요."].exists)
+        saveNotice.buttons["확인"].tap()
+
+        app.buttons["batchCleaning.back"].tap()
+        XCTAssertTrue(app.buttons["batchCleaning.preview.reopen"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["batchCleaning.preview.disclosure"].exists)
+    }
+
     func testBatchFeedingConfirmationPreviewUsesSampleStateAndNeverClaimsSaved() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-batch-feeding-confirmation")
