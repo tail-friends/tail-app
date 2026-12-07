@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -233,7 +234,11 @@ class CareWeeklyScreen extends StatelessWidget {
                                         optionKey: const ValueKey(
                                           'weekly_period_오늘',
                                         ),
-                                        onPressed: () => _notice(context),
+                                        onPressed: () => openUiPreviewOr(
+                                          context,
+                                          '07',
+                                          () => _notice(context),
+                                        ),
                                       ),
                                       _periodOption(
                                         label: '주간',
@@ -255,7 +260,11 @@ class CareWeeklyScreen extends StatelessWidget {
                                   minWidth: 44,
                                   minHeight: 44,
                                 ),
-                                onPressed: () => _notice(context),
+                                onPressed: () => openUiPreviewOr(
+                                  context,
+                                  '07-2',
+                                  () => _notice(context),
+                                ),
                                 icon: _glass(
                                   SizedBox.square(
                                     dimension: 36,

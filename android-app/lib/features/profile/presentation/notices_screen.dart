@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -176,13 +177,21 @@ class _NoticesScreenState extends State<NoticesScreen> {
     label:
         '${item.title}, ${item.displayDate}${item.showNewIndicator ? ', 새 공지 표시' : ''}',
     button: true,
-    onTap: _showUnconnectedNotice,
+    onTap: () => openUiPreviewOr(
+      context,
+      index == 0 ? '09-13' : '',
+      _showUnconnectedNotice,
+    ),
     excludeSemantics: true,
     child: Material(
       color: Colors.transparent,
       child: InkWell(
         key: ValueKey('notices_item_$index'),
-        onTap: _showUnconnectedNotice,
+        onTap: () => openUiPreviewOr(
+          context,
+          index == 0 ? '09-13' : '',
+          _showUnconnectedNotice,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 63),
           child: Padding(

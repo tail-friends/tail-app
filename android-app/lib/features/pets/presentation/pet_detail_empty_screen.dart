@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -211,7 +212,11 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
         ),
       ),
       const Spacer(),
-      _pill('수정', () => _notice(), key: const ValueKey('edit')),
+      _pill(
+        '수정',
+        () => openUiPreviewOr(context, '05-1', () => _notice()),
+        key: const ValueKey('edit'),
+      ),
     ],
   );
   @override
@@ -431,12 +436,20 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
                                   Semantics(
                                     button: true,
                                     label: '전체 보기',
-                                    onTap: () => _notice(),
+                                    onTap: () => openUiPreviewOr(
+                                      context,
+                                      '08',
+                                      () => _notice(),
+                                    ),
                                     excludeSemantics: true,
                                     child: GestureDetector(
                                       key: const ValueKey('all'),
                                       behavior: HitTestBehavior.opaque,
-                                      onTap: () => _notice(),
+                                      onTap: () => openUiPreviewOr(
+                                        context,
+                                        '08',
+                                        () => _notice(),
+                                      ),
                                       child: ConstrainedBox(
                                         constraints: const BoxConstraints(
                                           minWidth: 44,
@@ -572,14 +585,23 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
   );
   Widget _record(int i) => Semantics(
     button: true,
-    label: '${_records[i].$1} 기록, 미연결',
-    onTap: () => _notice(),
+    label:
+        '${_records[i].$1} 기록${UiPreviewNavigationScope.maybeOf(context) == null ? ', 미연결' : ', 입력 미리보기 열기'}',
+    onTap: () => openUiPreviewOr(
+      context,
+      const ['05-a', '04-1', '04-2', '05-e', '05-f'][i],
+      () => _notice(),
+    ),
     excludeSemantics: true,
     child: Material(
       color: Colors.transparent,
       child: InkWell(
         key: ValueKey('record_$i'),
-        onTap: () => _notice(),
+        onTap: () => openUiPreviewOr(
+          context,
+          const ['05-a', '04-1', '04-2', '05-e', '05-f'][i],
+          () => _notice(),
+        ),
         borderRadius: BorderRadius.circular(12),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
@@ -600,14 +622,23 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
   );
   Widget _manage(int i) => Semantics(
     button: true,
-    label: '${_management[i].$1}, 준비 중',
-    onTap: () => _notice(),
+    label:
+        '${_management[i].$1}${UiPreviewNavigationScope.maybeOf(context) == null ? ', 준비 중' : ', 디자인 미리보기 열기'}',
+    onTap: () => openUiPreviewOr(
+      context,
+      const ['13', '12-3', '16', '05-g'][i],
+      () => _notice(),
+    ),
     excludeSemantics: true,
     child: Material(
       color: Colors.transparent,
       child: InkWell(
         key: ValueKey('manage_$i'),
-        onTap: () => _notice(),
+        onTap: () => openUiPreviewOr(
+          context,
+          const ['13', '12-3', '16', '05-g'][i],
+          () => _notice(),
+        ),
         borderRadius: BorderRadius.circular(12),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
@@ -707,7 +738,10 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
             bottom: 6,
             child: Opacity(
               opacity: 0.45,
-              child: _pill('사막 · 평소', () => _notice()),
+              child: _pill(
+                '사막 · 평소',
+                () => openUiPreviewOr(context, '09-2', () => _notice()),
+              ),
             ),
           ),
         ],

@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -437,7 +438,11 @@ class _PreviewState extends State<SheddingHistoryScreen> {
                           label: '탈피 기록하기',
                           variant: AppButtonVariant.secondary,
                           textStyle: _text(14),
-                          onPressed: () => _notice('탈피 기록 기능은 아직 연결되지 않았습니다.'),
+                          onPressed: () => openUiPreviewOr(
+                            context,
+                            '04-1',
+                            () => _notice('탈피 기록 기능은 아직 연결되지 않았습니다.'),
+                          ),
                         ),
                       ],
                     ),

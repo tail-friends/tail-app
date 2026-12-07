@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -519,7 +520,8 @@ class HomeScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
-          onTap: () => _showComingSoon(context),
+          onTap: () =>
+              openUiPreviewOr(context, '04', () => _showComingSoon(context)),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 59),
             child: Padding(
@@ -585,7 +587,11 @@ class HomeScreen extends StatelessWidget {
             savedExample: _isSavedPreview,
             value: _data?.weightValue,
             helper: _data?.weightTrend,
-            onTap: () => _showComingSoon(context),
+            onTap: () => openUiPreviewOr(
+              context,
+              '05-3',
+              () => _showComingSoon(context),
+            ),
           ),
         ),
         SizedBox(width: _isSavedPreview ? 10 : AppSpacing.x2),
@@ -597,7 +603,11 @@ class HomeScreen extends StatelessWidget {
             savedExample: _isSavedPreview,
             value: _data?.shedDays,
             helper: _data?.shedEstimate,
-            onTap: () => _showComingSoon(context),
+            onTap: () => openUiPreviewOr(
+              context,
+              '05-4',
+              () => _showComingSoon(context),
+            ),
           ),
         ),
       ],
@@ -615,7 +625,8 @@ class HomeScreen extends StatelessWidget {
           child: InkWell(
             key: const ValueKey('home_all_records_button'),
             borderRadius: BorderRadius.circular(AppRadius.full),
-            onTap: () => _showComingSoon(context),
+            onTap: () =>
+                openUiPreviewOr(context, '08', () => _showComingSoon(context)),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
               child: const Align(
@@ -658,7 +669,11 @@ class HomeScreen extends StatelessWidget {
                     icon: ExcludeSemantics(
                       child: SvgPicture.asset(record.iconAsset),
                     ),
-                    onTap: () => _showComingSoon(context),
+                    onTap: () => openUiPreviewOr(
+                      context,
+                      '08-1',
+                      () => _showComingSoon(context),
+                    ),
                   ),
                 ],
               ],

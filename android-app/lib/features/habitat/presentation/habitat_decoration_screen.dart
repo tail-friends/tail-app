@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -76,6 +77,26 @@ class _DecorationState extends State<HabitatDecorationScreen> {
   ];
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   bool _leaving = false;
+  int _theme = 0, _category = 2;
+  void _selectTheme(int i) {
+    if (UiPreviewNavigationScope.maybeOf(context) == null) {
+      _unavailable();
+      return;
+    }
+    setState(() => _theme = i);
+  }
+
+  void _selectCategory(int i) {
+    if (UiPreviewNavigationScope.maybeOf(context) == null) {
+      _unavailable();
+      return;
+    }
+    setState(() => _category = i);
+  }
+
+  void _selectItem(int i) {
+    openUiPreviewOr(context, "12-4", _unavailable);
+  }
 
   TextStyle _style(double size, double height, [Color color = _ink]) =>
       AppTypography.bodyRegular.copyWith(
@@ -347,8 +368,10 @@ class _DecorationState extends State<HabitatDecorationScreen> {
                 left: 14,
                 right: 10,
                 top: 14,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     _badge('1,240P', 13, 19),
                     _badge('장식 3/20', 11, 14),
@@ -384,32 +407,32 @@ class _DecorationState extends State<HabitatDecorationScreen> {
               if (i > 0) const SizedBox(width: 8),
               Semantics(
                 button: true,
-                selected: i == 0,
+                selected: i == _theme,
                 label: '${_themes[i]}, 디자인 예시',
                 excludeSemantics: true,
-                onTap: _unavailable,
+                onTap: () => _selectTheme(i),
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
                     key: ValueKey('decor_theme_$i'),
-                    onTap: _unavailable,
+                    onTap: () => _selectTheme(i),
                     borderRadius: BorderRadius.circular(999),
                     child: SizedBox(
                       width:
                           widths[i] +
-                          (factor - 1) * (widths[i] - (i == 0 ? 26 : 30)),
+                          (factor - 1) * (widths[i] - (i == _theme ? 26 : 30)),
                       height: math.max(44, visualHeight),
                       child: Align(
                         alignment: Alignment.topCenter,
                         child: AppGlassSurface(
                           borderRadius: BorderRadius.circular(999),
-                          gradient: i == 0
+                          gradient: i == _theme
                               ? const LinearGradient(
                                   colors: [Colors.white, Colors.white],
                                 )
                               : AppColors.glassStrongGradient,
-                          borderColor: i == 0 ? _outline : Colors.white,
-                          boxShadow: i == 0 ? _shadow : const [],
+                          borderColor: i == _theme ? _outline : Colors.white,
+                          boxShadow: i == _theme ? _shadow : const [],
                           child: SizedBox(
                             height: visualHeight,
                             child: Center(
@@ -418,7 +441,7 @@ class _DecorationState extends State<HabitatDecorationScreen> {
                                 style: _style(
                                   12,
                                   16,
-                                  i == 0 ? _ink : _secondary,
+                                  i == _theme ? _ink : _secondary,
                                 ),
                               ),
                             ),
@@ -447,15 +470,15 @@ class _DecorationState extends State<HabitatDecorationScreen> {
           Expanded(
             child: Semantics(
               button: true,
-              selected: i == 2,
+              selected: i == _category,
               label: '${_categories[i]}, 디자인 예시',
               excludeSemantics: true,
-              onTap: _unavailable,
+              onTap: () => _selectCategory(i),
               child: Material(
                 color: Colors.transparent,
                 child: InkWell(
                   key: ValueKey('decor_category_$i'),
-                  onTap: _unavailable,
+                  onTap: () => _selectCategory(i),
                   borderRadius: BorderRadius.circular(999),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 44),
@@ -463,10 +486,14 @@ class _DecorationState extends State<HabitatDecorationScreen> {
                       padding: const EdgeInsets.all(4),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: i == 2 ? Colors.white : Colors.transparent,
+                          color: i == _category
+                              ? Colors.white
+                              : Colors.transparent,
                           borderRadius: BorderRadius.circular(999),
-                          border: i == 2 ? Border.all(color: _outline) : null,
-                          boxShadow: i == 2 ? _shadow : const [],
+                          border: i == _category
+                              ? Border.all(color: _outline)
+                              : null,
+                          boxShadow: i == _category ? _shadow : const [],
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
@@ -476,7 +503,11 @@ class _DecorationState extends State<HabitatDecorationScreen> {
                           child: Text(
                             _categories[i],
                             textAlign: TextAlign.center,
-                            style: _style(12, 16, i == 2 ? _ink : _muted),
+                            style: _style(
+                              12,
+                              16,
+                              i == _category ? _ink : _muted,
+                            ),
                           ),
                         ),
                       ),
@@ -490,23 +521,28 @@ class _DecorationState extends State<HabitatDecorationScreen> {
     ),
   );
 
-  Widget _catalogue() => Column(
-    key: const ValueKey('decor_items'),
-    children: [
-      for (var row = 0; row < 2; row++) ...[
-        if (row > 0) const SizedBox(height: 8),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _catalogue() => _category != 2
+      ? Padding(
+          padding: const EdgeInsets.all(20),
+          child: Text('이 카테고리의 아이템 미리보기는 준비 중입니다.', style: _style(12, 17)),
+        )
+      : Column(
+          key: const ValueKey('decor_items'),
           children: [
-            for (var col = 0; col < 2; col++) ...[
-              if (col > 0) const SizedBox(width: 8),
-              Expanded(child: _item(row * 2 + col)),
+            for (var row = 0; row < 2; row++) ...[
+              if (row > 0) const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var col = 0; col < 2; col++) ...[
+                    if (col > 0) const SizedBox(width: 8),
+                    Expanded(child: _item(row * 2 + col)),
+                  ],
+                ],
+              ),
             ],
           ],
-        ),
-      ],
-    ],
-  );
+        );
 
   Widget _item(int i) {
     final item = _items[i];
@@ -515,12 +551,12 @@ class _DecorationState extends State<HabitatDecorationScreen> {
       selected: i == 0,
       label: '${item.name}, ${item.detail}, 디자인 예시, 구매 미연결',
       excludeSemantics: true,
-      onTap: _unavailable,
+      onTap: () => _selectItem(i),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           key: ValueKey('decor_item_$i'),
-          onTap: _unavailable,
+          onTap: () => _selectItem(i),
           borderRadius: BorderRadius.circular(22),
           child: Opacity(
             opacity: i == 3 ? 0.55 : 1,

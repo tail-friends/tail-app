@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -74,7 +75,8 @@ class PetDetailMainScreen extends StatelessWidget {
   );
   Widget _pill(BuildContext c, String label) => TextButton(
     style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
-    onPressed: () => _notice(c),
+    onPressed: () =>
+        openUiPreviewOr(c, label == '수정' ? '05-1' : '09-2', () => _notice(c)),
     child: _glass(
       Text(label, style: _text(12)),
       radius: 999,
@@ -205,7 +207,17 @@ class PetDetailMainScreen extends StatelessWidget {
           ])
             TextButton(
               key: ValueKey('pet_detail_action_${item.$2}'),
-              onPressed: () => _notice(context),
+              onPressed: () => openUiPreviewOr(
+                context,
+                const {
+                  'feed': '05-a',
+                  'shed': '05-4',
+                  'weight': '05-3',
+                  'drop': '05-e',
+                  'thermo_small': '05-f',
+                }[item.$2]!,
+                () => _notice(context),
+              ),
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
                 minimumSize: const Size(44, 44),
@@ -345,8 +357,11 @@ class PetDetailMainScreen extends StatelessWidget {
                   ),
                   IconButton(
                     tooltip: '${item.$3} ${item.$1} 기록 삭제 미리보기',
-                    onPressed: () =>
-                        _notice(context, '기록 삭제 기능은 아직 연결되지 않았습니다.'),
+                    onPressed: () => openUiPreviewOr(
+                      context,
+                      '05-b',
+                      () => _notice(context, '기록 삭제 기능은 아직 연결되지 않았습니다.'),
+                    ),
                     icon: _icon('pet_detail_main_remove', 9),
                   ),
                 ],
@@ -372,7 +387,16 @@ class PetDetailMainScreen extends StatelessWidget {
                 const Divider(height: 1, color: Color(0xFFE6E1D6)),
               InkWell(
                 key: ValueKey('pet_detail_manage_${item.$1}'),
-                onTap: () => _notice(context),
+                onTap: () => openUiPreviewOr(
+                  context,
+                  const {
+                    '성장 앨범': '13',
+                    '합사 보기': '12-3',
+                    '번식 기록': '16',
+                    '쿨링(휴면) 모드': '05-g',
+                  }[item.$1]!,
+                  () => _notice(context),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -485,7 +509,11 @@ class PetDetailMainScreen extends StatelessWidget {
                       children: [
                         Expanded(child: Text('최근 기록', style: _text(13))),
                         TextButton(
-                          onPressed: () => _notice(context),
+                          onPressed: () => openUiPreviewOr(
+                            context,
+                            '08',
+                            () => _notice(context),
+                          ),
                           child: Text('전체 보기', style: _text(14)),
                         ),
                       ],

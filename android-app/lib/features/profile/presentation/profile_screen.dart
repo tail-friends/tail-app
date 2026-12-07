@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -231,13 +232,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 _row(
                                   '일정 · 재고',
                                   pending: true,
-                                  onTap: () =>
-                                      _notice('일정·재고 기능은 아직 연결되지 않았습니다.'),
+                                  onTap: () => openUiPreviewOr(
+                                    context,
+                                    '14',
+                                    () => _notice('일정·재고 기능은 아직 연결되지 않았습니다.'),
+                                  ),
                                 ),
                                 _row(
                                   '건강 관리',
-                                  onTap: () =>
-                                      _notice('건강 관리 기능은 아직 연결되지 않았습니다.'),
+                                  onTap: () => openUiPreviewOr(
+                                    context,
+                                    '11',
+                                    () => _notice('건강 관리 기능은 아직 연결되지 않았습니다.'),
+                                  ),
                                 ),
                               ]),
                               _heading('고객센터'),

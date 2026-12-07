@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../debug_preview/ui_preview_navigation.dart';
 
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
@@ -67,7 +68,11 @@ class AppBottomNavigation extends StatelessWidget {
                   label: _items[tab]!.label,
                   assetName: _items[tab]!.assetName,
                   selected: currentTab == tab,
-                  onTap: () => onTabSelected(tab),
+                  onTap: () => openUiPreviewTabOr(
+                    context,
+                    tab.name,
+                    () => onTabSelected(tab),
+                  ),
                   labelStyle: labelStyle,
                   labelMaxLines: labelMaxLines,
                   iconAsset: iconAssets[tab],
