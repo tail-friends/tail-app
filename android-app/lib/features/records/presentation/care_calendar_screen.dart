@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -33,13 +34,25 @@ class _PreviewState extends State<CareCalendarScreen> {
     20: 1,
     22: 4,
   };
-  void _notice() => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      const SnackBar(
-        content: Text('다른 달 조회는 아직 연결되지 않았습니다. 예시 2026년 10월만 표시합니다.'),
-      ),
-    );
+  DateTime _month = DateTime(2026, 10);
+  bool get _exampleMonth => _month.year == 2026 && _month.month == 10;
+  int get _days => DateTime(_month.year, _month.month + 1, 0).day;
+  int get _offset => _month.weekday % 7;
+  void _changeMonth(int delta) {
+    if (UiPreviewNavigationScope.maybeOf(context) == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('다른 달 조회는 아직 연결되지 않았습니다. 예시 2026년 10월만 표시합니다.'),
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _month = DateTime(_month.year, _month.month + delta);
+      _day = 1;
+    });
+  }
+
   Widget _glass(
     Widget child, {
     double radius = 24,
@@ -83,7 +96,7 @@ class _PreviewState extends State<CareCalendarScreen> {
                       ),
                   ],
                 ),
-                for (var week = 0; week < 5; week++)
+                for (var week = 0; week < ((_offset + _days + 6) ~/ 7); week++)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Row(
@@ -91,8 +104,8 @@ class _PreviewState extends State<CareCalendarScreen> {
                         for (var col = 0; col < 7; col++)
                           Builder(
                             builder: (inner) {
-                              final day = week * 7 + col - 3;
-                              if (day < 1 || day > 31) {
+                              final day = week * 7 + col - _offset + 1;
+                              if (day < 1 || day > _days) {
                                 return SizedBox(width: cell, height: height);
                               }
                               return SizedBox(
@@ -101,7 +114,8 @@ class _PreviewState extends State<CareCalendarScreen> {
                                 child: Semantics(
                                   selected: day == _day,
                                   button: true,
-                                  label: '2026년 10월 $day일 선택',
+                                  label:
+                                      '${_month.year}년 ${_month.month}월 $day일 선택',
                                   child: InkWell(
                                     key: ValueKey('calendar_day_$day'),
                                     onTap: () => setState(() => _day = day),
@@ -137,7 +151,9 @@ class _PreviewState extends State<CareCalendarScreen> {
                                           SizedBox(
                                             width: 20,
                                             height: 4,
-                                            child: _marks.containsKey(day)
+                                            child:
+                                                _exampleMonth &&
+                                                    _marks.containsKey(day)
                                                 ? SvgPicture.asset(
                                                     'assets/images/care_calendar_mark_${_marks[day]}.svg',
                                                     excludeFromSemantics: true,
@@ -200,7 +216,7 @@ class _PreviewState extends State<CareCalendarScreen> {
                           children: [
                             IconButton(
                               tooltip: '이전 달',
-                              onPressed: _notice,
+                              onPressed: () => _changeMonth(-1),
                               icon: SvgPicture.asset(
                                 'assets/icons/terms_chevron_left.svg',
                                 width: 14,
@@ -209,14 +225,14 @@ class _PreviewState extends State<CareCalendarScreen> {
                             ),
                             Flexible(
                               child: Text(
-                                '2026년 10월',
+                                '${_month.year}년 ${_month.month}월',
                                 style: _text(13),
                                 textAlign: TextAlign.center,
                               ),
                             ),
                             IconButton(
                               tooltip: '다음 달',
-                              onPressed: _notice,
+                              onPressed: () => _changeMonth(1),
                               icon: SvgPicture.asset(
                                 'assets/icons/home_metric_chevron_right.svg',
                                 width: 14,
@@ -245,7 +261,10 @@ class _PreviewState extends State<CareCalendarScreen> {
                         );
                         final today = TextButton(
                           key: const ValueKey('calendar_today'),
-                          onPressed: () => setState(() => _day = 20),
+                          onPressed: () => setState(() {
+                            _month = DateTime(2026, 10);
+                            _day = 20;
+                          }),
                           child: _glass(
                             Text('오늘', style: _text(12)),
                             radius: 999,
@@ -298,12 +317,14 @@ class _PreviewState extends State<CareCalendarScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      _day == 20 ? '10월 20일 화요일' : '10월 $_day일 · 디자인 예시',
+                      _exampleMonth && _day == 20
+                          ? '10월 20일 화요일'
+                          : '${_month.month}월 $_day일 · 디자인 예시',
                       key: const ValueKey('calendar_selected_day'),
                       style: _text(12),
                     ),
                     const SizedBox(height: 18),
-                    if (_day == 20)
+                    if (_exampleMonth && _day == 20)
                       _glass(
                         Column(
                           children: [

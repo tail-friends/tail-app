@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -221,11 +222,19 @@ class _EnvironmentState extends State<HealthEnvironmentScreen> {
         label: '기록',
         button: true,
         excludeSemantics: true,
-        onTap: () => _notice(healthEnvironmentRecordNotice),
+        onTap: () => openUiPreviewOr(
+          context,
+          '05-f',
+          () => _notice(healthEnvironmentRecordNotice),
+        ),
         child: GestureDetector(
           key: const ValueKey('environment_record'),
           behavior: HitTestBehavior.opaque,
-          onTap: () => _notice(healthEnvironmentRecordNotice),
+          onTap: () => openUiPreviewOr(
+            context,
+            '05-f',
+            () => _notice(healthEnvironmentRecordNotice),
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
             child: Center(
@@ -268,12 +277,24 @@ class _EnvironmentState extends State<HealthEnvironmentScreen> {
                 selected: i == 3,
                 excludeSemantics: true,
                 onTap: () {
-                  if (i != 3) _notice('다른 탭은 아직 연결되지 않았습니다.');
+                  if (i != 3) {
+                    openUiPreviewOr(
+                      context,
+                      const ['11', '11-0', '11-3', '11-4'][i],
+                      () => _notice('다른 탭은 아직 연결되지 않았습니다.'),
+                    );
+                  }
                 },
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
-                    if (i != 3) _notice('다른 탭은 아직 연결되지 않았습니다.');
+                    if (i != 3) {
+                      openUiPreviewOr(
+                        context,
+                        const ['11', '11-0', '11-3', '11-4'][i],
+                        () => _notice('다른 탭은 아직 연결되지 않았습니다.'),
+                      );
+                    }
                   },
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 45),
@@ -425,25 +446,28 @@ class _EnvironmentState extends State<HealthEnvironmentScreen> {
             ),
           ),
           const SizedBox(height: 2),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                example.value,
-                style: _style(22, 26, index == 1 ? _green : _ink),
-              ),
-              const SizedBox(width: 2),
-              Text(
-                example.unit,
-                style: _style(
-                  11,
-                  16,
-                  index == 1 ? const Color(0xFF555149) : _secondary,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  example.value,
+                  style: _style(22, 26, index == 1 ? _green : _ink),
                 ),
-              ),
-            ],
+                const SizedBox(width: 2),
+                Text(
+                  example.unit,
+                  style: _style(
+                    11,
+                    16,
+                    index == 1 ? const Color(0xFF555149) : _secondary,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -549,7 +573,8 @@ class _EnvironmentState extends State<HealthEnvironmentScreen> {
                     _logs[i].value,
                     style: _style(13, 18, _secondary),
                   );
-                  if (MediaQuery.textScalerOf(context).scale(13) > 15.6) {
+                  if (constraints.maxWidth < 280 ||
+                      MediaQuery.textScalerOf(context).scale(13) > 15.6) {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

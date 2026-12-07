@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -245,8 +246,12 @@ class _ResultState extends State<HealthPhotoCheckResultScreen> {
                                           14
                                       ? '진료 기록\n남기기'
                                       : '진료 기록 남기기',
-                                  onPressed: () =>
-                                      _notice(healthPhotoResultRecordNotice),
+                                  onPressed: () => openUiPreviewOr(
+                                    context,
+                                    '11-2',
+                                    () =>
+                                        _notice(healthPhotoResultRecordNotice),
+                                  ),
                                   backgroundColor: _green,
                                   foregroundColor: Colors.white,
                                   minHeight: 48,

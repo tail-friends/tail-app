@@ -5,6 +5,7 @@ import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
 import '../../auth/presentation/login_screen.dart';
 import 'pet_detail_empty_screen.dart';
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 
 TextStyle _text(double size) => TextStyle(
   fontFamily: 'Jua',
@@ -389,7 +390,7 @@ class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
     ),
     padding: const EdgeInsets.all(18),
   );
-  Widget _recent() => _glass(
+  Widget _recent(BuildContext inner) => _glass(
     Column(
       children: [
         for (final item in [
@@ -423,8 +424,11 @@ class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
                   if (widget.expanded)
                     IconButton(
                       tooltip: '${item.$3} ${item.$1} 기록 삭제 미리보기',
-                      onPressed: () =>
-                          _notice(context, '기록 삭제 기능은 아직 연결되지 않았습니다.'),
+                      onPressed: () => openUiPreviewOr(
+                        inner,
+                        '05-b',
+                        () => _notice(inner, '기록 삭제 기능은 아직 연결되지 않았습니다.'),
+                      ),
                       icon: SvgPicture.asset(
                         'assets/icons/pet_detail_main_remove.svg',
                         width: 10,
@@ -463,7 +467,7 @@ class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
                 ),
         ),
         chart: _chart(),
-        recent: _recent(),
+        recent: Builder(builder: _recent),
       ),
     );
   }

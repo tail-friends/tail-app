@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -268,11 +269,25 @@ class _PhotoState extends State<HealthPhotoCheckScreen> {
                 button: true,
                 selected: i == 1,
                 excludeSemantics: true,
-                onTap: () => _notice('다른 탭은 아직 연결되지 않았습니다.'),
+                onTap: () {
+                  if (i != 1) {
+                    openUiPreviewOr(
+                      context,
+                      const ['11', '11-0', '11-3', '11-4'][i],
+                      () => _notice('다른 탭은 아직 연결되지 않았습니다.'),
+                    );
+                  }
+                },
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
-                    if (i != 1) _notice('다른 탭은 아직 연결되지 않았습니다.');
+                    if (i != 1) {
+                      openUiPreviewOr(
+                        context,
+                        const ['11', '11-0', '11-3', '11-4'][i],
+                        () => _notice('다른 탭은 아직 연결되지 않았습니다.'),
+                      );
+                    }
                   },
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 45),
@@ -455,11 +470,19 @@ class _PhotoState extends State<HealthPhotoCheckScreen> {
       label: '디자인 예시: ${example.date}, 5개 항목, ${example.status}',
       button: true,
       excludeSemantics: true,
-      onTap: () => _notice(healthPhotoHistoryNotice),
+      onTap: () => openUiPreviewOr(
+        context,
+        index == 0 ? '11-1' : '',
+        () => _notice(healthPhotoHistoryNotice),
+      ),
       child: GestureDetector(
         key: ValueKey('photo_history_$index'),
         behavior: HitTestBehavior.opaque,
-        onTap: () => _notice(healthPhotoHistoryNotice),
+        onTap: () => openUiPreviewOr(
+          context,
+          index == 0 ? '11-1' : '',
+          () => _notice(healthPhotoHistoryNotice),
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 14),
           child: LayoutBuilder(
