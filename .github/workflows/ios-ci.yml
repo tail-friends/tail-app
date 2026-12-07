@@ -25,5 +25,9 @@ jobs:
         run: xcodebuild -version
       - name: Build iOS Simulator app
         run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
-      - name: Run unit and UI tests
+      - name: Run unit tests on pull requests
+        if: github.event_name == 'pull_request'
+        run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test -only-testing:TailFriendsTests
+      - name: Run full test suite after merge
+        if: github.event_name == 'push'
         run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test
