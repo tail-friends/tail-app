@@ -330,12 +330,8 @@ class _SheetState extends State<_Sheet> {
     }
   }
 
-  Widget _header() => SizedBox(
-    height:
-        MediaQuery.sizeOf(context).width >= 360 &&
-            MediaQuery.textScalerOf(context).scale(11) <= 14
-        ? 44
-        : null,
+  Widget _header() => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 44),
     child: Row(
       children: [
         Expanded(

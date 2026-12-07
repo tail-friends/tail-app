@@ -15,10 +15,12 @@ Future<void> showFeedingRecordSheet(
   BuildContext context, {
   bool designPreview = false,
   bool initiallyRefused = false,
+  int initialRecordType = 0,
 }) {
   final navigator = Navigator.of(context);
   late final _RecordSheetRoute route;
   route = _RecordSheetRoute(
+    initialRecordType: initialRecordType.clamp(0, 2),
     capturedThemes: InheritedTheme.capture(
       from: context,
       to: navigator.context,
@@ -26,6 +28,7 @@ Future<void> showFeedingRecordSheet(
     builder: (_) => FeedingRecordSheet(
       designPreview: designPreview,
       initiallyRefused: initiallyRefused,
+      initialRecordType: initialRecordType,
       onRecordTypeChanged: route.setRecordType,
     ),
   );
@@ -35,16 +38,20 @@ Future<void> showFeedingRecordSheet(
 // One modal and one background throughout tab changes. The feeding reference
 // has an 18% scrim; shedding and weight use 20%.
 class _RecordSheetRoute extends ModalBottomSheetRoute<void> {
-  _RecordSheetRoute({required super.builder, required super.capturedThemes})
-    : super(
-        isScrollControlled: true,
-        useSafeArea: true,
-        backgroundColor: Colors.transparent,
-        barrierLabel: '기록 추가 미리보기 닫기',
-        constraints: const BoxConstraints(maxWidth: double.infinity),
-      );
+  _RecordSheetRoute({
+    required super.builder,
+    required super.capturedThemes,
+    required int initialRecordType,
+  }) : _recordType = initialRecordType,
+       super(
+         isScrollControlled: true,
+         useSafeArea: true,
+         backgroundColor: Colors.transparent,
+         barrierLabel: '기록 추가 미리보기 닫기',
+         constraints: const BoxConstraints(maxWidth: double.infinity),
+       );
 
-  int _recordType = 0;
+  int _recordType;
 
   @override
   Color get barrierColor => Color(_recordType == 0 ? 0x2E2F6B57 : 0x332F6B57);
@@ -60,6 +67,7 @@ class FeedingRecordSheet extends StatefulWidget {
   const FeedingRecordSheet({
     this.designPreview = false,
     this.initiallyRefused = false,
+    this.initialRecordType = 0,
     this.onRecordTypeChanged,
     super.key,
   });
@@ -69,6 +77,7 @@ class FeedingRecordSheet extends StatefulWidget {
 
   /// Initial local UI state only; does not represent a saved feeding record.
   final bool initiallyRefused;
+  final int initialRecordType;
   final ValueChanged<int>? onRecordTypeChanged;
 
   @override
@@ -133,6 +142,7 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
   void initState() {
     super.initState();
     _didNotEat = widget.initiallyRefused;
+    _recordType = widget.initialRecordType.clamp(0, 2);
     _memo = TextEditingController(text: _isDesignPreview ? '잘 받아먹음' : '');
   }
 

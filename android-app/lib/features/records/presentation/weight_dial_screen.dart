@@ -759,28 +759,31 @@ class _PreviewState extends State<WeightDialScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                              textBaseline: TextBaseline.alphabetic,
-                              children: [
-                                Text(
-                                  (_tenths / 10).toStringAsFixed(1),
-                                  key: const ValueKey('weight'),
-                                  style: _text(42).copyWith(
-                                    height: 48 / 42,
-                                    letterSpacing: -.3,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.baseline,
+                                textBaseline: TextBaseline.alphabetic,
+                                children: [
+                                  Text(
+                                    (_tenths / 10).toStringAsFixed(1),
+                                    key: const ValueKey('weight'),
+                                    style: _text(42).copyWith(
+                                      height: 48 / 42,
+                                      letterSpacing: -.3,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 3),
-                                Text(
-                                  'g',
-                                  style: _text(
-                                    13,
-                                    const Color(0xFF6B675E),
-                                  ).copyWith(height: 18 / 13),
-                                ),
-                              ],
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    'g',
+                                    style: _text(
+                                      13,
+                                      const Color(0xFF6B675E),
+                                    ).copyWith(height: 18 / 13),
+                                  ),
+                                ],
+                              ),
                             ),
                             const SizedBox(height: 4),
                             Container(

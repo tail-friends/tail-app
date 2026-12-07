@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -28,7 +29,11 @@ class PetDetailHealthWarningScreen extends StatelessWidget {
     ..showSnackBar(SnackBar(content: Text(message)));
   Widget _pill(BuildContext c, String label, String message) => TextButton(
     key: ValueKey('health_warning_$label'),
-    onPressed: () => _notice(c, message),
+    onPressed: () => openUiPreviewOr(
+      c,
+      const {'진료 기록': '11-2', '사육 가이드': '15'}[label] ?? '',
+      () => _notice(c, message),
+    ),
     style: TextButton.styleFrom(
       padding: EdgeInsets.zero,
       minimumSize: const Size(44, 44),

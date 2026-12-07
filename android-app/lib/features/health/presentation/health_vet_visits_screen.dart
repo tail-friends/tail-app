@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -277,11 +278,19 @@ class _VisitsState extends State<HealthVetVisitsScreen> {
         label: '추가',
         button: true,
         excludeSemantics: true,
-        onTap: () => _notice(healthVetVisitsAddNotice),
+        onTap: () => openUiPreviewOr(
+          context,
+          '11-2',
+          () => _notice(healthVetVisitsAddNotice),
+        ),
         child: GestureDetector(
           key: const ValueKey('vet_list_add'),
           behavior: HitTestBehavior.opaque,
-          onTap: () => _notice(healthVetVisitsAddNotice),
+          onTap: () => openUiPreviewOr(
+            context,
+            '11-2',
+            () => _notice(healthVetVisitsAddNotice),
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
             child: Center(
@@ -324,12 +333,24 @@ class _VisitsState extends State<HealthVetVisitsScreen> {
                 selected: i == 2,
                 excludeSemantics: true,
                 onTap: () {
-                  if (i != 2) _notice('다른 탭은 아직 연결되지 않았습니다.');
+                  if (i != 2) {
+                    openUiPreviewOr(
+                      context,
+                      const ['11', '11-0', '11-3', '11-4'][i],
+                      () => _notice('다른 탭은 아직 연결되지 않았습니다.'),
+                    );
+                  }
                 },
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
-                    if (i != 2) _notice('다른 탭은 아직 연결되지 않았습니다.');
+                    if (i != 2) {
+                      openUiPreviewOr(
+                        context,
+                        const ['11', '11-0', '11-3', '11-4'][i],
+                        () => _notice('다른 탭은 아직 연결되지 않았습니다.'),
+                      );
+                    }
                   },
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 45),

@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -65,6 +66,7 @@ class _PetListLoadingScreenState extends State<PetListLoadingScreen> {
   _ViewMode _mode = _ViewMode.list;
   bool _openingRegistration = false;
   void _selectMode(_ViewMode mode) {
+    if (mode == _ViewMode.wheel && tryOpenUiPreview(context, '06')) return;
     if (widget.content != null && mode == _ViewMode.wheel) {
       _messenger.currentState
         ?..hideCurrentSnackBar()

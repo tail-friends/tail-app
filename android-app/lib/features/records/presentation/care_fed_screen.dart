@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 import 'widgets/dial_asset_shadow.dart';
 import 'package:flutter/foundation.dart';
@@ -140,10 +141,16 @@ class _PreviewState extends State<CareFedScreen> {
         const Spacer(),
         Semantics(
           button: true,
-          label: '달력 미연결 안내',
+          label: UiPreviewNavigationScope.maybeOf(context) == null
+              ? '달력 미연결 안내'
+              : '케어 캘린더 미리보기',
           child: GestureDetector(
             key: const ValueKey('calendar'),
-            onTap: () => _notice('달력은 아직 연결되지 않았습니다.'),
+            onTap: () => openUiPreviewOr(
+              context,
+              '07-2',
+              () => _notice('달력은 아직 연결되지 않았습니다.'),
+            ),
             behavior: HitTestBehavior.opaque,
             child: SizedBox.square(
               dimension: 44,
@@ -236,8 +243,11 @@ class _PreviewState extends State<CareFedScreen> {
                                   label: '기록 보기',
                                   backgroundColor: const Color(0xFF2F6B57),
                                   textStyle: _text(14, Colors.white),
-                                  onPressed: () =>
-                                      _notice('기록 보기는 아직 연결되지 않았습니다.'),
+                                  onPressed: () => openUiPreviewOr(
+                                    context,
+                                    '08',
+                                    () => _notice('기록 보기는 아직 연결되지 않았습니다.'),
+                                  ),
                                 ),
                               ],
                             ),
@@ -325,7 +335,7 @@ class _PreviewState extends State<CareFedScreen> {
   );
   void _periodTap(String label) {
     if (label == '주간') {
-      _notice('주간 화면은 아직 연결되지 않았습니다.');
+      openUiPreviewOr(context, '07-1', () => _notice('주간 화면은 아직 연결되지 않았습니다.'));
     } else {
       _notice('현재 오늘의 정적 디자인 예시를 보고 있습니다.');
     }
@@ -889,8 +899,8 @@ class _PreviewState extends State<CareFedScreen> {
         ],
       );
       if (normal) {
-        return SizedBox(
-          height: 58,
+        return ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 58),
           child: Stack(
             clipBehavior: Clip.none,
             children: [

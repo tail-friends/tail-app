@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -375,7 +376,11 @@ class _TodayTasksScreenState extends State<TodayTasksScreen> {
             child: InkWell(
               key: const ValueKey('today_tasks_multi_select'),
               borderRadius: BorderRadius.circular(999),
-              onTap: () => _notice('일괄 선택 기능은 아직 연결되지 않았습니다.'),
+              onTap: () => openUiPreviewOr(
+                context,
+                '10-2',
+                () => _notice('일괄 선택 기능은 아직 연결되지 않았습니다.'),
+              ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
                 child: Center(

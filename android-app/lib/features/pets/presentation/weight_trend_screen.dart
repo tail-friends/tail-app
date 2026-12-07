@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -214,27 +215,31 @@ class _PreviewState extends State<WeightTrendScreen> {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.baseline,
-                                      textBaseline: TextBaseline.alphabetic,
-                                      children: [
-                                        Text(
-                                          '53.4',
-                                          style: _text(40).copyWith(
-                                            height: 46 / 40,
-                                            letterSpacing: -1.2,
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.baseline,
+                                        textBaseline: TextBaseline.alphabetic,
+                                        children: [
+                                          Text(
+                                            '53.4',
+                                            style: _text(40).copyWith(
+                                              height: 46 / 40,
+                                              letterSpacing: -1.2,
+                                            ),
                                           ),
-                                        ),
-                                        const SizedBox(width: 3),
-                                        Text(
-                                          'g',
-                                          style: _text(
-                                            12,
-                                            const Color(0xFF6B675E),
+                                          const SizedBox(width: 3),
+                                          Text(
+                                            'g',
+                                            style: _text(
+                                              12,
+                                              const Color(0xFF6B675E),
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
@@ -342,7 +347,11 @@ class _PreviewState extends State<WeightTrendScreen> {
                           label: '체중 기록하기',
                           variant: AppButtonVariant.secondary,
                           textStyle: _text(14),
-                          onPressed: () => _notice('체중 기록 기능은 아직 연결되지 않았습니다.'),
+                          onPressed: () => openUiPreviewOr(
+                            context,
+                            '04-2',
+                            () => _notice('체중 기록 기능은 아직 연결되지 않았습니다.'),
+                          ),
                         ),
                       ],
                     ),
