@@ -5,7 +5,9 @@ struct TailFriendsApp: App {
     var body: some Scene {
         WindowGroup {
 #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("--preview-photo-health-check") {
+            if ProcessInfo.processInfo.arguments.contains("--preview-vet-visit-record") {
+                VetVisitRecordPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-photo-health-check") {
                 PhotoHealthCheckPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-batch-cleaning-confirmation") {
                 BatchCleaningConfirmationPreviewHost()
