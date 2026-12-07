@@ -56,7 +56,7 @@ void main() {
       expect(find.text(value), findsOneWidget);
     }
     expect(find.byType(RecordTypeTabs), findsNothing);
-    expect(find.text('5마리', findRichText: true), findsOneWidget);
+    expect(find.bySemanticsLabel('급여량 5마리'), findsOneWidget);
     await t.tap(find.text('10월 16일 (금)'));
     await t.pumpAndSettle();
     expect(find.byType(DatePickerDialog), findsNothing);
@@ -90,20 +90,20 @@ void main() {
   testWidgets('수량 증가·감소·음수 방지', (t) async {
     await host(t);
     await tap(t, 'record_edit_plus');
-    expect(find.text('6마리', findRichText: true), findsOneWidget);
+    expect(find.bySemanticsLabel('급여량 6마리'), findsOneWidget);
     for (var i = 0; i < 7; i++) {
       await tap(t, 'record_edit_minus');
     }
-    expect(find.text('0마리', findRichText: true), findsOneWidget);
+    expect(find.bySemanticsLabel('급여량 0마리'), findsOneWidget);
     await tap(t, 'record_edit_plus');
-    expect(find.text('1마리', findRichText: true), findsOneWidget);
+    expect(find.bySemanticsLabel('급여량 1마리'), findsOneWidget);
   });
   testWidgets('안 먹음 선택은 입력을 비활성화하고 해제하면 이전 값 보존', (t) async {
     await host(t);
     await tap(t, 'record_edit_food_1');
     await tap(t, 'record_edit_plus');
     await tap(t, 'record_edit_refused');
-    expect(find.text('0마리', findRichText: true), findsOneWidget);
+    expect(find.bySemanticsLabel('급여량 0마리'), findsOneWidget);
     expect(
       t
           .getSemantics(find.byKey(const ValueKey('record_edit_refused')))
@@ -119,7 +119,7 @@ void main() {
       ui.Tristate.isFalse,
     );
     await tap(t, 'record_edit_refused');
-    expect(find.text('6마리', findRichText: true), findsOneWidget);
+    expect(find.bySemanticsLabel('급여량 6마리'), findsOneWidget);
     expect(
       t
           .getSemantics(find.byKey(const ValueKey('record_edit_food_1')))
@@ -178,6 +178,22 @@ void main() {
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(find.byType(RecordEditScreen), findsNothing);
+  });
+  testWidgets('30px 수량 외형은 양쪽 끝에 정렬하고 44px 터치는 유지', (t) async {
+    await host(t);
+    for (final key in ['minus', 'plus']) {
+      final target = find.byKey(ValueKey('record_edit_$key'));
+      final visual = find
+          .descendant(of: target, matching: find.byType(Container))
+          .first;
+      expect(t.getSize(visual), const Size(30, 30));
+      expect(t.getSize(target).width, greaterThanOrEqualTo(44));
+      if (key == 'minus') {
+        expect(t.getTopLeft(visual).dx, t.getTopLeft(target).dx);
+      } else {
+        expect(t.getTopRight(visual).dx, t.getTopRight(target).dx);
+      }
+    }
   });
   testWidgets('수량·체크·저장·뒤로가기 터치 영역 44px 이상', (t) async {
     await host(t);
