@@ -340,11 +340,11 @@ class _CleaningState extends State<BatchCleaningScreen> {
         ),
       ],
     );
-    final choices = Row(
-      mainAxisSize: MainAxisSize.min,
+    final choices = Wrap(
+      spacing: 6,
+      runSpacing: 6,
       children: [
         for (var status = 0; status < _statuses.length; status++) ...[
-          if (status != 0) const SizedBox(width: 6),
           _choice(
             key: 'cleaning_${example.id}_$status',
             label: '${example.name} 배변 상태 ${_statuses[status]}',

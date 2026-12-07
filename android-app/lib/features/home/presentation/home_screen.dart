@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -239,7 +240,10 @@ class HomeScreen extends StatelessWidget {
                                 60 - MediaQuery.paddingOf(context).top,
                               )
                             : _hasData
-                            ? 4
+                            ? math.max(
+                                4,
+                                67 - MediaQuery.paddingOf(context).top,
+                              )
                             : math.max(
                                 0,
                                 54 - MediaQuery.paddingOf(context).top,
@@ -278,11 +282,11 @@ class HomeScreen extends StatelessWidget {
                                       CrossAxisAlignment.stretch,
                                   children: [
                                     _buildHeader(context),
-                                    SizedBox(height: _isSavedPreview ? 40 : 25),
+                                    SizedBox(height: _isSavedPreview ? 40 : 24),
                                     _buildHero(heroHeight),
-                                    SizedBox(height: _isSavedPreview ? 18 : 33),
+                                    SizedBox(height: _isSavedPreview ? 18 : 24),
                                     _buildFeedingCallToAction(context),
-                                    SizedBox(height: _isSavedPreview ? 18 : 40),
+                                    SizedBox(height: _isSavedPreview ? 18 : 24),
                                     _buildMetrics(context, metricHeight),
                                     SizedBox(height: _isSavedPreview ? 18 : 12),
                                     _buildRecentHeader(context),
@@ -358,11 +362,11 @@ class HomeScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 3),
+          padding: EdgeInsets.only(top: _isSavedPreview ? 3 : 0),
           child: Container(
             key: const ValueKey('home_avatar'),
-            width: _isSavedPreview ? 40 : 36,
-            height: _isSavedPreview ? 40 : 36,
+            width: 40,
+            height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: _forestColor,
@@ -378,7 +382,7 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: EdgeInsets.only(top: _isSavedPreview ? 4 : 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -519,7 +523,8 @@ class HomeScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
-          onTap: () => _showComingSoon(context),
+          onTap: () =>
+              openUiPreviewOr(context, '04', () => _showComingSoon(context)),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 59),
             child: Padding(
@@ -585,7 +590,11 @@ class HomeScreen extends StatelessWidget {
             savedExample: _isSavedPreview,
             value: _data?.weightValue,
             helper: _data?.weightTrend,
-            onTap: () => _showComingSoon(context),
+            onTap: () => openUiPreviewOr(
+              context,
+              '05-3',
+              () => _showComingSoon(context),
+            ),
           ),
         ),
         SizedBox(width: _isSavedPreview ? 10 : AppSpacing.x2),
@@ -597,7 +606,11 @@ class HomeScreen extends StatelessWidget {
             savedExample: _isSavedPreview,
             value: _data?.shedDays,
             helper: _data?.shedEstimate,
-            onTap: () => _showComingSoon(context),
+            onTap: () => openUiPreviewOr(
+              context,
+              '05-4',
+              () => _showComingSoon(context),
+            ),
           ),
         ),
       ],
@@ -615,7 +628,8 @@ class HomeScreen extends StatelessWidget {
           child: InkWell(
             key: const ValueKey('home_all_records_button'),
             borderRadius: BorderRadius.circular(AppRadius.full),
-            onTap: () => _showComingSoon(context),
+            onTap: () =>
+                openUiPreviewOr(context, '08', () => _showComingSoon(context)),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
               child: const Align(
@@ -658,7 +672,11 @@ class HomeScreen extends StatelessWidget {
                     icon: ExcludeSemantics(
                       child: SvgPicture.asset(record.iconAsset),
                     ),
-                    onTap: () => _showComingSoon(context),
+                    onTap: () => openUiPreviewOr(
+                      context,
+                      '08-1',
+                      () => _showComingSoon(context),
+                    ),
                   ),
                 ],
               ],

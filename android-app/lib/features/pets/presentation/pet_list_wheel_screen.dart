@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -289,7 +290,11 @@ class _PreviewState extends State<PetListWheelScreen> {
                     label: '목록',
                     selected: false,
                     optionKey: const ValueKey('wheel_mode_목록'),
-                    onPressed: () => _notice('목록 보기는 별도 디자인 미리보기에서 확인해 주세요.'),
+                    onPressed: () => openUiPreviewOr(
+                      context,
+                      '06-0',
+                      () => _notice('목록 보기는 별도 디자인 미리보기에서 확인해 주세요.'),
+                    ),
                   ),
                   _periodOption(
                     label: '휠',
@@ -306,7 +311,7 @@ class _PreviewState extends State<PetListWheelScreen> {
             tooltip: '개체 추가',
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            onPressed: () => _notice(),
+            onPressed: () => openUiPreviewOr(context, '03', () => _notice()),
             icon: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
@@ -349,7 +354,8 @@ class _PreviewState extends State<PetListWheelScreen> {
     final pet = _pets[_selected];
     return InkWell(
       key: const ValueKey('wheel_selected_card'),
-      onTap: () => _notice('개체 상세 연결은 준비 중입니다.'),
+      onTap: () =>
+          openUiPreviewOr(context, '05', () => _notice('개체 상세 연결은 준비 중입니다.')),
       borderRadius: BorderRadius.circular(24),
       child: AppGlassSurface(
         borderRadius: BorderRadius.circular(24),

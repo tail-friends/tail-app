@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -577,13 +578,25 @@ class _SelectionState extends State<BatchRecordSelectionScreen> {
     enabled: _selected.isNotEmpty,
     label: title,
     excludeSemantics: true,
-    onTap: _selected.isEmpty ? null : () => _notice(message),
+    onTap: _selected.isEmpty
+        ? null
+        : () => openUiPreviewOr(
+            context,
+            id == 'feed' ? '10-3' : '10-4',
+            () => _notice(message),
+          ),
     child: Material(
       color: Colors.transparent,
       child: InkWell(
         key: ValueKey('batch_action_$id'),
         borderRadius: BorderRadius.circular(999),
-        onTap: _selected.isEmpty ? null : () => _notice(message),
+        onTap: _selected.isEmpty
+            ? null
+            : () => openUiPreviewOr(
+                context,
+                id == 'feed' ? '10-3' : '10-4',
+                () => _notice(message),
+              ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           child: Center(

@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -299,7 +300,11 @@ class CareDialMainScreen extends StatelessWidget {
                                         optionKey: const ValueKey(
                                           'care_period_주간',
                                         ),
-                                        onPressed: () => _notice(context),
+                                        onPressed: () => openUiPreviewOr(
+                                          context,
+                                          '07-1',
+                                          () => _notice(context),
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -313,7 +318,11 @@ class CareDialMainScreen extends StatelessWidget {
                                   minWidth: 44,
                                   minHeight: 44,
                                 ),
-                                onPressed: () => _notice(context),
+                                onPressed: () => openUiPreviewOr(
+                                  context,
+                                  '07-2',
+                                  () => _notice(context),
+                                ),
                                 icon: _glass(
                                   SizedBox.square(
                                     dimension: 36,

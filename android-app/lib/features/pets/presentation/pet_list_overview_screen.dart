@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/design_system/design_system.dart';
@@ -89,9 +90,13 @@ class PetListOverviewScreen extends StatelessWidget {
         child: InkWell(
           key: ValueKey('pet_overview_$i'),
           borderRadius: BorderRadius.circular(22),
-          onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('개체 상세 연결은 준비 중입니다. 실제 개체 정보는 조회하지 않았습니다.'),
+          onTap: () => openUiPreviewOr(
+            context,
+            '05',
+            () => ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('개체 상세 연결은 준비 중입니다. 실제 개체 정보는 조회하지 않았습니다.'),
+              ),
             ),
           ),
           child: AppGlassSurface(

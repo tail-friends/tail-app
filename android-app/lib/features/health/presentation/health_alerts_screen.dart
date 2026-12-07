@@ -1,3 +1,4 @@
+import '../../../core/debug_preview/ui_preview_navigation.dart';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -254,7 +255,13 @@ class _HealthState extends State<HealthAlertsScreen> {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
-                  if (i != 0) note('이 화면은 아직 연결되지 않았습니다.');
+                  if (i != 0) {
+                    openUiPreviewOr(
+                      context,
+                      const ['11', '11-0', '11-3', '11-4'][i],
+                      () => note('이 화면은 아직 연결되지 않았습니다.'),
+                    );
+                  }
                 },
                 child: Container(
                   height: 36,
@@ -275,9 +282,11 @@ class _HealthState extends State<HealthAlertsScreen> {
                       : null,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
-                      _tabs[i],
-                      style: st(12, 16, i == 0 ? ink : muted),
+                    child: ExcludeSemantics(
+                      child: Text(
+                        _tabs[i],
+                        style: st(12, 16, i == 0 ? ink : muted),
+                      ),
                     ),
                   ),
                 ),
@@ -292,6 +301,7 @@ class _HealthState extends State<HealthAlertsScreen> {
       Opacity(
         opacity: opacity,
         child: Semantics(
+          key: ValueKey('health_action_$label'),
           button: true,
           label: label,
           child: GestureDetector(
@@ -300,6 +310,7 @@ class _HealthState extends State<HealthAlertsScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 44),
               child: Center(
+                widthFactor: 1,
                 child: AppGlassSurface(
                   borderRadius: BorderRadius.circular(999),
                   child: Padding(
@@ -307,9 +318,11 @@ class _HealthState extends State<HealthAlertsScreen> {
                       horizontal: 14,
                       vertical: 7,
                     ),
-                    child: Text(
-                      label,
-                      style: st(12, 16, const Color(0xff6b675e)),
+                    child: ExcludeSemantics(
+                      child: Text(
+                        label,
+                        style: st(12, 16, const Color(0xff6b675e)),
+                      ),
                     ),
                   ),
                 ),
@@ -381,12 +394,20 @@ class _HealthState extends State<HealthAlertsScreen> {
                 children: [
                   _pill(
                     '진료 기록',
-                    () => note('진료 기록은 아직 연결되지 않았습니다.'),
+                    () => openUiPreviewOr(
+                      context,
+                      '11-2',
+                      () => note('진료 기록은 아직 연결되지 않았습니다.'),
+                    ),
                     opacity: .45,
                   ),
                   _pill(
                     '사육 가이드',
-                    () => note('사육 가이드는 아직 연결되지 않았습니다.'),
+                    () => openUiPreviewOr(
+                      context,
+                      '15',
+                      () => note('사육 가이드는 아직 연결되지 않았습니다.'),
+                    ),
                     opacity: .45,
                   ),
                 ],
