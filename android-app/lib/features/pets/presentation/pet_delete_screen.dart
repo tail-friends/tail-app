@@ -6,6 +6,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
 import '../../auth/presentation/login_screen.dart';
+import 'pet_species_picker_sheet.dart';
+import 'pet_hatching_date_sheet.dart';
 
 const petDeleteScreenPreviewNotice =
     '이 화면은 Figma 디자인 미리보기입니다. 욱이·기록 32개·사진·일정과 모든 수정 폼 값은 정적 예시입니다. 삭제 확인 카드는 시안이며 실제 개체·사진·일정·기록 삭제나 정보 저장은 실행되지 않습니다.';
@@ -46,7 +48,9 @@ Future<void> showPetDeleteScreenPreview(BuildContext context) async {
 }
 
 class PetDeleteScreen extends StatefulWidget {
-  const PetDeleteScreen.preview({super.key});
+  const PetDeleteScreen.preview({super.key}) : _editable = false;
+  const PetDeleteScreen.infoEditPreview({super.key}) : _editable = true;
+  final bool _editable;
   @override
   State<PetDeleteScreen> createState() => _PreviewState();
 }
@@ -55,6 +59,62 @@ class _PreviewState extends State<PetDeleteScreen> {
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   bool _leaving = false;
   bool _confirmation = true, _busy = false;
+  bool _picking = false;
+  String _gender = '수컷';
+  String _species = '레오파드 게코';
+  HatchingDateSelection _date = const HatchingDateSelection(
+    year: 2024,
+    month: 7,
+    day: 12,
+  );
+  final _fields = <String, TextEditingController>{};
+  @override
+  void initState() {
+    super.initState();
+    if (widget._editable) {
+      _confirmation = false;
+      for (final entry in {
+        '이름': '욱이',
+        '모프 / 특징': '탠저린 · 꼬리 재생',
+        '급여 주기': '4',
+        '메모': '온순함, 손에 잘 올라옴',
+      }.entries) {
+        _fields[entry.key] = TextEditingController(text: entry.value);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _fields.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _pick(String label) async {
+    if (_picking) return;
+    _picking = true;
+    FocusScope.of(context).unfocus();
+    try {
+      if (label == '종') {
+        final value = await showPetSpeciesPicker(
+          context: context,
+          initialValue: _species,
+        );
+        if (mounted && value != null) setState(() => _species = value);
+      } else {
+        final value = await showPetHatchingDateSheet(
+          context: context,
+          initialValue: _date,
+        );
+        if (mounted && value != null) setState(() => _date = value);
+      }
+    } finally {
+      _picking = false;
+    }
+  }
+
   TextStyle _text(double size, [Color color = const Color(0xFF2B2A26)]) =>
       AppTypography.bodyRegular.copyWith(
         fontFamily: 'Jua',
@@ -184,7 +244,11 @@ class _PreviewState extends State<PetDeleteScreen> {
         );
         final edit = _pill(
           '캐릭터 수정',
-          () => _notice('이 화면의 수정 폼은 읽기 전용 디자인 예시입니다.'),
+          () => _notice(
+            widget._editable
+                ? '캐릭터 수정 기능은 아직 연결되지 않았습니다.'
+                : '이 화면의 수정 폼은 읽기 전용 디자인 예시입니다.',
+          ),
           key: const ValueKey('character_edit'),
         );
         if (box.maxWidth >= 308 &&
@@ -286,7 +350,9 @@ class _PreviewState extends State<PetDeleteScreen> {
               fit: StackFit.expand,
               children: [
                 Image.asset(
-                  'assets/images/pet_delete_background.png',
+                  widget._editable
+                      ? 'assets/images/pet_info_edit_background.png'
+                      : 'assets/images/pet_delete_background.png',
                   fit: BoxFit.fitWidth,
                   alignment: Alignment.topCenter,
                   excludeFromSemantics: true,
@@ -346,36 +412,65 @@ class _PreviewState extends State<PetDeleteScreen> {
                                       children: [
                                         for (final sex in ['수컷', '암컷', '미구분'])
                                           Expanded(
-                                            child: Container(
-                                              alignment: Alignment.center,
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    vertical: 8,
-                                                  ),
-                                              decoration: BoxDecoration(
-                                                color: sex == '수컷'
-                                                    ? Colors.white
-                                                    : Colors.transparent,
+                                            child: Semantics(
+                                              selected: sex == _gender,
+                                              button: widget._editable,
+                                              child: InkWell(
+                                                onTap: widget._editable
+                                                    ? () => setState(
+                                                        () => _gender = sex,
+                                                      )
+                                                    : null,
                                                 borderRadius:
                                                     BorderRadius.circular(999),
-                                                boxShadow: sex == '수컷'
-                                                    ? const [
-                                                        BoxShadow(
-                                                          color: Color(
-                                                            0x193D2E1F,
-                                                          ),
-                                                          offset: Offset(0, 2),
-                                                          blurRadius: 8,
+                                                child: Container(
+                                                  constraints: BoxConstraints(
+                                                    minHeight: widget._editable
+                                                        ? 44
+                                                        : 0,
+                                                  ),
+                                                  alignment: Alignment.center,
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        vertical: 8,
+                                                      ),
+                                                  decoration: BoxDecoration(
+                                                    color: sex == _gender
+                                                        ? Colors.white
+                                                        : Colors.transparent,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          999,
                                                         ),
-                                                      ]
-                                                    : [],
-                                              ),
-                                              child: Text(
-                                                sex,
-                                                style: _text(
-                                                  12,
-                                                  const Color(0xFF6B675E),
-                                                ).copyWith(height: 16 / 12),
+                                                    boxShadow: sex == _gender
+                                                        ? const [
+                                                            BoxShadow(
+                                                              color: Color(
+                                                                0x193D2E1F,
+                                                              ),
+                                                              offset: Offset(
+                                                                0,
+                                                                2,
+                                                              ),
+                                                              blurRadius: 8,
+                                                            ),
+                                                          ]
+                                                        : [],
+                                                  ),
+                                                  child: Text(
+                                                    sex,
+                                                    style: _text(
+                                                      12,
+                                                      sex == _gender
+                                                          ? const Color(
+                                                              0xFF2B2A26,
+                                                            )
+                                                          : const Color(
+                                                              0xFF6B675E,
+                                                            ),
+                                                    ).copyWith(height: 16 / 12),
+                                                  ),
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -411,6 +506,20 @@ class _PreviewState extends State<PetDeleteScreen> {
                                 const SizedBox(height: 20),
                                 if (_confirmation)
                                   _confirmationCard()
+                                else if (widget._editable)
+                                  TextButton(
+                                    key: const ValueKey('pet_info_delete'),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: const Color(0xFFB23B30),
+                                      minimumSize: const Size(44, 44),
+                                    ),
+                                    onPressed: () =>
+                                        setState(() => _confirmation = true),
+                                    child: Text(
+                                      '이 친구 삭제',
+                                      style: _text(13, const Color(0xFFB23B30)),
+                                    ),
+                                  )
                                 else
                                   Align(
                                     alignment: Alignment.centerLeft,
@@ -421,15 +530,27 @@ class _PreviewState extends State<PetDeleteScreen> {
                                       child: const Text('삭제 확인 다시 열기 · 미리보기'),
                                     ),
                                   ),
-                                const SizedBox(height: 90),
+                                SizedBox(height: widget._editable ? 64 : 90),
                                 AppButton(
                                   key: const ValueKey('save'),
                                   label: '저장',
                                   backgroundColor: const Color(0xFF2F6B57),
                                   textStyle: _text(14, Colors.white),
-                                  onPressed: () => _notice(
-                                    'UI 미리보기입니다. 실제 개체 정보는 저장되지 않았습니다.',
-                                  ),
+                                  onPressed: () {
+                                    if (widget._editable &&
+                                        (_fields['이름']!.text.trim().isEmpty ||
+                                            (int.tryParse(
+                                                      _fields['급여 주기']!.text,
+                                                    ) ??
+                                                    0) <
+                                                1)) {
+                                      _notice('이름과 올바른 급여 주기를 입력해 주세요.');
+                                      return;
+                                    }
+                                    _notice(
+                                      'UI 미리보기입니다. 실제 개체 정보는 저장되지 않았습니다.',
+                                    );
+                                  },
                                 ),
                               ],
                             ),
@@ -481,83 +602,187 @@ class _PreviewState extends State<PetDeleteScreen> {
     String? counter,
     String? hint,
     String? suffix,
-  }) => Semantics(
-    label: '$label 읽기 전용 예시',
-    readOnly: true,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 3,
-          children: [
-            Text(
-              label,
-              style: _text(
-                smallLabel ? 11 : 12,
-                const Color(0xFF6B675E),
-              ).copyWith(height: smallLabel ? 14 / 11 : 16 / 12),
-            ),
-            if (required) Text('필수', style: _text(11)),
+  }) {
+    final controller = _fields[label];
+    if (widget._editable && controller != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppTextField(
+            key: ValueKey('edit_$label'),
+            label: label,
+            controller: controller,
+            isRequired: required,
+            maxLength: label == '이름'
+                ? 30
+                : label == '메모'
+                ? 300
+                : label == '모프 / 특징'
+                ? 40
+                : null,
+            showCounter: counter != null,
+            maxLines: memo ? 3 : 1,
+            minHeight: memo ? 84 : 44,
+            keyboardType: label == '급여 주기'
+                ? TextInputType.number
+                : memo
+                ? TextInputType.multiline
+                : TextInputType.text,
+            inputFormatters: label == '급여 주기'
+                ? [FilteringTextInputFormatter.digitsOnly]
+                : null,
+            labelSpacing: 6,
+            textStyle: _text(13).copyWith(letterSpacing: -.1),
+            labelStyle: _text(smallLabel ? 11 : 12, const Color(0xFF6B675E)),
+            requiredStyle: _text(11),
+            counterStyle: _text(11, const Color(0xFF736E65)),
+            suffixText: suffix,
+          ),
+          if (hint != null) ...[
+            const SizedBox(height: 6),
+            Text(hint, style: _text(11, const Color(0xFF736E65))),
           ],
-        ),
-        const SizedBox(height: 6),
-        _glass(
-          ConstrainedBox(
-            constraints: BoxConstraints(minHeight: memo ? 84 : 44),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 17,
-                vertical: memo ? 15 : 10,
+        ],
+      );
+    }
+    if (widget._editable && arrow) {
+      final display = label == '종' ? _species : _date.label;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 3,
+            children: [
+              Text(
+                label,
+                style: _text(smallLabel ? 11 : 12, const Color(0xFF6B675E)),
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      value,
-                      style: _text(
-                        13,
-                      ).copyWith(height: 19 / 13, letterSpacing: -.1),
-                    ),
+              if (required) Text('필수', style: _text(11)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Semantics(
+            button: true,
+            label: '$label $display',
+            child: InkWell(
+              key: ValueKey('edit_$label'),
+              onTap: () => _pick(label),
+              borderRadius: BorderRadius.circular(12),
+              child: _glass(
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
                   ),
-                  if (suffix != null)
-                    Text(suffix, style: _text(13, const Color(0xFF6B675E))),
-                  if (arrow)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 6, top: 2.5),
-                      child: SvgPicture.asset(
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(display, style: _text(13))),
+                      SvgPicture.asset(
                         'assets/images/pet_delete_chevron.svg',
                         width: 14,
                         height: 14,
                         excludeFromSemantics: true,
                       ),
-                    ),
-                ],
+                    ],
+                  ),
+                ),
+                radius: 12,
+                gradient: AppColors.glassStrongGradient,
               ),
             ),
           ),
-          radius: 12,
-          gradient: AppColors.glassStrongGradient,
-        ),
-        if (hint != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            hint,
-            style: _text(11, const Color(0xFF736E65)).copyWith(height: 14 / 11),
-          ),
+          if (hint != null && _date.exactDate == DateTime(2024, 7, 12)) ...[
+            const SizedBox(height: 6),
+            Text(hint, style: _text(11, const Color(0xFF736E65))),
+          ],
         ],
-        if (counter != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            counter,
-            textAlign: TextAlign.right,
-            style: _text(11, const Color(0xFF736E65)).copyWith(height: 14 / 11),
+      );
+    }
+    return Semantics(
+      label: '$label 읽기 전용 예시',
+      readOnly: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 3,
+            children: [
+              Text(
+                label,
+                style: _text(
+                  smallLabel ? 11 : 12,
+                  const Color(0xFF6B675E),
+                ).copyWith(height: smallLabel ? 14 / 11 : 16 / 12),
+              ),
+              if (required) Text('필수', style: _text(11)),
+            ],
           ),
+          const SizedBox(height: 6),
+          _glass(
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: memo ? 84 : 44),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 17,
+                  vertical: memo ? 15 : 10,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        value,
+                        style: _text(
+                          13,
+                        ).copyWith(height: 19 / 13, letterSpacing: -.1),
+                      ),
+                    ),
+                    if (suffix != null)
+                      Text(suffix, style: _text(13, const Color(0xFF6B675E))),
+                    if (arrow)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 6, top: 2.5),
+                        child: SvgPicture.asset(
+                          'assets/images/pet_delete_chevron.svg',
+                          width: 14,
+                          height: 14,
+                          excludeFromSemantics: true,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            radius: 12,
+            gradient: AppColors.glassStrongGradient,
+          ),
+          if (hint != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              hint,
+              style: _text(
+                11,
+                const Color(0xFF736E65),
+              ).copyWith(height: 14 / 11),
+            ),
+          ],
+          if (counter != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              counter,
+              textAlign: TextAlign.right,
+              style: _text(
+                11,
+                const Color(0xFF736E65),
+              ).copyWith(height: 14 / 11),
+            ),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
+
   Widget _action(
     String label,
     VoidCallback tap, {
