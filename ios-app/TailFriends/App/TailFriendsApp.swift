@@ -5,7 +5,9 @@ struct TailFriendsApp: App {
     var body: some Scene {
         WindowGroup {
 #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("--preview-batch-record-selection") {
+            if ProcessInfo.processInfo.arguments.contains("--preview-batch-feeding-confirmation") {
+                BatchFeedingConfirmationPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-batch-record-selection") {
                 BatchRecordSelectionPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-profile-edit") {
                 ProfileEditPreviewHost()
@@ -163,6 +165,40 @@ private struct BatchRecordSelectionPreviewHost: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color(red: 250.0 / 255.0, green: 247.0 / 255.0, blue: 240.0 / 255.0))
+            }
+        }
+        .preferredColorScheme(.light)
+    }
+}
+
+private struct BatchFeedingConfirmationPreviewHost: View {
+    @State private var isShowingScreen = true
+
+    var body: some View {
+        Group {
+            if isShowingScreen {
+                BatchFeedingConfirmationView(onBack: { isShowingScreen = false })
+            } else {
+                VStack(spacing: 12) {
+                    Text("10-3 · 일괄 급여 확인")
+                        .font(.custom("Jua", size: 18))
+                        .foregroundStyle(Color(red: 0.17, green: 0.16, blue: 0.14))
+
+                    Text("개체와 급여 값, 토스트는 Figma 예시예요. 저장과 되돌리기는 동작하지 않아요.")
+                        .font(.custom("Jua", size: 12))
+                        .foregroundStyle(Color(red: 0.45, green: 0.43, blue: 0.40))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                        .accessibilityIdentifier("batchFeeding.preview.disclosure")
+
+                    Button("다시 열기") {
+                        isShowingScreen = true
+                    }
+                    .font(.custom("Jua", size: 16))
+                    .accessibilityIdentifier("batchFeeding.preview.reopen")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(red: 250 / 255.0, green: 247 / 255.0, blue: 240 / 255.0))
             }
         }
         .preferredColorScheme(.light)
