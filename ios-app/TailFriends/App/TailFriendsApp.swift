@@ -5,7 +5,9 @@ struct TailFriendsApp: App {
     var body: some Scene {
         WindowGroup {
 #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("--preview-batch-cleaning-confirmation") {
+            if ProcessInfo.processInfo.arguments.contains("--preview-photo-health-check") {
+                PhotoHealthCheckPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-batch-cleaning-confirmation") {
                 BatchCleaningConfirmationPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-batch-feeding-confirmation") {
                 BatchFeedingConfirmationPreviewHost()
@@ -607,6 +609,40 @@ private struct CreatureDetailHealthWarningPreviewHost: View {
                 HomeView()
             }
         }
+    }
+}
+
+private struct PhotoHealthCheckPreviewHost: View {
+    @State private var isShowingScreen = true
+
+    var body: some View {
+        Group {
+            if isShowingScreen {
+                PhotoHealthCheckView(onBack: { isShowingScreen = false })
+            } else {
+                VStack(spacing: 12) {
+                    Text("11-1 · 사진 건강 체크")
+                        .font(.custom("Jua", size: 18))
+                        .foregroundStyle(Color(red: 0.17, green: 0.16, blue: 0.14))
+
+                    Text("사진과 결과는 Figma 예시예요. 실제 사진 분석과 진료 기록 저장은 동작하지 않아요.")
+                        .font(.custom("Jua", size: 12))
+                        .foregroundStyle(Color(red: 0.45, green: 0.43, blue: 0.40))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                        .accessibilityIdentifier("photoHealth.preview.disclosure")
+
+                    Button("다시 열기") {
+                        isShowingScreen = true
+                    }
+                    .font(.custom("Jua", size: 16))
+                    .accessibilityIdentifier("photoHealth.preview.reopen")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(red: 250 / 255.0, green: 247 / 255.0, blue: 240 / 255.0))
+            }
+        }
+        .preferredColorScheme(.light)
     }
 }
 #endif
