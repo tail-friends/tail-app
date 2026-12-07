@@ -1830,4 +1830,54 @@ final class TailFriendsUITests: XCTestCase {
         dismissWarning.tap()
         XCTAssertFalse(warningTitle.exists)
     }
+
+    func testVetVisitRecordPreviewShowsSampleFieldsAndLocalToggle() {
+        let app = launchVetVisitRecordPreview()
+
+        XCTAssertEqual(app.staticTexts["vetVisit.title"].label, "진료 기록")
+        XCTAssertEqual(app.textFields["vetVisit.hospital"].value as? String, "해든 특수동물병원")
+        XCTAssertEqual(app.textFields["vetVisit.visitDate"].value as? String, "2026.10.18")
+        XCTAssertEqual(app.textFields["vetVisit.symptom"].value as? String, "체중 감소, 활동량 저하")
+        XCTAssertEqual(app.textFields["vetVisit.diagnosis"].value as? String, "경미한 장내 기생충")
+        XCTAssertEqual(app.textFields["vetVisit.prescription"].value as? String, "구충제 5일분")
+        XCTAssertEqual(app.textFields["vetVisit.nextVisitDate"].value as? String, "2026.11.01")
+        XCTAssertTrue(app.staticTexts["vetVisit.reminderSample"].label.hasPrefix("예시 안내"))
+        XCTAssertEqual(app.buttons["vetVisit.medicationSchedule"].value as? String, "켜짐")
+        XCTAssertTrue(app.buttons["vetVisit.save"].isHittable)
+
+        app.buttons["vetVisit.medicationSchedule"].tap()
+        XCTAssertEqual(app.buttons["vetVisit.medicationSchedule"].value as? String, "꺼짐")
+    }
+
+    func testVetVisitRecordRequiresAValidVisitDate() {
+        let app = launchVetVisitRecordPreview(emptyDate: true)
+        app.buttons["vetVisit.save"].tap()
+        XCTAssertTrue(app.staticTexts["vetVisit.visitDate.error"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.alerts["예시 미리보기"].exists)
+    }
+
+    func testVetVisitRecordSaveOnlyShowsNotConnectedNotice() {
+        let app = launchVetVisitRecordPreview()
+        app.buttons["vetVisit.save"].tap()
+
+        let notice = app.alerts["예시 미리보기"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 2))
+        XCTAssertTrue(notice.staticTexts["입력 내용은 예시이며 실제 진료 기록으로 저장되지 않아요. API 연결 후 사용할 수 있어요."].exists)
+    }
+
+    private func launchVetVisitRecordPreview(emptyDate: Bool = false) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-vet-visit-record")
+        if emptyDate {
+            app.launchArguments.append("--preview-vet-visit-record-empty-date")
+        }
+        app.launch()
+
+        let disclosure = app.alerts["예시 미리보기"]
+        XCTAssertTrue(disclosure.waitForExistence(timeout: 5))
+        XCTAssertTrue(disclosure.staticTexts["병원명, 방문일, 증상, 진단, 처방과 투약 일정은 Figma 예시예요. 실제 진료 기록이나 의료 판단이 아니며, 저장과 알림은 연결되지 않았어요."].exists)
+        disclosure.buttons["계속 보기"].tap()
+        XCTAssertTrue(app.staticTexts["vetVisit.title"].waitForExistence(timeout: 3))
+        return app
+    }
 }
