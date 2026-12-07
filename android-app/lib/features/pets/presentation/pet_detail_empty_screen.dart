@@ -49,18 +49,30 @@ class PetDetailEmptyScreen extends StatefulWidget {
   const PetDetailEmptyScreen.preview({super.key})
     : recordForm = null,
       chart = null,
-      recent = null;
+      recent = null,
+      backgroundAsset = null,
+      subtitle = null,
+      photoAsset = null,
+      feedAsset = null;
 
   /// Debug-only static record design; existing empty state remains the default.
   const PetDetailEmptyScreen.recordDesignPreview({
     required this.recordForm,
     required this.chart,
     required this.recent,
+    this.backgroundAsset,
+    this.subtitle,
+    this.photoAsset,
+    this.feedAsset,
     super.key,
   });
   final Widget? recordForm;
   final Widget? chart;
   final Widget? recent;
+  final String? backgroundAsset;
+  final String? subtitle;
+  final String? photoAsset;
+  final String? feedAsset;
   @override
   State<PetDetailEmptyScreen> createState() => _PreviewState();
 }
@@ -228,9 +240,10 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
                   children: [
                     Positioned.fill(
                       child: Image.asset(
-                        widget.recordForm == null
-                            ? 'assets/images/pet_detail_empty_background.png'
-                            : 'assets/images/pet_detail_refusal_background.png',
+                        widget.backgroundAsset ??
+                            (widget.recordForm == null
+                                ? 'assets/images/pet_detail_empty_background.png'
+                                : 'assets/images/pet_detail_refusal_background.png'),
                         fit: BoxFit.cover,
                         alignment: Alignment.topCenter,
                         excludeFromSemantics: true,
@@ -259,9 +272,10 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              widget.recordForm == null
-                                  ? '레오파드 게코 · 탠저린 · 수컷 · 생후 1년 7개월'
-                                  : '레오파드 게코 · 탠저린 · 수컷 · 생후 2년 3개월',
+                              widget.subtitle ??
+                                  (widget.recordForm == null
+                                      ? '레오파드 게코 · 탠저린 · 수컷 · 생후 1년 7개월'
+                                      : '레오파드 게코 · 탠저린 · 수컷 · 생후 2년 3개월'),
                               style: _text(11, const Color(0xFF6B675E)),
                             ),
                             const SizedBox(height: 20),
@@ -549,7 +563,9 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
     'chevron': 'assets/icons/home_metric_chevron_right.svg',
   };
   Widget _icon(String name, double size) => SvgPicture.asset(
-    _assets[name]!,
+    name == 'feed' && widget.feedAsset != null
+        ? widget.feedAsset!
+        : _assets[name]!,
     width: size,
     height: size,
     excludeFromSemantics: true,
@@ -666,7 +682,7 @@ class _PreviewState extends State<PetDetailEmptyScreen> {
         children: [
           Center(
             child: SvgPicture.asset(
-              _assets['photo']!,
+              widget.photoAsset ?? _assets['photo']!,
               width: 28,
               height: 24,
               excludeFromSemantics: true,
