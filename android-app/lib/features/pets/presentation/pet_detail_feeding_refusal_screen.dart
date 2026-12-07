@@ -14,17 +14,29 @@ TextStyle _text(double size) => TextStyle(
 );
 
 class PetDetailFeedingRefusalScreen extends StatefulWidget {
-  const PetDetailFeedingRefusalScreen.preview({super.key});
+  const PetDetailFeedingRefusalScreen.preview({super.key}) : expanded = false;
+
+  /// Figma 05-a: same local form, initially not refused. No persistence.
+  const PetDetailFeedingRefusalScreen.feedingExpandedPreview({super.key})
+    : expanded = true;
+  final bool expanded;
   @override
   State<PetDetailFeedingRefusalScreen> createState() => _PreviewState();
 }
 
 class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
-  bool _refused = true, _formOpen = true, _picking = false;
+  late bool _refused;
+  bool _formOpen = true, _picking = false;
   int _quantity = 5;
   String _food = '귀뚜라미';
   DateTime _date = DateTime(2026, 10, 20);
   final _memo = TextEditingController();
+  @override
+  void initState() {
+    super.initState();
+    _refused = !widget.expanded;
+  }
+
   @override
   void dispose() {
     _memo.dispose();
@@ -59,11 +71,29 @@ class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
     EdgeInsets padding = const EdgeInsets.all(16),
   }) => AppGlassSurface(
     borderRadius: BorderRadius.circular(22),
+    gradient: widget.expanded
+        ? AppColors.glassSoftGradient
+        : AppColors.glassStrongGradient,
     padding: padding,
     child: child,
   );
-  Widget _form(BuildContext c) => _glass(
-    Column(
+  Widget _form(BuildContext c) => AppGlassSurface(
+    borderRadius: BorderRadius.circular(22),
+    padding: const EdgeInsets.all(16),
+    gradient: widget.expanded
+        ? const LinearGradient(colors: [Colors.white, Colors.white])
+        : AppColors.glassSoftGradient,
+    borderColor: widget.expanded ? const Color(0xE6E6E1D6) : Colors.white,
+    boxShadow: widget.expanded
+        ? const [
+            BoxShadow(
+              color: Color(0x1F3D2E1F),
+              offset: Offset(0, 4),
+              blurRadius: 7,
+            ),
+          ]
+        : const [],
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
@@ -156,7 +186,7 @@ class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
                                     ? _quantity - 1
                                     : 0,
                               ),
-                        icon: Text('−', style: _text(13)),
+                        icon: _quantityIcon('−'),
                       ),
                       Text('${_refused ? 0 : _quantity}마리', style: _text(13)),
                       IconButton(
@@ -165,7 +195,7 @@ class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
                         onPressed: _refused
                             ? null
                             : () => setState(() => _quantity++),
-                        icon: Text('+', style: _text(13)),
+                        icon: _quantityIcon('+'),
                       ),
                     ],
                   ),
@@ -190,6 +220,12 @@ class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
                           width: 18,
                           height: 18,
                         )
+                      : widget.expanded
+                      ? SvgPicture.asset(
+                          'assets/icons/pet_detail_feeding_unchecked.svg',
+                          width: 18,
+                          height: 18,
+                        )
                       : const SizedBox.square(
                           dimension: 18,
                           child: DecoratedBox(
@@ -207,7 +243,8 @@ class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
             ),
           ),
         ),
-        Text('안 먹음으로 저장하면 개수는 0이 되고 다음 급여일 계산에서 빠져요', style: _text(11)),
+        if (!widget.expanded || _refused)
+          Text('안 먹음으로 저장하면 개수는 0이 되고 다음 급여일 계산에서 빠져요', style: _text(11)),
         const SizedBox(height: 14),
         AppGlassSurface(
           borderRadius: BorderRadius.circular(12),
@@ -256,6 +293,16 @@ class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
       ],
     ),
   );
+  Widget _quantityIcon(String label) => widget.expanded
+      ? AppGlassSurface(
+          borderRadius: BorderRadius.circular(999),
+          child: SizedBox.square(
+            dimension: 28,
+            child: Center(child: Text(label, style: _text(13))),
+          ),
+        )
+      : Text(label, style: _text(13));
+
   Widget _chart() => _glass(
     Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -350,18 +397,43 @@ class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
           ('급여', '귀뚜라미 5마리', '10.16', 'feed'),
           ('체중', '52.0g · +0.5g', '10.13', 'weight'),
         ])
-          AppRecordRow(
-            title: item.$1,
-            meta: item.$2,
-            trailing: item.$3,
-            icon: SvgPicture.asset(
-              'assets/icons/pet_detail_empty_${item.$4}.svg',
-              width: 16,
-              height: 16,
-            ),
-            titleStyle: _text(13),
-            metaStyle: _text(11),
-            trailingStyle: _text(11),
+          Column(
+            children: [
+              if (widget.expanded && item.$3 != '10.20')
+                const Divider(height: 1, color: Color(0xFFE6E1D6)),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppRecordRow(
+                      title: item.$1,
+                      meta: item.$2,
+                      trailing: item.$3,
+                      icon: SvgPicture.asset(
+                        widget.expanded && item.$4 == 'feed'
+                            ? 'assets/icons/pet_detail_feeding_recent_feed.svg'
+                            : 'assets/icons/pet_detail_empty_${item.$4}.svg',
+                        width: 16,
+                        height: 16,
+                      ),
+                      titleStyle: _text(13),
+                      metaStyle: _text(11),
+                      trailingStyle: _text(11),
+                    ),
+                  ),
+                  if (widget.expanded)
+                    IconButton(
+                      tooltip: '${item.$3} ${item.$1} 기록 삭제 미리보기',
+                      onPressed: () =>
+                          _notice(context, '기록 삭제 기능은 아직 연결되지 않았습니다.'),
+                      icon: SvgPicture.asset(
+                        'assets/icons/pet_detail_main_remove.svg',
+                        width: 10,
+                        height: 10,
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ),
       ],
     ),
@@ -371,6 +443,16 @@ class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
     if (!kDebugMode) return const LoginScreen();
     return Builder(
       builder: (c) => PetDetailEmptyScreen.recordDesignPreview(
+        photoAsset: widget.expanded
+            ? 'assets/icons/pet_detail_feeding_photo.svg'
+            : null,
+        feedAsset: widget.expanded
+            ? 'assets/icons/pet_detail_feeding_active_feed.svg'
+            : null,
+        backgroundAsset: widget.expanded
+            ? 'assets/images/pet_detail_feeding_expanded_background.png'
+            : null,
+        subtitle: widget.expanded ? '레오파드 게코 · 탠저린 · 수컷 · 생후 1년 7개월' : null,
         recordForm: Builder(
           builder: (inner) => _formOpen
               ? _form(inner)
