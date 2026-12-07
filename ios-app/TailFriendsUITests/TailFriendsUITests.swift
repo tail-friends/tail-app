@@ -1,6 +1,72 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testPhotoHealthCheckPreviewShowsFigmaSampleContentAndLayout() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-photo-health-check")
+        app.launch()
+
+        let title = app.staticTexts["photoHealth.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "사진 건강 체크")
+        XCTAssertEqual(app.staticTexts["photoHealth.photoTitle"].label, "욱이 · 10월 20일 사진")
+        XCTAssertEqual(app.staticTexts["photoHealth.summary"].label, "5개 항목 중 확인 필요 1개")
+        XCTAssertEqual(app.staticTexts["photoHealth.disclaimer"].label, "이 결과는 참고용이에요. 이상이 의심되면 특수동물 병원에 문의하\n세요.")
+        XCTAssertEqual(app.buttons["photoHealth.retake"].label, "다시 찍기")
+        XCTAssertEqual(app.buttons["photoHealth.createVetRecord"].label, "진료 기록 남기기")
+
+        XCTAssertEqual(app.staticTexts["photoHealth.row.0.title"].label, "남은 허물")
+        XCTAssertEqual(app.staticTexts["photoHealth.row.0.detail"].label, "발가락에 허물이 남아 보여요")
+        XCTAssertEqual(app.staticTexts["photoHealth.row.0.status"].label, "확인 필요")
+        XCTAssertEqual(app.staticTexts["photoHealth.row.1.title"].label, "눈 상태")
+        XCTAssertEqual(app.staticTexts["photoHealth.row.1.detail"].label, "또렷하고 감기지 않았어요")
+        XCTAssertEqual(app.staticTexts["photoHealth.row.1.status"].label, "양호")
+        XCTAssertEqual(app.staticTexts["photoHealth.row.2.title"].label, "꼬리 두께")
+        XCTAssertEqual(app.staticTexts["photoHealth.row.2.detail"].label, "이전 사진과 비슷해요")
+        XCTAssertEqual(app.staticTexts["photoHealth.row.2.status"].label, "양호")
+        XCTAssertEqual(app.staticTexts["photoHealth.row.3.title"].label, "체형")
+        XCTAssertEqual(app.staticTexts["photoHealth.row.3.detail"].label, "척추·골반이 드러나지 않아요")
+        XCTAssertEqual(app.staticTexts["photoHealth.row.3.status"].label, "양호")
+        XCTAssertEqual(app.staticTexts["photoHealth.row.4.title"].label, "피부")
+        XCTAssertEqual(app.staticTexts["photoHealth.row.4.detail"].label, "사진이 흐려 판단하기 어려워요")
+        XCTAssertEqual(app.staticTexts["photoHealth.row.4.status"].label, "판단 불가")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 11-1 photo health check iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+    func testPhotoHealthCheckRetakeShowsPreviewOnlyNotice() {
+        let app = launchPhotoHealthCheckPreview()
+        app.buttons["photoHealth.retake"].tap()
+        let previewAlert = app.alerts["미리보기"]
+        XCTAssertTrue(previewAlert.waitForExistence(timeout: 3))
+        let notice = "이 화면은 예시예요. 다시 촬영하거나 진료 기록을 저장하는 기능은 아직 연결되지 않았어요."
+        XCTAssertEqual(previewAlert.staticTexts[notice].label, notice)
+    }
+    func testPhotoHealthCheckVetRecordShowsPreviewOnlyNotice() {
+        let app = launchPhotoHealthCheckPreview()
+        app.buttons["photoHealth.createVetRecord"].tap()
+        let previewAlert = app.alerts["미리보기"]
+        XCTAssertTrue(previewAlert.waitForExistence(timeout: 3))
+        let notice = "이 화면은 예시예요. 다시 촬영하거나 진료 기록을 저장하는 기능은 아직 연결되지 않았어요."
+        XCTAssertEqual(previewAlert.staticTexts[notice].label, notice)
+    }
+    func testPhotoHealthCheckBackReturnsToPreviewDisclosure() {
+        let app = launchPhotoHealthCheckPreview()
+        app.buttons["photoHealth.back"].tap()
+        XCTAssertTrue(app.staticTexts["11-1 · 사진 건강 체크"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["다시 열기"].exists)
+    }
+
+    private func launchPhotoHealthCheckPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-photo-health-check")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["photoHealth.title"].waitForExistence(timeout: 5))
+        return app
+    }
+
     func testBatchCleaningConfirmationPreviewSupportsLocalSelectionsOnly() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-batch-cleaning-confirmation")
