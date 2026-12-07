@@ -221,16 +221,34 @@ struct BatchCleaningConfirmationView: View {
                 .frame(minWidth: 48)
                 .frame(height: 34)
                 .background {
-                    Capsule()
-                        .fill(isSelected ? CleaningPalette.green : Color.white.opacity(0.72))
+                    if isSelected {
+                        Capsule().fill(CleaningPalette.green)
+                    } else {
+                        Capsule().fill(
+                            LinearGradient(
+                                    colors: [.white.opacity(0.78), .white.opacity(0.52)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                        )
+                    }
                 }
                 .overlay {
                     Capsule()
-                        .strokeBorder(isSelected ? CleaningPalette.line.opacity(0.9) : .white, lineWidth: 1)
+                        .strokeBorder(
+                            isSelected ? CleaningPalette.line.opacity(0.9) : .white.opacity(0.62),
+                            lineWidth: 1
+                        )
                 }
                 .shadow(
-                    color: isSelected ? CleaningPalette.shadow.opacity(0.55) : .clear,
-                    radius: 4,
+                    color: isSelected ? Color(red: 61 / 255.0, green: 46 / 255.0, blue: 31 / 255.0).opacity(0.06) : .clear,
+                    radius: 2,
+                    x: 0,
+                    y: 1
+                )
+                .shadow(
+                    color: isSelected ? Color(red: 61 / 255.0, green: 46 / 255.0, blue: 31 / 255.0).opacity(0.1) : .clear,
+                    radius: 8,
                     x: 0,
                     y: 2
                 )
