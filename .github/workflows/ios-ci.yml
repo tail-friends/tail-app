@@ -21,9 +21,174 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Show Xcode version
         run: xcodebuild -version
       - name: Build iOS Simulator app
         run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
-      - name: Run unit and UI tests
+      - name: Select UI tests for pull requests
+        if: github.event_name == 'pull_request'
+        id: ui-test-scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          python3 - "$BASE_SHA" "$GITHUB_OUTPUT" <<'PY'
+          import re
+          import subprocess
+          import sys
+
+          base_ref, output_path = sys.argv[1:]
+          test_file_root = "ios-app/TailFriendsUITests"
+          class_pattern = re.compile(r"^\s*(?:final\s+)?class\s+(\w+)\s*:\s*XCTestCase\b")
+          test_pattern = re.compile(r"^\s*func\s+(test\w+)\s*\(")
+
+          def test_ids(ref):
+              paths = subprocess.run(
+                  ["git", "ls-tree", "-r", "--name-only", ref, "--", test_file_root],
+                  check=True, capture_output=True, text=True,
+              ).stdout.splitlines()
+              found = set()
+              for path in paths:
+                  source = subprocess.run(
+                      ["git", "show", f"{ref}:{path}"],
+                      check=True, capture_output=True, text=True,
+                  ).stdout
+                  current_class = None
+                  class_depth = 0
+                  for line in source.splitlines():
+                      if current_class is None:
+                          match = class_pattern.match(line)
+                          if match:
+                              current_class = match.group(1)
+                              class_depth = line.count("{") - line.count("}")
+                              continue
+                      else:
+                          match = test_pattern.match(line)
+                          if match:
+                              found.add(f"{current_class}/{match.group(1)}")
+                          class_depth += line.count("{") - line.count("}")
+                          if class_depth <= 0:
+                              current_class = None
+              return found
+
+          def test_blocks(ref):
+              paths = subprocess.run(
+                  ["git", "ls-tree", "-r", "--name-only", ref, "--", test_file_root],
+                  check=True, capture_output=True, text=True,
+              ).stdout.splitlines()
+              blocks = {}
+              for path in paths:
+                  source = subprocess.run(
+                      ["git", "show", f"{ref}:{path}"],
+                      check=True, capture_output=True, text=True,
+                  ).stdout
+                  current_class = None
+                  class_depth = 0
+                  current_test = None
+                  test_depth = 0
+                  test_start = 0
+                  for line_number, line in enumerate(source.splitlines(), start=1):
+                      delta = line.count("{") - line.count("}")
+                      if current_class is None:
+                          class_match = class_pattern.match(line)
+                          if class_match:
+                              current_class = class_match.group(1)
+                              class_depth = delta
+                              continue
+                      else:
+                          if current_test is None:
+                              test_match = test_pattern.match(line)
+                              if test_match:
+                                  current_test = f"{current_class}/{test_match.group(1)}"
+                                  test_start = line_number
+                                  test_depth = delta
+                                  if test_depth <= 0:
+                                      blocks[current_test] = (path, test_start, line_number)
+                                      current_test = None
+                          else:
+                              test_depth += delta
+                              if test_depth <= 0:
+                                  blocks[current_test] = (path, test_start, line_number)
+                                  current_test = None
+                          class_depth += delta
+                          if class_depth <= 0:
+                              current_class = None
+              return blocks
+
+          base_ids = test_ids(base_ref)
+          head_ids = test_ids("HEAD")
+          new_tests = sorted(head_ids - base_ids)
+
+          diff = subprocess.run(
+              ["git", "diff", "--unified=0", f"{base_ref}...HEAD", "--", test_file_root],
+              check=True, capture_output=True, text=True,
+          ).stdout
+          changed_ranges = []
+          current_path = None
+          hunk_pattern = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+          for line in diff.splitlines():
+              if line.startswith("diff --git "):
+                  current_path = line.split(" b/", 1)[1]
+              else:
+                  hunk = hunk_pattern.match(line)
+                  if hunk:
+                      old_start, old_count, new_start, new_count = hunk.groups()
+                      changed_ranges.append((
+                          current_path,
+                          int(old_start), int(old_count or 1),
+                          int(new_start), int(new_count or 1),
+                      ))
+
+          def is_within_new_test(path, start, count, blocks):
+              if count == 0:
+                  return True
+              end = start + count - 1
+              return any(
+                  test_id in new_tests
+                  and block_path == path
+                  and block_start <= start
+                  and end <= block_end
+                  for test_id, (block_path, block_start, block_end) in blocks.items()
+              )
+
+          base_blocks = test_blocks(base_ref)
+          head_blocks = test_blocks("HEAD")
+          focused_tests_are_safe = bool(new_tests) and all(
+              is_within_new_test(path, old_start, old_count, base_blocks)
+              and is_within_new_test(path, new_start, new_count, head_blocks)
+              for path, old_start, old_count, new_start, new_count in changed_ranges
+          )
+
+          with open(output_path, "a", encoding="utf-8") as output:
+              if focused_tests_are_safe:
+                  output.write("mode=focused\n")
+                  output.write("tests<<EOF\n")
+                  output.write("\n".join(new_tests) + "\n")
+                  output.write("EOF\n")
+              else:
+                  output.write("mode=full\n")
+          PY
+
+      - name: Run unit tests and selected UI tests on pull requests
+        if: github.event_name == 'pull_request'
+        env:
+          UI_TEST_MODE: ${{ steps.ui-test-scope.outputs.mode }}
+          UI_TEST_IDS: ${{ steps.ui-test-scope.outputs.tests }}
+        run: |
+          set -euo pipefail
+          test_args=(-only-testing:TailFriendsTests)
+
+          if [[ "$UI_TEST_MODE" == 'focused' ]]; then
+            while IFS= read -r test_id; do
+              [[ -z "$test_id" ]] || test_args+=("-only-testing:TailFriendsUITests/$test_id")
+            done <<< "$UI_TEST_IDS"
+          else
+            test_args+=(-only-testing:TailFriendsUITests)
+          fi
+
+          xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test "${test_args[@]}"
+      - name: Run full test suite after merge
+        if: github.event_name == 'push'
         run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test
