@@ -27,36 +27,45 @@ struct RegistrationView: View {
             VStack(spacing: 0) {
                 navigationHeader
 
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        nameSection
-                            .padding(.bottom, 22)
+                ScrollViewReader { scrollProxy in
+                    ScrollView(showsIndicators: false) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            nameSection
+                                .padding(.bottom, 22)
 
-                        speciesSection
-                            .padding(.bottom, 22)
+                            speciesSection
+                                .padding(.bottom, 22)
 
-                        morphSection
-                            .padding(.bottom, 22)
+                            morphSection
+                                .padding(.bottom, 22)
 
-                        sexSection
-                            .padding(.bottom, 22)
+                            sexSection
+                                .padding(.bottom, 22)
 
-                        hatchDateSection
-                            .padding(.bottom, 22)
+                            hatchDateSection
+                                .padding(.bottom, 22)
 
-                        feedingIntervalSection
-                            .padding(.bottom, 22)
+                            feedingIntervalSection
+                                .padding(.bottom, 22)
+                                .id("registration.feedingInterval.section")
 
-                        memoSection
+                            memoSection
+                        }
+                        .frame(maxWidth: contentWidth)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 8)
+                        .padding(.bottom, 24)
+                        .frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: contentWidth)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 8)
-                    .padding(.bottom, 24)
-                    .frame(maxWidth: .infinity)
+                    .scrollDismissesKeyboard(.interactively)
+                    .accessibilityIdentifier("registration.scroll")
+                    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                        guard focusedInput == .feedingInterval else { return }
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            scrollProxy.scrollTo("registration.feedingInterval.section", anchor: .center)
+                        }
+                    }
                 }
-                .scrollDismissesKeyboard(.interactively)
-                .accessibilityIdentifier("registration.scroll")
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {

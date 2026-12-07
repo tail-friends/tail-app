@@ -284,8 +284,8 @@ struct FeedingRecordView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("기록 추가 화면 핸들")
                     .accessibilityIdentifier("feeding.sheet.handle")
-                    .gesture(
-                        DragGesture(minimumDistance: 8)
+                    .highPriorityGesture(
+                        DragGesture(minimumDistance: 8, coordinateSpace: .global)
                             .onChanged { value in
                                 sheetDragOffset = max(0, value.translation.height)
                             }
