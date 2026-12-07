@@ -41,7 +41,11 @@ Future<void> showPetListLoadingPreview(BuildContext context) async {
 
 /// A static Debug design scenario, independent of requests or pet data.
 class PetListLoadingScreen extends StatefulWidget {
-  const PetListLoadingScreen({super.key});
+  const PetListLoadingScreen({super.key}) : content = null;
+
+  /// Reuse the merged header/navigation shell for static Debug list designs.
+  const PetListLoadingScreen.contentPreview({required this.content, super.key});
+  final Widget? content;
 
   @override
   State<PetListLoadingScreen> createState() => _PetListLoadingScreenState();
@@ -60,6 +64,17 @@ class _PetListLoadingScreenState extends State<PetListLoadingScreen> {
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   _ViewMode _mode = _ViewMode.list;
   bool _openingRegistration = false;
+  void _selectMode(_ViewMode mode) {
+    if (widget.content != null && mode == _ViewMode.wheel) {
+      _messenger.currentState
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('휠 보기는 별도 디자인 미리보기에서 확인해 주세요.')),
+        );
+      return;
+    }
+    setState(() => _mode = mode);
+  }
 
   Future<void> _register() async {
     if (!kDebugMode || _openingRegistration) return;
@@ -140,7 +155,9 @@ class _PetListLoadingScreenState extends State<PetListLoadingScreen> {
               children: [
                 // Figma bg 408:2366 is byte-identical to this existing export.
                 Image.asset(
-                  'assets/images/pet_registration_complete_background.png',
+                  widget.content == null
+                      ? 'assets/images/pet_registration_complete_background.png'
+                      : 'assets/images/photo_theme_background.png',
                   key: const ValueKey('pet_list_loading_background'),
                   fit: BoxFit.cover,
                   excludeFromSemantics: true,
@@ -161,23 +178,26 @@ class _PetListLoadingScreenState extends State<PetListLoadingScreen> {
                             children: [
                               _header(),
                               const SizedBox(height: 14),
-                              Semantics(
-                                label: '개체 목록을 불러오는 중입니다. 디자인 미리보기입니다.',
-                                container: true,
-                                child: ExcludeSemantics(
-                                  child: Column(
-                                    key: const ValueKey(
-                                      'pet_list_loading_skeletons',
-                                    ),
-                                    children: [
-                                      for (var i = 0; i < 6; i++) ...[
-                                        if (i > 0) const SizedBox(height: 8),
-                                        _LoadingCard(index: i),
+                              if (widget.content != null)
+                                widget.content!
+                              else
+                                Semantics(
+                                  label: '개체 목록을 불러오는 중입니다. 디자인 미리보기입니다.',
+                                  container: true,
+                                  child: ExcludeSemantics(
+                                    child: Column(
+                                      key: const ValueKey(
+                                        'pet_list_loading_skeletons',
+                                      ),
+                                      children: [
+                                        for (var i = 0; i < 6; i++) ...[
+                                          if (i > 0) const SizedBox(height: 8),
+                                          _LoadingCard(index: i),
+                                        ],
                                       ],
-                                    ],
+                                    ),
                                   ),
                                 ),
-                              ),
                             ],
                           ),
                         ),
@@ -228,7 +248,10 @@ class _PetListLoadingScreenState extends State<PetListLoadingScreen> {
               ),
             ),
           ),
-          Text('등록순 · 불러오는 중', style: _caption),
+          Text(
+            widget.content == null ? '등록순 · 불러오는 중' : '등록순 · 7마리',
+            style: _caption,
+          ),
         ],
       );
       final controls = Row(
@@ -280,11 +303,11 @@ class _PetListLoadingScreenState extends State<PetListLoadingScreen> {
                 selected: _mode == mode,
                 inMutuallyExclusiveGroup: true,
                 excludeSemantics: true,
-                onTap: () => setState(() => _mode = mode),
+                onTap: () => _selectMode(mode),
                 child: InkWell(
                   key: ValueKey('pet_list_loading_mode_${mode.name}'),
                   borderRadius: BorderRadius.circular(AppRadius.full),
-                  onTap: () => setState(() => _mode = mode),
+                  onTap: () => _selectMode(mode),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(
                       minWidth: 44,
