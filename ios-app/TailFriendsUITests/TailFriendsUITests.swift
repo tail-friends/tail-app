@@ -59,6 +59,14 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["다시 열기"].exists)
     }
 
+    private func launchPhotoHealthCheckPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-photo-health-check")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["photoHealth.title"].waitForExistence(timeout: 5))
+        return app
+    }
+
     func testBatchCleaningConfirmationPreviewSupportsLocalSelectionsOnly() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-batch-cleaning-confirmation")
