@@ -36,12 +36,13 @@ final class TailFriendsUITests: XCTestCase {
         screenshot.lifetime = .keepAlways
         add(screenshot)
     }
-    private func launchPhotoHealthCheckPreview() -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments.append("--preview-photo-health-check")
-        app.launch()
-        XCTAssertTrue(app.staticTexts["photoHealth.title"].waitForExistence(timeout: 5))
-        return app
+    func testPhotoHealthCheckRetakeShowsPreviewOnlyNotice() {
+        let app = launchPhotoHealthCheckPreview()
+        app.buttons["photoHealth.retake"].tap()
+        let previewAlert = app.alerts["미리보기"]
+        XCTAssertTrue(previewAlert.waitForExistence(timeout: 3))
+        let notice = "이 화면은 예시예요. 다시 촬영하거나 진료 기록을 저장하는 기능은 아직 연결되지 않았어요."
+        XCTAssertEqual(previewAlert.staticTexts[notice].label, notice)
     }
 
     func testBatchCleaningConfirmationPreviewSupportsLocalSelectionsOnly() {
