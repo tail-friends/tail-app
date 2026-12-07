@@ -24,7 +24,25 @@ TextStyle _text(double size, {Color color = const Color(0xFF2B2A26)}) =>
     );
 
 class PetDetailMainScreen extends StatelessWidget {
-  const PetDetailMainScreen.preview({super.key});
+  const PetDetailMainScreen.preview({
+    super.key,
+    this.beforeSummary,
+    this.summaryOverride,
+    this.recentOverride,
+    this.subtitle = '레오파드 게코 · 탠저린 · 수컷 · 생후 2년 3개월',
+    this.speech = '오늘 밥 먹는 날!',
+    this.speechOpacity = .45,
+    this.backgroundAsset = 'assets/images/pet_detail_main_background.png',
+    this.backgroundHeight = 1354,
+    this.photoAsset = 'assets/icons/pet_detail_empty_photo.svg',
+    this.chartCaption = '최근 53.4g (+1.4g)',
+    this.chartMaxCaption = '최대 53.4g · 10월 20일',
+  });
+  // Debug-only presentation slots; the original 05 preview stays unchanged.
+  final Widget? beforeSummary, summaryOverride, recentOverride;
+  final String subtitle, speech, backgroundAsset, photoAsset;
+  final String chartCaption, chartMaxCaption;
+  final double speechOpacity, backgroundHeight;
   void _notice(
     BuildContext c, [
     String message = '디자인 미리보기입니다. 실제 개체·기록·사진·일정은 변경되지 않았습니다.',
@@ -76,10 +94,7 @@ class PetDetailMainScreen extends StatelessWidget {
             child: SizedBox(
               width: 28,
               height: 24,
-              child: SvgPicture.asset(
-                'assets/icons/pet_detail_empty_photo.svg',
-                excludeFromSemantics: true,
-              ),
+              child: SvgPicture.asset(photoAsset, excludeFromSemantics: true),
             ),
           ),
           Positioned(
@@ -110,9 +125,9 @@ class PetDetailMainScreen extends StatelessWidget {
             right: 24,
             top: 73,
             child: Opacity(
-              opacity: .45,
+              opacity: speechOpacity,
               child: _glass(
-                Text('오늘 밥 먹는 날!', style: _text(12)),
+                Text(speech, style: _text(12)),
                 radius: 999,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -226,7 +241,7 @@ class PetDetailMainScreen extends StatelessWidget {
           runSpacing: 4,
           children: [
             Text('체중 변화', style: _text(13)),
-            Text('최근 53.4g (+1.4g)', style: _text(11)),
+            Text(chartCaption, style: _text(11)),
           ],
         ),
         const SizedBox(height: 10),
@@ -296,7 +311,7 @@ class PetDetailMainScreen extends StatelessWidget {
           runSpacing: 4,
           children: [
             Text('최소 41.0g · 5월', style: _text(11)),
-            Text('최대 53.4g · 10월 20일', style: _text(11)),
+            Text(chartMaxCaption, style: _text(11)),
           ],
         ),
       ],
@@ -431,9 +446,9 @@ class PetDetailMainScreen extends StatelessWidget {
               top: 0,
               left: 0,
               right: 0,
-              height: 1354,
+              height: backgroundHeight,
               child: Image.asset(
-                'assets/images/pet_detail_main_background.png',
+                backgroundAsset,
                 fit: BoxFit.fill,
                 excludeFromSemantics: true,
               ),
@@ -454,9 +469,13 @@ class PetDetailMainScreen extends StatelessWidget {
                     const SizedBox(height: 20),
                     Text('욱이', style: _text(24).copyWith(letterSpacing: -.6)),
                     const SizedBox(height: 2),
-                    Text('레오파드 게코 · 탠저린 · 수컷 · 생후 2년 3개월', style: _text(11)),
+                    Text(subtitle, style: _text(11)),
                     const SizedBox(height: 20),
-                    _summary(context),
+                    if (beforeSummary != null) ...[
+                      beforeSummary!,
+                      const SizedBox(height: 20),
+                    ],
+                    summaryOverride ?? _summary(context),
                     const SizedBox(height: 20),
                     _quick(context),
                     const SizedBox(height: 20),
@@ -472,7 +491,7 @@ class PetDetailMainScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    _recent(context),
+                    recentOverride ?? _recent(context),
                     const SizedBox(height: 20),
                     Text('관리', style: _text(13)),
                     const SizedBox(height: 20),
