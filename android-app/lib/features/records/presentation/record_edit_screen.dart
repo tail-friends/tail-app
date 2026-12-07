@@ -170,6 +170,9 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
         key: ValueKey('record_edit_$key'),
         label: label,
         enabled: !_refused,
+        alignment: key == 'minus'
+            ? Alignment.centerLeft
+            : Alignment.centerRight,
         onTap: change,
         child: Container(
           width: 30,
@@ -203,16 +206,15 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
           liveRegion: true,
           label: '급여량 ${_refused ? 0 : _quantity}마리',
           excludeSemantics: true,
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: '${_refused ? 0 : _quantity}', style: _text(16)),
-                TextSpan(
-                  text: '마리',
-                  style: _text(12, color: const Color(0xFF6B675E)),
-                ),
-              ],
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text('${_refused ? 0 : _quantity}', style: _text(16)),
+              const SizedBox(width: 2),
+              Text('마리', style: _text(12, color: const Color(0xFF6B675E))),
+            ],
           ),
         ),
         _step(
