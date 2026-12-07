@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tail_friends/core/design_system/design_system.dart';
+import 'package:tail_friends/core/design_system/widgets/app_glass_surface.dart';
 import 'package:tail_friends/features/pets/presentation/pet_detail_feeding_refusal_screen.dart';
 import 'package:tail_friends/pet_detail_feeding_expanded_preview.dart'
     as preview;
@@ -36,6 +37,25 @@ Future<void> tapVisible(WidgetTester t, String key) async {
 }
 
 void main() {
+  testWidgets('기존 급여 거부 폼의 Glass 표면을 유지한다', (t) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.mist,
+        home: const PetDetailFeedingRefusalScreen.preview(),
+      ),
+    );
+    await t.pumpAndSettle();
+    final surface = find
+        .ancestor(
+          of: find.text('급여 기록'),
+          matching: find.byType(AppGlassSurface),
+        )
+        .first;
+    expect(
+      t.widget<AppGlassSurface>(surface).gradient,
+      AppColors.glassStrongGradient,
+    );
+  });
   testWidgets('급여 폼의 두 버튼은 시안 Jua 글꼴을 사용한다', (t) async {
     await host(t);
     for (final key in ['detail_feeding_save', 'detail_feeding_cancel']) {

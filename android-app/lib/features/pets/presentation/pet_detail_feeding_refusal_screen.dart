@@ -82,7 +82,7 @@ class _PreviewState extends State<PetDetailFeedingRefusalScreen> {
     padding: const EdgeInsets.all(16),
     gradient: widget.expanded
         ? const LinearGradient(colors: [Colors.white, Colors.white])
-        : AppColors.glassSoftGradient,
+        : AppColors.glassStrongGradient,
     borderColor: widget.expanded ? const Color(0xE6E6E1D6) : Colors.white,
     boxShadow: widget.expanded
         ? const [
