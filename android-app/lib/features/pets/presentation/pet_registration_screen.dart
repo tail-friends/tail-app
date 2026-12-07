@@ -17,23 +17,34 @@ typedef PetDatePicker =
 class PetRegistrationScreen extends StatefulWidget {
   const PetRegistrationScreen({this.datePicker, super.key})
     : _photoPreview = false,
+      _validationPreview = false,
       _hatchingDatePreview = false;
 
   /// Independent Debug target uses Figma examples without saving any pet.
   const PetRegistrationScreen.photoAddPreview({super.key})
     : datePicker = null,
+      _validationPreview = false,
       _photoPreview = true,
       _hatchingDatePreview = false;
 
   /// Figma samples are confined to this independent Debug preview.
   const PetRegistrationScreen.hatchingDatePreview({super.key})
     : datePicker = null,
+      _validationPreview = false,
       _photoPreview = false,
       _hatchingDatePreview = true;
+
+  /// Figma 03-0: local validation only; never submits registration data.
+  const PetRegistrationScreen.validationPreview({super.key})
+    : datePicker = null,
+      _photoPreview = false,
+      _hatchingDatePreview = false,
+      _validationPreview = true;
 
   final PetDatePicker? datePicker;
   final bool _photoPreview;
   final bool _hatchingDatePreview;
+  final bool _validationPreview;
 
   @override
   State<PetRegistrationScreen> createState() => _PetRegistrationScreenState();
@@ -99,10 +110,32 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
   String? _nameError;
   String? _speciesError;
   String? _feedingCycleError;
+  bool get _validationPreview => kDebugMode && widget._validationPreview;
+  bool get _previewValid {
+    final cycle = int.tryParse(_feedingCycleController.text);
+    return _nameController.text.trim().isNotEmpty &&
+        _species != null &&
+        cycle != null &&
+        cycle >= 1 &&
+        cycle <= 60;
+  }
 
   @override
   void initState() {
     super.initState();
+    if (_validationPreview) {
+      _species = '레오파드 게코';
+      _morphController.text = '탠저린 · 꼬리 재생';
+      _gender = PetGender.male;
+      _hatchingDate = const HatchingDateSelection(
+        year: 2024,
+        month: 7,
+        day: 12,
+      );
+      _feedingCycleController.text = '75';
+      _memoController.text = '온순함, 손에 잘 올라옴';
+      _feedingCycleError = '1~60일 사이로 입력해 주세요';
+    }
     if (kDebugMode && (widget._photoPreview || widget._hatchingDatePreview)) {
       _nameController.text = '욱이';
       _species = '레오파드 게코';
@@ -174,6 +207,10 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
   }
 
   Future<void> _handleSave() async {
+    if (_validationPreview) {
+      _showMessage('UI 미리보기입니다. 실제 개체는 등록되지 않았습니다.');
+      return;
+    }
     final cycle = int.tryParse(_feedingCycleController.text);
     setState(() {
       _nameError = _nameController.text.trim().isEmpty ? '이름을 입력해 주세요.' : null;
@@ -219,11 +256,13 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
               top: 0,
               left: 0,
               right: 0,
-              height: 844,
+              height: _validationPreview ? 1014 : 844,
               child: IgnorePointer(
                 child: ExcludeSemantics(
                   child: Image.asset(
-                    'assets/images/pet_registration_background.png',
+                    _validationPreview
+                        ? 'assets/images/registration_validation_background.png'
+                        : 'assets/images/pet_registration_background.png',
                     key: const ValueKey('pet_registration_background'),
                     fit: BoxFit.fill,
                     filterQuality: FilterQuality.high,
@@ -239,9 +278,14 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
                       key: const ValueKey('pet_registration_scroll_view'),
                       keyboardDismissBehavior:
                           ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: const EdgeInsets.fromLTRB(
+                      padding: EdgeInsets.fromLTRB(
                         AppSpacing.x6,
-                        AppSpacing.x1,
+                        _validationPreview
+                            ? (58 - MediaQuery.paddingOf(context).top).clamp(
+                                4.0,
+                                58.0,
+                              )
+                            : AppSpacing.x1,
                         AppSpacing.x6,
                         128,
                       ),
@@ -252,11 +296,12 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               _buildNavigationBar(),
-                              const SizedBox(height: 14),
+                              SizedBox(height: _validationPreview ? 20 : 14),
                               AppTextField(
                                 key: const ValueKey('pet_name_field'),
                                 label: '이름',
                                 controller: _nameController,
+                                labelSpacing: _validationPreview ? 6 : 8,
                                 hintText: '이름을 입력해 주세요',
                                 errorText: _nameError,
                                 isRequired: true,
@@ -266,17 +311,30 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
                                 textInputAction: TextInputAction.next,
                                 textStyle: _fieldStyle,
                                 labelStyle: _labelStyle,
-                                requiredStyle: _requiredStyle,
+                                requiredStyle: _validationPreview
+                                    ? _requiredStyle.copyWith(
+                                        color: _primaryTextColor,
+                                      )
+                                    : _requiredStyle,
                                 counterStyle: _captionStyle,
                                 onChanged: (_) {
+                                  if (_validationPreview) {
+                                    setState(() {});
+                                    return;
+                                  }
                                   if (_nameError != null) {
                                     setState(() => _nameError = null);
                                   }
                                 },
                               ),
-                              const SizedBox(height: 14),
+                              SizedBox(height: _validationPreview ? 20 : 14),
                               _LabeledSelectionField(
                                 key: const ValueKey('pet_species_field'),
+                                requiredStyle: _validationPreview
+                                    ? _requiredStyle.copyWith(
+                                        color: _primaryTextColor,
+                                      )
+                                    : null,
                                 label: '종',
                                 value: _species,
                                 hintText: '종을 선택해 주세요',
@@ -284,11 +342,12 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
                                 errorText: _speciesError,
                                 onTap: _pickSpecies,
                               ),
-                              const SizedBox(height: 16),
+                              SizedBox(height: _validationPreview ? 20 : 16),
                               AppTextField(
                                 key: const ValueKey('pet_morph_field'),
                                 label: '모프 / 특징',
                                 controller: _morphController,
+                                labelSpacing: _validationPreview ? 6 : 8,
                                 hintText: '모프나 특징을 입력해 주세요',
                                 maxLength: 40,
                                 showCounter: true,
@@ -298,13 +357,13 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
                                 labelStyle: _labelStyle,
                                 counterStyle: _captionStyle,
                               ),
-                              const SizedBox(height: 16),
+                              SizedBox(height: _validationPreview ? 20 : 16),
                               _GenderSelector(
                                 selected: _gender,
                                 onSelected: (gender) =>
                                     setState(() => _gender = gender),
                               ),
-                              const SizedBox(height: 16),
+                              SizedBox(height: _validationPreview ? 20 : 16),
                               _LabeledSelectionField(
                                 key: const ValueKey('pet_hatching_date_field'),
                                 label: '해칭일',
@@ -312,13 +371,20 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
                                 hintText: '날짜를 선택해 주세요',
                                 onTap: _pickHatchingDate,
                               ),
-                              const SizedBox(height: 16),
+                              if (_validationPreview) ...[
+                                const SizedBox(height: 6),
+                                const Text('생후 2년 3개월', style: _captionStyle),
+                              ],
+                              SizedBox(height: _validationPreview ? 20 : 16),
                               AppTextField(
                                 key: const ValueKey('pet_feeding_cycle_field'),
                                 label: '급여 주기',
                                 controller: _feedingCycleController,
+                                labelSpacing: _validationPreview ? 6 : 8,
                                 hintText: '숫자를 입력해 주세요',
-                                errorText: _feedingCycleError,
+                                errorText: _validationPreview
+                                    ? null
+                                    : _feedingCycleError,
                                 isRequired: true,
                                 minHeight: 44,
                                 keyboardType: TextInputType.number,
@@ -328,27 +394,55 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
                                 ],
                                 textStyle: _fieldStyle,
                                 labelStyle: _labelStyle,
-                                requiredStyle: _requiredStyle,
+                                requiredStyle: _validationPreview
+                                    ? _requiredStyle.copyWith(
+                                        color: _primaryTextColor,
+                                      )
+                                    : _requiredStyle,
                                 suffixText: '일',
                                 suffixStyle: _fieldStyle.copyWith(
                                   color: _secondaryTextColor,
                                 ),
                                 onChanged: (_) {
+                                  if (_validationPreview) {
+                                    final cycle = int.tryParse(
+                                      _feedingCycleController.text,
+                                    );
+                                    setState(
+                                      () => _feedingCycleError =
+                                          cycle == null ||
+                                              cycle < 1 ||
+                                              cycle > 60
+                                          ? '1~60일 사이로 입력해 주세요'
+                                          : null,
+                                    );
+                                    return;
+                                  }
                                   if (_feedingCycleError != null) {
                                     setState(() => _feedingCycleError = null);
                                   }
                                 },
                               ),
                               const SizedBox(height: AppSpacing.x1),
-                              const Text(
-                                '성체 기준이에요. 해칭 개체나 번식기라면 바꿔 주세요',
-                                style: _captionStyle,
+                              Text(
+                                _validationPreview
+                                    ? (_feedingCycleError ??
+                                          '1~60일 사이로 입력해 주세요')
+                                    : '성체 기준이에요. 해칭 개체나 번식기라면 바꿔 주세요',
+                                style:
+                                    _validationPreview &&
+                                        _feedingCycleError != null
+                                    ? _captionStyle.copyWith(
+                                        color: _dangerColor,
+                                      )
+                                    : _captionStyle,
                               ),
-                              const SizedBox(height: 16),
+                              SizedBox(height: _validationPreview ? 20 : 16),
                               AppTextField(
                                 key: const ValueKey('pet_memo_field'),
                                 label: '메모',
                                 controller: _memoController,
+                                labelSpacing: _validationPreview ? 6 : 8,
                                 hintText: '함께 기억할 내용을 적어 주세요',
                                 maxLength: 300,
                                 showCounter: true,
@@ -360,7 +454,7 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
                                 labelStyle: _labelStyle,
                                 counterStyle: _captionStyle,
                               ),
-                              const SizedBox(height: 16),
+                              SizedBox(height: _validationPreview ? 20 : 16),
                             ],
                           ),
                         ),
@@ -370,7 +464,7 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
                   Positioned(
                     left: AppSpacing.x6,
                     right: AppSpacing.x6,
-                    bottom: AppSpacing.x1,
+                    bottom: _validationPreview ? 24 : AppSpacing.x1,
                     child: _buildFooter(),
                   ),
                 ],
@@ -386,19 +480,26 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
-          '저장하면 사진으로 캐릭터를 만들 수 있어요',
-          key: ValueKey('pet_registration_footer_message'),
+        Text(
+          _validationPreview
+              ? '이름·종·급여 주기를 채우면 저장할 수 있어요'
+              : '저장하면 사진으로 캐릭터를 만들 수 있어요',
+          key: const ValueKey('pet_registration_footer_message'),
           textAlign: TextAlign.center,
           style: _captionStyle,
         ),
         const SizedBox(height: AppSpacing.x2),
-        AppButton(
-          key: const ValueKey('pet_registration_save_button'),
-          label: '저장',
-          backgroundColor: _saveColor,
-          textStyle: _saveStyle,
-          onPressed: _handleSave,
+        Opacity(
+          opacity: _validationPreview && !_previewValid ? 0.75 : 1,
+          child: AppButton(
+            key: const ValueKey('pet_registration_save_button'),
+            label: '저장',
+            backgroundColor: _saveColor,
+            textStyle: _saveStyle,
+            onPressed: _validationPreview && !_previewValid
+                ? null
+                : _handleSave,
+          ),
         ),
       ],
     );
@@ -459,6 +560,7 @@ class _LabeledSelectionField extends StatelessWidget {
     required this.hintText,
     required this.onTap,
     this.isRequired = false,
+    this.requiredStyle,
     this.errorText,
     super.key,
   });
@@ -468,6 +570,7 @@ class _LabeledSelectionField extends StatelessWidget {
   final String hintText;
   final VoidCallback onTap;
   final bool isRequired;
+  final TextStyle? requiredStyle;
   final String? errorText;
 
   @override
@@ -484,9 +587,10 @@ class _LabeledSelectionField extends StatelessWidget {
             Text(label, style: _PetRegistrationScreenState._labelStyle),
             if (isRequired) ...[
               const SizedBox(width: 3),
-              const Text(
+              Text(
                 '필수',
-                style: _PetRegistrationScreenState._requiredStyle,
+                style:
+                    requiredStyle ?? _PetRegistrationScreenState._requiredStyle,
               ),
             ],
           ],
