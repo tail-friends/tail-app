@@ -36,7 +36,8 @@ void main() {
     );
     final appleButton = find.byKey(const ValueKey('login_apple_button'));
     expect(tester.getSize(appleButton), const Size(342, 50));
-    expect(tester.getTopLeft(appleButton).dy, closeTo(644, 0.1));
+    // Figma 15:392 starts at y=613; system insets must not shift the artwork.
+    expect(tester.getTopLeft(appleButton).dy, closeTo(613, 0.1));
   });
 
   testWidgets('소셜 버튼은 준비 중 안내만 표시하고 로그인 상태를 바꾸지 않는다', (tester) async {

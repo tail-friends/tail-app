@@ -69,6 +69,23 @@ void main() {
       tester.getSize(find.byKey(const ValueKey('home_shed_card'))),
       const Size(167, 140),
     );
+    // Current Figma 15:410: header y=67, hero y=135, CTA y=373.
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('home_header'))).dy,
+      closeTo(67, .1),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('home_hero_card'))).dy,
+      closeTo(135, .1),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('home_feeding_cta'))).dy,
+      closeTo(373, .1),
+    );
+    expect(
+      tester.getSize(find.byKey(const ValueKey('home_avatar'))),
+      const Size(40, 40),
+    );
   });
 
   testWidgets('일반 홈은 예시 수치 대신 첫 방문 빈 상태를 표시한다', (tester) async {

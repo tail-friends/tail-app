@@ -35,59 +35,61 @@ class AppRecordRow extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 64),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 14),
-        child: Row(
-          children: [
-            SizedBox.square(
-              dimension: 34,
-              child: AppGlassSurface(
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                child: Center(
-                  child:
-                      icon ??
-                      ExcludeSemantics(
-                        child: SvgPicture.asset(
-                          'assets/icons/record_feed.svg',
-                          width: 16,
-                          height: 16,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: [
+              SizedBox.square(
+                dimension: 34,
+                child: AppGlassSurface(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  child: Center(
+                    child:
+                        icon ??
+                        ExcludeSemantics(
+                          child: SvgPicture.asset(
+                            'assets/icons/record_feed.svg',
+                            width: 16,
+                            height: 16,
+                          ),
                         ),
-                      ),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: (titleStyle ?? AppTypography.bodyRegular).copyWith(
-                      color: AppColors.textComponentPrimary,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: (titleStyle ?? AppTypography.bodyRegular).copyWith(
+                        color: AppColors.textComponentPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    meta,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: (metaStyle ?? AppTypography.captionRegular).copyWith(
-                      color: AppColors.textSecondary,
+                    const SizedBox(height: 3),
+                    Text(
+                      meta,
+                      style: (metaStyle ?? AppTypography.captionRegular)
+                          .copyWith(color: AppColors.textSecondary),
                     ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.x3),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * .3,
+                ),
+                child: Text(
+                  trailing,
+                  style: (trailingStyle ?? AppTypography.labelMedium).copyWith(
+                    color: AppColors.textTertiary,
                   ),
-                ],
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.x3),
-            Text(
-              trailing,
-              style: (trailingStyle ?? AppTypography.labelMedium).copyWith(
-                color: AppColors.textTertiary,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
