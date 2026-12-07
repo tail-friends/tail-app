@@ -88,13 +88,9 @@ class LoginScreen extends StatelessWidget {
             SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final bottomShift = math.max(
-                    0.0,
-                    systemPadding.bottom - AppSpacing.x3,
-                  );
                   final characterTopGap = math.max(
                     AppSpacing.x6,
-                    236.75 - systemPadding.top - bottomShift,
+                    236.75 - systemPadding.top,
                   );
 
                   return SingleChildScrollView(
@@ -134,7 +130,7 @@ class LoginScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 167),
+                          const SizedBox(height: 136),
                           ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 342),
                             child: Column(
