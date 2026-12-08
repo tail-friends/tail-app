@@ -127,7 +127,18 @@ struct HealthCareVisitListView: View {
                                         Capsule()
                                             .strokeBorder(HealthCarePalette.divider.opacity(0.9), lineWidth: 1)
                                     }
-                                    .shadow(color: HealthCarePalette.shadow.opacity(0.65), radius: 5, x: 0, y: 2)
+                                    .shadow(
+                                        color: Color(red: 61 / 255.0, green: 46 / 255.0, blue: 31 / 255.0).opacity(0.06),
+                                        radius: 2,
+                                        x: 0,
+                                        y: 1
+                                    )
+                                    .shadow(
+                                        color: Color(red: 61 / 255.0, green: 46 / 255.0, blue: 31 / 255.0).opacity(0.1),
+                                        radius: 8,
+                                        x: 0,
+                                        y: 2
+                                    )
                             }
                         }
                         .frame(height: 43)
