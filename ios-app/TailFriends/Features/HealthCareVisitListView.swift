@@ -584,3 +584,24 @@ private struct ClimateSample {
     ]
 }
 
+struct HealthCareTemperatureHumidityPreviewHost: View {
+    @State private var isShowingScreen = true
+    private let disclosure = "개체 이름과 온습도 수치는 Figma 예시예요. 실제 센서 측정이나 건강 조언이 아니며, 기록 저장과 센서 연결은 동작하지 않아요."
+
+    var body: some View {
+        Group {
+            if isShowingScreen {
+                HealthCareTemperatureHumidityView(onBack: { isShowingScreen = false })
+            } else {
+                VStack(spacing: 12) {
+                    Text("11-4 · 건강 관리 · 온습도").font(.custom("Jua", size: 18)).foregroundStyle(HealthCarePalette.ink)
+                    Text(disclosure).font(.custom("Jua", size: 12)).foregroundStyle(HealthCarePalette.secondary).multilineTextAlignment(.center).padding(.horizontal, 32).accessibilityIdentifier("healthClimate.preview.disclosure")
+                    Button("다시 열기") { isShowingScreen = true }.font(.custom("Jua", size: 16)).accessibilityIdentifier("healthClimate.preview.reopen")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(red: 250/255, green: 247/255, blue: 240/255))
+            }
+        }
+        .preferredColorScheme(.light)
+    }
+}
