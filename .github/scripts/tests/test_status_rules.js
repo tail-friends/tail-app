@@ -70,6 +70,21 @@ assert.match(nodes["#status-body"].innerHTML,/API-FIXTURE/);
 assert.match(nodes["#status-body"].innerHTML,/badge complete/);
 renderApi("ios", "all", data);
 assert.equal(nodes["#status-body"].innerHTML,"");
+
+// Exercise the real source-backed catalog without claiming any integration completed.
+const catalog = JSON.parse(fs.readFileSync("project-status/data/api-tasks.json", "utf8"));
+const actual = {...data, api_tasks: catalog.tasks};
+renderApi("android", "incomplete", actual);
+assert.equal((nodes["#status-body"].innerHTML.match(/<tr>/g)||[]).length,69);
+assert.match(nodes["#status-body"].innerHTML,/API-AUTH-LOGIN/);
+assert.match(nodes["#status-body"].innerHTML,/서버 기준 코드/);
+assert.doesNotMatch(nodes["#status-body"].innerHTML,/\/api\/v1\/admin\//);
+renderApi("ios", "complete", actual);
+assert.equal(nodes["#status-body"].innerHTML,"");
+const malicious = {...catalog.tasks[0], name:"<script>bad()</script>", source_url:"javascript:bad()"};
+renderApi("android", "all", {...data, api_tasks:[malicious]});
+assert.match(nodes["#status-body"].innerHTML,/&lt;script&gt;/);
+assert.doesNotMatch(nodes["#status-body"].innerHTML,/href="javascript:/);
 const index = fs.readFileSync("project-status/site/index.html","utf8");
 assert.match(index,/value="partial"/);
 assert.match(index,/value="preparing"/);
