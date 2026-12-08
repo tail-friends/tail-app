@@ -1,28 +1,24 @@
 ## 개발 현황 메타데이터
 
-<!--
-자동 집계 대상 PR은 아래 블록을 삭제하지 말고 값을 작성해 주세요.
-Figma 번호는 project-status/data/designs.json, API 작업 ID는
-project-status/data/api-tasks.json에 등록된 값만 사용할 수 있습니다.
--->
+<!-- 개발 현황 tail-status 코드는 Actions가 생성합니다. 확인 가능한 사실만 아래에 적어 주세요.
+Figma 번호·API 작업 ID는 등록된 값만 사용합니다. 모르면 비워 두세요.
+자동 completed:true는 완료 범위·완료 근거·현재 HEAD 전체 SHA가 모두 명시된 경우에만 허용합니다.
+UI/API 혼합 PR은 집계하려는 한 종류와 범위를 지정하거나 PR을 분리해 주세요. -->
 
-<!-- tail-status
-figma_numbers:
-work_type: OTHER
-platforms:
-completed_scope:
-completed: false
-api_work_ids:
-design_version:
-design_review:
--->
-
-- Figma 번호(여러 개 가능):
-- 작업 종류: UI / API / 기타
-- 플랫폼: Android / iOS
+- Figma 번호:
+- 작업 종류:
 - 완료 범위:
-- 완료 여부:
-- API 작업 ID(해당 시):
+- 완료 여부: 확인 필요
+- 완료 근거:
+- 완료 검증 커밋:
+- API 작업 ID:
+
+<!-- 완료 여부는 선택한 작업 종류의 범위만 판단합니다. UI는 API·DB·AI 미연동이어도
+화면·상호작용·Figma 시각 비교·UI 테스트와 명시적 검증/승인이 완료되면 완료입니다.
+필요하면 일반 '완료 여부/범위/근거/검증 커밋' 대신 아래 이름을 사용해도 됩니다.
+UI 퍼블리싱 완료 여부/완료 범위/완료 근거/완료 검증 커밋:
+API 연동 완료 여부/완료 범위/완료 근거/완료 검증 커밋:
+UI/API는 서로의 완료 여부를 대신하지 않습니다. Debug 전용 여부는 완료 범위에 적습니다. -->
 
 ## 작업 개요
 
