@@ -272,8 +272,9 @@ class HomeScreen extends StatelessWidget {
                                       _openNotifications(context),
                                   onRegister: () => Navigator.of(context).push(
                                     MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          const PetRegistrationScreen(),
+                                      builder: (_) => _firstVisitPreview
+                                          ? const PetRegistrationScreen.preview()
+                                          : const PetRegistrationScreen(),
                                     ),
                                   ),
                                 )
