@@ -1268,12 +1268,13 @@ final class TailFriendsUITests: XCTestCase {
         let clearName = app.buttons["registration.name.clear"]
         XCTAssertTrue(clearName.waitForExistence(timeout: 3))
         clearName.tap()
-        let clearedName = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value == %@", ""),
-            object: name
+        let nameCount = app.staticTexts["registration.name.count"]
+        let clearedNameCount = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", "0/30"),
+            object: nameCount
         )
-        XCTAssertEqual(XCTWaiter.wait(for: [clearedName], timeout: 3), .completed)
-        XCTAssertEqual(app.staticTexts["registration.name.count"].label, "0/30")
+        XCTAssertEqual(XCTWaiter.wait(for: [clearedNameCount], timeout: 3), .completed)
+        name.tap()
         name.typeText("Sample")
         XCTAssertEqual(name.value as? String, "Sample")
         XCTAssertEqual(app.staticTexts["registration.name.count"].label, "6/30")
@@ -1846,7 +1847,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["healthClimate.metric.cool"].label, "22.0°C")
         XCTAssertEqual(app.staticTexts["healthClimate.metric.humidity"].label, "38%")
         XCTAssertTrue(app.otherElements["healthClimate.chart"].exists)
-        XCTAssertEqual(app.staticTexts["healthClimate.idealRange"].label, "적정 온도 24–27°C")
+        XCTAssertEqual(app.staticTexts["healthClimate.idealRange"].label, "초록 띠는 적정 범위(24–27°C)예요")
         XCTAssertTrue(app.otherElements["healthClimate.row.oct20"].label.contains("10월 20일"))
         XCTAssertTrue(app.otherElements["healthClimate.row.oct19"].label.contains("23.5°C"))
         XCTAssertTrue(app.otherElements["healthClimate.row.oct18"].label.contains("35%"))
