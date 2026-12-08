@@ -8,6 +8,8 @@ import '../../../core/design_system/widgets/app_glass_surface.dart';
 import 'pet_hatching_date_sheet.dart';
 import 'pet_photo_add_sheet.dart';
 import 'pet_species_picker_sheet.dart';
+import '../data/species_repository.dart';
+import '../domain/species.dart';
 
 enum PetGender { male, female, unspecified }
 
@@ -15,14 +17,20 @@ typedef PetDatePicker =
     Future<DateTime?> Function(BuildContext context, DateTime? currentDate);
 
 class PetRegistrationScreen extends StatefulWidget {
-  const PetRegistrationScreen({this.datePicker, super.key})
-    : _photoPreview = false,
-      _validationPreview = false,
-      _hatchingDatePreview = false;
+  const PetRegistrationScreen({
+    this.datePicker,
+    this.speciesRepository,
+    this.onSpeciesSelected,
+    super.key,
+  }) : _photoPreview = false,
+       _validationPreview = false,
+       _hatchingDatePreview = false;
 
   /// Independent Debug target uses Figma examples without saving any pet.
   const PetRegistrationScreen.photoAddPreview({super.key})
     : datePicker = null,
+      speciesRepository = null,
+      onSpeciesSelected = null,
       _validationPreview = false,
       _photoPreview = true,
       _hatchingDatePreview = false;
@@ -30,6 +38,8 @@ class PetRegistrationScreen extends StatefulWidget {
   /// Figma samples are confined to this independent Debug preview.
   const PetRegistrationScreen.hatchingDatePreview({super.key})
     : datePicker = null,
+      speciesRepository = null,
+      onSpeciesSelected = null,
       _validationPreview = false,
       _photoPreview = false,
       _hatchingDatePreview = true;
@@ -37,11 +47,15 @@ class PetRegistrationScreen extends StatefulWidget {
   /// Figma 03-0: local validation only; never submits registration data.
   const PetRegistrationScreen.validationPreview({super.key})
     : datePicker = null,
+      speciesRepository = null,
+      onSpeciesSelected = null,
       _photoPreview = false,
       _hatchingDatePreview = false,
       _validationPreview = true;
 
   final PetDatePicker? datePicker;
+  final SpeciesRepository? speciesRepository;
+  final ValueChanged<SpeciesSelection>? onSpeciesSelected;
   final bool _photoPreview;
   final bool _hatchingDatePreview;
   final bool _validationPreview;
@@ -107,6 +121,7 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
   PetGender _gender = PetGender.unspecified;
   HatchingDateSelection? _hatchingDate;
   String? _species;
+  SpeciesSelection? _speciesSelection;
   String? _nameError;
   String? _speciesError;
   String? _feedingCycleError;
@@ -195,6 +210,21 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
   }
 
   Future<void> _pickSpecies() async {
+    if (widget.speciesRepository != null) {
+      final selected = await showServiceSpeciesPicker(
+        context: context,
+        repository: widget.speciesRepository!,
+        initialSelection: _speciesSelection,
+      );
+      if (!mounted || selected == null) return;
+      setState(() {
+        _speciesSelection = selected;
+        _species = selected.name;
+        _speciesError = null;
+      });
+      widget.onSpeciesSelected?.call(selected);
+      return;
+    }
     final selected = await showPetSpeciesPicker(
       context: context,
       initialValue: _species,
