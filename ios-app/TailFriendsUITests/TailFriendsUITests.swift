@@ -1268,6 +1268,12 @@ final class TailFriendsUITests: XCTestCase {
         let clearName = app.buttons["registration.name.clear"]
         XCTAssertTrue(clearName.waitForExistence(timeout: 3))
         clearName.tap()
+        let clearedName = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", ""),
+            object: name
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [clearedName], timeout: 3), .completed)
+        XCTAssertEqual(app.staticTexts["registration.name.count"].label, "0/30")
         name.typeText("Sample")
         XCTAssertEqual(name.value as? String, "Sample")
         XCTAssertEqual(app.staticTexts["registration.name.count"].label, "6/30")
