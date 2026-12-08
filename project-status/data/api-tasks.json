@@ -1,7 +1,14 @@
 {
   "schema_version": 1,
-  "catalog_status": "preparing",
-  "source": null,
+  "catalog_status": "ready",
+  "source": {
+    "repository": "tail-friends/tail-server",
+    "branch": "develop",
+    "commit_sha": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+    "kind": "spring-controller-dto-swagger-annotations",
+    "runtime_openapi_verified": false,
+    "url": "https://github.com/tail-friends/tail-server/tree/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a"
+  },
   "task_schema": {
     "required_fields": [
       "id",
@@ -11,7 +18,3468 @@
       "integration.android",
       "integration.ios"
     ],
-    "integration_statuses": ["not_started", "partial", "complete"]
+    "integration_statuses": [
+      "not_started",
+      "partial",
+      "complete"
+    ]
   },
-  "tasks": []
+  "tasks": [
+    {
+      "id": "API-ANIMAL-CREATE",
+      "name": "개체 등록",
+      "method": "POST",
+      "path": "/api/v1/animals",
+      "audience": "user_app",
+      "figma_numbers": [
+        "03",
+        "03-0",
+        "03-6"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@Valid @RequestBody AnimalCreateRequest request",
+      "response": "ApiResponse<AnimalCreateResponse>",
+      "response_status": "CREATED",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/AnimalController.java#L39",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-SPECIES-GET-SPECIES-LIST",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-ANIMAL-GET-ANIMALS",
+      "name": "내 개체 목록",
+      "method": "GET",
+      "path": "/api/v1/animals",
+      "audience": "user_app",
+      "figma_numbers": [
+        "02",
+        "02-0",
+        "06",
+        "06-0",
+        "06-0a",
+        "06-0b",
+        "06-0c",
+        "08-3",
+        "10-2",
+        "12-3"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "",
+      "response": "ApiResponse<AnimalListResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/AnimalController.java#L46",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-ANIMAL-CREATE",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-ANIMAL-GET-ANIMAL",
+      "name": "개체 상세",
+      "method": "GET",
+      "path": "/api/v1/animals/{animalId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "05",
+        "05-a",
+        "05-a2",
+        "05-b",
+        "05-c",
+        "05-d"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long animalId",
+      "response": "ApiResponse<AnimalResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/AnimalController.java#L52",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-ANIMAL-GET-ANIMALS",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-ANIMAL-UPDATE",
+      "name": "개체 수정",
+      "method": "PATCH",
+      "path": "/api/v1/animals/{animalId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "05-1",
+        "05-5"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long animalId, @Valid @RequestBody AnimalUpdateRequest request",
+      "response": "ApiResponse<AnimalResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/AnimalController.java#L58",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-ANIMAL-GET-ANIMAL",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-ANIMAL-CHANGE-HOME",
+      "name": "평소 사육장 변경",
+      "method": "PATCH",
+      "path": "/api/v1/animals/{animalId}/home",
+      "audience": "user_app",
+      "figma_numbers": [
+        "09-2"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long animalId, @Valid @RequestBody AnimalHomeRequest request",
+      "response": "ApiResponse<AnimalHomeResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/AnimalController.java#L67",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-ANIMAL-GET-ANIMAL",
+        "API-ENCLOSURE-GET-ENCLOSURES",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-ANIMAL-CHANGE-COOLING",
+      "name": "쿨링(휴면) 모드 설정",
+      "method": "PUT",
+      "path": "/api/v1/animals/{animalId}/cooling",
+      "audience": "user_app",
+      "figma_numbers": [
+        "05-g"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long animalId, @RequestBody AnimalCoolingRequest request",
+      "response": "ApiResponse<AnimalCoolingResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/AnimalController.java#L75",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-ANIMAL-GET-ANIMAL",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-ANIMAL-DELETE",
+      "name": "개체 삭제",
+      "method": "DELETE",
+      "path": "/api/v1/animals/{animalId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "05-2"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long animalId",
+      "response": "void",
+      "response_status": "NO_CONTENT",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/AnimalController.java#L82",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-ANIMAL-GET-ANIMAL",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-CHARACTER-SAVE",
+      "name": "캐릭터 저장",
+      "method": "PUT",
+      "path": "/api/v1/animals/{animalId}/character",
+      "audience": "user_app",
+      "figma_numbers": [
+        "03-3",
+        "03-7"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long animalId, @Valid @RequestBody CharacterSaveRequest request",
+      "response": "ApiResponse<CharacterResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/CharacterController.java#L24",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-PHOTO-ANALYZE-CHARACTER",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-HEALTH-REPORT-GET-REPORT",
+      "name": "수의사용 건강 리포트 (PDF)",
+      "method": "GET",
+      "path": "/api/v1/animals/{animalId}/report",
+      "audience": "user_app",
+      "figma_numbers": [
+        "09-17"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long animalId, @RequestParam(defaultValue = \"3\") @Min(1) @Max(12) int months",
+      "response": "ResponseEntity<byte[]>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/HealthReportController.java#L27",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-WEIGHT-GET-WEIGHTS",
+        "API-LOG-GET-LOGS",
+        "API-VET-VISIT-GET-VISITS",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-WEIGHT-GET-WEIGHTS",
+      "name": "체중 그래프",
+      "method": "GET",
+      "path": "/api/v1/animals/{animalId}/weights",
+      "audience": "user_app",
+      "figma_numbers": [
+        "05",
+        "05-3",
+        "07-1",
+        "07-4"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long animalId, @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate from, @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate to",
+      "response": "ApiResponse<WeightGraphResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/WeightController.java#L25",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-LOG-CREATE",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-AUTH-LOGIN",
+      "name": "소셜 로그인",
+      "method": "POST",
+      "path": "/api/v1/auth/oauth/callback",
+      "audience": "user_app",
+      "figma_numbers": [
+        "01"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "public",
+      "request": "@Valid @RequestBody OAuthLoginRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse",
+      "response": "ApiResponse<OAuthLoginResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/controller/AuthController.java#L52",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-AUTH-REISSUE",
+      "name": "토큰 재발급",
+      "method": "PUT",
+      "path": "/api/v1/auth/reissue",
+      "audience": "user_app",
+      "figma_numbers": [],
+      "mapping_status": "proposed",
+      "authentication": "public",
+      "request": "@RequestBody(required = false) TokenReissueRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse",
+      "response": "ApiResponse<TokenResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/controller/AuthController.java#L68",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-AUTH-LOGOUT",
+      "name": "로그아웃",
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "audience": "user_app",
+      "figma_numbers": [
+        "09-4"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@RequestBody(required = false) LogoutRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse",
+      "response": "void",
+      "response_status": "NO_CONTENT",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/controller/AuthController.java#L86",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-REISSUE",
+        "API-AUTH-LOGIN"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-BREEDING-GET-BREEDINGS",
+      "name": "번식 기록 목록",
+      "method": "GET",
+      "path": "/api/v1/breeding",
+      "audience": "user_app",
+      "figma_numbers": [
+        "16"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "",
+      "response": "ApiResponse<BreedingListResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/controller/BreedingController.java#L36",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-BREEDING-CREATE",
+      "name": "번식 기록 생성 (메이팅)",
+      "method": "POST",
+      "path": "/api/v1/breeding",
+      "audience": "user_app",
+      "figma_numbers": [
+        "16"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@Valid @RequestBody BreedingCreateRequest request",
+      "response": "ApiResponse<BreedingCreateResponse>",
+      "response_status": "CREATED",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/controller/BreedingController.java#L44",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-BREEDING-UPDATE",
+      "name": "번식 기록 수정 (산란·인큐베이션)",
+      "method": "PATCH",
+      "path": "/api/v1/breeding/{breedingId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "16"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long breedingId, @Valid @RequestBody BreedingUpdateRequest request",
+      "response": "ApiResponse<BreedingResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/controller/BreedingController.java#L52",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-BREEDING-GET-BREEDINGS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-BREEDING-DELETE",
+      "name": "번식 기록 삭제",
+      "method": "DELETE",
+      "path": "/api/v1/breeding/{breedingId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "16"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long breedingId",
+      "response": "void",
+      "response_status": "NO_CONTENT",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/controller/BreedingController.java#L59",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-BREEDING-GET-BREEDINGS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-BREEDING-REGISTER-HATCHLINGS",
+      "name": "해칭 개체 등록",
+      "method": "POST",
+      "path": "/api/v1/breeding/{breedingId}/hatchlings",
+      "audience": "user_app",
+      "figma_numbers": [
+        "16"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long breedingId, @Valid @RequestBody HatchlingsCreateRequest request",
+      "response": "ApiResponse<HatchlingsCreateResponse>",
+      "response_status": "CREATED",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/controller/BreedingController.java#L68",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-BREEDING-CREATE",
+        "API-BREEDING-UPDATE",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-ENCLOSURE-GET-ENCLOSURES",
+      "name": "내 사육장 목록",
+      "method": "GET",
+      "path": "/api/v1/enclosures",
+      "audience": "user_app",
+      "figma_numbers": [
+        "12",
+        "12-1",
+        "12-3",
+        "09-2"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "",
+      "response": "ApiResponse<EnclosureListResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java#L40",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-ENCLOSURE-GET-ENCLOSURE",
+      "name": "사육장 상세",
+      "method": "GET",
+      "path": "/api/v1/enclosures/{enclosureId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "12",
+        "12-1",
+        "12-3",
+        "09-2"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long enclosureId",
+      "response": "ApiResponse<EnclosureResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java#L46",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-ENCLOSURE-UPDATE-DECORATIONS",
+      "name": "장식 배치 저장",
+      "method": "PUT",
+      "path": "/api/v1/enclosures/{enclosureId}/decorations",
+      "audience": "user_app",
+      "figma_numbers": [
+        "12",
+        "12-1",
+        "12-3",
+        "09-2"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long enclosureId, @Valid @RequestBody DecorationsUpdateRequest request",
+      "response": "ApiResponse<DecorationListResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java#L53",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-ENCLOSURE-GET-ENCLOSURE",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-ENCLOSURE-UPDATE-ANIMALS",
+      "name": "합사 보기 개체 설정",
+      "method": "PUT",
+      "path": "/api/v1/enclosures/{enclosureId}/animals",
+      "audience": "user_app",
+      "figma_numbers": [
+        "12",
+        "12-1",
+        "12-3",
+        "09-2"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long enclosureId, @Valid @RequestBody EnclosureAnimalsUpdateRequest request",
+      "response": "ApiResponse<EnclosureAnimalsResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java#L62",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-ENCLOSURE-GET-ENCLOSURE",
+        "API-ANIMAL-GET-ANIMALS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-ENCLOSURE-CREATE",
+      "name": "사진으로 만든 테마 저장",
+      "method": "POST",
+      "path": "/api/v1/enclosures",
+      "audience": "user_app",
+      "figma_numbers": [
+        "12",
+        "12-1",
+        "12-3",
+        "09-2"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@Valid @RequestBody EnclosureCreateRequest request",
+      "response": "ApiResponse<EnclosureCreateResponse>",
+      "response_status": "CREATED",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java#L71",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-PHOTO-ANALYZE-ENCLOSURE",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-ENCLOSURE-DELETE",
+      "name": "사진 테마 삭제",
+      "method": "DELETE",
+      "path": "/api/v1/enclosures/{enclosureId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "12",
+        "12-1",
+        "12-3",
+        "09-2"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long enclosureId",
+      "response": "void",
+      "response_status": "NO_CONTENT",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java#L80",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-ENCLOSURE-GET-ENCLOSURES",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-HEALTH-ALERT-GET-ALERTS",
+      "name": "건강 경고 목록",
+      "method": "GET",
+      "path": "/api/v1/health/alerts",
+      "audience": "user_app",
+      "figma_numbers": [
+        "05-d",
+        "11"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@RequestParam(required = false) Long animalId, @RequestParam(required = false) AlertStatus status, @RequestParam(required = false) Long cursor, @RequestParam(defaultValue = \"20\") @Min(1) @Max(100) int size",
+      "response": "ApiResponse<AlertListResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/HealthAlertController.java#L32",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-HEALTH-ALERT-UPDATE",
+      "name": "건강 경고 확인 처리",
+      "method": "PATCH",
+      "path": "/api/v1/health/alerts/{alertId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "05-d",
+        "11"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long alertId, @Valid @RequestBody AlertUpdateRequest request",
+      "response": "ApiResponse<AlertResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/HealthAlertController.java#L41",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-HEALTH-ALERT-GET-ALERTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-PHOTO-HEALTH-CHECK-CHECK",
+      "name": "사진 건강 체크 (AI)",
+      "method": "POST",
+      "path": "/api/v1/photos/{photoId}/health-check",
+      "audience": "user_app",
+      "figma_numbers": [
+        "11-1",
+        "11-0"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long photoId",
+      "response": "ApiResponse<HealthCheckResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/PhotoHealthCheckController.java#L29",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-PHOTO-UPLOAD",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-PHOTO-HEALTH-CHECK-GET-CHECKS",
+      "name": "건강 체크 결과 목록",
+      "method": "GET",
+      "path": "/api/v1/health/checks",
+      "audience": "user_app",
+      "figma_numbers": [
+        "11-1",
+        "11-0"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@RequestParam Long animalId, @RequestParam(required = false) Long cursor, @RequestParam(defaultValue = \"20\") @Min(1) @Max(100) int size",
+      "response": "ApiResponse<HealthCheckListResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/PhotoHealthCheckController.java#L35",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-VET-VISIT-GET-VISITS",
+      "name": "진료 기록 목록",
+      "method": "GET",
+      "path": "/api/v1/health/vet-visits",
+      "audience": "user_app",
+      "figma_numbers": [
+        "11-2",
+        "11-3"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@RequestParam Long animalId",
+      "response": "ApiResponse<VetVisitListResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/VetVisitController.java#L35",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-VET-VISIT-CREATE",
+      "name": "진료 기록 작성",
+      "method": "POST",
+      "path": "/api/v1/health/vet-visits",
+      "audience": "user_app",
+      "figma_numbers": [
+        "11-2",
+        "11-3"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@Valid @RequestBody VetVisitCreateRequest request",
+      "response": "ApiResponse<VetVisitCreateResponse>",
+      "response_status": "CREATED",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/VetVisitController.java#L42",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-VET-VISIT-UPDATE",
+      "name": "진료 기록 수정",
+      "method": "PATCH",
+      "path": "/api/v1/health/vet-visits/{visitId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "11-2",
+        "11-3"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long visitId, @Valid @RequestBody VetVisitUpdateRequest request",
+      "response": "ApiResponse<VetVisitResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/VetVisitController.java#L49",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-VET-VISIT-GET-VISITS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-VET-VISIT-DELETE",
+      "name": "진료 기록 삭제",
+      "method": "DELETE",
+      "path": "/api/v1/health/vet-visits/{visitId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "11-2",
+        "11-3"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long visitId",
+      "response": "void",
+      "response_status": "NO_CONTENT",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/VetVisitController.java#L56",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-VET-VISIT-GET-VISITS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-INVENTORY-GET-ITEMS",
+      "name": "먹이 재고 목록",
+      "method": "GET",
+      "path": "/api/v1/inventory",
+      "audience": "user_app",
+      "figma_numbers": [
+        "14"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "",
+      "response": "ApiResponse<InventoryListResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/inventory/controller/InventoryController.java#L34",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-INVENTORY-CREATE",
+      "name": "먹이 재고 등록",
+      "method": "POST",
+      "path": "/api/v1/inventory",
+      "audience": "user_app",
+      "figma_numbers": [
+        "14"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@Valid @RequestBody InventoryCreateRequest request",
+      "response": "ApiResponse<InventoryCreateResponse>",
+      "response_status": "CREATED",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/inventory/controller/InventoryController.java#L41",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-INVENTORY-UPDATE",
+      "name": "먹이 재고 수정 (채우기)",
+      "method": "PATCH",
+      "path": "/api/v1/inventory/{itemId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "14"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long itemId, @Valid @RequestBody InventoryUpdateRequest request",
+      "response": "ApiResponse<InventoryItemResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/inventory/controller/InventoryController.java#L48",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-INVENTORY-GET-ITEMS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-INVENTORY-DELETE",
+      "name": "먹이 재고 삭제",
+      "method": "DELETE",
+      "path": "/api/v1/inventory/{itemId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "14"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long itemId",
+      "response": "void",
+      "response_status": "NO_CONTENT",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/inventory/controller/InventoryController.java#L55",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-INVENTORY-GET-ITEMS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-LOG-BATCH-CREATE",
+      "name": "일괄 기록",
+      "method": "POST",
+      "path": "/api/v1/logs/batch",
+      "audience": "user_app",
+      "figma_numbers": [
+        "10-2",
+        "10-3",
+        "10-4"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@Valid @RequestBody LogBatchRequest request",
+      "response": "ApiResponse<LogBatchResponse>",
+      "response_status": "CREATED",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogBatchController.java#L32",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-LOG-CREATE",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-LOG-BATCH-UNDO",
+      "name": "일괄 기록 되돌리기",
+      "method": "DELETE",
+      "path": "/api/v1/logs/batch/{batchId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "10-2",
+        "10-3",
+        "10-4"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable UUID batchId",
+      "response": "void",
+      "response_status": "NO_CONTENT",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogBatchController.java#L40",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-LOG-BATCH-CREATE",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-LOG-CREATE",
+      "name": "기록 작성",
+      "method": "POST",
+      "path": "/api/v1/logs",
+      "audience": "user_app",
+      "figma_numbers": [
+        "04",
+        "04-1",
+        "04-2",
+        "04-3",
+        "04-4",
+        "05-a",
+        "05-a2",
+        "05-e",
+        "05-f",
+        "07-3",
+        "07-3a",
+        "07-4",
+        "07-5"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@Valid @RequestBody LogCreateRequest request",
+      "response": "ApiResponse<LogCreateResponse>",
+      "response_status": "CREATED",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogController.java#L40",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-ANIMAL-GET-ANIMALS",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-LOG-GET-LOGS",
+      "name": "기록 목록",
+      "method": "GET",
+      "path": "/api/v1/logs",
+      "audience": "user_app",
+      "figma_numbers": [
+        "05",
+        "05-4",
+        "05-a",
+        "05-a2",
+        "05-b",
+        "05-c",
+        "05-d",
+        "07-1",
+        "07-2",
+        "08"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@RequestParam Long animalId, @RequestParam(required = false) LogType type, @RequestParam(required = false) Long cursor, @RequestParam(defaultValue = \"20\") @Min(1) @Max(100) int size",
+      "response": "ApiResponse<LogListResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogController.java#L47",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-LOG-CREATE",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-LOG-UPDATE",
+      "name": "기록 수정",
+      "method": "PATCH",
+      "path": "/api/v1/logs/{logId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "08-1"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long logId, @Valid @RequestBody LogUpdateRequest request",
+      "response": "ApiResponse<LogResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogController.java#L56",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-LOG-GET-LOGS",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-LOG-DELETE",
+      "name": "기록 삭제",
+      "method": "DELETE",
+      "path": "/api/v1/logs/{logId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "05-b"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long logId",
+      "response": "void",
+      "response_status": "NO_CONTENT",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogController.java#L63",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-LOG-GET-LOGS",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-LOG-EXPORT-EXPORT",
+      "name": "기록 내보내기 (CSV)",
+      "method": "GET",
+      "path": "/api/v1/users/me/export",
+      "audience": "user_app",
+      "figma_numbers": [
+        "09-16"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@RequestParam(required = false) Long animalId, @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate from, @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate to",
+      "response": "ResponseEntity<byte[]>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogExportController.java#L33",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-LOG-GET-LOGS",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-LOG-SYNC-SYNC",
+      "name": "오프라인 기록 동기화",
+      "method": "POST",
+      "path": "/api/v1/logs/sync",
+      "audience": "user_app",
+      "figma_numbers": [],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@Valid @RequestBody LogSyncRequest request",
+      "response": "ApiResponse<LogSyncResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogSyncController.java#L27",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-LOG-CREATE",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-PUSH-TOKEN-REGISTER",
+      "name": "푸시 토큰 등록",
+      "method": "POST",
+      "path": "/api/v1/users/me/push-tokens",
+      "audience": "user_app",
+      "figma_numbers": [
+        "09-1",
+        "09-1a"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@Valid @RequestBody PushTokenRequest request",
+      "response": "void",
+      "response_status": "NO_CONTENT",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/notification/controller/PushTokenController.java#L25",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-AI-USAGE-GET-TODAY-USAGE",
+      "name": "오늘 남은 AI 분석 횟수",
+      "method": "GET",
+      "path": "/api/v1/photos/ai-usage",
+      "audience": "user_app",
+      "figma_numbers": [
+        "03-2",
+        "03-3",
+        "11-1",
+        "12-1"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "",
+      "response": "ApiResponse<AiUsageResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/controller/AiUsageController.java#L22",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-ALBUM-GET-ALBUM",
+      "name": "성장 앨범",
+      "method": "GET",
+      "path": "/api/v1/photos",
+      "audience": "user_app",
+      "figma_numbers": [
+        "13"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@RequestParam Long animalId, @RequestParam(required = false) Long cursor, @RequestParam(defaultValue = \"20\") @Min(1) @Max(100) int size",
+      "response": "ApiResponse<AlbumResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/controller/AlbumController.java#L24",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-ORIGINAL-PHOTO-DELETE-ALL",
+      "name": "보관한 원본 사진 모두 삭제",
+      "method": "DELETE",
+      "path": "/api/v1/users/me/originals",
+      "audience": "user_app",
+      "figma_numbers": [
+        "09-15"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "",
+      "response": "ApiResponse<OriginalDeleteResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/controller/OriginalPhotoController.java#L24",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-PHOTO-UPLOAD",
+        "API-USER-SETTINGS-GET-SETTINGS",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-PHOTO-UPLOAD",
+      "name": "사진 업로드",
+      "method": "POST",
+      "path": "/api/v1/photos",
+      "audience": "user_app",
+      "figma_numbers": [
+        "03-1",
+        "11-1",
+        "12-1",
+        "13"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@RequestPart MultipartFile file, @RequestParam Long animalId, @RequestParam PhotoPurpose purpose, @RequestParam(defaultValue = \"false\") boolean keepOriginal",
+      "response": "ApiResponse<PhotoUploadResponse>",
+      "response_status": "CREATED",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/controller/PhotoController.java#L35",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-ANIMAL-CREATE",
+        "API-CONSENT-SAVE-CONSENTS",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-PHOTO-ANALYZE-CHARACTER",
+      "name": "캐릭터 분석 (AI)",
+      "method": "POST",
+      "path": "/api/v1/photos/{photoId}/character-analysis",
+      "audience": "user_app",
+      "figma_numbers": [
+        "03-2",
+        "03-3",
+        "03-7"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long photoId",
+      "response": "ApiResponse<CharacterAnalysisResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/controller/PhotoController.java#L48",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-PHOTO-UPLOAD",
+        "API-AI-USAGE-GET-TODAY-USAGE",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-PHOTO-ANALYZE-ENCLOSURE",
+      "name": "사육장 분석 (AI)",
+      "method": "POST",
+      "path": "/api/v1/photos/{photoId}/enclosure-analysis",
+      "audience": "user_app",
+      "figma_numbers": [
+        "12-1"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long photoId",
+      "response": "ApiResponse<EnclosureAnalysisResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/controller/PhotoController.java#L57",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P1",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-PHOTO-UPLOAD",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-POINT-GET-HISTORY",
+      "name": "포인트 내역",
+      "method": "GET",
+      "path": "/api/v1/points/history",
+      "audience": "user_app",
+      "figma_numbers": [
+        "09",
+        "12-4"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@RequestParam(required = false) Long cursor, @RequestParam(defaultValue = \"20\") @Min(1) @Max(100) int size",
+      "response": "ApiResponse<PointHistoryListResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/controller/PointController.java#L25",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-SHOP-GET-ITEMS",
+      "name": "아이템 상점 목록",
+      "method": "GET",
+      "path": "/api/v1/points/items",
+      "audience": "user_app",
+      "figma_numbers": [
+        "12",
+        "12-4"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@RequestParam(required = false) ShopItemCategory category",
+      "response": "ApiResponse<ShopItemListResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/controller/ShopController.java#L28",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-SHOP-PURCHASE",
+      "name": "아이템 구매",
+      "method": "POST",
+      "path": "/api/v1/points/items/{itemId}/purchase",
+      "audience": "user_app",
+      "figma_numbers": [
+        "12",
+        "12-4"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long itemId",
+      "response": "ApiResponse<PurchaseResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/controller/ShopController.java#L35",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-SHOP-GET-ITEMS",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-SHOP-GET-MY-ITEMS",
+      "name": "내 보유 아이템",
+      "method": "GET",
+      "path": "/api/v1/points/my-items",
+      "audience": "user_app",
+      "figma_numbers": [
+        "12",
+        "12-4"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "",
+      "response": "ApiResponse<MyItemListResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/controller/ShopController.java#L41",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-SCHEDULE-GET-SCHEDULES",
+      "name": "반복 일정 목록",
+      "method": "GET",
+      "path": "/api/v1/schedules",
+      "audience": "user_app",
+      "figma_numbers": [
+        "14",
+        "14-1",
+        "10"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@RequestParam(required = false) Long animalId",
+      "response": "ApiResponse<ScheduleListResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/controller/ScheduleController.java#L38",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-SCHEDULE-CREATE",
+      "name": "반복 일정 생성",
+      "method": "POST",
+      "path": "/api/v1/schedules",
+      "audience": "user_app",
+      "figma_numbers": [
+        "14",
+        "14-1",
+        "10"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@Valid @RequestBody ScheduleCreateRequest request",
+      "response": "ApiResponse<ScheduleCreateResponse>",
+      "response_status": "CREATED",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/controller/ScheduleController.java#L45",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-SCHEDULE-UPDATE",
+      "name": "반복 일정 수정",
+      "method": "PATCH",
+      "path": "/api/v1/schedules/{scheduleId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "14",
+        "14-1",
+        "10"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long scheduleId, @Valid @RequestBody ScheduleUpdateRequest request",
+      "response": "ApiResponse<ScheduleResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/controller/ScheduleController.java#L53",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-SCHEDULE-GET-SCHEDULES",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-SCHEDULE-DELETE",
+      "name": "반복 일정 삭제",
+      "method": "DELETE",
+      "path": "/api/v1/schedules/{scheduleId}",
+      "audience": "user_app",
+      "figma_numbers": [
+        "14",
+        "14-1",
+        "10"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long scheduleId",
+      "response": "void",
+      "response_status": "NO_CONTENT",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/controller/ScheduleController.java#L60",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-SCHEDULE-GET-SCHEDULES",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-SCHEDULE-COMPLETE",
+      "name": "일정 완료 처리",
+      "method": "POST",
+      "path": "/api/v1/schedules/{scheduleId}/complete",
+      "audience": "user_app",
+      "figma_numbers": [
+        "14",
+        "14-1",
+        "10"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@PathVariable Long scheduleId, @Valid @RequestBody ScheduleCompleteRequest request",
+      "response": "ApiResponse<ScheduleCompleteResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/controller/ScheduleController.java#L68",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P2",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-SCHEDULE-GET-SCHEDULES",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-SPECIES-GET-SPECIES-LIST",
+      "name": "종 목록 조회",
+      "method": "GET",
+      "path": "/api/v1/species",
+      "audience": "user_app",
+      "figma_numbers": [
+        "03-4"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "public",
+      "request": "",
+      "response": "ApiResponse<SpeciesListResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/species/controller/SpeciesController.java#L22",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-CONTRACT-TESTS"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-SPECIES-GUIDE-GET-GUIDE",
+      "name": "종별 사육 가이드 카드",
+      "method": "GET",
+      "path": "/api/v1/species/{speciesId}/guide",
+      "audience": "user_app",
+      "figma_numbers": [
+        "15"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "public",
+      "request": "@PathVariable Long speciesId, @RequestParam(required = false) GuideSection section",
+      "response": "ApiResponse<SpeciesGuideResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/species/controller/SpeciesGuideController.java#L24",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "API-SPECIES-GET-SPECIES-LIST",
+        "FOUNDATION-CONTRACT-TESTS"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-TODAY-GET-TODAY",
+      "name": "오늘 할 일",
+      "method": "GET",
+      "path": "/api/v1/today",
+      "audience": "user_app",
+      "figma_numbers": [
+        "02",
+        "07",
+        "07-1",
+        "07-2",
+        "07-5",
+        "10",
+        "10-1",
+        "10-2"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate date",
+      "response": "ApiResponse<TodayResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/today/controller/TodayController.java#L28",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "API-ANIMAL-GET-ANIMALS",
+        "API-LOG-CREATE",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-CONSENT-GET-CONSENTS",
+      "name": "개인정보 동의 조회",
+      "method": "GET",
+      "path": "/api/v1/auth/consents",
+      "audience": "user_app",
+      "figma_numbers": [
+        "01-1",
+        "09-1",
+        "09-15"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "",
+      "response": "ApiResponse<ConsentResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/controller/ConsentController.java#L27",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-CONSENT-SAVE-CONSENTS",
+      "name": "개인정보 동의 저장",
+      "method": "PUT",
+      "path": "/api/v1/auth/consents",
+      "audience": "user_app",
+      "figma_numbers": [
+        "01-1",
+        "09-1",
+        "09-15"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@Valid @RequestBody ConsentRequest request",
+      "response": "ApiResponse<ConsentResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/controller/ConsentController.java#L34",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-CONSENT-GET-CONSENTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-USER-GET-ME",
+      "name": "현재 로그인한 사용자 조회",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "audience": "user_app",
+      "figma_numbers": [
+        "02",
+        "09",
+        "09-3",
+        "09-5",
+        "09-6"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "",
+      "response": "ApiResponse<MeResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/controller/UserController.java#L26",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-USER-WITHDRAW",
+      "name": "회원 탈퇴",
+      "method": "DELETE",
+      "path": "/api/v1/auth/me",
+      "audience": "user_app",
+      "figma_numbers": [
+        "09-5",
+        "09-6"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "",
+      "response": "void",
+      "response_status": "NO_CONTENT",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/controller/UserController.java#L32",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-USER-SETTINGS-GET-SETTINGS",
+      "name": "설정 조회",
+      "method": "GET",
+      "path": "/api/v1/users/me/settings",
+      "audience": "user_app",
+      "figma_numbers": [
+        "09-1",
+        "09-12",
+        "09-14",
+        "09-15"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "",
+      "response": "ApiResponse<SettingsResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/controller/UserSettingsController.java#L24",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    },
+    {
+      "id": "API-USER-SETTINGS-UPDATE-SETTINGS",
+      "name": "설정 수정",
+      "method": "PATCH",
+      "path": "/api/v1/users/me/settings",
+      "audience": "user_app",
+      "figma_numbers": [
+        "09-1",
+        "09-12",
+        "09-14",
+        "09-15"
+      ],
+      "mapping_status": "proposed",
+      "authentication": "bearer",
+      "request": "@Valid @RequestBody SettingsUpdateRequest request",
+      "response": "ApiResponse<SettingsResponse>",
+      "response_status": "OK",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/controller/UserSettingsController.java#L31",
+      "source_commit": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+      "priority": "P0",
+      "depends_on": [
+        "FOUNDATION-NETWORK",
+        "FOUNDATION-AUTH",
+        "FOUNDATION-CONTRACT-TESTS",
+        "API-USER-SETTINGS-GET-SETTINGS",
+        "API-AUTH-LOGIN",
+        "API-AUTH-REISSUE"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        },
+        "ios": {
+          "status": "not_started",
+          "related_issues": [],
+          "related_prs": [],
+          "merge_date": null,
+          "initial_verification": "unverified",
+          "notes": [
+            "카탈로그 최초 등록 시 연동 완료 근거 미확인. 서버 구현 완료를 앱 연동 완료로 간주하지 않음."
+          ]
+        }
+      }
+    }
+  ],
+  "scope": {
+    "definition": "사용자 앱용 Controller의 HTTP Method + Path 하나를 연동 작업 하나로 집계",
+    "mapping_review": "Android/iOS/Backend 공동 검토 전 화면 매핑은 PROPOSED",
+    "initial_status_meaning": "not_started는 이 카탈로그에 검증된 연동 이력이 없음을 뜻함",
+    "denominator": 69,
+    "excluded_operations": 13
+  },
+  "foundation_tasks": [
+    {
+      "id": "FOUNDATION-NETWORK",
+      "name": "공통 HTTP·응답·오류·취소·환경 분리",
+      "depends_on": [],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "initial_verification": "unverified"
+        },
+        "ios": {
+          "status": "not_started",
+          "initial_verification": "unverified"
+        }
+      }
+    },
+    {
+      "id": "FOUNDATION-AUTH",
+      "name": "보안 토큰 저장·단일 재발급·세션 경계",
+      "depends_on": [
+        "FOUNDATION-NETWORK"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "initial_verification": "unverified"
+        },
+        "ios": {
+          "status": "not_started",
+          "initial_verification": "unverified"
+        }
+      }
+    },
+    {
+      "id": "FOUNDATION-CONTRACT-TESTS",
+      "name": "승인된 서버 환경·계약 Fixture·실제 통합 테스트 준비",
+      "depends_on": [
+        "FOUNDATION-NETWORK"
+      ],
+      "integration": {
+        "android": {
+          "status": "not_started",
+          "initial_verification": "unverified"
+        },
+        "ios": {
+          "status": "not_started",
+          "initial_verification": "unverified"
+        }
+      }
+    }
+  ]
 }

@@ -1052,8 +1052,23 @@ def build_notification(
                 pending[number] = pull
         if pending:
             ordered = sorted(pending.values(), key=lambda p: (p["merged_at"], p["number"]))
+            history_by_pr = {item["pr_number"]: item for item in status.get("history", [])
+                             if item.get("kind") == "merge" and "pr_number" in item}
+            details = []
+            completed_api_ids = set()
+            for pull in ordered:
+                detail = f"#{pull['number']} {pull.get('title', '')}"
+                history = history_by_pr.get(pull["number"], {})
+                if history.get("work_type") == "API" and history.get("api_work_ids"):
+                    verified = history.get("completed") is True
+                    label = "API 연동 완료" if verified else "API 검증 대기"
+                    platforms = ", ".join(history.get("platforms", []))
+                    detail += f"\n{label} ({platforms}): " + ", ".join(history["api_work_ids"])
+                    if verified:
+                        completed_api_ids.update(history["api_work_ids"])
+                details.append(detail)
             return {"kind": "merge-digest", "pr_numbers": [p["number"] for p in ordered],
-                    "details": [f"#{p['number']} {p.get('title', '')}" for p in ordered]}
+                    "details": details, "completed_api_work_ids": sorted(completed_api_ids)}
     return notification
 
 

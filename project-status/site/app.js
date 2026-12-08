@@ -106,7 +106,7 @@ function renderDesigns(platform, statusFilter, data = statusData) {
 
 function renderApi(platform, statusFilter, data = statusData) {
   document.querySelector("#status-head").innerHTML = `<tr>
-    <th>작업 ID</th><th>메서드</th><th>경로</th><th>Figma 번호</th>
+    <th>작업 ID</th><th>작업·명세 출처</th><th>메서드</th><th>경로</th><th>인증</th><th>Figma 번호</th>
     <th>플랫폼</th><th>연동 상태</th><th>Issue</th><th>PR</th>
   </tr>`;
   if (!data.api_tasks.some((task) => task.integration[platform])) {
@@ -124,8 +124,10 @@ function renderApi(platform, statusFilter, data = statusData) {
       const state = task.integration[platform];
       return `<tr>
         <td><strong>${escapeHtml(task.id)}</strong></td>
+        <td>${escapeHtml(task.name || "-")}${/^https:\/\/github\.com\/tail-friends\/tail-server\/blob\/[a-f0-9]{40}\//.test(task.source_url || "") ? `<br><a href="${escapeHtml(task.source_url)}" target="_blank" rel="noreferrer">서버 기준 코드</a>` : ""}</td>
         <td>${escapeHtml(task.method)}</td>
         <td><code>${escapeHtml(task.path)}</code></td>
+        <td>${escapeHtml(task.authentication || "확인 필요")}</td>
         <td>${escapeHtml(task.figma_numbers.join(", "))}</td>
         <td>${platform === "android" ? "Android" : "iOS"}</td>
         <td>${badge(state.status)}</td>

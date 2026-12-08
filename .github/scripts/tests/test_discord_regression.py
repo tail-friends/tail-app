@@ -50,6 +50,42 @@ class DiscordDryRunTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         return json.loads(result.stdout)
 
+    def test_api_digest_shows_confirmed_ids_and_independent_platform_rates(self):
+        from test_project_status import project_status
+        progress = {"state": "ready", "complete": 0, "total": 69,
+                    "percent": 0.0, "remaining_percent": 100.0}
+        ui = {"state": "ready", "merged": 89, "total": 89,
+              "percent": 100.0, "remaining_percent": 0.0}
+        data = {"progress": {"ui": {"android": ui, "ios": ui},
+                             "api": {"android": {**progress, "complete": 1, "percent": 1.4,
+                                                  "remaining_percent": 98.6}, "ios": progress}}}
+        task_id = "API-SPECIES-GET-SPECIES-LIST"
+        state = {"applied_prs": [999001], "review_items": [],
+                 "history": [{"kind": "merge", "pr_number": 999001, "work_type": "API",
+                              "api_work_ids": [task_id], "platforms": ["android"], "completed": True}]}
+        pull = {"number": 999001, "title": "Simulation only", "merged_at": "2026-12-08T00:00:00Z",
+                "base": {"ref": "develop"}}
+        event = project_status.build_notification("push", {"ref": "refs/heads/develop"},
+                                                  {"applied_prs": [20]}, state, [], [pull])
+        payload = self.run_message("project-status", STATUS_DATA_JSON=json.dumps(data),
+                                  STATUS_NOTIFICATION_JSON=json.dumps(event),
+                                  STATUS_PAGE_URL="https://tail-friends.github.io/tail-app/")
+        fields = {field["name"]: field["value"] for field in payload["embeds"][0]["fields"]}
+        self.assertIn("1/69", fields["Android API"])
+        self.assertIn("1.4%", fields["Android API"])
+        self.assertIn("0/69", fields["iOS API"])
+        self.assertIn(task_id, payload["embeds"][0]["description"])
+        self.assertIn("API 연동 완료", payload["embeds"][0]["description"])
+        self.assertEqual([], payload["allowed_mentions"]["parse"])
+        legacy_event = {"kind": "merge", "pr_number": 999001, "title": "Simulation only",
+                        "url": "https://github.com/tail-friends/tail-app/pull/999001",
+                        "scope": "Simulation only", "figma_numbers": ["03-4"],
+                        "api_work_ids": [task_id]}
+        legacy = self.run_message("project-status", STATUS_DATA_JSON=json.dumps(data),
+                                  STATUS_NOTIFICATION_JSON=json.dumps(legacy_event),
+                                  STATUS_PAGE_URL="https://tail-friends.github.io/tail-app/")
+        self.assertIn(task_id, legacy["embeds"][0]["description"])
+
     def test_existing_pr_notifications_and_reviewer_mentions(self):
         for kind in ("pr-opened", "review-requested", "pr-merged"):
             with self.subTest(kind=kind):
