@@ -3,7 +3,14 @@ import 'package:flutter/material.dart';
 
 import 'core/design_system/design_system.dart';
 import 'core/design_system/font_license.dart';
+import 'features/auth/presentation/login_screen.dart';
+import 'features/auth/presentation/privacy_consent_sheet.dart';
+import 'features/auth/presentation/terms_preview_screen.dart';
 import 'features/design_system_preview/design_system_preview_screen.dart';
+import 'features/home/presentation/home_screen.dart';
+import 'features/notifications/presentation/notification_screen.dart';
+import 'features/pets/presentation/pet_registration_screen.dart';
+import 'features/records/presentation/feeding_record_preview_screen.dart';
 
 void main() {
   registerDesignSystemLicenses();
@@ -19,58 +26,21 @@ class TailFriendsApp extends StatelessWidget {
       title: 'Tail Friends',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.mist,
-      home: const ProjectReadyScreen(),
-    );
-  }
-}
-
-class ProjectReadyScreen extends StatelessWidget {
-  const ProjectReadyScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: AppColors.mistScreenGradient),
-        child: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.x6),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.pets_outlined,
-                    size: 72,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  const SizedBox(height: AppSpacing.x5),
-                  const Text('Tail Friends', style: AppTypography.displayLarge),
-                  const SizedBox(height: AppSpacing.x2),
-                  const Text('Android 개발 환경이 준비되었습니다.'),
-                  if (kDebugMode) ...[
-                    const SizedBox(height: AppSpacing.x6),
-                    SizedBox(
-                      width: 280,
-                      child: AppButton(
-                        label: '디자인 시스템 미리보기',
-                        variant: AppButtonVariant.secondary,
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const DesignSystemPreviewScreen(),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+      home: const LoginScreen(),
+      routes: {
+        if (kDebugMode)
+          '/notifications-preview': (_) => const NotificationScreen.preview(),
+        if (kDebugMode)
+          '/feeding-record-preview': (_) => const FeedingRecordPreviewScreen(),
+        if (kDebugMode) '/terms-preview': (_) => const TermsPreviewScreen(),
+        if (kDebugMode)
+          '/consent-preview': (_) => const PrivacyConsentPreviewScreen(),
+        if (kDebugMode)
+          '/design-system-preview': (_) => const DesignSystemPreviewScreen(),
+        if (kDebugMode)
+          '/pet-registration-preview': (_) => const PetRegistrationScreen(),
+        if (kDebugMode) '/home-preview': (_) => const HomeScreen.preview(),
+      },
     );
   }
 }

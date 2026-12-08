@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../debug_preview/ui_preview_navigation.dart';
 
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
@@ -12,11 +13,28 @@ class AppBottomNavigation extends StatelessWidget {
   const AppBottomNavigation({
     required this.currentTab,
     required this.onTabSelected,
+    this.labelStyle,
+    this.labelMaxLines = 1,
+    this.iconAssets = const {},
+    this.selectedLabelColor = AppColors.textComponentPrimary,
+    this.unselectedLabelColor = AppColors.textTertiary,
+    this.selectedBackgroundColor = AppColors.surface,
     super.key,
-  });
+  }) : assert(labelMaxLines >= 1);
 
   final AppTab currentTab;
   final ValueChanged<AppTab> onTabSelected;
+  final TextStyle? labelStyle;
+
+  /// Existing callers keep one line; narrow previews can allow full labels.
+  final int labelMaxLines;
+
+  /// Exact screen assets, when a Figma frame uses a different icon treatment.
+  /// Omitted entries keep the existing selected/inactive design-system assets.
+  final Map<AppTab, String> iconAssets;
+  final Color selectedLabelColor;
+  final Color unselectedLabelColor;
+  final Color selectedBackgroundColor;
 
   static const _items = <AppTab, ({String label, String assetName})>{
     AppTab.habitat: (label: '사육장', assetName: 'home'),
@@ -50,7 +68,18 @@ class AppBottomNavigation extends StatelessWidget {
                   label: _items[tab]!.label,
                   assetName: _items[tab]!.assetName,
                   selected: currentTab == tab,
-                  onTap: () => onTabSelected(tab),
+                  onTap: () => openUiPreviewTabOr(
+                    context,
+                    tab.name,
+                    () => onTabSelected(tab),
+                  ),
+                  labelStyle: labelStyle,
+                  labelMaxLines: labelMaxLines,
+                  iconAsset: iconAssets[tab],
+                  labelColor: currentTab == tab
+                      ? selectedLabelColor
+                      : unselectedLabelColor,
+                  selectedBackgroundColor: selectedBackgroundColor,
                 ),
               ),
             ],
@@ -68,6 +97,11 @@ class _NavigationItem extends StatelessWidget {
     required this.assetName,
     required this.selected,
     required this.onTap,
+    required this.labelStyle,
+    required this.labelMaxLines,
+    required this.iconAsset,
+    required this.labelColor,
+    required this.selectedBackgroundColor,
   });
 
   final AppTab tab;
@@ -75,6 +109,11 @@ class _NavigationItem extends StatelessWidget {
   final String assetName;
   final bool selected;
   final VoidCallback onTap;
+  final TextStyle? labelStyle;
+  final int labelMaxLines;
+  final String? iconAsset;
+  final Color labelColor;
+  final Color selectedBackgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +138,9 @@ class _NavigationItem extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: 38),
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 decoration: BoxDecoration(
-                  color: selected ? AppColors.surface : Colors.transparent,
+                  color: selected
+                      ? selectedBackgroundColor
+                      : Colors.transparent,
                   borderRadius: radius,
                   boxShadow: selected
                       ? const [
@@ -117,23 +158,23 @@ class _NavigationItem extends StatelessWidget {
                   children: [
                     ExcludeSemantics(
                       child: SvgPicture.asset(
-                        'assets/icons/nav_${assetName}_${selected ? 'active' : 'inactive'}.svg',
+                        iconAsset ??
+                            'assets/icons/nav_${assetName}_${selected ? 'active' : 'inactive'}.svg',
                         width: 16,
                         height: 16,
                       ),
                     ),
                     Text(
                       label,
-                      maxLines: 1,
+                      maxLines: labelMaxLines,
                       overflow: TextOverflow.fade,
-                      softWrap: false,
-                      style: AppTypography.captionRegular.copyWith(
-                        fontSize: 10,
-                        height: 13 / 10,
-                        color: selected
-                            ? AppColors.textComponentPrimary
-                            : AppColors.textTertiary,
-                      ),
+                      softWrap: labelMaxLines > 1,
+                      style: (labelStyle ?? AppTypography.captionRegular)
+                          .copyWith(
+                            fontSize: 10,
+                            height: 13 / 10,
+                            color: labelColor,
+                          ),
                     ),
                   ],
                 ),
