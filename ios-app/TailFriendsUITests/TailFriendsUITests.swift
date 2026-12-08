@@ -1831,6 +1831,61 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(warningTitle.exists)
     }
 
+    func testHealthCareVisitListPreviewShowsSampleRecordsAndSelectedCategory() {
+        let app = launchHealthCareVisitListPreview()
+
+        XCTAssertEqual(app.staticTexts["healthCare.title"].label, "건강 관리")
+        XCTAssertEqual(app.buttons["healthCare.category.vetVisit"].value as? String, "선택됨")
+        XCTAssertEqual(app.staticTexts["healthCare.nextVisit.label"].label, "방문 예시")
+        XCTAssertEqual(app.staticTexts["healthCare.nextVisit.title"].label, "11월 1일 (일) · 해든 특수동물병원")
+        XCTAssertEqual(app.staticTexts["healthCare.nextVisit.detail"].label, "치토 · 알림 미연결")
+        XCTAssertEqual(app.staticTexts["healthCare.visit.parasite.title"].label, "10월 18일  치토 · 장내 기생충")
+        XCTAssertEqual(app.staticTexts["healthCare.visit.parasite.detail"].label, "구충제 5일분 · 투약 일정 진행 중")
+        XCTAssertEqual(app.staticTexts["healthCare.visit.checkup.title"].label, "7월 2일  욱이 · 정기 검진")
+        XCTAssertEqual(app.staticTexts["healthCare.visit.checkup.detail"].label, "이상 없음")
+        XCTAssertEqual(app.staticTexts["healthCare.visit.shed.title"].label, "4월 11일  레오 · 탈피 부전")
+        XCTAssertEqual(app.staticTexts["healthCare.visit.shed.detail"].label, "발가락 허물 제거")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 11-3 health care visit list"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testHealthCareVisitListActionsShowPreviewOnlyNotices() {
+        let app = launchHealthCareVisitListPreview()
+
+        app.buttons["healthCare.add"].tap()
+        let addNotice = app.alerts["미리보기"]
+        XCTAssertTrue(addNotice.waitForExistence(timeout: 3))
+        XCTAssertTrue(addNotice.staticTexts["이 화면은 예시예요. 진료 기록을 불러오거나 추가하는 기능은 아직 연결되지 않았어요."].exists)
+        addNotice.buttons["확인"].tap()
+
+        app.buttons["healthCare.category.warning"].tap()
+        let categoryNotice = app.alerts["미리보기"]
+        XCTAssertTrue(categoryNotice.waitForExistence(timeout: 3))
+        XCTAssertEqual(app.buttons["healthCare.category.vetVisit"].value as? String, "선택됨")
+        categoryNotice.buttons["확인"].tap()
+
+        app.buttons["healthCare.visit.parasite"].tap()
+        let visitNotice = app.alerts["미리보기"]
+        XCTAssertTrue(visitNotice.waitForExistence(timeout: 3))
+        XCTAssertTrue(visitNotice.staticTexts["이 화면은 예시예요. 진료 기록을 불러오거나 추가하는 기능은 아직 연결되지 않았어요."].exists)
+    }
+
+    private func launchHealthCareVisitListPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-health-care-visit-list")
+        app.launch()
+
+        let disclosure = app.alerts["예시 미리보기"]
+        XCTAssertTrue(disclosure.waitForExistence(timeout: 5))
+        XCTAssertTrue(disclosure.staticTexts["방문 날짜, 병원, 기록은 Figma 예시예요. 실제 진료 이력이나 진단이 아니며, 방문 일정과 알림은 연결되지 않았어요."].exists)
+        disclosure.buttons["계속 보기"].tap()
+        XCTAssertTrue(app.staticTexts["healthCare.title"].waitForExistence(timeout: 3))
+        return app
+    }
+
     func testVetVisitRecordPreviewShowsSampleFieldsAndLocalToggle() {
         let app = launchVetVisitRecordPreview()
 
