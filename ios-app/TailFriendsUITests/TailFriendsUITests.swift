@@ -1831,6 +1831,35 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(warningTitle.exists)
     }
 
+    func testHealthCareTemperatureHumidityPreviewShowsSampleMetricsAndHistory() {
+        let app = launchHealthCareTemperatureHumidityPreview()
+
+        XCTAssertEqual(app.staticTexts["healthClimate.title"].label, "건강 관리")
+        XCTAssertEqual(app.buttons["healthClimate.category.temperature"].value as? String, "선택됨")
+        XCTAssertEqual(app.staticTexts["healthClimate.metric.hot"].label, "31.5°C")
+        XCTAssertEqual(app.staticTexts["healthClimate.metric.cool"].label, "22.0°C")
+        XCTAssertEqual(app.staticTexts["healthClimate.metric.humidity"].label, "38%")
+        XCTAssertTrue(app.otherElements["healthClimate.chart"].exists)
+        XCTAssertEqual(app.staticTexts["healthClimate.idealRange"].label, "적정 온도 24–27°C")
+        XCTAssertTrue(app.otherElements["healthClimate.row.oct20"].label.contains("10월 20일"))
+        XCTAssertTrue(app.otherElements["healthClimate.row.oct19"].label.contains("23.5°C"))
+        XCTAssertTrue(app.otherElements["healthClimate.row.oct18"].label.contains("35%"))
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 11-4 health care temperature humidity"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    private func launchHealthCareTemperatureHumidityPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-health-care-temperature-humidity")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["healthClimate.title"].waitForExistence(timeout: 3))
+        return app
+    }
+
     func testHealthCareVisitListPreviewShowsSampleRecordsAndSelectedCategory() {
         let app = launchHealthCareVisitListPreview()
 
