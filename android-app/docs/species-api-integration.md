@@ -39,4 +39,29 @@ Android Pixel 9 Pro(API 35)에서도 기존 등록 폼 → 종 선택 시트에�
 처음 시도한 Pixel 4는 adb offline 상태였으며 기존 Pixel 9 Pro로 동일 APK를 실행했다.
 실서버 응답 Fixture 포함 관련 테스트 55개와 변경 범위 analyze/format이 통과했다.
 실제 Android HTTPS 실행 확인을 위해 Preview APK를 1회 빌드했다.
-미커밋 상태이므로 검증 HEAD를 만들거나 completed:true를 쓰지 않는다.
+위 결과는 PR #317의 독립 Debug 경로 검증 이력이다.
+
+## 일반 앱 의존성 연결
+
+`TailFriendsApp`은 환경 설정으로 ApiClient와 SpeciesRepository를 한 번 생성하고
+Navigator 위의 AppApiScope로 제공한다. 요청은 종 선택 시트를 열 때 시작하며
+앱 종료 시 Client를 정리한다. 일반 HomeScreen → PetRegistrationScreen은 이
+Repository를 사용한다. 개별 테스트/호출부의 명시적인 Repository 주입은 우선한다.
+환경 설정이 없으면 로그인 화면은 실행되며 종 목록 조회는 오류 상태로 처리한다.
+예시 목록으로 대체하지 않는다. 기존 독립 Preview 및 명시적 `.preview()`는 유지한다.
+
+일반 앱 실행에도 위 명령의 target을 `lib/main.dart`로 바꾸고 같은 환경값을 사용한다.
+현재 로그인 버튼은 미구현 안내만 표시하므로 로그인 → 홈 → 등록의 실제 사용자
+경로는 아직 접근할 수 없다. 홈 → 등록 의존성 전달은 Widget 테스트로 검증하며,
+이 테스트를 실제 로그인 또는 에뮬레이터 사용자 경로 검증으로 보고하지 않는다.
+인증 우회 경로는 추가하지 않는다. 로그인 API 연결 후 일반 main 진입점에서
+실서버 목록·검색·필터·서버 ID 반환을 에뮬레이터로 다시 검증해야 한다.
+그 전에는 API 완료 여부를 확인 필요, completed:false로 유지한다.
+현재 미커밋 변경을 검증한 HEAD SHA로 기존 커밋을 기재하지 않는다.
+
+이번 연결 변경의 검증: 변경 Dart 파일 포맷과 범위 분석 통과, 종 데이터·서비스 UI·
+일반 앱 연결·등록·로그인 회귀 테스트 61개 통과, 홈 첫 방문 및 연결 테스트 19개
+통과(연결 테스트 2개 중복 포함). 공개 HTTPS 재조회도 HTTP 200 / success:true /
+종 10개·고유 ID 10개였다. 전체 analyze는 결과 없이 지연되어 중단하고 변경 파일
+5개 분석으로 확인했다. 일반 사용자 경로의 에뮬레이터 검증은 로그인 의존성으로
+미완료이며 추가 APK는 빌드하지 않았다. PR #317의 실기기 검증과 구분한다.
