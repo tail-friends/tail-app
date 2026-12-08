@@ -1,14 +1,18 @@
 name: 개발 현황 갱신
 
-# schedule, workflow_dispatch, repository_dispatch, pull_request_target 등록을 위해
-# 이 파일은 승인된 develop → main 릴리스 PR로 기본 브랜치에도 반영되어야 합니다.
+# schedule, workflow_dispatch, repository_dispatch, push 등록을 위해
+# 이 파일과 호환 스크립트는 승인된 자동화 전용 릴리스 PR로 main에도 반영해야 합니다.
 
 on:
-  pull_request_target:
+  push:
     branches: [develop]
-    types: [closed]
   workflow_dispatch:
     inputs:
+      dry_run:
+        description: 재집계 결과만 artifact로 확인합니다 (Pages 배포·Discord 발송 없음).
+        required: false
+        type: boolean
+        default: true
       sync_figma:
         description: Figma 이름 붙인 버전을 조회합니다.
         required: false
@@ -38,13 +42,12 @@ jobs:
   build:
     if: >-
       github.event_name == 'workflow_dispatch'
-      || (vars.PROJECT_STATUS_ENABLED == 'true'
-          && (github.event_name != 'pull_request_target'
-              || github.event.pull_request.merged == true))
+      || vars.PROJECT_STATUS_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       notification-kind: ${{ steps.result.outputs.notification-kind }}
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
     steps:
       - name: Checkout trusted develop branch
         uses: actions/checkout@v7
@@ -62,23 +65,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
+          STATUS_ENABLED: ${{ vars.PROJECT_STATUS_ENABLED }}
         shell: bash
         run: |
           mkdir -p build/project-status-state
-          run_id=$(gh run list \
+          run_ids=$(gh run list \
             --repo "$REPOSITORY" \
             --workflow project-status.yml \
             --status success \
-            --limit 1 \
+            --limit 20 \
             --json databaseId \
-            --jq '.[0].databaseId' 2>/dev/null || true)
-          if [[ -n "$run_id" ]] && gh run download "$run_id" \
+            --jq '.[].databaseId' 2>/dev/null || true)
+          for run_id in $run_ids; do
+          if gh run download "$run_id" \
             --repo "$REPOSITORY" \
             --name project-status-state \
             --dir build/project-status-state 2>/dev/null; then
             echo "path=build/project-status-state/status.json" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          done
 
           page_url=$(gh api "repos/$REPOSITORY/pages" --jq '.html_url' 2>/dev/null || true)
           if [[ -n "$page_url" ]]; then
@@ -86,8 +92,17 @@ jobs:
             if curl --fail --silent --show-error --location \
               "$status_url" \
               --output build/project-status-state/previous-status.json; then
+              if jq -e '.pending_notification == true' build/project-status-state/previous-status.json >/dev/null; then
+                echo "::error::Published state has no delivery receipt. Restore the last successful state artifact; refusing to discard pending notifications."
+                exit 1
+              fi
               echo "path=build/project-status-state/previous-status.json" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
+          fi
+          if [[ "$STATUS_ENABLED" == "true" ]]; then
+            echo "::error::Previous status is unavailable; refusing to reset published history."
+            exit 1
           fi
 
       - name: Build dashboard data
@@ -99,6 +114,7 @@ jobs:
           DISPATCH_VERSION_ID: ${{ github.event.client_payload.version_id }}
           INPUT_SYNC_FIGMA: ${{ inputs.sync_figma }}
           INPUT_ACCEPT_BASELINE: ${{ inputs.accept_figma_baseline }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
         shell: bash
         run: |
           args=(
@@ -127,6 +143,9 @@ jobs:
           if [[ "$INPUT_ACCEPT_BASELINE" == "true" ]]; then
             args+=(--accept-figma-baseline)
           fi
+          if [[ "$EVENT_NAME" == "workflow_dispatch" && "$INPUT_DRY_RUN" == "true" ]]; then
+            args+=(--dry-run)
+          fi
 
           python .github/scripts/project_status.py "${args[@]}"
 
@@ -138,9 +157,11 @@ jobs:
           echo "notification-kind=$kind" >> "$GITHUB_OUTPUT"
 
       - name: Configure GitHub Pages
+        if: "!(github.event_name == 'workflow_dispatch' && inputs.dry_run)"
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
+        if: "!(github.event_name == 'workflow_dispatch' && inputs.dry_run)"
         uses: actions/upload-pages-artifact@v4
         with:
           path: build/project-status-site
@@ -155,16 +176,18 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-      - name: Preserve status for the next run
+      - name: Upload read-only reconciliation preview
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
         uses: actions/upload-artifact@v6
         with:
-          name: project-status-state
-          path: build/project-status-site/data/status.json
+          name: project-status-preview-${{ github.run_id }}
+          path: build/project-status-site
           if-no-files-found: error
-          retention-days: 90
+          retention-days: 7
 
   deploy:
     needs: build
+    if: needs.build.outputs.dry-run != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -182,7 +205,7 @@ jobs:
 
   notify:
     needs: [build, deploy]
-    if: needs.build.outputs.notification-kind != 'none'
+    if: needs.build.outputs.dry-run != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -202,10 +225,41 @@ jobs:
           path: build/project-status-notification
 
       - name: Send project status notification
+        if: needs.build.outputs.notification-kind != 'none'
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           STATUS_PAGE_URL: ${{ needs.deploy.outputs.page-url }}
           STATUS_NOTIFICATION_PATH: build/project-status-notification/notification.json
           STATUS_DATA_PATH: build/project-status-notification/status.json
         shell: bash
-        run: .github/scripts/discord-notify.sh project-status
+        run: |
+          if [[ -z "$DISCORD_WEBHOOK_URL" ]]; then
+            echo "::error::Discord webhook is unavailable; retaining the previous delivery state."
+            exit 1
+          fi
+          .github/scripts/discord-notify.sh project-status
+
+      - name: Record successful delivery
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          folder = Path('build/project-status-notification')
+          state = json.loads((folder / 'status.json').read_text())
+          event = json.loads((folder / 'notification.json').read_text())
+          keys = [f"pr:{n}" for n in event.get('pr_numbers', [])]
+          if event['kind'] == 'figma-change':
+              keys.append(f"figma:{event['version']['id']}")
+          state['notification_events'] = list(dict.fromkeys(state.get('notification_events', []) + keys))
+          state.pop('pending_notification', None)
+          (folder / 'status.json').write_text(json.dumps(state, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Preserve successfully published and notified status
+        uses: actions/upload-artifact@v6
+        with:
+          name: project-status-state
+          path: build/project-status-notification/status.json
+          if-no-files-found: error
+          retention-days: 90

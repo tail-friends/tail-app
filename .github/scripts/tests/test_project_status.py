@@ -34,10 +34,15 @@ def merged_pr(number: int, body: str | None, *, base: str = "develop"):
         "html_url": f"https://github.com/tail-friends/tail-app/pull/{number}",
         "merged_at": "2026-10-26T10:00:00Z",
         "base": {"ref": base},
+        "head": {"sha": "c" * 40},
     }
 
 
 VALID_UI_BODY = """Closes #100
+완료 여부: 완료
+완료 범위: 기본 화면과 선택 상호작용
+완료 근거: Figma 시각 비교와 UI 상호작용 테스트 완료
+완료 검증 커밋: cccccccccccccccccccccccccccccccccccccccc
 <!-- tail-status
 figma_numbers: 04
 work_type: UI
@@ -67,13 +72,15 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual([29], species_picker["related_prs"])
         self.assertEqual("2026-10-25T15:18:04Z", species_picker["merge_date"])
 
-    def test_initial_progress_counts_only_confirmed_completion(self):
+    def test_initial_progress_separates_merged_from_verified_completion(self):
         progress = project_status.calculate_progress(
             load_registry(), {"catalog_status": "preparing", "tasks": []}
         )
         self.assertEqual(4, progress["ui"]["android"]["complete"])
         self.assertEqual(89, progress["ui"]["android"]["total"])
-        self.assertEqual(4.5, progress["ui"]["android"]["percent"])
+        self.assertEqual(6, progress["ui"]["android"]["merged"])
+        self.assertEqual(4.5, progress["ui"]["android"]["verified_percent"])
+        self.assertEqual(6.7, progress["ui"]["android"]["percent"])
         self.assertEqual(0, progress["ui"]["ios"]["complete"])
         self.assertEqual("preparing", progress["api"]["android"]["state"])
         self.assertIsNone(progress["api"]["android"]["percent"])
@@ -133,14 +140,15 @@ class RegistryTests(unittest.TestCase):
 
 
 class PullRequestMetadataTests(unittest.TestCase):
-    def test_repository_template_contains_a_parseable_safe_default(self):
+    def test_repository_template_delegates_metadata_to_automation(self):
         template = (ROOT / ".github" / "pull_request_template.md").read_text(
             encoding="utf-8"
         )
         metadata, errors = project_status.parse_pr_metadata(template)
-        self.assertEqual([], errors)
-        self.assertEqual("OTHER", metadata["work_type"])
-        self.assertFalse(metadata["completed"])
+        self.assertIsNone(metadata)
+        self.assertEqual(["tail-status 메타데이터 블록이 없습니다."], errors)
+        self.assertIn("완료 여부: 확인 필요", template)
+        self.assertIn("완료 검증 커밋:", template)
 
     def test_valid_metadata_is_parsed_without_title_inference(self):
         metadata, errors = project_status.parse_pr_metadata(VALID_UI_BODY)
@@ -220,7 +228,8 @@ class FigmaTests(unittest.TestCase):
             designs, {"catalog_status": "preparing", "tasks": []}
         )
         self.assertEqual(3, progress["ui"]["android"]["complete"])
-        self.assertEqual(3.4, progress["ui"]["android"]["percent"])
+        self.assertEqual(3.4, progress["ui"]["android"]["verified_percent"])
+        self.assertEqual(6.7, progress["ui"]["android"]["percent"])
 
     def test_review_completion_restores_progress_and_promotes_node_baseline(self):
         designs = load_registry()
@@ -246,6 +255,10 @@ class FigmaTests(unittest.TestCase):
             )
 
         review_body = """Closes #51
+완료 여부: 완료
+완료 범위: 디자인 변경 검토
+완료 근거: Figma 변경 시각 비교와 UI 회귀 테스트 완료
+완료 검증 커밋: cccccccccccccccccccccccccccccccccccccccc
 <!-- tail-status
 figma_numbers: 01
 work_type: UI
@@ -275,7 +288,9 @@ design_review: no_changes_needed
         self.assertEqual("changed", figma["node_hashes"][node_id])
         self.assertEqual("version-2", figma["baseline_version"]["id"])
         self.assertEqual(4, progress["ui"]["android"]["complete"])
-        self.assertEqual(4.5, progress["ui"]["android"]["percent"])
+        self.assertEqual(6, progress["ui"]["android"]["merged"])
+        self.assertEqual(4.5, progress["ui"]["android"]["verified_percent"])
+        self.assertEqual(6.7, progress["ui"]["android"]["percent"])
 
     def test_next_sync_reports_only_nodes_changed_since_last_checked_version(self):
         designs = load_registry()

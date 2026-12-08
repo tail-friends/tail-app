@@ -1,0 +1,2913 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repository": "tail-friends/tail-server",
+    "branch": "develop",
+    "commit_sha": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+    "kind": "spring-controller-dto-swagger-annotations",
+    "runtime_openapi_verified": false,
+    "url": "https://github.com/tail-friends/tail-server/tree/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a"
+  },
+  "count_definition": "명시된 사용자 정의 Controller 메서드의 HTTP Method + Path; 프레임워크 자동 경로와 정적 파일 핸들러 제외",
+  "counts": {
+    "admin": 10,
+    "app": 69,
+    "development": 2,
+    "infrastructure": 1
+  },
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/shop-items",
+      "category": "admin",
+      "authentication": "admin",
+      "summary": "상점 아이템 목록 (관리용)",
+      "handler": "getItems",
+      "response_type": "ApiResponse<AdminShopItemListResponse>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/admin/controller/AdminShopItemController.java",
+      "source_line": 35,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/controller/AdminShopItemController.java#L35",
+      "response_status": "OK",
+      "exclusion_reason": "ADMIN 웹/운영자 전용"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/shop-items",
+      "category": "admin",
+      "authentication": "admin",
+      "summary": "상점 아이템 추가",
+      "handler": "create",
+      "response_type": "ApiResponse<AdminShopItemResponse>",
+      "parameters": "@Valid @RequestBody AdminShopItemCreateRequest request",
+      "source_path": "src/main/java/com/tailfriends/admin/controller/AdminShopItemController.java",
+      "source_line": 42,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/controller/AdminShopItemController.java#L42",
+      "response_status": "CREATED",
+      "exclusion_reason": "ADMIN 웹/운영자 전용"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/shop-items/{itemId}",
+      "category": "admin",
+      "authentication": "admin",
+      "summary": "상점 아이템 수정",
+      "handler": "update",
+      "response_type": "ApiResponse<AdminShopItemResponse>",
+      "parameters": "@PathVariable Long itemId, @Valid @RequestBody AdminShopItemUpdateRequest request",
+      "source_path": "src/main/java/com/tailfriends/admin/controller/AdminShopItemController.java",
+      "source_line": 49,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/controller/AdminShopItemController.java#L49",
+      "response_status": "OK",
+      "exclusion_reason": "ADMIN 웹/운영자 전용"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/species",
+      "category": "admin",
+      "authentication": "admin",
+      "summary": "종 목록 (관리용)",
+      "handler": "getSpeciesList",
+      "response_type": "ApiResponse<AdminSpeciesListResponse>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/admin/controller/AdminSpeciesController.java",
+      "source_line": 36,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/controller/AdminSpeciesController.java#L36",
+      "response_status": "OK",
+      "exclusion_reason": "ADMIN 웹/운영자 전용"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/species",
+      "category": "admin",
+      "authentication": "admin",
+      "summary": "종 추가",
+      "handler": "create",
+      "response_type": "ApiResponse<AdminSpeciesResponse>",
+      "parameters": "@Valid @RequestBody AdminSpeciesCreateRequest request",
+      "source_path": "src/main/java/com/tailfriends/admin/controller/AdminSpeciesController.java",
+      "source_line": 42,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/controller/AdminSpeciesController.java#L42",
+      "response_status": "CREATED",
+      "exclusion_reason": "ADMIN 웹/운영자 전용"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/species/{speciesId}",
+      "category": "admin",
+      "authentication": "admin",
+      "summary": "종 수정",
+      "handler": "update",
+      "response_type": "ApiResponse<AdminSpeciesResponse>",
+      "parameters": "@PathVariable Long speciesId, @Valid @RequestBody AdminSpeciesUpdateRequest request",
+      "source_path": "src/main/java/com/tailfriends/admin/controller/AdminSpeciesController.java",
+      "source_line": 49,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/controller/AdminSpeciesController.java#L49",
+      "response_status": "OK",
+      "exclusion_reason": "ADMIN 웹/운영자 전용"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/species/{speciesId}",
+      "category": "admin",
+      "authentication": "admin",
+      "summary": "종 숨기기",
+      "handler": "hide",
+      "response_type": "void",
+      "parameters": "@PathVariable Long speciesId",
+      "source_path": "src/main/java/com/tailfriends/admin/controller/AdminSpeciesController.java",
+      "source_line": 56,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/controller/AdminSpeciesController.java#L56",
+      "response_status": "NO_CONTENT",
+      "exclusion_reason": "ADMIN 웹/운영자 전용"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/species/{speciesId}/guide",
+      "category": "admin",
+      "authentication": "admin",
+      "summary": "사육 가이드 편집용 조회",
+      "handler": "getGuide",
+      "response_type": "ApiResponse<AdminSpeciesGuideResponse>",
+      "parameters": "@PathVariable Long speciesId",
+      "source_path": "src/main/java/com/tailfriends/admin/controller/AdminSpeciesGuideController.java",
+      "source_line": 31,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/controller/AdminSpeciesGuideController.java#L31",
+      "response_status": "OK",
+      "exclusion_reason": "ADMIN 웹/운영자 전용"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/species/{speciesId}/guide",
+      "category": "admin",
+      "authentication": "admin",
+      "summary": "사육 가이드 저장",
+      "handler": "saveGuide",
+      "response_type": "ApiResponse<AdminSpeciesGuideResponse>",
+      "parameters": "@PathVariable Long speciesId, @Valid @RequestBody AdminSpeciesGuideRequest request",
+      "source_path": "src/main/java/com/tailfriends/admin/controller/AdminSpeciesGuideController.java",
+      "source_line": 39,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/controller/AdminSpeciesGuideController.java#L39",
+      "response_status": "OK",
+      "exclusion_reason": "ADMIN 웹/운영자 전용"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/stats",
+      "category": "admin",
+      "authentication": "admin",
+      "summary": "운영 통계",
+      "handler": "getStats",
+      "response_type": "ApiResponse<AdminStatsResponse>",
+      "parameters": "@RequestParam(defaultValue = \"7\") @Min(1) @Max(90) int days",
+      "source_path": "src/main/java/com/tailfriends/admin/controller/AdminStatsController.java",
+      "source_line": 29,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/controller/AdminStatsController.java#L29",
+      "response_status": "OK",
+      "exclusion_reason": "ADMIN 웹/운영자 전용"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/animals",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "개체 등록",
+      "handler": "create",
+      "response_type": "ApiResponse<AnimalCreateResponse>",
+      "parameters": "@Valid @RequestBody AnimalCreateRequest request",
+      "source_path": "src/main/java/com/tailfriends/animal/controller/AnimalController.java",
+      "source_line": 39,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/AnimalController.java#L39",
+      "response_status": "CREATED",
+      "task_id": "API-ANIMAL-CREATE"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/animals",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "내 개체 목록",
+      "handler": "getAnimals",
+      "response_type": "ApiResponse<AnimalListResponse>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/animal/controller/AnimalController.java",
+      "source_line": 46,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/AnimalController.java#L46",
+      "response_status": "OK",
+      "task_id": "API-ANIMAL-GET-ANIMALS"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/animals/{animalId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "개체 상세",
+      "handler": "getAnimal",
+      "response_type": "ApiResponse<AnimalResponse>",
+      "parameters": "@PathVariable Long animalId",
+      "source_path": "src/main/java/com/tailfriends/animal/controller/AnimalController.java",
+      "source_line": 52,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/AnimalController.java#L52",
+      "response_status": "OK",
+      "task_id": "API-ANIMAL-GET-ANIMAL"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/animals/{animalId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "개체 수정",
+      "handler": "update",
+      "response_type": "ApiResponse<AnimalResponse>",
+      "parameters": "@PathVariable Long animalId, @Valid @RequestBody AnimalUpdateRequest request",
+      "source_path": "src/main/java/com/tailfriends/animal/controller/AnimalController.java",
+      "source_line": 58,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/AnimalController.java#L58",
+      "response_status": "OK",
+      "task_id": "API-ANIMAL-UPDATE"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/animals/{animalId}/home",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "평소 사육장 변경",
+      "handler": "changeHome",
+      "response_type": "ApiResponse<AnimalHomeResponse>",
+      "parameters": "@PathVariable Long animalId, @Valid @RequestBody AnimalHomeRequest request",
+      "source_path": "src/main/java/com/tailfriends/animal/controller/AnimalController.java",
+      "source_line": 67,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/AnimalController.java#L67",
+      "response_status": "OK",
+      "task_id": "API-ANIMAL-CHANGE-HOME"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/animals/{animalId}/cooling",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "쿨링(휴면) 모드 설정",
+      "handler": "changeCooling",
+      "response_type": "ApiResponse<AnimalCoolingResponse>",
+      "parameters": "@PathVariable Long animalId, @RequestBody AnimalCoolingRequest request",
+      "source_path": "src/main/java/com/tailfriends/animal/controller/AnimalController.java",
+      "source_line": 75,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/AnimalController.java#L75",
+      "response_status": "OK",
+      "task_id": "API-ANIMAL-CHANGE-COOLING"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/animals/{animalId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "개체 삭제",
+      "handler": "delete",
+      "response_type": "void",
+      "parameters": "@PathVariable Long animalId",
+      "source_path": "src/main/java/com/tailfriends/animal/controller/AnimalController.java",
+      "source_line": 82,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/AnimalController.java#L82",
+      "response_status": "NO_CONTENT",
+      "task_id": "API-ANIMAL-DELETE"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/animals/{animalId}/character",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "캐릭터 저장",
+      "handler": "save",
+      "response_type": "ApiResponse<CharacterResponse>",
+      "parameters": "@PathVariable Long animalId, @Valid @RequestBody CharacterSaveRequest request",
+      "source_path": "src/main/java/com/tailfriends/animal/controller/CharacterController.java",
+      "source_line": 24,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/CharacterController.java#L24",
+      "response_status": "OK",
+      "task_id": "API-CHARACTER-SAVE"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/animals/{animalId}/report",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "수의사용 건강 리포트 (PDF)",
+      "handler": "getReport",
+      "response_type": "ResponseEntity<byte[]>",
+      "parameters": "@PathVariable Long animalId, @RequestParam(defaultValue = \"3\") @Min(1) @Max(12) int months",
+      "source_path": "src/main/java/com/tailfriends/animal/controller/HealthReportController.java",
+      "source_line": 27,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/HealthReportController.java#L27",
+      "response_status": "OK",
+      "task_id": "API-HEALTH-REPORT-GET-REPORT"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/animals/{animalId}/weights",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "체중 그래프",
+      "handler": "getWeights",
+      "response_type": "ApiResponse<WeightGraphResponse>",
+      "parameters": "@PathVariable Long animalId, @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate from, @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate to",
+      "source_path": "src/main/java/com/tailfriends/animal/controller/WeightController.java",
+      "source_line": 25,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/controller/WeightController.java#L25",
+      "response_status": "OK",
+      "task_id": "API-WEIGHT-GET-WEIGHTS"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/oauth/callback",
+      "category": "app",
+      "authentication": "public",
+      "summary": "소셜 로그인",
+      "handler": "login",
+      "response_type": "ApiResponse<OAuthLoginResponse>",
+      "parameters": "@Valid @RequestBody OAuthLoginRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse",
+      "source_path": "src/main/java/com/tailfriends/auth/controller/AuthController.java",
+      "source_line": 52,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/controller/AuthController.java#L52",
+      "response_status": "OK",
+      "task_id": "API-AUTH-LOGIN"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/auth/reissue",
+      "category": "app",
+      "authentication": "public",
+      "summary": "토큰 재발급",
+      "handler": "reissue",
+      "response_type": "ApiResponse<TokenResponse>",
+      "parameters": "@RequestBody(required = false) TokenReissueRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse",
+      "source_path": "src/main/java/com/tailfriends/auth/controller/AuthController.java",
+      "source_line": 68,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/controller/AuthController.java#L68",
+      "response_status": "OK",
+      "task_id": "API-AUTH-REISSUE"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "로그아웃",
+      "handler": "logout",
+      "response_type": "void",
+      "parameters": "@RequestBody(required = false) LogoutRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse",
+      "source_path": "src/main/java/com/tailfriends/auth/controller/AuthController.java",
+      "source_line": 86,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/controller/AuthController.java#L86",
+      "response_status": "NO_CONTENT",
+      "task_id": "API-AUTH-LOGOUT"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/dev/login",
+      "category": "development",
+      "authentication": "public",
+      "summary": "테스트 로그인 (로컬 전용)",
+      "handler": "login",
+      "response_type": "ApiResponse<DevLoginResponse>",
+      "parameters": "@Valid @RequestBody DevLoginRequest request",
+      "source_path": "src/main/java/com/tailfriends/auth/controller/DevLoginController.java",
+      "source_line": 29,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/controller/DevLoginController.java#L29",
+      "response_status": "OK",
+      "exclusion_reason": "로컬 개발 전용"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/dev/sample-data",
+      "category": "development",
+      "authentication": "bearer",
+      "summary": "샘플 데이터 만들기 (로컬 전용)",
+      "handler": "create",
+      "response_type": "ApiResponse<SampleDataResponse>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/auth/controller/DevSampleDataController.java",
+      "source_line": 29,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/controller/DevSampleDataController.java#L29",
+      "response_status": "CREATED",
+      "exclusion_reason": "로컬 개발 전용"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/breeding",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "번식 기록 목록",
+      "handler": "getBreedings",
+      "response_type": "ApiResponse<BreedingListResponse>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/breeding/controller/BreedingController.java",
+      "source_line": 36,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/controller/BreedingController.java#L36",
+      "response_status": "OK",
+      "task_id": "API-BREEDING-GET-BREEDINGS"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/breeding",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "번식 기록 생성 (메이팅)",
+      "handler": "create",
+      "response_type": "ApiResponse<BreedingCreateResponse>",
+      "parameters": "@Valid @RequestBody BreedingCreateRequest request",
+      "source_path": "src/main/java/com/tailfriends/breeding/controller/BreedingController.java",
+      "source_line": 44,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/controller/BreedingController.java#L44",
+      "response_status": "CREATED",
+      "task_id": "API-BREEDING-CREATE"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/breeding/{breedingId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "번식 기록 수정 (산란·인큐베이션)",
+      "handler": "update",
+      "response_type": "ApiResponse<BreedingResponse>",
+      "parameters": "@PathVariable Long breedingId, @Valid @RequestBody BreedingUpdateRequest request",
+      "source_path": "src/main/java/com/tailfriends/breeding/controller/BreedingController.java",
+      "source_line": 52,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/controller/BreedingController.java#L52",
+      "response_status": "OK",
+      "task_id": "API-BREEDING-UPDATE"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/breeding/{breedingId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "번식 기록 삭제",
+      "handler": "delete",
+      "response_type": "void",
+      "parameters": "@PathVariable Long breedingId",
+      "source_path": "src/main/java/com/tailfriends/breeding/controller/BreedingController.java",
+      "source_line": 59,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/controller/BreedingController.java#L59",
+      "response_status": "NO_CONTENT",
+      "task_id": "API-BREEDING-DELETE"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/breeding/{breedingId}/hatchlings",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "해칭 개체 등록",
+      "handler": "registerHatchlings",
+      "response_type": "ApiResponse<HatchlingsCreateResponse>",
+      "parameters": "@PathVariable Long breedingId, @Valid @RequestBody HatchlingsCreateRequest request",
+      "source_path": "src/main/java/com/tailfriends/breeding/controller/BreedingController.java",
+      "source_line": 68,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/controller/BreedingController.java#L68",
+      "response_status": "CREATED",
+      "task_id": "API-BREEDING-REGISTER-HATCHLINGS"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/enclosures",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "내 사육장 목록",
+      "handler": "getEnclosures",
+      "response_type": "ApiResponse<EnclosureListResponse>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java",
+      "source_line": 40,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java#L40",
+      "response_status": "OK",
+      "task_id": "API-ENCLOSURE-GET-ENCLOSURES"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/enclosures/{enclosureId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "사육장 상세",
+      "handler": "getEnclosure",
+      "response_type": "ApiResponse<EnclosureResponse>",
+      "parameters": "@PathVariable Long enclosureId",
+      "source_path": "src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java",
+      "source_line": 46,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java#L46",
+      "response_status": "OK",
+      "task_id": "API-ENCLOSURE-GET-ENCLOSURE"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/enclosures/{enclosureId}/decorations",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "장식 배치 저장",
+      "handler": "updateDecorations",
+      "response_type": "ApiResponse<DecorationListResponse>",
+      "parameters": "@PathVariable Long enclosureId, @Valid @RequestBody DecorationsUpdateRequest request",
+      "source_path": "src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java",
+      "source_line": 53,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java#L53",
+      "response_status": "OK",
+      "task_id": "API-ENCLOSURE-UPDATE-DECORATIONS"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/enclosures/{enclosureId}/animals",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "합사 보기 개체 설정",
+      "handler": "updateAnimals",
+      "response_type": "ApiResponse<EnclosureAnimalsResponse>",
+      "parameters": "@PathVariable Long enclosureId, @Valid @RequestBody EnclosureAnimalsUpdateRequest request",
+      "source_path": "src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java",
+      "source_line": 62,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java#L62",
+      "response_status": "OK",
+      "task_id": "API-ENCLOSURE-UPDATE-ANIMALS"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/enclosures",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "사진으로 만든 테마 저장",
+      "handler": "create",
+      "response_type": "ApiResponse<EnclosureCreateResponse>",
+      "parameters": "@Valid @RequestBody EnclosureCreateRequest request",
+      "source_path": "src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java",
+      "source_line": 71,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java#L71",
+      "response_status": "CREATED",
+      "task_id": "API-ENCLOSURE-CREATE"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/enclosures/{enclosureId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "사진 테마 삭제",
+      "handler": "delete",
+      "response_type": "void",
+      "parameters": "@PathVariable Long enclosureId",
+      "source_path": "src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java",
+      "source_line": 80,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/controller/EnclosureController.java#L80",
+      "response_status": "NO_CONTENT",
+      "task_id": "API-ENCLOSURE-DELETE"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health-check",
+      "category": "infrastructure",
+      "authentication": "public",
+      "summary": "서버 상태 확인",
+      "handler": "healthCheck",
+      "response_type": "ApiResponse<String>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/global/controller/HealthCheckController.java",
+      "source_line": 16,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/global/controller/HealthCheckController.java#L16",
+      "response_status": "OK",
+      "exclusion_reason": "서버 운영 상태 점검"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health/alerts",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "건강 경고 목록",
+      "handler": "getAlerts",
+      "response_type": "ApiResponse<AlertListResponse>",
+      "parameters": "@RequestParam(required = false) Long animalId, @RequestParam(required = false) AlertStatus status, @RequestParam(required = false) Long cursor, @RequestParam(defaultValue = \"20\") @Min(1) @Max(100) int size",
+      "source_path": "src/main/java/com/tailfriends/health/controller/HealthAlertController.java",
+      "source_line": 32,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/HealthAlertController.java#L32",
+      "response_status": "OK",
+      "task_id": "API-HEALTH-ALERT-GET-ALERTS"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/health/alerts/{alertId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "건강 경고 확인 처리",
+      "handler": "update",
+      "response_type": "ApiResponse<AlertResponse>",
+      "parameters": "@PathVariable Long alertId, @Valid @RequestBody AlertUpdateRequest request",
+      "source_path": "src/main/java/com/tailfriends/health/controller/HealthAlertController.java",
+      "source_line": 41,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/HealthAlertController.java#L41",
+      "response_status": "OK",
+      "task_id": "API-HEALTH-ALERT-UPDATE"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/photos/{photoId}/health-check",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "사진 건강 체크 (AI)",
+      "handler": "check",
+      "response_type": "ApiResponse<HealthCheckResponse>",
+      "parameters": "@PathVariable Long photoId",
+      "source_path": "src/main/java/com/tailfriends/health/controller/PhotoHealthCheckController.java",
+      "source_line": 29,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/PhotoHealthCheckController.java#L29",
+      "response_status": "OK",
+      "task_id": "API-PHOTO-HEALTH-CHECK-CHECK"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health/checks",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "건강 체크 결과 목록",
+      "handler": "getChecks",
+      "response_type": "ApiResponse<HealthCheckListResponse>",
+      "parameters": "@RequestParam Long animalId, @RequestParam(required = false) Long cursor, @RequestParam(defaultValue = \"20\") @Min(1) @Max(100) int size",
+      "source_path": "src/main/java/com/tailfriends/health/controller/PhotoHealthCheckController.java",
+      "source_line": 35,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/PhotoHealthCheckController.java#L35",
+      "response_status": "OK",
+      "task_id": "API-PHOTO-HEALTH-CHECK-GET-CHECKS"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health/vet-visits",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "진료 기록 목록",
+      "handler": "getVisits",
+      "response_type": "ApiResponse<VetVisitListResponse>",
+      "parameters": "@RequestParam Long animalId",
+      "source_path": "src/main/java/com/tailfriends/health/controller/VetVisitController.java",
+      "source_line": 35,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/VetVisitController.java#L35",
+      "response_status": "OK",
+      "task_id": "API-VET-VISIT-GET-VISITS"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/health/vet-visits",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "진료 기록 작성",
+      "handler": "create",
+      "response_type": "ApiResponse<VetVisitCreateResponse>",
+      "parameters": "@Valid @RequestBody VetVisitCreateRequest request",
+      "source_path": "src/main/java/com/tailfriends/health/controller/VetVisitController.java",
+      "source_line": 42,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/VetVisitController.java#L42",
+      "response_status": "CREATED",
+      "task_id": "API-VET-VISIT-CREATE"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/health/vet-visits/{visitId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "진료 기록 수정",
+      "handler": "update",
+      "response_type": "ApiResponse<VetVisitResponse>",
+      "parameters": "@PathVariable Long visitId, @Valid @RequestBody VetVisitUpdateRequest request",
+      "source_path": "src/main/java/com/tailfriends/health/controller/VetVisitController.java",
+      "source_line": 49,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/VetVisitController.java#L49",
+      "response_status": "OK",
+      "task_id": "API-VET-VISIT-UPDATE"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/health/vet-visits/{visitId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "진료 기록 삭제",
+      "handler": "delete",
+      "response_type": "void",
+      "parameters": "@PathVariable Long visitId",
+      "source_path": "src/main/java/com/tailfriends/health/controller/VetVisitController.java",
+      "source_line": 56,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/controller/VetVisitController.java#L56",
+      "response_status": "NO_CONTENT",
+      "task_id": "API-VET-VISIT-DELETE"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "먹이 재고 목록",
+      "handler": "getItems",
+      "response_type": "ApiResponse<InventoryListResponse>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/inventory/controller/InventoryController.java",
+      "source_line": 34,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/inventory/controller/InventoryController.java#L34",
+      "response_status": "OK",
+      "task_id": "API-INVENTORY-GET-ITEMS"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/inventory",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "먹이 재고 등록",
+      "handler": "create",
+      "response_type": "ApiResponse<InventoryCreateResponse>",
+      "parameters": "@Valid @RequestBody InventoryCreateRequest request",
+      "source_path": "src/main/java/com/tailfriends/inventory/controller/InventoryController.java",
+      "source_line": 41,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/inventory/controller/InventoryController.java#L41",
+      "response_status": "CREATED",
+      "task_id": "API-INVENTORY-CREATE"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/inventory/{itemId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "먹이 재고 수정 (채우기)",
+      "handler": "update",
+      "response_type": "ApiResponse<InventoryItemResponse>",
+      "parameters": "@PathVariable Long itemId, @Valid @RequestBody InventoryUpdateRequest request",
+      "source_path": "src/main/java/com/tailfriends/inventory/controller/InventoryController.java",
+      "source_line": 48,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/inventory/controller/InventoryController.java#L48",
+      "response_status": "OK",
+      "task_id": "API-INVENTORY-UPDATE"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/inventory/{itemId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "먹이 재고 삭제",
+      "handler": "delete",
+      "response_type": "void",
+      "parameters": "@PathVariable Long itemId",
+      "source_path": "src/main/java/com/tailfriends/inventory/controller/InventoryController.java",
+      "source_line": 55,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/inventory/controller/InventoryController.java#L55",
+      "response_status": "NO_CONTENT",
+      "task_id": "API-INVENTORY-DELETE"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/logs/batch",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "일괄 기록",
+      "handler": "create",
+      "response_type": "ApiResponse<LogBatchResponse>",
+      "parameters": "@Valid @RequestBody LogBatchRequest request",
+      "source_path": "src/main/java/com/tailfriends/log/controller/LogBatchController.java",
+      "source_line": 32,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogBatchController.java#L32",
+      "response_status": "CREATED",
+      "task_id": "API-LOG-BATCH-CREATE"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/logs/batch/{batchId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "일괄 기록 되돌리기",
+      "handler": "undo",
+      "response_type": "void",
+      "parameters": "@PathVariable UUID batchId",
+      "source_path": "src/main/java/com/tailfriends/log/controller/LogBatchController.java",
+      "source_line": 40,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogBatchController.java#L40",
+      "response_status": "NO_CONTENT",
+      "task_id": "API-LOG-BATCH-UNDO"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/logs",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "기록 작성",
+      "handler": "create",
+      "response_type": "ApiResponse<LogCreateResponse>",
+      "parameters": "@Valid @RequestBody LogCreateRequest request",
+      "source_path": "src/main/java/com/tailfriends/log/controller/LogController.java",
+      "source_line": 40,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogController.java#L40",
+      "response_status": "CREATED",
+      "task_id": "API-LOG-CREATE"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/logs",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "기록 목록",
+      "handler": "getLogs",
+      "response_type": "ApiResponse<LogListResponse>",
+      "parameters": "@RequestParam Long animalId, @RequestParam(required = false) LogType type, @RequestParam(required = false) Long cursor, @RequestParam(defaultValue = \"20\") @Min(1) @Max(100) int size",
+      "source_path": "src/main/java/com/tailfriends/log/controller/LogController.java",
+      "source_line": 47,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogController.java#L47",
+      "response_status": "OK",
+      "task_id": "API-LOG-GET-LOGS"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/logs/{logId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "기록 수정",
+      "handler": "update",
+      "response_type": "ApiResponse<LogResponse>",
+      "parameters": "@PathVariable Long logId, @Valid @RequestBody LogUpdateRequest request",
+      "source_path": "src/main/java/com/tailfriends/log/controller/LogController.java",
+      "source_line": 56,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogController.java#L56",
+      "response_status": "OK",
+      "task_id": "API-LOG-UPDATE"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/logs/{logId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "기록 삭제",
+      "handler": "delete",
+      "response_type": "void",
+      "parameters": "@PathVariable Long logId",
+      "source_path": "src/main/java/com/tailfriends/log/controller/LogController.java",
+      "source_line": 63,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogController.java#L63",
+      "response_status": "NO_CONTENT",
+      "task_id": "API-LOG-DELETE"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me/export",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "기록 내보내기 (CSV)",
+      "handler": "export",
+      "response_type": "ResponseEntity<byte[]>",
+      "parameters": "@RequestParam(required = false) Long animalId, @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate from, @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate to",
+      "source_path": "src/main/java/com/tailfriends/log/controller/LogExportController.java",
+      "source_line": 33,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogExportController.java#L33",
+      "response_status": "OK",
+      "task_id": "API-LOG-EXPORT-EXPORT"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/logs/sync",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "오프라인 기록 동기화",
+      "handler": "sync",
+      "response_type": "ApiResponse<LogSyncResponse>",
+      "parameters": "@Valid @RequestBody LogSyncRequest request",
+      "source_path": "src/main/java/com/tailfriends/log/controller/LogSyncController.java",
+      "source_line": 27,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/controller/LogSyncController.java#L27",
+      "response_status": "OK",
+      "task_id": "API-LOG-SYNC-SYNC"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/me/push-tokens",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "푸시 토큰 등록",
+      "handler": "register",
+      "response_type": "void",
+      "parameters": "@Valid @RequestBody PushTokenRequest request",
+      "source_path": "src/main/java/com/tailfriends/notification/controller/PushTokenController.java",
+      "source_line": 25,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/notification/controller/PushTokenController.java#L25",
+      "response_status": "NO_CONTENT",
+      "task_id": "API-PUSH-TOKEN-REGISTER"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/photos/ai-usage",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "오늘 남은 AI 분석 횟수",
+      "handler": "getTodayUsage",
+      "response_type": "ApiResponse<AiUsageResponse>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/photo/controller/AiUsageController.java",
+      "source_line": 22,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/controller/AiUsageController.java#L22",
+      "response_status": "OK",
+      "task_id": "API-AI-USAGE-GET-TODAY-USAGE"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/photos",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "성장 앨범",
+      "handler": "getAlbum",
+      "response_type": "ApiResponse<AlbumResponse>",
+      "parameters": "@RequestParam Long animalId, @RequestParam(required = false) Long cursor, @RequestParam(defaultValue = \"20\") @Min(1) @Max(100) int size",
+      "source_path": "src/main/java/com/tailfriends/photo/controller/AlbumController.java",
+      "source_line": 24,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/controller/AlbumController.java#L24",
+      "response_status": "OK",
+      "task_id": "API-ALBUM-GET-ALBUM"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/users/me/originals",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "보관한 원본 사진 모두 삭제",
+      "handler": "deleteAll",
+      "response_type": "ApiResponse<OriginalDeleteResponse>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/photo/controller/OriginalPhotoController.java",
+      "source_line": 24,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/controller/OriginalPhotoController.java#L24",
+      "response_status": "OK",
+      "task_id": "API-ORIGINAL-PHOTO-DELETE-ALL"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/photos",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "사진 업로드",
+      "handler": "upload",
+      "response_type": "ApiResponse<PhotoUploadResponse>",
+      "parameters": "@RequestPart MultipartFile file, @RequestParam Long animalId, @RequestParam PhotoPurpose purpose, @RequestParam(defaultValue = \"false\") boolean keepOriginal",
+      "source_path": "src/main/java/com/tailfriends/photo/controller/PhotoController.java",
+      "source_line": 35,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/controller/PhotoController.java#L35",
+      "response_status": "CREATED",
+      "task_id": "API-PHOTO-UPLOAD"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/photos/{photoId}/character-analysis",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "캐릭터 분석 (AI)",
+      "handler": "analyzeCharacter",
+      "response_type": "ApiResponse<CharacterAnalysisResponse>",
+      "parameters": "@PathVariable Long photoId",
+      "source_path": "src/main/java/com/tailfriends/photo/controller/PhotoController.java",
+      "source_line": 48,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/controller/PhotoController.java#L48",
+      "response_status": "OK",
+      "task_id": "API-PHOTO-ANALYZE-CHARACTER"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/photos/{photoId}/enclosure-analysis",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "사육장 분석 (AI)",
+      "handler": "analyzeEnclosure",
+      "response_type": "ApiResponse<EnclosureAnalysisResponse>",
+      "parameters": "@PathVariable Long photoId",
+      "source_path": "src/main/java/com/tailfriends/photo/controller/PhotoController.java",
+      "source_line": 57,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/controller/PhotoController.java#L57",
+      "response_status": "OK",
+      "task_id": "API-PHOTO-ANALYZE-ENCLOSURE"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/points/history",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "포인트 내역",
+      "handler": "getHistory",
+      "response_type": "ApiResponse<PointHistoryListResponse>",
+      "parameters": "@RequestParam(required = false) Long cursor, @RequestParam(defaultValue = \"20\") @Min(1) @Max(100) int size",
+      "source_path": "src/main/java/com/tailfriends/point/controller/PointController.java",
+      "source_line": 25,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/controller/PointController.java#L25",
+      "response_status": "OK",
+      "task_id": "API-POINT-GET-HISTORY"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/points/items",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "아이템 상점 목록",
+      "handler": "getItems",
+      "response_type": "ApiResponse<ShopItemListResponse>",
+      "parameters": "@RequestParam(required = false) ShopItemCategory category",
+      "source_path": "src/main/java/com/tailfriends/point/controller/ShopController.java",
+      "source_line": 28,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/controller/ShopController.java#L28",
+      "response_status": "OK",
+      "task_id": "API-SHOP-GET-ITEMS"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/points/items/{itemId}/purchase",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "아이템 구매",
+      "handler": "purchase",
+      "response_type": "ApiResponse<PurchaseResponse>",
+      "parameters": "@PathVariable Long itemId",
+      "source_path": "src/main/java/com/tailfriends/point/controller/ShopController.java",
+      "source_line": 35,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/controller/ShopController.java#L35",
+      "response_status": "OK",
+      "task_id": "API-SHOP-PURCHASE"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/points/my-items",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "내 보유 아이템",
+      "handler": "getMyItems",
+      "response_type": "ApiResponse<MyItemListResponse>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/point/controller/ShopController.java",
+      "source_line": 41,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/controller/ShopController.java#L41",
+      "response_status": "OK",
+      "task_id": "API-SHOP-GET-MY-ITEMS"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/schedules",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "반복 일정 목록",
+      "handler": "getSchedules",
+      "response_type": "ApiResponse<ScheduleListResponse>",
+      "parameters": "@RequestParam(required = false) Long animalId",
+      "source_path": "src/main/java/com/tailfriends/schedule/controller/ScheduleController.java",
+      "source_line": 38,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/controller/ScheduleController.java#L38",
+      "response_status": "OK",
+      "task_id": "API-SCHEDULE-GET-SCHEDULES"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/schedules",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "반복 일정 생성",
+      "handler": "create",
+      "response_type": "ApiResponse<ScheduleCreateResponse>",
+      "parameters": "@Valid @RequestBody ScheduleCreateRequest request",
+      "source_path": "src/main/java/com/tailfriends/schedule/controller/ScheduleController.java",
+      "source_line": 45,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/controller/ScheduleController.java#L45",
+      "response_status": "CREATED",
+      "task_id": "API-SCHEDULE-CREATE"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/schedules/{scheduleId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "반복 일정 수정",
+      "handler": "update",
+      "response_type": "ApiResponse<ScheduleResponse>",
+      "parameters": "@PathVariable Long scheduleId, @Valid @RequestBody ScheduleUpdateRequest request",
+      "source_path": "src/main/java/com/tailfriends/schedule/controller/ScheduleController.java",
+      "source_line": 53,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/controller/ScheduleController.java#L53",
+      "response_status": "OK",
+      "task_id": "API-SCHEDULE-UPDATE"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/schedules/{scheduleId}",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "반복 일정 삭제",
+      "handler": "delete",
+      "response_type": "void",
+      "parameters": "@PathVariable Long scheduleId",
+      "source_path": "src/main/java/com/tailfriends/schedule/controller/ScheduleController.java",
+      "source_line": 60,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/controller/ScheduleController.java#L60",
+      "response_status": "NO_CONTENT",
+      "task_id": "API-SCHEDULE-DELETE"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/schedules/{scheduleId}/complete",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "일정 완료 처리",
+      "handler": "complete",
+      "response_type": "ApiResponse<ScheduleCompleteResponse>",
+      "parameters": "@PathVariable Long scheduleId, @Valid @RequestBody ScheduleCompleteRequest request",
+      "source_path": "src/main/java/com/tailfriends/schedule/controller/ScheduleController.java",
+      "source_line": 68,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/controller/ScheduleController.java#L68",
+      "response_status": "OK",
+      "task_id": "API-SCHEDULE-COMPLETE"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/species",
+      "category": "app",
+      "authentication": "public",
+      "summary": "종 목록 조회",
+      "handler": "getSpeciesList",
+      "response_type": "ApiResponse<SpeciesListResponse>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/species/controller/SpeciesController.java",
+      "source_line": 22,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/species/controller/SpeciesController.java#L22",
+      "response_status": "OK",
+      "task_id": "API-SPECIES-GET-SPECIES-LIST"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/species/{speciesId}/guide",
+      "category": "app",
+      "authentication": "public",
+      "summary": "종별 사육 가이드 카드",
+      "handler": "getGuide",
+      "response_type": "ApiResponse<SpeciesGuideResponse>",
+      "parameters": "@PathVariable Long speciesId, @RequestParam(required = false) GuideSection section",
+      "source_path": "src/main/java/com/tailfriends/species/controller/SpeciesGuideController.java",
+      "source_line": 24,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/species/controller/SpeciesGuideController.java#L24",
+      "response_status": "OK",
+      "task_id": "API-SPECIES-GUIDE-GET-GUIDE"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/today",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "오늘 할 일",
+      "handler": "getToday",
+      "response_type": "ApiResponse<TodayResponse>",
+      "parameters": "@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate date",
+      "source_path": "src/main/java/com/tailfriends/today/controller/TodayController.java",
+      "source_line": 28,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/today/controller/TodayController.java#L28",
+      "response_status": "OK",
+      "task_id": "API-TODAY-GET-TODAY"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/consents",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "개인정보 동의 조회",
+      "handler": "getConsents",
+      "response_type": "ApiResponse<ConsentResponse>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/user/controller/ConsentController.java",
+      "source_line": 27,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/controller/ConsentController.java#L27",
+      "response_status": "OK",
+      "task_id": "API-CONSENT-GET-CONSENTS"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/auth/consents",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "개인정보 동의 저장",
+      "handler": "saveConsents",
+      "response_type": "ApiResponse<ConsentResponse>",
+      "parameters": "@Valid @RequestBody ConsentRequest request",
+      "source_path": "src/main/java/com/tailfriends/user/controller/ConsentController.java",
+      "source_line": 34,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/controller/ConsentController.java#L34",
+      "response_status": "OK",
+      "task_id": "API-CONSENT-SAVE-CONSENTS"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "현재 로그인한 사용자 조회",
+      "handler": "getMe",
+      "response_type": "ApiResponse<MeResponse>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/user/controller/UserController.java",
+      "source_line": 26,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/controller/UserController.java#L26",
+      "response_status": "OK",
+      "task_id": "API-USER-GET-ME"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/auth/me",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "회원 탈퇴",
+      "handler": "withdraw",
+      "response_type": "void",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/user/controller/UserController.java",
+      "source_line": 32,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/controller/UserController.java#L32",
+      "response_status": "NO_CONTENT",
+      "task_id": "API-USER-WITHDRAW"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me/settings",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "설정 조회",
+      "handler": "getSettings",
+      "response_type": "ApiResponse<SettingsResponse>",
+      "parameters": "",
+      "source_path": "src/main/java/com/tailfriends/user/controller/UserSettingsController.java",
+      "source_line": 24,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/controller/UserSettingsController.java#L24",
+      "response_status": "OK",
+      "task_id": "API-USER-SETTINGS-GET-SETTINGS"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/me/settings",
+      "category": "app",
+      "authentication": "bearer",
+      "summary": "설정 수정",
+      "handler": "updateSettings",
+      "response_type": "ApiResponse<SettingsResponse>",
+      "parameters": "@Valid @RequestBody SettingsUpdateRequest request",
+      "source_path": "src/main/java/com/tailfriends/user/controller/UserSettingsController.java",
+      "source_line": 31,
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/controller/UserSettingsController.java#L31",
+      "response_status": "OK",
+      "task_id": "API-USER-SETTINGS-UPDATE-SETTINGS"
+    }
+  ],
+  "dto_and_enum_contracts": [
+    {
+      "source_path": "src/main/java/com/tailfriends/admin/dto/AdminShopItemCreateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/dto/AdminShopItemCreateRequest.java",
+      "records": [
+        {
+          "name": "AdminShopItemCreateRequest",
+          "fields_source": "\n        @NotBlank @Size(max = 30) String name,\n        @NotNull ShopItemCategory category,\n        @NotNull @Min(1) @Max(100_000) Integer price,\n        @NotNull @Size(max = 500) @Pattern(regexp = \"https://\\\\S+\", message = \"https:// 주소여야 합니다\")\n        String imageUrl,\n        RenderStyle renderStyle,\n        Boolean onSale\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/admin/dto/AdminShopItemListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/dto/AdminShopItemListResponse.java",
+      "records": [
+        {
+          "name": "AdminShopItemListResponse",
+          "fields_source": "\n        List<AdminShopItemResponse> items\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/admin/dto/AdminShopItemResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/dto/AdminShopItemResponse.java",
+      "records": [
+        {
+          "name": "AdminShopItemResponse",
+          "fields_source": "\n        Long id,\n        String name,\n        ShopItemCategory category,\n        int price,\n        String imageUrl,\n        RenderStyle renderStyle,\n        boolean onSale\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/admin/dto/AdminShopItemUpdateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/dto/AdminShopItemUpdateRequest.java",
+      "records": [
+        {
+          "name": "AdminShopItemUpdateRequest",
+          "fields_source": "\n        @Size(max = 30) @Pattern(regexp = \"(?s).*\\\\S.*\", message = \"공백만 입력할 수 없습니다\") String name,\n        ShopItemCategory category,\n        @Min(1) @Max(100_000) Integer price,\n        @Size(max = 500) @Pattern(regexp = \"https://\\\\S+\", message = \"https:// 주소여야 합니다\") String imageUrl,\n        RenderStyle renderStyle,\n        Boolean onSale\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/admin/dto/AdminSpeciesCreateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/dto/AdminSpeciesCreateRequest.java",
+      "records": [
+        {
+          "name": "AdminSpeciesCreateRequest",
+          "fields_source": "\n        @NotBlank @Size(max = 40) String name,\n        @NotNull @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_VALUES) Shape shape,\n        Boolean spiky,\n        @NotNull @Min(1) @Max(60) Integer feedIntervalDays,\n        @Min(1) @Max(365) Integer shedIntervalDays,\n        @Digits(integer = 3, fraction = 1) BigDecimal hotMin,\n        @Digits(integer = 3, fraction = 1) BigDecimal hotMax,\n        @Digits(integer = 3, fraction = 1) BigDecimal coolMin,\n        @Digits(integer = 3, fraction = 1) BigDecimal coolMax,\n        @Min(0) @Max(100) Integer humidityMin,\n        @Min(0) @Max(100) Integer humidityMax,\n        @NotNull @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_VALUES) Home defaultHome,\n        @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_VALUES) Category category,\n        @Size(max = 60) String englishName,\n        @Size(max = 80) String scientificName,\n        @Size(max = 10) List<@NotBlank @Size(max = 40) String> aliases,\n        @Min(0) @Max(10000) Integer displayOrder\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/admin/dto/AdminSpeciesGuideRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/dto/AdminSpeciesGuideRequest.java",
+      "records": [
+        {
+          "name": "AdminSpeciesGuideRequest",
+          "fields_source": "\n        @NotNull @Size(max = 4) List<@NotNull @Valid Section> sections\n"
+        },
+        {
+          "name": "Section",
+          "fields_source": "\n            @NotNull GuideSection key,\n            @NotBlank @Size(max = 2000) String body\n    "
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/admin/dto/AdminSpeciesGuideResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/dto/AdminSpeciesGuideResponse.java",
+      "records": [
+        {
+          "name": "AdminSpeciesGuideResponse",
+          "fields_source": "\n        Long speciesId,\n        String name,\n        List<Section> sections,\n        LocalDate updatedAt,\n        String updatedBy\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/admin/dto/AdminSpeciesListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/dto/AdminSpeciesListResponse.java",
+      "records": [
+        {
+          "name": "AdminSpeciesListResponse",
+          "fields_source": "\n        List<AdminSpeciesResponse> species\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/admin/dto/AdminSpeciesResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/dto/AdminSpeciesResponse.java",
+      "records": [
+        {
+          "name": "AdminSpeciesResponse",
+          "fields_source": "\n        Long id,\n        String name,\n        String shape,\n        boolean spiky,\n        int feedIntervalDays,\n        Integer shedIntervalDays,\n        EnvRange envRange,\n        String defaultHome,\n        boolean hidden,\n        String category,\n        String englishName,\n        String scientificName,\n        List<String> aliases,\n        int displayOrder,\n        LocalDate guideUpdatedAt,\n        String guideUpdatedBy\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/admin/dto/AdminSpeciesUpdateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/dto/AdminSpeciesUpdateRequest.java",
+      "records": [
+        {
+          "name": "AdminSpeciesUpdateRequest",
+          "fields_source": "\n        @Size(max = 40) @Pattern(regexp = \"(?s).*\\\\S.*\", message = \"공백만 입력할 수 없습니다\") String name,\n        @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_VALUES) Shape shape,\n        Boolean spiky,\n        @Min(1) @Max(60) Integer feedIntervalDays,\n        @Min(1) @Max(365) Integer shedIntervalDays,\n        @Digits(integer = 3, fraction = 1) BigDecimal hotMin,\n        @Digits(integer = 3, fraction = 1) BigDecimal hotMax,\n        @Digits(integer = 3, fraction = 1) BigDecimal coolMin,\n        @Digits(integer = 3, fraction = 1) BigDecimal coolMax,\n        @Min(0) @Max(100) Integer humidityMin,\n        @Min(0) @Max(100) Integer humidityMax,\n        @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_VALUES) Home defaultHome,\n        Boolean hidden,\n        @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_VALUES) Category category,\n        @Size(max = 60) String englishName,\n        @Size(max = 80) String scientificName,\n        @Size(max = 10) List<@NotBlank @Size(max = 40) String> aliases,\n        @Min(0) @Max(10000) Integer displayOrder\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/admin/dto/AdminStatsResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/admin/dto/AdminStatsResponse.java",
+      "records": [
+        {
+          "name": "AdminStatsResponse",
+          "fields_source": "\n        long totalUsers,\n        long totalAnimals,\n        List<Daily> daily,\n        List<SpeciesCount> speciesCounts\n"
+        },
+        {
+          "name": "SpeciesCount",
+          "fields_source": "\n            Long speciesId,\n            String name,\n            long count\n    "
+        },
+        {
+          "name": "Daily",
+          "fields_source": "\n            LocalDate date,\n            long newUsers,\n            long newAnimals,\n            long aiAnalyses,\n            long aiFailures\n    "
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/AnimalCoolingRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/AnimalCoolingRequest.java",
+      "records": [
+        {
+          "name": "AnimalCoolingRequest",
+          "fields_source": "LocalDate startDate, LocalDate endDate"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/AnimalCoolingResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/AnimalCoolingResponse.java",
+      "records": [
+        {
+          "name": "AnimalCoolingResponse",
+          "fields_source": "CoolingResponse cooling"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/AnimalCreateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/AnimalCreateRequest.java",
+      "records": [
+        {
+          "name": "AnimalCreateRequest",
+          "fields_source": "\n        @NotBlank @Size(max = 30) String name,\n        Long speciesId,\n        @Size(max = 40) String speciesName,\n        @Size(max = 40) String morph,\n        Sex sex,\n        LocalDate hatchDate,\n        @NotNull @Min(1) @Max(60) Integer feedIntervalDays,\n        @Size(max = 300) String memo\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/AnimalCreateResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/AnimalCreateResponse.java",
+      "records": [
+        {
+          "name": "AnimalCreateResponse",
+          "fields_source": "\n        Long id\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/AnimalHomeRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/AnimalHomeRequest.java",
+      "records": [
+        {
+          "name": "AnimalHomeRequest",
+          "fields_source": "\n        @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_VALUES) Home home,\n        Long enclosureId\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/AnimalHomeResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/AnimalHomeResponse.java",
+      "records": [
+        {
+          "name": "AnimalHomeResponse",
+          "fields_source": "String home, Long enclosureId"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/AnimalListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/AnimalListResponse.java",
+      "records": [
+        {
+          "name": "AnimalListResponse",
+          "fields_source": "\n        List<AnimalSummaryResponse> animals\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/AnimalResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/AnimalResponse.java",
+      "records": [
+        {
+          "name": "AnimalResponse",
+          "fields_source": "\n        Long id,\n        String name,\n        String species,\n        String morph,\n        Sex sex,\n        LocalDate hatchDate,\n        int feedIntervalDays,\n        String memo,\n        FeedResponse feed,\n        ShedSummary shed,\n        WeightSummaryResponse weight,\n        CharacterSummaryResponse character,\n        CoolingResponse cooling,\n        List<AlertResponse> alerts,\n        Mood mood\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/AnimalSummaryResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/AnimalSummaryResponse.java",
+      "records": [
+        {
+          "name": "AnimalSummaryResponse",
+          "fields_source": "\n        Long id,\n        String name,\n        String species,\n        String morph,\n        FeedResponse feed,\n        long alertCount\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/AnimalUpdateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/AnimalUpdateRequest.java",
+      "records": [
+        {
+          "name": "AnimalUpdateRequest",
+          "fields_source": "\n        @Size(max = 30) @Pattern(regexp = \"(?s).*\\\\S.*\", message = \"공백만 입력할 수 없습니다\") String name,\n        Long speciesId,\n        @Size(max = 40) @Pattern(regexp = \"(?s).*\\\\S.*\", message = \"공백만 입력할 수 없습니다\") String speciesName,\n        @Size(max = 40) String morph,\n        Sex sex,\n        LocalDate hatchDate,\n        @Min(1) @Max(60) Integer feedIntervalDays,\n        @Size(max = 300) String memo\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/CharacterResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/CharacterResponse.java",
+      "records": [
+        {
+          "name": "CharacterResponse",
+          "fields_source": "\n        RenderStyle renderStyle,\n        String shape,\n        String patternType,\n        Colors colors,\n        Extra extra\n"
+        },
+        {
+          "name": "Colors",
+          "fields_source": "\n            String body,\n            String pattern,\n            String belly,\n            String eye\n    "
+        },
+        {
+          "name": "Extra",
+          "fields_source": "\n            BigDecimal headSize,\n            BigDecimal tailWidth,\n            BigDecimal patternDensity\n    "
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/CharacterSaveRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/CharacterSaveRequest.java",
+      "records": [
+        {
+          "name": "CharacterSaveRequest",
+          "fields_source": "\n        Long photoId,\n        @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_VALUES) RenderStyle renderStyle,\n        @NotNull @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_VALUES) Shape shape,\n        @NotNull @JsonFormat(with = JsonFormat.Feature.ACCEPT_CASE_INSENSITIVE_VALUES) PatternType patternType,\n        @NotNull @Valid Colors colors,\n        @Valid Extra extra\n"
+        },
+        {
+          "name": "Colors",
+          "fields_source": "\n            @NotNull @Pattern(regexp = HEX_COLOR, message = HEX_COLOR_MESSAGE) String body,\n            @NotNull @Pattern(regexp = HEX_COLOR, message = HEX_COLOR_MESSAGE) String pattern,\n            @NotNull @Pattern(regexp = HEX_COLOR, message = HEX_COLOR_MESSAGE) String belly,\n            @NotNull @Pattern(regexp = HEX_COLOR, message = HEX_COLOR_MESSAGE) String eye\n    "
+        },
+        {
+          "name": "Extra",
+          "fields_source": "\n            @DecimalMin(\"0\") @DecimalMax(\"1\") @Digits(integer = 1, fraction = 2) BigDecimal headSize,\n            @DecimalMin(\"0\") @DecimalMax(\"1\") @Digits(integer = 1, fraction = 2) BigDecimal tailWidth,\n            @DecimalMin(\"0\") @DecimalMax(\"1\") @Digits(integer = 1, fraction = 2) BigDecimal patternDensity\n    "
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/CharacterSummaryResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/CharacterSummaryResponse.java",
+      "records": [
+        {
+          "name": "CharacterSummaryResponse",
+          "fields_source": "\n        String shape,\n        String patternType,\n        CharacterResponse.Colors colors,\n        String home,\n        Long enclosureId\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/CoolingResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/CoolingResponse.java",
+      "records": [
+        {
+          "name": "CoolingResponse",
+          "fields_source": "LocalDate startDate, LocalDate endDate"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/FeedResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/FeedResponse.java",
+      "records": [
+        {
+          "name": "FeedResponse",
+          "fields_source": "\n        FeedStatus status,\n        LocalDate lastDate,\n        LocalDate nextDate,\n        Integer daysLeft\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/WeightGraphResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/WeightGraphResponse.java",
+      "records": [
+        {
+          "name": "WeightGraphResponse",
+          "fields_source": "\n        List<WeightPoint> points\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/dto/WeightSummaryResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/dto/WeightSummaryResponse.java",
+      "records": [
+        {
+          "name": "WeightSummaryResponse",
+          "fields_source": "\n        BigDecimal latest,\n        BigDecimal diff\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/auth/dto/DevLoginRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/dto/DevLoginRequest.java",
+      "records": [
+        {
+          "name": "DevLoginRequest",
+          "fields_source": "\n        @NotBlank @Size(max = 30) String name,\n        Role role\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/auth/dto/DevLoginResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/dto/DevLoginResponse.java",
+      "records": [
+        {
+          "name": "DevLoginResponse",
+          "fields_source": "\n        Long userId,\n        Role role,\n        String accessToken,\n        String refreshToken\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/auth/dto/LogoutRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/dto/LogoutRequest.java",
+      "records": [
+        {
+          "name": "LogoutRequest",
+          "fields_source": "\n        String refreshToken,\n        String pushToken\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/auth/dto/OAuthLoginRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/dto/OAuthLoginRequest.java",
+      "records": [
+        {
+          "name": "OAuthLoginRequest",
+          "fields_source": "\n        @NotNull Provider provider,\n        @NotBlank String code,\n        @NotBlank String redirectUri\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/auth/dto/OAuthLoginResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/dto/OAuthLoginResponse.java",
+      "records": [
+        {
+          "name": "OAuthLoginResponse",
+          "fields_source": "\n        String accessToken,\n        String refreshToken,\n        boolean isNewUser,\n        LoginUser user\n"
+        },
+        {
+          "name": "LoginUser",
+          "fields_source": "\n            Long id,\n            String nickname\n    "
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/auth/dto/SampleDataResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/dto/SampleDataResponse.java",
+      "records": [
+        {
+          "name": "SampleDataResponse",
+          "fields_source": "\n        List<Long> animalIds,\n        int logCount\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/auth/dto/TokenReissueRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/dto/TokenReissueRequest.java",
+      "records": [
+        {
+          "name": "TokenReissueRequest",
+          "fields_source": "\n        String refreshToken\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/auth/dto/TokenResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/auth/dto/TokenResponse.java",
+      "records": [
+        {
+          "name": "TokenResponse",
+          "fields_source": "\n        String accessToken,\n        String refreshToken\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/breeding/dto/BreedingCreateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/dto/BreedingCreateRequest.java",
+      "records": [
+        {
+          "name": "BreedingCreateRequest",
+          "fields_source": "\n        Long maleId,\n        @Size(max = 30) String maleName,\n        Long femaleId,\n        @Size(max = 30) String femaleName,\n        @NotNull LocalDate pairedDate,\n        @Size(max = 200) String memo\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/breeding/dto/BreedingCreateResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/dto/BreedingCreateResponse.java",
+      "records": [
+        {
+          "name": "BreedingCreateResponse",
+          "fields_source": "Long id"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/breeding/dto/BreedingListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/dto/BreedingListResponse.java",
+      "records": [
+        {
+          "name": "BreedingListResponse",
+          "fields_source": "List<BreedingResponse> breedings"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/breeding/dto/BreedingResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/dto/BreedingResponse.java",
+      "records": [
+        {
+          "name": "BreedingResponse",
+          "fields_source": "\n        Long id,\n        Long maleId,\n        String maleName,\n        Long femaleId,\n        String femaleName,\n        LocalDate pairedDate,\n        BreedingStatus status,\n        String memo,\n        List<ClutchResponse> clutches,\n        List<Long> hatchlingIds\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/breeding/dto/BreedingUpdateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/dto/BreedingUpdateRequest.java",
+      "records": [
+        {
+          "name": "BreedingUpdateRequest",
+          "fields_source": "\n        BreedingStatus status,\n        @Size(max = 20) List<@NotNull @Valid ClutchRequest> clutches\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/breeding/dto/ClutchRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/dto/ClutchRequest.java",
+      "records": [
+        {
+          "name": "ClutchRequest",
+          "fields_source": "\n        @NotNull LocalDate laidDate,\n        @NotNull @Min(1) @Max(99) Integer eggCount,\n        @DecimalMin(\"10.0\") @DecimalMax(\"40.0\") @Digits(integer = 2, fraction = 1) BigDecimal incubationTemp,\n        LocalDate expectedHatchDate\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/breeding/dto/ClutchResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/dto/ClutchResponse.java",
+      "records": [
+        {
+          "name": "ClutchResponse",
+          "fields_source": "\n        LocalDate laidDate,\n        int eggCount,\n        BigDecimal incubationTemp,\n        LocalDate expectedHatchDate\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/breeding/dto/HatchlingsCreateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/dto/HatchlingsCreateRequest.java",
+      "records": [
+        {
+          "name": "HatchlingsCreateRequest",
+          "fields_source": "\n        @NotNull LocalDate hatchDate,\n        @NotEmpty @Size(max = 50) List<@NotNull @Valid Hatchling> hatchlings\n"
+        },
+        {
+          "name": "Hatchling",
+          "fields_source": "\n            @NotBlank @Size(max = 30) String name,\n            @Size(max = 40) String morph\n    "
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/breeding/dto/HatchlingsCreateResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/dto/HatchlingsCreateResponse.java",
+      "records": [
+        {
+          "name": "HatchlingsCreateResponse",
+          "fields_source": "List<Long> animalIds"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/enclosure/dto/BackgroundObjectRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/dto/BackgroundObjectRequest.java",
+      "records": [
+        {
+          "name": "BackgroundObjectRequest",
+          "fields_source": "\n        @NotNull EnclosureObjectType type,\n        @NotNull @DecimalMin(\"0\") @DecimalMax(\"1\") BigDecimal x,\n        @NotNull @DecimalMin(\"0\") @DecimalMax(\"1\") BigDecimal y\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/enclosure/dto/BackgroundResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/dto/BackgroundResponse.java",
+      "records": [
+        {
+          "name": "BuiltIn",
+          "fields_source": "BackgroundType type, String theme"
+        },
+        {
+          "name": "Photo",
+          "fields_source": "\n            BackgroundType type,\n            Long photoId,\n            String floorColor,\n            String wallColor,\n            @JsonInclude(JsonInclude.Include.NON_NULL) List<ObjectResponse> objects\n    "
+        },
+        {
+          "name": "ObjectResponse",
+          "fields_source": "String type, double x, double y"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/enclosure/dto/DecorationListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/dto/DecorationListResponse.java",
+      "records": [
+        {
+          "name": "DecorationListResponse",
+          "fields_source": "\n        List<DecorationResponse> decorations\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/enclosure/dto/DecorationRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/dto/DecorationRequest.java",
+      "records": [
+        {
+          "name": "DecorationRequest",
+          "fields_source": "\n        @NotNull Long itemId,\n        @NotNull @DecimalMin(\"0\") @DecimalMax(\"1\") BigDecimal x,\n        @NotNull @DecimalMin(\"0\") @DecimalMax(\"1\") BigDecimal y,\n        Boolean flip\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/enclosure/dto/DecorationResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/dto/DecorationResponse.java",
+      "records": [
+        {
+          "name": "DecorationResponse",
+          "fields_source": "\n        Long itemId,\n        double x,\n        double y,\n        boolean flip\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/enclosure/dto/DecorationsUpdateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/dto/DecorationsUpdateRequest.java",
+      "records": [
+        {
+          "name": "DecorationsUpdateRequest",
+          "fields_source": "\n        @NotNull @Size(max = 20) List<@NotNull @Valid DecorationRequest> decorations\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/enclosure/dto/EnclosureAnimalsResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/dto/EnclosureAnimalsResponse.java",
+      "records": [
+        {
+          "name": "EnclosureAnimalsResponse",
+          "fields_source": "List<Long> animalIds"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/enclosure/dto/EnclosureAnimalsUpdateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/dto/EnclosureAnimalsUpdateRequest.java",
+      "records": [
+        {
+          "name": "EnclosureAnimalsUpdateRequest",
+          "fields_source": "\n        @NotNull @Size(max = 4) List<@NotNull Long> animalIds\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/enclosure/dto/EnclosureCreateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/dto/EnclosureCreateRequest.java",
+      "records": [
+        {
+          "name": "EnclosureCreateRequest",
+          "fields_source": "\n        @NotNull Long photoId,\n        @NotNull @Pattern(regexp = COLOR) String floorColor,\n        @NotNull @Pattern(regexp = COLOR) String wallColor,\n        @Size(max = 10) List<@NotNull @Valid BackgroundObjectRequest> objects,\n        Long setAsHomeFor\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/enclosure/dto/EnclosureCreateResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/dto/EnclosureCreateResponse.java",
+      "records": [
+        {
+          "name": "EnclosureCreateResponse",
+          "fields_source": "Long id"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/enclosure/dto/EnclosureListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/dto/EnclosureListResponse.java",
+      "records": [
+        {
+          "name": "EnclosureListResponse",
+          "fields_source": "\n        List<EnclosureSummaryResponse> enclosures\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/enclosure/dto/EnclosureResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/dto/EnclosureResponse.java",
+      "records": [
+        {
+          "name": "EnclosureResponse",
+          "fields_source": "\n        Long id,\n        BackgroundResponse background,\n        List<DecorationResponse> decorations,\n        List<Long> animalIds\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/enclosure/dto/EnclosureSummaryResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/dto/EnclosureSummaryResponse.java",
+      "records": [
+        {
+          "name": "EnclosureSummaryResponse",
+          "fields_source": "\n        Long id,\n        BackgroundResponse background,\n        long decorationCount\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/global/response/ErrorResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/global/response/ErrorResponse.java",
+      "records": [
+        {
+          "name": "ErrorResponse",
+          "fields_source": "\n        String code,\n        String message\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/health/dto/AlertListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/dto/AlertListResponse.java",
+      "records": [
+        {
+          "name": "AlertListResponse",
+          "fields_source": "\n        List<AlertResponse> alerts,\n        Long nextCursor\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/health/dto/AlertResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/dto/AlertResponse.java",
+      "records": [
+        {
+          "name": "AlertResponse",
+          "fields_source": "\n        Long id,\n        Long animalId,\n        AlertType type,\n        String message,\n        AlertStatus status,\n        Instant createdAt\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/health/dto/AlertUpdateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/dto/AlertUpdateRequest.java",
+      "records": [
+        {
+          "name": "AlertUpdateRequest",
+          "fields_source": "\n        @NotNull AlertStatus status\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/health/dto/HealthCheckListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/dto/HealthCheckListResponse.java",
+      "records": [
+        {
+          "name": "HealthCheckListResponse",
+          "fields_source": "\n        List<HealthCheckSummaryResponse> checks,\n        Long nextCursor\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/health/dto/HealthCheckResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/dto/HealthCheckResponse.java",
+      "records": [
+        {
+          "name": "HealthCheckResponse",
+          "fields_source": "\n        Long checkId,\n        Instant checkedAt,\n        List<HealthCheckItem> items,\n        String disclaimer\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/health/dto/HealthCheckSummaryResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/dto/HealthCheckSummaryResponse.java",
+      "records": [
+        {
+          "name": "HealthCheckSummaryResponse",
+          "fields_source": "\n        Long checkId,\n        Long photoId,\n        String thumbnailUrl,\n        Instant checkedAt,\n        List<HealthCheckItem> items\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/health/dto/VetVisitCreateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/dto/VetVisitCreateRequest.java",
+      "records": [
+        {
+          "name": "VetVisitCreateRequest",
+          "fields_source": "\n        @NotNull Long animalId,\n        @Size(max = 40) String hospital,\n        @NotNull LocalDate visitDate,\n        @Size(max = 200) String symptom,\n        @Size(max = 200) String diagnosis,\n        @Size(max = 200) String prescription,\n        LocalDate nextVisitDate,\n        @Valid MedicationSchedule createMedicationSchedule\n"
+        },
+        {
+          "name": "MedicationSchedule",
+          "fields_source": "\n            @NotBlank @Size(max = 30) String name,\n            @NotNull @Valid RepeatRequest repeat,\n            LocalDate endDate\n    "
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/health/dto/VetVisitCreateResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/dto/VetVisitCreateResponse.java",
+      "records": [
+        {
+          "name": "VetVisitCreateResponse",
+          "fields_source": "Long id, Long scheduleId"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/health/dto/VetVisitListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/dto/VetVisitListResponse.java",
+      "records": [
+        {
+          "name": "VetVisitListResponse",
+          "fields_source": "List<VetVisitResponse> visits"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/health/dto/VetVisitResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/dto/VetVisitResponse.java",
+      "records": [
+        {
+          "name": "VetVisitResponse",
+          "fields_source": "\n        Long id,\n        String hospital,\n        LocalDate visitDate,\n        String symptom,\n        String diagnosis,\n        String prescription,\n        LocalDate nextVisitDate\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/health/dto/VetVisitUpdateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/dto/VetVisitUpdateRequest.java",
+      "records": [
+        {
+          "name": "VetVisitUpdateRequest",
+          "fields_source": "\n        @Size(max = 40) String hospital,\n        LocalDate visitDate,\n        @Size(max = 200) String symptom,\n        @Size(max = 200) String diagnosis,\n        @Size(max = 200) String prescription,\n        LocalDate nextVisitDate\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/inventory/dto/InventoryCreateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/inventory/dto/InventoryCreateRequest.java",
+      "records": [
+        {
+          "name": "InventoryCreateRequest",
+          "fields_source": "\n        @NotBlank @Size(max = 40) String name,\n        @NotNull @Min(0) @Max(InventoryLimits.MAX_QUANTITY) Integer quantity,\n        @NotNull InventoryUnit unit,\n        @Min(0) @Max(InventoryLimits.MAX_QUANTITY) Integer alertBelow\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/inventory/dto/InventoryCreateResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/inventory/dto/InventoryCreateResponse.java",
+      "records": [
+        {
+          "name": "InventoryCreateResponse",
+          "fields_source": "Long id"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/inventory/dto/InventoryItemResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/inventory/dto/InventoryItemResponse.java",
+      "records": [
+        {
+          "name": "InventoryItemResponse",
+          "fields_source": "\n        Long id,\n        String name,\n        int quantity,\n        InventoryUnit unit,\n        Integer alertBelow,\n        boolean low\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/inventory/dto/InventoryListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/inventory/dto/InventoryListResponse.java",
+      "records": [
+        {
+          "name": "InventoryListResponse",
+          "fields_source": "List<InventoryItemResponse> items"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/inventory/dto/InventoryUpdateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/inventory/dto/InventoryUpdateRequest.java",
+      "records": [
+        {
+          "name": "InventoryUpdateRequest",
+          "fields_source": "\n        @Min(1) @Max(InventoryLimits.MAX_QUANTITY) Integer add,\n        @Min(0) @Max(InventoryLimits.MAX_QUANTITY) Integer quantity\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/dto/LogBatchRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/dto/LogBatchRequest.java",
+      "records": [
+        {
+          "name": "LogBatchRequest",
+          "fields_source": "\n        @NotNull LogType type,\n        @NotNull LocalDate date,\n        @NotEmpty @Size(max = 30) List<@NotNull @Valid Item> items\n"
+        },
+        {
+          "name": "Item",
+          "fields_source": "\n            UUID clientId,\n            @NotNull Long animalId,\n            @Size(max = 200) String memo,\n            @Size(max = 40) String food,\n            @PositiveOrZero Integer count,\n            Boolean refused,\n            Boolean dusted,\n            @Positive @Digits(integer = 6, fraction = 1) BigDecimal value,\n            Boolean full,\n            Stool stool\n    "
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/dto/LogBatchResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/dto/LogBatchResponse.java",
+      "records": [
+        {
+          "name": "LogBatchResponse",
+          "fields_source": "\n        UUID batchId,\n        List<Long> logIds,\n        Instant undoUntil\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/dto/LogCreateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/dto/LogCreateRequest.java",
+      "records": [
+        {
+          "name": "LogCreateRequest",
+          "fields_source": "\n        UUID clientId,\n        @NotNull Long animalId,\n        @NotNull LogType type,\n        @NotNull LocalDate date,\n        @Size(max = 200) String memo,\n        @Size(max = 40) String food,\n        @PositiveOrZero Integer count,\n        Boolean refused,\n        Boolean dusted,\n        ShedStage stage,\n        Boolean complete,\n        @Positive @Digits(integer = 6, fraction = 1) BigDecimal value,\n        Boolean full,\n        Stool stool,\n        @Digits(integer = 3, fraction = 1) BigDecimal hot,\n        @Digits(integer = 3, fraction = 1) BigDecimal cool,\n        @Min(0) @Max(100) Integer humidity\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/dto/LogCreateResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/dto/LogCreateResponse.java",
+      "records": [
+        {
+          "name": "LogCreateResponse",
+          "fields_source": "\n        Long id,\n        int pointsEarned,\n        List<AlertResponse> newAlerts,\n        FeedResponse feed\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/dto/LogIdResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/dto/LogIdResponse.java",
+      "records": [
+        {
+          "name": "LogIdResponse",
+          "fields_source": "\n        Long id\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/dto/LogListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/dto/LogListResponse.java",
+      "records": [
+        {
+          "name": "LogListResponse",
+          "fields_source": "\n        List<LogResponse> logs,\n        Long nextCursor\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/dto/LogResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/dto/LogResponse.java",
+      "records": [
+        {
+          "name": "LogResponse",
+          "fields_source": "\n        Long id,\n        LogType type,\n        LocalDate date,\n        String food,\n        Integer count,\n        Boolean refused,\n        Boolean dusted,\n        ShedStage stage,\n        Boolean complete,\n        BigDecimal value,\n        Boolean full,\n        Stool stool,\n        BigDecimal hot,\n        BigDecimal cool,\n        Integer humidity,\n        @JsonInclude(JsonInclude.Include.ALWAYS) String memo\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/dto/LogSyncRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/dto/LogSyncRequest.java",
+      "records": [
+        {
+          "name": "LogSyncRequest",
+          "fields_source": "\n        @NotNull @NotEmpty @Size(max = 200) List<@NotNull LogCreateRequest> logs\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/dto/LogSyncResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/dto/LogSyncResponse.java",
+      "records": [
+        {
+          "name": "LogSyncResponse",
+          "fields_source": "\n        List<LogSyncResult> results\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/dto/LogSyncResult.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/dto/LogSyncResult.java",
+      "records": [
+        {
+          "name": "LogSyncResult",
+          "fields_source": "\n        UUID clientId,\n        Status status,\n        Long id,\n        ErrorResponse error\n"
+        }
+      ],
+      "enum_source": "CREATED, DUPLICATE, FAILED"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/dto/LogUpdateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/dto/LogUpdateRequest.java",
+      "records": [
+        {
+          "name": "LogUpdateRequest",
+          "fields_source": "\n        LocalDate date,\n        @Size(max = 200) String memo,\n        @Size(max = 40) String food,\n        @PositiveOrZero Integer count,\n        Boolean refused,\n        Boolean dusted,\n        ShedStage stage,\n        Boolean complete,\n        @Positive @Digits(integer = 6, fraction = 1) BigDecimal value,\n        Boolean full,\n        Stool stool,\n        @Digits(integer = 3, fraction = 1) BigDecimal hot,\n        @Digits(integer = 3, fraction = 1) BigDecimal cool,\n        @Min(0) @Max(100) Integer humidity\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/notification/dto/PushTokenRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/notification/dto/PushTokenRequest.java",
+      "records": [
+        {
+          "name": "PushTokenRequest",
+          "fields_source": "\n        @NotBlank @Size(max = 512) String token,\n        @NotNull PushPlatform platform\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/photo/dto/AiUsageResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/dto/AiUsageResponse.java",
+      "records": [
+        {
+          "name": "AiUsageResponse",
+          "fields_source": "\n        int limit,\n        int used,\n        Instant resetsAt\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/photo/dto/AlbumPhotoResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/dto/AlbumPhotoResponse.java",
+      "records": [
+        {
+          "name": "AlbumPhotoResponse",
+          "fields_source": "\n        Long photoId,\n        LocalDate takenAt,\n        String thumbnailUrl,\n        PhotoPurpose purpose,\n        BigDecimal weightAtTime,\n        HealthCheckSummary healthCheck,\n        boolean originalKept\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/photo/dto/AlbumResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/dto/AlbumResponse.java",
+      "records": [
+        {
+          "name": "AlbumResponse",
+          "fields_source": "List<AlbumPhotoResponse> photos, Long nextCursor"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/photo/dto/CharacterAnalysisResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/dto/CharacterAnalysisResponse.java",
+      "records": [
+        {
+          "name": "CharacterAnalysisResponse",
+          "fields_source": "\n        String shape,\n        String patternType,\n        CharacterAnalysis.Colors colors,\n        CharacterAnalysis.Extra extra,\n        String guess\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/photo/dto/EnclosureAnalysisResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/dto/EnclosureAnalysisResponse.java",
+      "records": [
+        {
+          "name": "EnclosureAnalysisResponse",
+          "fields_source": "\n        String floorColor,\n        String wallColor,\n        List<ObjectResponse> objects\n"
+        },
+        {
+          "name": "ObjectResponse",
+          "fields_source": "String type, double x, double y"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/photo/dto/HealthCheckSummary.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/dto/HealthCheckSummary.java",
+      "records": [
+        {
+          "name": "HealthCheckSummary",
+          "fields_source": "Long checkId, int attentionCount"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/photo/dto/OriginalDeleteResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/dto/OriginalDeleteResponse.java",
+      "records": [
+        {
+          "name": "OriginalDeleteResponse",
+          "fields_source": "\n        int deletedCount\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/photo/dto/PhotoUploadResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/dto/PhotoUploadResponse.java",
+      "records": [
+        {
+          "name": "PhotoUploadResponse",
+          "fields_source": "\n        Long photoId,\n        String thumbnailUrl,\n        boolean originalKept\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/point/dto/MyItemListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/dto/MyItemListResponse.java",
+      "records": [
+        {
+          "name": "MyItemListResponse",
+          "fields_source": "\n        List<MyItemResponse> items\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/point/dto/MyItemResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/dto/MyItemResponse.java",
+      "records": [
+        {
+          "name": "MyItemResponse",
+          "fields_source": "\n        Long id,\n        String name,\n        ShopItemCategory category,\n        String imageUrl,\n        Instant purchasedAt\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/point/dto/PointHistoryListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/dto/PointHistoryListResponse.java",
+      "records": [
+        {
+          "name": "PointHistoryListResponse",
+          "fields_source": "\n        int balance,\n        List<PointHistoryResponse> history,\n        Long nextCursor\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/point/dto/PointHistoryResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/dto/PointHistoryResponse.java",
+      "records": [
+        {
+          "name": "PointHistoryResponse",
+          "fields_source": "\n        Long id,\n        int amount,\n        PointReason reason,\n        Long animalId,\n        Long logId,\n        Instant createdAt\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/point/dto/PurchaseResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/dto/PurchaseResponse.java",
+      "records": [
+        {
+          "name": "PurchaseResponse",
+          "fields_source": "\n        int balance\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/point/dto/ShopItemListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/dto/ShopItemListResponse.java",
+      "records": [
+        {
+          "name": "ShopItemListResponse",
+          "fields_source": "\n        List<ShopItemResponse> items\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/point/dto/ShopItemResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/dto/ShopItemResponse.java",
+      "records": [
+        {
+          "name": "ShopItemResponse",
+          "fields_source": "\n        Long id,\n        String name,\n        ShopItemCategory category,\n        int price,\n        String imageUrl,\n        RenderStyle renderStyle,\n        boolean owned\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/schedule/dto/RepeatRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/dto/RepeatRequest.java",
+      "records": [
+        {
+          "name": "RepeatRequest",
+          "fields_source": "\n        @NotNull RepeatType type,\n        @Min(1) @Max(365) Integer n,\n        Set<Weekday> days\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/schedule/dto/ScheduleCompleteRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/dto/ScheduleCompleteRequest.java",
+      "records": [
+        {
+          "name": "ScheduleCompleteRequest",
+          "fields_source": "\n        @NotNull LocalDate date\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/schedule/dto/ScheduleCompleteResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/dto/ScheduleCompleteResponse.java",
+      "records": [
+        {
+          "name": "ScheduleCompleteResponse",
+          "fields_source": "\n        LocalDate lastDoneDate,\n        LocalDate nextDate\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/schedule/dto/ScheduleCreateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/dto/ScheduleCreateRequest.java",
+      "records": [
+        {
+          "name": "ScheduleCreateRequest",
+          "fields_source": "\n        Long animalId,\n        @NotBlank @Size(max = 30) String name,\n        @NotNull ScheduleKind kind,\n        @NotNull @Valid RepeatRequest repeat,\n        @NotNull LocalDate startDate,\n        LocalDate endDate\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/schedule/dto/ScheduleCreateResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/dto/ScheduleCreateResponse.java",
+      "records": [
+        {
+          "name": "ScheduleCreateResponse",
+          "fields_source": "\n        Long id,\n        LocalDate nextDate\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/schedule/dto/ScheduleListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/dto/ScheduleListResponse.java",
+      "records": [
+        {
+          "name": "ScheduleListResponse",
+          "fields_source": "\n        List<ScheduleResponse> schedules\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/schedule/dto/ScheduleResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/dto/ScheduleResponse.java",
+      "records": [
+        {
+          "name": "ScheduleResponse",
+          "fields_source": "\n        Long id,\n        Long animalId,\n        String name,\n        ScheduleKind kind,\n        RepeatResponse repeat,\n        LocalDate startDate,\n        LocalDate nextDate,\n        LocalDate lastDoneDate,\n        LocalDate endDate\n"
+        },
+        {
+          "name": "RepeatResponse",
+          "fields_source": "\n            RepeatType type,\n            Integer n,\n            List<Weekday> days\n    "
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/schedule/dto/ScheduleUpdateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/dto/ScheduleUpdateRequest.java",
+      "records": [
+        {
+          "name": "ScheduleUpdateRequest",
+          "fields_source": "\n        @Size(max = 30) @Pattern(regexp = \"(?s).*\\\\S.*\", message = \"공백만 입력할 수 없습니다\") String name,\n        ScheduleKind kind,\n        @Valid RepeatRequest repeat,\n        LocalDate startDate,\n        LocalDate endDate\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/species/dto/SpeciesGuideResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/species/dto/SpeciesGuideResponse.java",
+      "records": [
+        {
+          "name": "SpeciesGuideResponse",
+          "fields_source": "\n        Long speciesId,\n        String name,\n        List<Section> sections\n"
+        },
+        {
+          "name": "Section",
+          "fields_source": "\n            GuideSection key,\n            String title,\n            String body,\n            LocalDate updatedAt\n    "
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/species/dto/SpeciesListResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/species/dto/SpeciesListResponse.java",
+      "records": [
+        {
+          "name": "SpeciesListResponse",
+          "fields_source": "\n        List<SpeciesResponse> species\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/species/dto/SpeciesResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/species/dto/SpeciesResponse.java",
+      "records": [
+        {
+          "name": "SpeciesResponse",
+          "fields_source": "\n        Long id,\n        String name,\n        String shape,\n        boolean spiky,\n        int feedIntervalDays,\n        Integer shedIntervalDays,\n        EnvRange envRange,\n        String defaultHome,\n        String category,\n        String englishName,\n        String scientificName,\n        List<String> aliases\n"
+        },
+        {
+          "name": "EnvRange",
+          "fields_source": "\n            Range<BigDecimal> hot,\n            Range<BigDecimal> cool,\n            Range<Integer> humidity\n    "
+        },
+        {
+          "name": "Range",
+          "fields_source": "\n            T min,\n            T max\n    "
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/today/dto/TodayResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/today/dto/TodayResponse.java",
+      "records": [
+        {
+          "name": "TodayResponse",
+          "fields_source": "\n        LocalDate date,\n        List<TodayFeed> feeds,\n        List<TodaySchedule> schedules,\n        List<TodayAlert> alerts,\n        List<TodayDone> done\n"
+        },
+        {
+          "name": "TodayFeed",
+          "fields_source": "\n            Long animalId,\n            String name,\n            String thumbnailUrl,\n            FeedStatus status,\n            @JsonInclude(JsonInclude.Include.NON_NULL) Integer overdueDays,\n            Suggested suggested\n    "
+        },
+        {
+          "name": "Suggested",
+          "fields_source": "\n            String food,\n            Integer count\n    "
+        },
+        {
+          "name": "TodaySchedule",
+          "fields_source": "\n            Long scheduleId,\n            Long animalId,\n            String name,\n            LocalDate nextDate\n    "
+        },
+        {
+          "name": "TodayAlert",
+          "fields_source": "\n            Long id,\n            Long animalId,\n            AlertType type\n    "
+        },
+        {
+          "name": "TodayDone",
+          "fields_source": "\n            String type,\n            Long animalId,\n            @JsonInclude(JsonInclude.Include.NON_NULL) Long logId,\n            @JsonInclude(JsonInclude.Include.NON_NULL) Long scheduleId\n    "
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/user/dto/ConsentRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/dto/ConsentRequest.java",
+      "records": [
+        {
+          "name": "ConsentRequest",
+          "fields_source": "\n        @NotNull Boolean privacy,\n        @NotNull Boolean photoAnalysis,\n        @NotNull Boolean keepOriginal,\n        @NotNull Boolean notification\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/user/dto/ConsentResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/dto/ConsentResponse.java",
+      "records": [
+        {
+          "name": "ConsentResponse",
+          "fields_source": "\n        boolean privacy,\n        boolean photoAnalysis,\n        boolean keepOriginal,\n        boolean notification\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/user/dto/MeResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/dto/MeResponse.java",
+      "records": [
+        {
+          "name": "MeResponse",
+          "fields_source": "\n        Long id,\n        String nickname,\n        String email,\n        int points,\n        long animalCount,\n        Role role\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/user/dto/SettingsResponse.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/dto/SettingsResponse.java",
+      "records": [
+        {
+          "name": "SettingsResponse",
+          "fields_source": "\n        @JsonFormat(pattern = \"HH:mm\") LocalTime notifyTime,\n        TempUnit tempUnit,\n        boolean keepOriginalDefault,\n        AlertRules alertRules,\n        boolean pushEnabled\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/user/dto/SettingsUpdateRequest.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/dto/SettingsUpdateRequest.java",
+      "records": [
+        {
+          "name": "SettingsUpdateRequest",
+          "fields_source": "\n        @JsonFormat(pattern = \"HH:mm\") LocalTime notifyTime,\n        TempUnit tempUnit,\n        Boolean keepOriginalDefault,\n        @Valid AlertRulesUpdate alertRules,\n        Boolean pushEnabled\n"
+        },
+        {
+          "name": "AlertRulesUpdate",
+          "fields_source": "\n            @Min(2) @Max(10) Integer refusalCount,\n            @Min(1) @Max(50) Integer weightLossPercent,\n            @Min(7) @Max(90) Integer weightLossDays,\n            @Min(2) @Max(10) Integer looseStoolCount\n    "
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/domain/RenderStyle.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/domain/RenderStyle.java",
+      "records": [],
+      "enum_source": "ILLUSTRATION_2D"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/point/domain/ShopItemCategory.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/domain/ShopItemCategory.java",
+      "records": [],
+      "enum_source": "DRIFTWOOD,\n    PLANT,\n    HIDE,\n    BACKGROUND"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/species/domain/Category.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/species/domain/Category.java",
+      "records": [],
+      "enum_source": "REPTILE"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/species/domain/Home.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/species/domain/Home.java",
+      "records": [],
+      "enum_source": "DESERT,\n    FOREST,\n    ROCK,\n    NIGHT,\n    POND"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/species/domain/Shape.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/species/domain/Shape.java",
+      "records": [],
+      "enum_source": "GECKO,\n    LIZARD,\n    SNAKE,\n    TURTLE"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/species/domain/GuideSection.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/species/domain/GuideSection.java",
+      "records": [],
+      "enum_source": "HABIT(\"습성\"),\n    FEED(\"먹이\"),\n    ENV(\"환경\"),\n    HEALTH(\"건강\")"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/species/domain/SpeciesChange.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/species/domain/SpeciesChange.java",
+      "records": [
+        {
+          "name": "SpeciesChange",
+          "fields_source": "\n        String name,\n        Shape shape,\n        Boolean spiky,\n        Integer feedIntervalDays,\n        Integer shedIntervalDays,\n        BigDecimal hotMin,\n        BigDecimal hotMax,\n        BigDecimal coolMin,\n        BigDecimal coolMax,\n        Integer humidityMin,\n        Integer humidityMax,\n        Home defaultHome,\n        Boolean hidden,\n        Category category,\n        String englishName,\n        String scientificName,\n        List<String> aliases,\n        Integer displayOrder\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/domain/Sex.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/domain/Sex.java",
+      "records": [],
+      "enum_source": "MALE,\n    FEMALE,\n    UNKNOWN"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/domain/FeedSchedule.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/domain/FeedSchedule.java",
+      "records": [
+        {
+          "name": "FeedSchedule",
+          "fields_source": "\n        FeedStatus status,\n        LocalDate lastDate,\n        LocalDate nextDate,\n        Integer daysLeft\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/domain/Mood.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/domain/Mood.java",
+      "records": [],
+      "enum_source": "/** 쿨링(휴면) 중. 말하지 않고 잠든 모습 */\n    SLEEPING,\n    /** 열린 건강 경고가 있음 (\"기운이 없어요\") */\n    UNWELL,\n    /** 급여일이 지남 (\"배고파요…\") */\n    HUNGRY,\n    /** 오늘이 급여일 (\"오늘 밥 먹는 날!\") */\n    FEED_DAY,\n    /** 탈피한 지 2일 이내 (\"허물 벗고 개운해요\") */\n    JUST_SHED,\n    /** 해당 없음 (평범한 한마디) */\n    NORMAL"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/domain/ShedSummary.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/domain/ShedSummary.java",
+      "records": [
+        {
+          "name": "ShedSummary",
+          "fields_source": "\n        LocalDate lastDate,\n        Boolean complete,\n        Integer avgIntervalDays,\n        LocalDate predictedDate,\n        boolean inBluePhase\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/domain/CharacterLook.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/domain/CharacterLook.java",
+      "records": [
+        {
+          "name": "CharacterLook",
+          "fields_source": "\n        RenderStyle renderStyle,\n        Shape shape,\n        PatternType patternType,\n        String colorBody,\n        String colorPattern,\n        String colorBelly,\n        String colorEye,\n        BigDecimal headSize,\n        BigDecimal tailWidth,\n        BigDecimal patternDensity\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/domain/PatternType.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/domain/PatternType.java",
+      "records": [],
+      "enum_source": "/** 점박이 */\n    SPOTS,\n    /** 가로 밴드 */\n    BANDS,\n    /** 세로 줄 */\n    STRIPES,\n    NONE"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/animal/domain/FeedStatus.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/animal/domain/FeedStatus.java",
+      "records": [],
+      "enum_source": "/** 급여 기록 없음 (회색 \"기록 없음\") */\n    NO_RECORD,\n    /** 다음 급여일이 오늘 이후 (초록 \"급여 D-n\") */\n    UPCOMING,\n    /** 다음 급여일이 오늘 (주황 \"오늘 급여\") */\n    DUE,\n    /** 다음 급여일이 지남 (빨강 \"급여 n일 지남\") */\n    OVERDUE,\n    /** 쿨링(휴면) 기간이라 계산하지 않음 (\"휴면 중\") */\n    COOLING"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/user/domain/Role.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/domain/Role.java",
+      "records": [],
+      "enum_source": "KEEPER,\n    ADMIN"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/user/domain/Provider.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/domain/Provider.java",
+      "records": [],
+      "enum_source": "KAKAO,\n    GOOGLE,\n    APPLE,\n    /** 로컬 테스트 로그인 전용 (dev.login.enabled). 운영에서는 생기지 않는다. */\n    DEV"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/breeding/domain/BreedingStatus.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/breeding/domain/BreedingStatus.java",
+      "records": [],
+      "enum_source": "PAIRED,\n    GRAVID,\n    INCUBATING,\n    HATCHED,\n    FAILED"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/enclosure/domain/BackgroundType.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/enclosure/domain/BackgroundType.java",
+      "records": [],
+      "enum_source": "BUILT_IN,\n    PHOTO"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/health/domain/AlertStatus.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/domain/AlertStatus.java",
+      "records": [],
+      "enum_source": "OPEN,\n    /** 사용자가 확인함. 목록 칩과 펫 말풍선에서 빠진다. */\n    ACKNOWLEDGED"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/health/domain/AlertType.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/domain/AlertType.java",
+      "records": [],
+      "enum_source": "/** \"안 먹음\" 연속 */\n    REFUSAL_ALERT,\n    /** 최근 기간 안 체중 급감 */\n    WEIGHT_LOSS_ALERT,\n    /** 묽은 변 연속 */\n    STOOL_ALERT,\n    /** 온습도가 적정 범위 밖 (종별 기준이 정해지면 판정) */\n    ENV_WARNING,\n    /** 사진 건강 체크에서 \"확인 필요\" */\n    HEALTH_CHECK_ATTENTION"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/health/domain/HealthCheckItem.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/health/domain/HealthCheckItem.java",
+      "records": [
+        {
+          "name": "HealthCheckItem",
+          "fields_source": "\n        HealthCheckKey key,\n        HealthCheckResult result,\n        String note\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/inventory/domain/InventoryUnit.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/inventory/domain/InventoryUnit.java",
+      "records": [],
+      "enum_source": "COUNT,\n    GRAM"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/domain/LogType.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/domain/LogType.java",
+      "records": [],
+      "enum_source": "FEED,\n    SHED,\n    WEIGHT,\n    CLEAN,\n    ENV,\n    NOTE"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/domain/LogDetails.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/domain/LogDetails.java",
+      "records": [
+        {
+          "name": "LogDetails",
+          "fields_source": "\n        String food,\n        Integer count,\n        Boolean refused,\n        Boolean dusted,\n        ShedStage stage,\n        Boolean complete,\n        BigDecimal weight,\n        Boolean full,\n        Stool stool,\n        BigDecimal hot,\n        BigDecimal cool,\n        Integer humidity\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/domain/Stool.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/domain/Stool.java",
+      "records": [],
+      "enum_source": "NORMAL,\n    LOOSE,\n    NONE"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/log/domain/ShedStage.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/log/domain/ShedStage.java",
+      "records": [],
+      "enum_source": "BLUE,\n    SHED"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/notification/domain/PushPlatform.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/notification/domain/PushPlatform.java",
+      "records": [],
+      "enum_source": "IOS,\n    ANDROID,\n    WEB"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/photo/domain/PhotoPurpose.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/photo/domain/PhotoPurpose.java",
+      "records": [],
+      "enum_source": "CHARACTER,\n    ENCLOSURE,\n    HEALTH,\n    ALBUM"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/point/domain/PointReason.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/point/domain/PointReason.java",
+      "records": [],
+      "enum_source": "LOG_FEED,\n    LOG_WEIGHT,\n    LOG_SHED,\n    LOG_CLEAN,\n    PURCHASE"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/schedule/domain/Repeat.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/domain/Repeat.java",
+      "records": [
+        {
+          "name": "Repeat",
+          "fields_source": "\n        RepeatType type,\n        Integer n,\n        Set<Weekday> days\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/schedule/domain/RepeatType.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/domain/RepeatType.java",
+      "records": [],
+      "enum_source": "EVERY_N_DAYS,\n    WEEKDAYS"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/schedule/domain/Weekday.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/domain/Weekday.java",
+      "records": [],
+      "enum_source": "MON,\n    TUE,\n    WED,\n    THU,\n    FRI,\n    SAT,\n    SUN"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/schedule/domain/ScheduleKind.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/schedule/domain/ScheduleKind.java",
+      "records": [],
+      "enum_source": "// 칼슘·비타민 더스팅. 급여 기록의 \"더스팅함\"으로 자동 완료된다\n    DUSTING,\n    SUPPLEMENT,\n    EQUIPMENT,\n    MEDICATION,\n    OTHER"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/user/domain/ConsentType.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/domain/ConsentType.java",
+      "records": [],
+      "enum_source": "PRIVACY(true),\n    PHOTO_ANALYSIS(true),\n    KEEP_ORIGINAL(false),\n    NOTIFICATION(false)"
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/user/domain/AlertRules.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/domain/AlertRules.java",
+      "records": [
+        {
+          "name": "AlertRules",
+          "fields_source": "\n        int refusalCount,\n        int weightLossPercent,\n        int weightLossDays,\n        int looseStoolCount\n"
+        }
+      ],
+      "enum_source": null
+    },
+    {
+      "source_path": "src/main/java/com/tailfriends/user/domain/TempUnit.java",
+      "source_url": "https://github.com/tail-friends/tail-server/blob/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a/src/main/java/com/tailfriends/user/domain/TempUnit.java",
+      "records": [],
+      "enum_source": "C,\n    F"
+    }
+  ]
+}
