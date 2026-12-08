@@ -1851,6 +1851,22 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testHealthCareTemperatureHumidityActionsStayPreviewOnly() {
+        let app = launchHealthCareTemperatureHumidityPreview()
+
+        app.buttons["healthClimate.record"].tap()
+        let recordNotice = app.alerts["예시 미리보기"]
+        XCTAssertTrue(recordNotice.waitForExistence(timeout: 3))
+        XCTAssertTrue(recordNotice.staticTexts["온습도와 기록은 Figma 예시예요. 실제 센서 측정, 저장, 다른 건강 관리 화면 연결은 아직 준비되지 않았어요."].exists)
+        recordNotice.buttons["확인"].tap()
+
+        app.buttons["healthClimate.category.warning"].tap()
+        let categoryNotice = app.alerts["예시 미리보기"]
+        XCTAssertTrue(categoryNotice.waitForExistence(timeout: 3))
+        XCTAssertEqual(app.buttons["healthClimate.category.temperature"].value as? String, "선택됨")
+        categoryNotice.buttons["확인"].tap()
+    }
+
     private func launchHealthCareTemperatureHumidityPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-health-care-temperature-humidity")
