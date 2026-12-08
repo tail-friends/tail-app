@@ -1268,6 +1268,13 @@ final class TailFriendsUITests: XCTestCase {
         let clearName = app.buttons["registration.name.clear"]
         XCTAssertTrue(clearName.waitForExistence(timeout: 3))
         clearName.tap()
+        let nameCount = app.staticTexts["registration.name.count"]
+        let clearedNameCount = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", "0/30"),
+            object: nameCount
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [clearedNameCount], timeout: 3), .completed)
+        name.tap()
         name.typeText("Sample")
         XCTAssertEqual(name.value as? String, "Sample")
         XCTAssertEqual(app.staticTexts["registration.name.count"].label, "6/30")
@@ -1829,6 +1836,51 @@ final class TailFriendsUITests: XCTestCase {
 
         dismissWarning.tap()
         XCTAssertFalse(warningTitle.exists)
+    }
+
+    func testHealthCareTemperatureHumidityPreviewShowsSampleMetricsAndHistory() {
+        let app = launchHealthCareTemperatureHumidityPreview()
+
+        XCTAssertEqual(app.staticTexts["healthClimate.title"].label, "건강 관리")
+        XCTAssertEqual(app.buttons["healthClimate.category.temperature"].value as? String, "선택됨")
+        XCTAssertEqual(app.staticTexts["healthClimate.metric.hot"].label, "31.5°C")
+        XCTAssertEqual(app.staticTexts["healthClimate.metric.cool"].label, "22.0°C")
+        XCTAssertEqual(app.staticTexts["healthClimate.metric.humidity"].label, "38%")
+        XCTAssertTrue(app.otherElements["healthClimate.chart"].exists)
+        XCTAssertEqual(app.staticTexts["healthClimate.idealRange"].label, "초록 띠는 적정 범위(24–27°C)예요")
+        XCTAssertTrue(app.otherElements["healthClimate.row.oct20"].label.contains("10월 20일"))
+        XCTAssertTrue(app.otherElements["healthClimate.row.oct19"].label.contains("23.5°C"))
+        XCTAssertTrue(app.otherElements["healthClimate.row.oct18"].label.contains("35%"))
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 11-4 health care temperature humidity"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testHealthCareTemperatureHumidityActionsStayPreviewOnly() {
+        let app = launchHealthCareTemperatureHumidityPreview()
+
+        app.buttons["healthClimate.record"].tap()
+        let recordNotice = app.alerts["예시 미리보기"]
+        XCTAssertTrue(recordNotice.waitForExistence(timeout: 3))
+        XCTAssertTrue(recordNotice.staticTexts["온습도와 기록은 Figma 예시예요. 실제 센서 측정, 저장, 다른 건강 관리 화면 연결은 아직 준비되지 않았어요."].exists)
+        recordNotice.buttons["확인"].tap()
+
+        app.buttons["healthClimate.category.warning"].tap()
+        let categoryNotice = app.alerts["예시 미리보기"]
+        XCTAssertTrue(categoryNotice.waitForExistence(timeout: 3))
+        XCTAssertEqual(app.buttons["healthClimate.category.temperature"].value as? String, "선택됨")
+        categoryNotice.buttons["확인"].tap()
+    }
+
+    private func launchHealthCareTemperatureHumidityPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-health-care-temperature-humidity")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["healthClimate.title"].waitForExistence(timeout: 3))
+        return app
     }
 
     func testHealthCareVisitListPreviewShowsSampleRecordsAndSelectedCategory() {

@@ -5,7 +5,9 @@ struct TailFriendsApp: App {
     var body: some Scene {
         WindowGroup {
 #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("--preview-health-care-visit-list") {
+            if ProcessInfo.processInfo.arguments.contains("--preview-health-care-temperature-humidity") {
+                HealthCareTemperatureHumidityPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-health-care-visit-list") {
                 HealthCareVisitListPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-vet-visit-record") {
                 VetVisitRecordPreviewHost()
