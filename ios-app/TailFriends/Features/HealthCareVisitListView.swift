@@ -292,6 +292,7 @@ private enum HealthCarePalette {
 
 private struct HealthCareGlassCard: View {
     let cornerRadius: CGFloat
+    var shadowOpacity: Double = 0.08
 
     var body: some View {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -310,7 +311,7 @@ private struct HealthCareGlassCard: View {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .strokeBorder(.white.opacity(0.9), lineWidth: 1)
             }
-            .shadow(color: HealthCarePalette.shadow.opacity(0.08), radius: 16, x: 0, y: 6)
+            .shadow(color: HealthCarePalette.shadow.opacity(shadowOpacity), radius: 16, x: 0, y: 6)
             .accessibilityHidden(true)
     }
 }
@@ -479,78 +480,112 @@ struct HealthCareTemperatureHumidityView: View {
     }
 
     private var currentCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("현재 환경").font(.custom("Jua", size: 11)).foregroundStyle(HealthCarePalette.muted)
-                    Text("욱이 사육장 · 오늘 오전 9:00").font(.custom("Jua", size: 13)).foregroundStyle(HealthCarePalette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("현재 환경")
+                        .font(.custom("Jua", size: 12))
+                        .foregroundStyle(HealthCarePalette.muted)
+                        .frame(height: 16, alignment: .top)
+                    Text("욱이 사육장 · 오늘 오전 9:00")
+                        .font(.custom("Jua", size: 14))
+                        .foregroundStyle(HealthCarePalette.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .frame(height: 20, alignment: .top)
                 }
                 Spacer(minLength: 4)
                 Text("쿨존 낮음")
-                    .font(.custom("Jua", size: 10)).foregroundStyle(Color(red: 0.56, green: 0.35, blue: 0.16))
-                    .padding(.horizontal, 10).frame(height: 25)
-                    .background(Color(red: 0.95, green: 0.89, blue: 0.78), in: Capsule())
+                    .font(.custom("Jua", size: 11)).foregroundStyle(Color(red: 51 / 255.0, green: 107 / 255.0, blue: 65 / 255.0))
+                    .frame(width: 76, height: 25)
+                    .background(Color(red: 243 / 255.0, green: 226 / 255.0, blue: 194 / 255.0), in: Capsule())
+                    .offset(y: 1)
                     .accessibilityIdentifier("healthClimate.alert")
             }
+            .padding(.horizontal, 2)
             HStack(spacing: 8) {
                 metric(title: "핫존", value: "31.5°C", id: "hot")
                 metric(title: "쿨존", value: "22.0°C", id: "cool")
                 metric(title: "습도", value: "38%", id: "humidity")
             }
         }
-        .padding(16)
+        .padding(.horizontal, 14)
+        .padding(.top, 10)
+        .padding(.bottom, 16)
         .frame(height: 142)
-        .background(HealthCareGlassCard(cornerRadius: 22))
+        .background(HealthCareGlassCard(cornerRadius: 22, shadowOpacity: 0.05))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("healthClimate.current")
     }
 
     private func metric(title: String, value: String, id: String) -> some View {
-        VStack(spacing: 5) {
-            Text(title).font(.custom("Jua", size: 10)).foregroundStyle(HealthCarePalette.muted)
-            Text(value).font(.custom("Jua", size: 14)).foregroundStyle(HealthCarePalette.ink).minimumScaleFactor(0.8).lineLimit(1)
+        let isCoolZone = id == "cool"
+        return VStack(spacing: 5) {
+            Text(title).font(.custom("Jua", size: 11)).foregroundStyle(HealthCarePalette.muted)
+            Text(value).font(.custom("Jua", size: 16)).foregroundStyle(HealthCarePalette.ink).minimumScaleFactor(0.8).lineLimit(1)
                 .accessibilityIdentifier("healthClimate.metric.\(id)")
         }
         .frame(maxWidth: .infinity).frame(height: 70)
-        .background(.white.opacity(0.48), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(isCoolZone ? Color(red: 243 / 255.0, green: 226 / 255.0, blue: 194 / 255.0) : .white.opacity(0.75), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.white.opacity(0.72), lineWidth: 1))
     }
 
     private var weekCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("최근 7일").font(.custom("Jua", size: 13)).foregroundStyle(HealthCarePalette.ink)
+                Text("최근 7일").font(.custom("Jua", size: 15)).foregroundStyle(HealthCarePalette.ink)
                 Spacer()
-                Text("쿨존 온도").font(.custom("Jua", size: 10)).foregroundStyle(HealthCarePalette.secondary)
+                Text("쿨존 온도").font(.custom("Jua", size: 11)).foregroundStyle(HealthCarePalette.secondary)
             }
-            ZStack(alignment: .topLeading) {
-                Image("health_care_temperature_range").resizable().frame(height: 30).offset(y: 19)
-                Image("health_care_temperature_line").resizable().scaledToFit().frame(height: 38.5).padding(.horizontal, 8).offset(y: 31)
-                Image("health_care_temperature_marker").resizable().frame(width: 8, height: 8).offset(x: 278, y: 65)
+            .frame(height: 22)
+            .padding(.bottom, 10)
+            GeometryReader { chart in
+                ZStack(alignment: .topLeading) {
+                    Image("health_care_temperature_range")
+                        .resizable()
+                        .frame(width: chart.size.width, height: 30)
+                        .position(x: chart.size.width / 2, y: 34)
+                    Image("health_care_temperature_line")
+                        .resizable()
+                        .frame(width: chart.size.width - 16, height: 38.5)
+                        .position(x: chart.size.width / 2, y: 46.5)
+                    Image("health_care_temperature_marker")
+                        .resizable()
+                        .frame(width: 8, height: 8)
+                        .position(x: chart.size.width - 8, y: 64)
+                }
             }
-            .frame(height: 82)
+            .frame(height: 76)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("최근 7일 쿨존 온도 변화 예시 그래프")
             .accessibilityIdentifier("healthClimate.chart")
-            HStack(spacing: 6) {
-                Circle().fill(Color(red: 0.45, green: 0.62, blue: 0.40)).frame(width: 7, height: 7)
-                Text("적정 온도 24–27°C").font(.custom("Jua", size: 10)).foregroundStyle(HealthCarePalette.secondary)
+            HStack(spacing: 5) {
+                Circle().fill(Color(red: 51 / 255.0, green: 107 / 255.0, blue: 65 / 255.0)).frame(width: 7, height: 7)
+                Text("초록 띠는 적정 범위(24–27°C)예요").font(.custom("Jua", size: 11)).foregroundStyle(HealthCarePalette.secondary)
                     .accessibilityIdentifier("healthClimate.idealRange")
             }
+            .frame(height: 18)
+            .padding(.top, 12)
         }
-        .padding(16)
-        .frame(height: 181)
-        .background(HealthCareGlassCard(cornerRadius: 22))
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .frame(height: 176, alignment: .top)
+        .background(HealthCareGlassCard(cornerRadius: 22, shadowOpacity: 0.05))
     }
 
     private var historyCard: some View {
         VStack(spacing: 0) {
             ForEach(Array(ClimateSample.rows.enumerated()), id: \.element.id) { index, row in
-                HStack(spacing: 4) {
-                    Text(row.date).font(.custom("Jua", size: 11)).foregroundStyle(HealthCarePalette.ink)
-                    Spacer(minLength: 1)
-                    Text("핫 \(row.hot) · 쿨 \(row.cool)").font(.custom("Jua", size: 10)).foregroundStyle(HealthCarePalette.secondary).lineLimit(1).minimumScaleFactor(0.8)
-                    Text("· \(row.humidity)").font(.custom("Jua", size: 10)).foregroundStyle(HealthCarePalette.muted)
+                HStack(spacing: 0) {
+                    Text(row.date).font(.custom("Jua", size: 12)).foregroundStyle(HealthCarePalette.ink)
+                        .frame(width: 92, alignment: .leading)
+                    Spacer(minLength: 4)
+                    Text("핫 \(row.hot) · 쿨 \(row.cool) · \(row.humidity)")
+                        .font(.custom("Jua", size: 11))
+                        .foregroundStyle(HealthCarePalette.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(width: 214, alignment: .trailing)
                 }
                 .frame(height: 38)
                 .accessibilityElement(children: .ignore)
@@ -559,9 +594,10 @@ struct HealthCareTemperatureHumidityView: View {
                 if index < ClimateSample.rows.count - 1 { Rectangle().fill(HealthCarePalette.divider).frame(height: 1) }
             }
         }
-        .padding(.horizontal, 16).padding(.vertical, 12)
-        .frame(height: 150)
-        .background(HealthCareGlassCard(cornerRadius: 22))
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .frame(height: 150, alignment: .top)
+        .background(HealthCareGlassCard(cornerRadius: 22, shadowOpacity: 0.05))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("healthClimate.history")
     }
