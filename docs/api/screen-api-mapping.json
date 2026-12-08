@@ -1,0 +1,986 @@
+{
+  "source": {
+    "repository": "tail-friends/tail-server",
+    "branch": "develop",
+    "commit_sha": "bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a",
+    "kind": "spring-controller-dto-swagger-annotations",
+    "runtime_openapi_verified": false,
+    "url": "https://github.com/tail-friends/tail-server/tree/bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a"
+  },
+  "screens": [
+    {
+      "figma_number": "01",
+      "name": "로그인",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=15-320",
+      "api_work_ids": [
+        "API-AUTH-LOGIN"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "02",
+      "name": "홈",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=15-410",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMALS",
+        "API-TODAY-GET-TODAY",
+        "API-USER-GET-ME"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "03",
+      "name": "개체 등록",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=31-2984",
+      "api_work_ids": [
+        "API-ANIMAL-CREATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "04",
+      "name": "기록 추가",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=17-305",
+      "api_work_ids": [
+        "API-LOG-CREATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "05",
+      "name": "개체 상세",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=32-2898",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMAL",
+        "API-WEIGHT-GET-WEIGHTS",
+        "API-LOG-GET-LOGS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "06",
+      "name": "개체 목록 · 휠 보기",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=18-495",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMALS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "07",
+      "name": "케어 다이얼",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=18-819",
+      "api_work_ids": [
+        "API-TODAY-GET-TODAY"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "06-0",
+      "name": "개체 목록",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=33-3415",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMALS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "04-4",
+      "name": "기록 추가 · 안 먹음",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=226-3112",
+      "api_work_ids": [
+        "API-LOG-CREATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "01-1",
+      "name": "개인정보 동의",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=33-4032",
+      "api_work_ids": [
+        "API-CONSENT-GET-CONSENTS",
+        "API-CONSENT-SAVE-CONSENTS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "02-0",
+      "name": "홈 · 첫 방문",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=21-970",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMALS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "02-1",
+      "name": "알림",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=21-1093",
+      "api_work_ids": [],
+      "mapping_status": "local_or_contract_gap",
+      "notes": "알림 목록·읽음 처리 API가 현재 Controller에 없음. 푸시 토큰 등록과 별도."
+    },
+    {
+      "figma_number": "01-2",
+      "name": "이용약관",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=21-1174",
+      "api_work_ids": [],
+      "mapping_status": "local_or_contract_gap",
+      "notes": "약관 원문·버전 제공/동의 범위 협의. UI 시안을 법적 정책으로 간주하지 않음."
+    },
+    {
+      "figma_number": "03-1",
+      "name": "사진 추가",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=22-1026",
+      "api_work_ids": [
+        "API-PHOTO-UPLOAD"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "03-2",
+      "name": "캐릭터 생성 중",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=22-1123",
+      "api_work_ids": [
+        "API-AI-USAGE-GET-TODAY-USAGE",
+        "API-PHOTO-ANALYZE-CHARACTER"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "03-3",
+      "name": "캐릭터 만들기 · AI 결과",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=33-4099",
+      "api_work_ids": [
+        "API-CHARACTER-SAVE",
+        "API-AI-USAGE-GET-TODAY-USAGE",
+        "API-PHOTO-ANALYZE-CHARACTER"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "03-4",
+      "name": "종 선택",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=22-1326",
+      "api_work_ids": [
+        "API-SPECIES-GET-SPECIES-LIST"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "03-5",
+      "name": "날짜 선택",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=22-1428",
+      "api_work_ids": [],
+      "mapping_status": "local_or_contract_gap",
+      "notes": "로컬 날짜 선택 UI. 개체 생성/수정 요청의 hatchDate로 전달하며 독립 Endpoint 없음."
+    },
+    {
+      "figma_number": "03-6",
+      "name": "등록 완료",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=22-1547",
+      "api_work_ids": [
+        "API-ANIMAL-CREATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "04-1",
+      "name": "기록 추가 · 탈피",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=24-1288",
+      "api_work_ids": [
+        "API-LOG-CREATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "04-2",
+      "name": "기록 추가 · 체중",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=24-1564",
+      "api_work_ids": [
+        "API-LOG-CREATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "04-3",
+      "name": "저장 완료",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=24-1844",
+      "api_work_ids": [
+        "API-LOG-CREATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "08",
+      "name": "기록 전체",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=24-2023",
+      "api_work_ids": [
+        "API-LOG-GET-LOGS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "08-1",
+      "name": "기록 수정",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=33-4293",
+      "api_work_ids": [
+        "API-LOG-UPDATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "07-1",
+      "name": "케어 · 주간",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=25-1934",
+      "api_work_ids": [
+        "API-WEIGHT-GET-WEIGHTS",
+        "API-LOG-GET-LOGS",
+        "API-TODAY-GET-TODAY"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "07-2",
+      "name": "캘린더",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=25-2140",
+      "api_work_ids": [
+        "API-LOG-GET-LOGS",
+        "API-TODAY-GET-TODAY"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "08-3",
+      "name": "친구 선택",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=29-2515",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMALS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "05-1",
+      "name": "개체 수정",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=31-3164",
+      "api_work_ids": [
+        "API-ANIMAL-UPDATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "05-2",
+      "name": "개체 삭제 확인",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=31-3308",
+      "api_work_ids": [
+        "API-ANIMAL-DELETE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "05-3",
+      "name": "체중 추이",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=27-2143",
+      "api_work_ids": [
+        "API-WEIGHT-GET-WEIGHTS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "05-4",
+      "name": "탈피 기록",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=27-2216",
+      "api_work_ids": [
+        "API-LOG-GET-LOGS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "05-5",
+      "name": "급여 주기 설정",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=27-2301",
+      "api_work_ids": [
+        "API-ANIMAL-UPDATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "09",
+      "name": "마이",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=28-2215",
+      "api_work_ids": [
+        "API-POINT-GET-HISTORY",
+        "API-USER-GET-ME"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "09-1",
+      "name": "알림 설정",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=28-2336",
+      "api_work_ids": [
+        "API-PUSH-TOKEN-REGISTER",
+        "API-CONSENT-GET-CONSENTS",
+        "API-CONSENT-SAVE-CONSENTS",
+        "API-USER-SETTINGS-GET-SETTINGS",
+        "API-USER-SETTINGS-UPDATE-SETTINGS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "세부 알림 5종·방해 금지 시간은 Settings DTO에 없음. notifyTime/pushEnabled만 확인됨."
+    },
+    {
+      "figma_number": "09-2",
+      "name": "사육장 테마",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=28-2405",
+      "api_work_ids": [
+        "API-ANIMAL-CHANGE-HOME",
+        "API-ENCLOSURE-GET-ENCLOSURES",
+        "API-ENCLOSURE-GET-ENCLOSURE",
+        "API-ENCLOSURE-UPDATE-DECORATIONS",
+        "API-ENCLOSURE-UPDATE-ANIMALS",
+        "API-ENCLOSURE-CREATE",
+        "API-ENCLOSURE-DELETE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "Animal home enum 기반 테마와 UI의 표시 이름 매핑 협의 필요."
+    },
+    {
+      "figma_number": "09-3",
+      "name": "계정 관리",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=28-2504",
+      "api_work_ids": [
+        "API-USER-GET-ME"
+      ],
+      "mapping_status": "proposed",
+      "notes": "GET auth/me에 소셜 연결일·가입일이 없어 UI 예시를 서버 필드로 변환할 수 없음."
+    },
+    {
+      "figma_number": "09-4",
+      "name": "로그아웃 확인",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=28-2546",
+      "api_work_ids": [
+        "API-AUTH-LOGOUT"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "09-5",
+      "name": "회원 탈퇴",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=28-2583",
+      "api_work_ids": [
+        "API-USER-GET-ME",
+        "API-USER-WITHDRAW"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "09-6",
+      "name": "탈퇴 최종 확인",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=28-2696",
+      "api_work_ids": [
+        "API-USER-GET-ME",
+        "API-USER-WITHDRAW"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "09-7",
+      "name": "공지사항",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=28-2762",
+      "api_work_ids": [],
+      "mapping_status": "local_or_contract_gap",
+      "notes": "공지 목록 API가 현재 Controller에 없음."
+    },
+    {
+      "figma_number": "09-8",
+      "name": "문의하기",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=28-2811",
+      "api_work_ids": [],
+      "mapping_status": "local_or_contract_gap",
+      "notes": "문의 등록 API가 현재 Controller에 없음. 외부 문의 채널 여부 협의."
+    },
+    {
+      "figma_number": "09-9",
+      "name": "개인정보 처리방침",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=28-2861",
+      "api_work_ids": [],
+      "mapping_status": "local_or_contract_gap",
+      "notes": "정책 문서 제공 방식 협의. 임의 API 생성 금지."
+    },
+    {
+      "figma_number": "09-10",
+      "name": "프로필 편집",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=29-3135",
+      "api_work_ids": [],
+      "mapping_status": "local_or_contract_gap",
+      "notes": "닉네임·프로필 수정 API가 현재 Controller에 없음. GET auth/me는 수정 API가 아님."
+    },
+    {
+      "figma_number": "09-12",
+      "name": "알림 시간",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=29-3318",
+      "api_work_ids": [
+        "API-USER-SETTINGS-GET-SETTINGS",
+        "API-USER-SETTINGS-UPDATE-SETTINGS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "09-13",
+      "name": "공지 상세",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=29-3446",
+      "api_work_ids": [],
+      "mapping_status": "local_or_contract_gap",
+      "notes": "공지 상세 API가 현재 Controller에 없음."
+    },
+    {
+      "figma_number": "05-a",
+      "name": "상세 · 급여 폼 펼침",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=32-3180",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMAL",
+        "API-LOG-CREATE",
+        "API-LOG-GET-LOGS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "05-b",
+      "name": "상세 · 기록 삭제",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=32-3500",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMAL",
+        "API-LOG-GET-LOGS",
+        "API-LOG-DELETE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "05-c",
+      "name": "상세 · 기록 없음",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=32-3781",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMAL",
+        "API-LOG-GET-LOGS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "05-d",
+      "name": "상세 · 건강 경고",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=32-3924",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMAL",
+        "API-HEALTH-ALERT-GET-ALERTS",
+        "API-HEALTH-ALERT-UPDATE",
+        "API-LOG-GET-LOGS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "06-0a",
+      "name": "개체 목록 · 빈 상태",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=33-3741",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMALS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "06-0b",
+      "name": "개체 목록 · 로딩",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=33-3843",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMALS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "06-0c",
+      "name": "개체 목록 · 오류",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=33-3922",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMALS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "03-0",
+      "name": "등록 · 입력 오류",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=31-3074",
+      "api_work_ids": [
+        "API-ANIMAL-CREATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "03-7",
+      "name": "캐릭터 · 파충류 못 찾음",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=33-4212",
+      "api_work_ids": [
+        "API-CHARACTER-SAVE",
+        "API-PHOTO-ANALYZE-CHARACTER"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "05-a2",
+      "name": "상세 · 급여 폼 · 안 먹음",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=236-2787",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMAL",
+        "API-LOG-CREATE",
+        "API-LOG-GET-LOGS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "11",
+      "name": "건강 관리",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=34-5921",
+      "api_work_ids": [
+        "API-HEALTH-ALERT-GET-ALERTS",
+        "API-HEALTH-ALERT-UPDATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "07-3",
+      "name": "급여 기록 · 다이얼",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=85-6008",
+      "api_work_ids": [
+        "API-LOG-CREATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "07-4",
+      "name": "체중 기록 · 다이얼",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=85-6103",
+      "api_work_ids": [
+        "API-WEIGHT-GET-WEIGHTS",
+        "API-LOG-CREATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "07-5",
+      "name": "케어 다이얼 · 급여 완료",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=85-6214",
+      "api_work_ids": [
+        "API-LOG-CREATE",
+        "API-TODAY-GET-TODAY"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "09-1a",
+      "name": "알림 설정 · 권한 꺼짐",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=88-6757",
+      "api_work_ids": [
+        "API-PUSH-TOKEN-REGISTER"
+      ],
+      "mapping_status": "proposed",
+      "notes": "기기 알림 권한은 OS 기반 작업. 서버 설정과 구분."
+    },
+    {
+      "figma_number": "07-3a",
+      "name": "급여 기록 · 안 먹음",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=236-2999",
+      "api_work_ids": [
+        "API-LOG-CREATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "10",
+      "name": "오늘 할 일",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=34-3760",
+      "api_work_ids": [
+        "API-SCHEDULE-GET-SCHEDULES",
+        "API-SCHEDULE-CREATE",
+        "API-SCHEDULE-UPDATE",
+        "API-SCHEDULE-DELETE",
+        "API-SCHEDULE-COMPLETE",
+        "API-TODAY-GET-TODAY"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "10-1",
+      "name": "오늘 할 일 · 다 챙김",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=34-4154",
+      "api_work_ids": [
+        "API-TODAY-GET-TODAY"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "10-2",
+      "name": "일괄 기록 · 선택",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=34-4615",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMALS",
+        "API-LOG-BATCH-CREATE",
+        "API-LOG-BATCH-UNDO",
+        "API-TODAY-GET-TODAY"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "10-3",
+      "name": "일괄 기록 · 확인",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=34-4766",
+      "api_work_ids": [
+        "API-LOG-BATCH-CREATE",
+        "API-LOG-BATCH-UNDO"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "05-e",
+      "name": "기록 · 청소·배변",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=34-4980",
+      "api_work_ids": [
+        "API-LOG-CREATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "05-f",
+      "name": "기록 · 온습도",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=34-5263",
+      "api_work_ids": [
+        "API-LOG-CREATE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "11-1",
+      "name": "사진 건강 체크",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=34-6128",
+      "api_work_ids": [
+        "API-PHOTO-HEALTH-CHECK-CHECK",
+        "API-PHOTO-HEALTH-CHECK-GET-CHECKS",
+        "API-AI-USAGE-GET-TODAY-USAGE",
+        "API-PHOTO-UPLOAD"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "12",
+      "name": "사육장 꾸미기",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=35-5382",
+      "api_work_ids": [
+        "API-ENCLOSURE-GET-ENCLOSURES",
+        "API-ENCLOSURE-GET-ENCLOSURE",
+        "API-ENCLOSURE-UPDATE-DECORATIONS",
+        "API-ENCLOSURE-UPDATE-ANIMALS",
+        "API-ENCLOSURE-CREATE",
+        "API-ENCLOSURE-DELETE",
+        "API-SHOP-GET-ITEMS",
+        "API-SHOP-PURCHASE",
+        "API-SHOP-GET-MY-ITEMS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "12-1",
+      "name": "사진으로 테마 만들기",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=35-5517",
+      "api_work_ids": [
+        "API-ENCLOSURE-GET-ENCLOSURES",
+        "API-ENCLOSURE-GET-ENCLOSURE",
+        "API-ENCLOSURE-UPDATE-DECORATIONS",
+        "API-ENCLOSURE-UPDATE-ANIMALS",
+        "API-ENCLOSURE-CREATE",
+        "API-ENCLOSURE-DELETE",
+        "API-AI-USAGE-GET-TODAY-USAGE",
+        "API-PHOTO-UPLOAD",
+        "API-PHOTO-ANALYZE-ENCLOSURE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "12-2",
+      "name": "펫과 놀기",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=35-5574",
+      "api_work_ids": [],
+      "mapping_status": "local_or_contract_gap",
+      "notes": "로컬 캐릭터 놀이·렌더링 범위. 임의 보상/행동 저장 API 없음."
+    },
+    {
+      "figma_number": "14",
+      "name": "일정 · 재고",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=35-5914",
+      "api_work_ids": [
+        "API-INVENTORY-GET-ITEMS",
+        "API-INVENTORY-CREATE",
+        "API-INVENTORY-UPDATE",
+        "API-INVENTORY-DELETE",
+        "API-SCHEDULE-GET-SCHEDULES",
+        "API-SCHEDULE-CREATE",
+        "API-SCHEDULE-UPDATE",
+        "API-SCHEDULE-DELETE",
+        "API-SCHEDULE-COMPLETE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "09-14",
+      "name": "경고 기준 · 단위",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=35-6071",
+      "api_work_ids": [
+        "API-USER-SETTINGS-GET-SETTINGS",
+        "API-USER-SETTINGS-UPDATE-SETTINGS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "09-15",
+      "name": "데이터 · 사진",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=35-6139",
+      "api_work_ids": [
+        "API-ORIGINAL-PHOTO-DELETE-ALL",
+        "API-CONSENT-GET-CONSENTS",
+        "API-CONSENT-SAVE-CONSENTS",
+        "API-USER-SETTINGS-GET-SETTINGS",
+        "API-USER-SETTINGS-UPDATE-SETTINGS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "원본 사진 개수·용량 조회 API가 없음. 삭제 응답과 보관 동의만 확인됨."
+    },
+    {
+      "figma_number": "10-4",
+      "name": "일괄 기록 · 청소",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=85-6498",
+      "api_work_ids": [
+        "API-LOG-BATCH-CREATE",
+        "API-LOG-BATCH-UNDO"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "11-0",
+      "name": "건강 관리 · 사진 체크",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=85-6708",
+      "api_work_ids": [
+        "API-PHOTO-HEALTH-CHECK-CHECK",
+        "API-PHOTO-HEALTH-CHECK-GET-CHECKS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "11-4",
+      "name": "건강 관리 · 온습도",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=88-6285",
+      "api_work_ids": [],
+      "mapping_status": "local_or_contract_gap",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "12-4",
+      "name": "아이템 구매",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=88-6360",
+      "api_work_ids": [
+        "API-POINT-GET-HISTORY",
+        "API-SHOP-GET-ITEMS",
+        "API-SHOP-PURCHASE",
+        "API-SHOP-GET-MY-ITEMS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "14-1",
+      "name": "일정 추가",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=88-6529",
+      "api_work_ids": [
+        "API-SCHEDULE-GET-SCHEDULES",
+        "API-SCHEDULE-CREATE",
+        "API-SCHEDULE-UPDATE",
+        "API-SCHEDULE-DELETE",
+        "API-SCHEDULE-COMPLETE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "05-g",
+      "name": "쿨링(휴면) 모드",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=34-5592",
+      "api_work_ids": [
+        "API-ANIMAL-CHANGE-COOLING"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "11-2",
+      "name": "진료 기록",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=34-6240",
+      "api_work_ids": [
+        "API-VET-VISIT-GET-VISITS",
+        "API-VET-VISIT-CREATE",
+        "API-VET-VISIT-UPDATE",
+        "API-VET-VISIT-DELETE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "13",
+      "name": "성장 앨범",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=35-5667",
+      "api_work_ids": [
+        "API-ALBUM-GET-ALBUM",
+        "API-PHOTO-UPLOAD"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "15",
+      "name": "사육 가이드 · 레오파드 게코",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=35-5985",
+      "api_work_ids": [
+        "API-SPECIES-GUIDE-GET-GUIDE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "16",
+      "name": "번식 기록",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=35-6197",
+      "api_work_ids": [
+        "API-BREEDING-GET-BREEDINGS",
+        "API-BREEDING-CREATE",
+        "API-BREEDING-UPDATE",
+        "API-BREEDING-DELETE",
+        "API-BREEDING-REGISTER-HATCHLINGS"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "12-3",
+      "name": "합사 보기",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=35-6249",
+      "api_work_ids": [
+        "API-ANIMAL-GET-ANIMALS",
+        "API-ENCLOSURE-GET-ENCLOSURES",
+        "API-ENCLOSURE-GET-ENCLOSURE",
+        "API-ENCLOSURE-UPDATE-DECORATIONS",
+        "API-ENCLOSURE-UPDATE-ANIMALS",
+        "API-ENCLOSURE-CREATE",
+        "API-ENCLOSURE-DELETE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "17",
+      "name": "위젯 · 잠금 화면",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=35-6428",
+      "api_work_ids": [],
+      "mapping_status": "local_or_contract_gap",
+      "notes": "OS 위젯·잠금 화면은 별도 기반 작업. 시안만으로 API 연동/OS 구현 완료 처리 금지."
+    },
+    {
+      "figma_number": "11-3",
+      "name": "건강 관리 · 진료",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=85-6774",
+      "api_work_ids": [
+        "API-VET-VISIT-GET-VISITS",
+        "API-VET-VISIT-CREATE",
+        "API-VET-VISIT-UPDATE",
+        "API-VET-VISIT-DELETE"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "09-16",
+      "name": "CSV 내보내기",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=88-6603",
+      "api_work_ids": [
+        "API-LOG-EXPORT-EXPORT"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    },
+    {
+      "figma_number": "09-17",
+      "name": "수의사용 PDF 리포트",
+      "figma_url": "https://www.figma.com/design/FpS23pMGjJtXRj0AYVMSDK/?node-id=88-6708",
+      "api_work_ids": [
+        "API-HEALTH-REPORT-GET-REPORT"
+      ],
+      "mapping_status": "proposed",
+      "notes": "화면별 상태·필드·오류/빈 상태의 실제 연동은 후속 구현에서 검증."
+    }
+  ]
+}

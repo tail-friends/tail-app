@@ -450,7 +450,15 @@ Webhook 생성 토큰에는 Figma `webhooks:write` scope가 필요하다. Figma�
 
 ## API 명세 등록
 
-OpenAPI/Swagger가 전달되기 전에는 API 작업을 추가하지 않는다. 전달 후 각 operation을
+현재 서버 develop의 Controller·DTO·Swagger 어노테이션을 기준으로 사용자 앱용
+69개 operation을 등록했다. 관리자 10개, 개발 전용 2개, 운영 점검 1개는 분모에서
+제외한다. 출처 SHA, Request/Response, 89개 화면 매핑 초안과 기반 작업 분리,
+main 자동화 배포 주의 사항은 [API 연동 준비 문서](api/README.md)를 참고한다.
+실제 실행 중인 OpenAPI JSON과 플랫폼 연동은 미검증이며 등록 자체는 완료를 뜻하지 않는다.
+기반 작업은 foundation_tasks에서 관리하고 tasks의 Endpoint 완료율에 포함하지 않는다.
+
+명세 또는 신뢰된 서버 Controller·DTO에서 실제 정의를 확인하기 전에는 API 작업을
+추정해서 추가하지 않는다. 출처가 확인된 각 operation을
 검토해 안정적인 `id`, `method`, `path`, 연동 대상 `figma_numbers`와 플랫폼별 상태를
 `api-tasks.json`에 등록한다. 기존 작업 ID와 완료 이력은 삭제하거나 재사용하지 않는다.
 
