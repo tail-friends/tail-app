@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "data": {
+    "animals": [
+      {"id": 11, "name": "계약 예시", "species": "종 A", "morph": null,
+        "feed": {"status": "DUE", "lastDate": "2026-12-08", "nextDate": "2026-12-09", "daysLeft": 0}, "alertCount": 2},
+      {"id": 29, "name": "계약 예시", "species": "종 B", "morph": "특징",
+        "feed": {"status": "COOLING", "lastDate": null, "nextDate": null, "daysLeft": null}, "alertCount": 0}
+    ]
+  },
+  "error": null
+}

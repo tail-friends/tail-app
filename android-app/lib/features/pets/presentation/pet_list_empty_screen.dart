@@ -40,7 +40,9 @@ Future<void> showPetListEmptyPreview(BuildContext context) async {
 
 /// Figma 06-0a, an empty Debug scenario with no list/persistence model.
 class PetListEmptyScreen extends StatefulWidget {
-  const PetListEmptyScreen({super.key});
+  const PetListEmptyScreen({super.key}) : service = false;
+  const PetListEmptyScreen.service({super.key}) : service = true;
+  final bool service;
 
   @override
   State<PetListEmptyScreen> createState() => _PetListEmptyScreenState();
@@ -62,14 +64,17 @@ class _PetListEmptyScreenState extends State<PetListEmptyScreen> {
   bool _openingRegistration = false;
 
   Future<void> _register() async {
-    if (!kDebugMode || _openingRegistration) return;
+    if ((!kDebugMode && !widget.service) || _openingRegistration) return;
     _openingRegistration = true;
     _messenger.currentState?.removeCurrentSnackBar();
     try {
       await Navigator.of(context).push<void>(
         MaterialPageRoute(
-          builder: (_) =>
-              const ScaffoldMessenger(child: PetRegistrationScreen()),
+          builder: (_) => ScaffoldMessenger(
+            child: widget.service
+                ? const PetRegistrationScreen()
+                : const PetRegistrationScreen.preview(),
+          ),
         ),
       );
     } finally {
@@ -78,6 +83,12 @@ class _PetListEmptyScreenState extends State<PetListEmptyScreen> {
   }
 
   void _selectTab(AppTab tab) {
+    if (widget.service &&
+        tab == AppTab.habitat &&
+        Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+      return;
+    }
     if (tab == AppTab.pets) return;
     final label = switch (tab) {
       AppTab.habitat => '사육장',
@@ -115,7 +126,7 @@ class _PetListEmptyScreenState extends State<PetListEmptyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!kDebugMode) return const LoginScreen();
+    if (!kDebugMode && !widget.service) return const LoginScreen();
     final media = MediaQuery.of(context);
     return PopScope(
       canPop: Navigator.of(context).canPop(),

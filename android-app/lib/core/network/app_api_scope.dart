@@ -5,6 +5,8 @@ import '../../features/guide/data/species_guide_repository.dart';
 import '../../features/pets/data/species_repository.dart';
 import '../../features/pets/data/animal_repository.dart';
 import '../../features/pets/domain/species.dart';
+import '../../features/pets/domain/animal_summary.dart';
+import '../../features/pets/presentation/animal_list_controller.dart';
 import 'api_client.dart';
 import 'api_configuration.dart';
 
@@ -40,8 +42,12 @@ class AppApiDependencies {
   SpeciesGuideRepository? guideRepository;
   // Remains closed until an approved real login/session client is composed.
   AnimalRepository? animalRepository;
+  late final animalListController = AnimalListController(animalRepository!);
 
-  void dispose() => _client?.close(force: true);
+  void dispose() {
+    animalListController.dispose();
+    _client?.close(force: true);
+  }
 }
 
 class AppApiScope extends InheritedWidget {
@@ -49,6 +55,7 @@ class AppApiScope extends InheritedWidget {
     required this.speciesRepository,
     this.guideRepository,
     this.animalRepository,
+    this.animalListController,
     required super.child,
     super.key,
   });
@@ -56,6 +63,10 @@ class AppApiScope extends InheritedWidget {
   final SpeciesRepository speciesRepository;
   final SpeciesGuideRepository? guideRepository;
   final AnimalRepository? animalRepository;
+  final AnimalListController? animalListController;
+  static AnimalListController? animalListOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<AppApiScope>()
+      ?.animalListController;
   static AnimalRepository? animalsOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<AppApiScope>()
       ?.animalRepository;
@@ -71,7 +82,8 @@ class AppApiScope extends InheritedWidget {
   bool updateShouldNotify(AppApiScope oldWidget) =>
       speciesRepository != oldWidget.speciesRepository ||
       guideRepository != oldWidget.guideRepository ||
-      animalRepository != oldWidget.animalRepository;
+      animalRepository != oldWidget.animalRepository ||
+      animalListController != oldWidget.animalListController;
 }
 
 class _UnconfiguredSpeciesRepository implements SpeciesRepository {
@@ -87,6 +99,11 @@ class _UnconfiguredAnimalRepository implements AnimalRepository {
   const _UnconfiguredAnimalRepository();
   @override
   bool get canCreate => false;
+  @override
+  bool get canRead => false;
+  @override
+  Future<List<AnimalSummary>> load({CancelToken? cancelToken}) async =>
+      throw const AnimalAuthenticationRequired();
   @override
   Future<AnimalCreateResponse> create(
     AnimalCreateRequest request, {

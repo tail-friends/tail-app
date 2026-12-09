@@ -42,11 +42,20 @@ Future<void> showPetListLoadingPreview(BuildContext context) async {
 
 /// A static Debug design scenario, independent of requests or pet data.
 class PetListLoadingScreen extends StatefulWidget {
-  const PetListLoadingScreen({super.key}) : content = null;
+  const PetListLoadingScreen({super.key})
+    : content = null,
+      service = false,
+      count = null;
 
   /// Reuse the merged header/navigation shell for static Debug list designs.
-  const PetListLoadingScreen.contentPreview({required this.content, super.key});
+  const PetListLoadingScreen.contentPreview({required this.content, super.key})
+    : service = false,
+      count = null;
+  const PetListLoadingScreen.service({this.content, this.count, super.key})
+    : service = true;
   final Widget? content;
+  final bool service;
+  final int? count;
 
   @override
   State<PetListLoadingScreen> createState() => _PetListLoadingScreenState();
@@ -66,6 +75,14 @@ class _PetListLoadingScreenState extends State<PetListLoadingScreen> {
   _ViewMode _mode = _ViewMode.list;
   bool _openingRegistration = false;
   void _selectMode(_ViewMode mode) {
+    if (widget.service && mode == _ViewMode.wheel) {
+      _messenger.currentState
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('실제 개체의 휠 보기는 아직 연결되지 않았습니다.')),
+        );
+      return;
+    }
     if (mode == _ViewMode.wheel && tryOpenUiPreview(context, '06')) return;
     if (widget.content != null && mode == _ViewMode.wheel) {
       _messenger.currentState
@@ -79,14 +96,17 @@ class _PetListLoadingScreenState extends State<PetListLoadingScreen> {
   }
 
   Future<void> _register() async {
-    if (!kDebugMode || _openingRegistration) return;
+    if ((!kDebugMode && !widget.service) || _openingRegistration) return;
     _openingRegistration = true;
     _messenger.currentState?.removeCurrentSnackBar();
     try {
       await Navigator.of(context).push<void>(
         MaterialPageRoute(
-          builder: (_) =>
-              const ScaffoldMessenger(child: PetRegistrationScreen()),
+          builder: (_) => ScaffoldMessenger(
+            child: widget.service
+                ? const PetRegistrationScreen()
+                : const PetRegistrationScreen.preview(),
+          ),
         ),
       );
     } finally {
@@ -95,6 +115,12 @@ class _PetListLoadingScreenState extends State<PetListLoadingScreen> {
   }
 
   void _selectTab(AppTab tab) {
+    if (widget.service &&
+        tab == AppTab.habitat &&
+        Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+      return;
+    }
     if (tab == AppTab.pets) return;
     final label = switch (tab) {
       AppTab.habitat => '사육장',
@@ -132,7 +158,7 @@ class _PetListLoadingScreenState extends State<PetListLoadingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!kDebugMode) return const LoginScreen();
+    if (!kDebugMode && !widget.service) return const LoginScreen();
     final media = MediaQuery.of(context);
     return PopScope(
       canPop: Navigator.of(context).canPop(),
@@ -184,7 +210,9 @@ class _PetListLoadingScreenState extends State<PetListLoadingScreen> {
                                 widget.content!
                               else
                                 Semantics(
-                                  label: '개체 목록을 불러오는 중입니다. 디자인 미리보기입니다.',
+                                  label: widget.service
+                                      ? '개체 목록을 불러오는 중입니다.'
+                                      : '개체 목록을 불러오는 중입니다. 디자인 미리보기입니다.',
                                   container: true,
                                   child: ExcludeSemantics(
                                     child: Column(
@@ -251,7 +279,13 @@ class _PetListLoadingScreenState extends State<PetListLoadingScreen> {
             ),
           ),
           Text(
-            widget.content == null ? '등록순 · 불러오는 중' : '등록순 · 7마리',
+            widget.service
+                ? (widget.count == null
+                      ? '등록순 · 조회 전'
+                      : '등록순 · ${widget.count}마리')
+                : widget.content == null
+                ? '등록순 · 불러오는 중'
+                : '등록순 · 7마리',
             style: _caption,
           ),
         ],
