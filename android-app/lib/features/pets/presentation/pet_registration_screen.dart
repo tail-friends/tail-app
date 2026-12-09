@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +15,7 @@ import '../data/species_repository.dart';
 import '../data/animal_repository.dart';
 import '../../../core/network/api_exception.dart';
 import '../domain/species.dart';
+import 'animal_list_screen.dart';
 
 enum PetGender { male, female, unspecified }
 
@@ -340,11 +342,22 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
       FocusScope.of(context).unfocus();
       final token = CancelToken();
       _registrationCancel = token;
+      final listController = AppApiScope.animalListOf(context);
+      final session = listController?.sessionIdentity;
       setState(() => _submitting = true);
       try {
         final created = await repository.create(request, cancelToken: token);
         if (!mounted || token.isCancelled) return;
+        if (listController != null &&
+            !identical(session, listController.sessionIdentity)) {
+          return;
+        }
         setState(() => _createdAnimalId = created.id);
+        if (listController != null) {
+          unawaited(
+            listController.registrationCreated(created.id, session: session),
+          );
+        }
         _showMessage('개체가 등록되었습니다. 사진 연결은 아직 준비 중입니다.');
       } on AnimalAuthenticationRequired {
         if (mounted) _showMessage('로그인이 필요합니다. 입력 내용은 유지됩니다.');
@@ -624,6 +637,17 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (_registrationOutcomeUnknown &&
+            AppApiScope.animalListOf(context) != null)
+          TextButton(
+            key: const ValueKey('registration_check_list'),
+            onPressed: () async {
+              final controller = AppApiScope.animalListOf(context)!;
+              await controller.load(refresh: true);
+              if (mounted) await openAnimalListScreen(context);
+            },
+            child: const Text('목록에서 등록 결과 확인'),
+          ),
         Text(
           _validationPreview
               ? '이름·종·급여 주기를 채우면 저장할 수 있어요'

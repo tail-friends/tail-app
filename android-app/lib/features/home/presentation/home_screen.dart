@@ -10,17 +10,26 @@ import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
 import '../../notifications/presentation/notification_screen.dart';
 import '../../pets/presentation/pet_registration_screen.dart';
+import '../../../core/network/app_api_scope.dart';
+import '../../pets/domain/animal_summary.dart';
+import '../../pets/presentation/animal_list_controller.dart';
+import '../../pets/presentation/animal_list_consumer.dart';
+import '../../pets/presentation/animal_list_screen.dart';
 
 part 'home_first_visit_content.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({this.now, super.key})
     : _data = null,
+      _animal = null,
+      _phase = null,
       _savedFeedback = null,
       _firstVisitPreview = false;
 
   const HomeScreen.preview({super.key})
     : now = null,
+      _animal = null,
+      _phase = null,
       _data = _previewData,
       _savedFeedback = null,
       _firstVisitPreview = false;
@@ -28,6 +37,8 @@ class HomeScreen extends StatelessWidget {
   /// Static Figma 04-3 example, never a result of an actual save operation.
   const HomeScreen.recordSavedPreview({required Widget feedback, super.key})
     : now = null,
+      _animal = null,
+      _phase = null,
       _data = _savedPreviewData,
       _savedFeedback = feedback,
       _firstVisitPreview = false;
@@ -35,11 +46,24 @@ class HomeScreen extends StatelessWidget {
   /// Figma sample name/date are used only in Debug, never as account data.
   const HomeScreen.firstVisitPreview({super.key})
     : now = null,
+      _animal = null,
+      _phase = null,
       _data = null,
       _savedFeedback = null,
       _firstVisitPreview = true;
 
   final DateTime? now;
+  const HomeScreen._snapshot({
+    this.now,
+    required AnimalSummary? animal,
+    required AnimalListPhase phase,
+  }) : _animal = animal,
+       _phase = phase,
+       _data = null,
+       _savedFeedback = null,
+       _firstVisitPreview = false;
+  final AnimalSummary? _animal;
+  final AnimalListPhase? _phase;
   final _HomeDisplayData? _data;
   final bool _firstVisitPreview;
   final Widget? _savedFeedback;
@@ -127,7 +151,7 @@ class HomeScreen extends StatelessWidget {
     ],
   );
 
-  bool get _hasData => _data != null;
+  bool get _hasData => _data != null || _animal != null;
 
   static const _savedPreviewData = _HomeDisplayData(
     avatarLabel: '욱',
@@ -181,6 +205,20 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (_isSavedPreview && !kDebugMode) return const HomeScreen();
+    final controller = AppApiScope.animalListOf(context);
+    if (_phase == null &&
+        _data == null &&
+        !_firstVisitPreview &&
+        controller != null) {
+      return AnimalListConsumer(
+        controller: controller,
+        builder: (context, state) => HomeScreen._snapshot(
+          now: now,
+          animal: state.selected,
+          phase: state.phase,
+        ),
+      );
+    }
     const overlayStyle = SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.dark,
@@ -254,7 +292,10 @@ class HomeScreen extends StatelessWidget {
                       child: Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 342),
-                          child: !_hasData
+                          child:
+                              _phase != null && _phase != AnimalListPhase.ready
+                              ? _buildServiceStatus(context)
+                              : !_hasData
                               ? _FirstVisitContent(
                                   dateLabel: kDebugMode && _firstVisitPreview
                                       ? '10월 20일 화요일'
@@ -340,6 +381,10 @@ class HomeScreen extends StatelessWidget {
                             height: 13 / 10,
                           ),
                           onTabSelected: (tab) {
+                            if (tab == AppTab.pets && _phase != null) {
+                              _openAnimalList(context);
+                              return;
+                            }
                             if (tab != AppTab.habitat) _showComingSoon(context);
                           },
                         ),
@@ -355,9 +400,39 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  void _openAnimalList(BuildContext context) => openAnimalListScreen(context);
+
+  Widget _buildServiceStatus(BuildContext context) => Column(
+    children: [
+      _buildHeader(context),
+      const SizedBox(height: 24),
+      if (_phase == AnimalListPhase.signedOut)
+        const AnimalListAccessNotice()
+      else
+        AppCard(
+          child: Column(
+            children: [
+              Text(
+                _phase == AnimalListPhase.error
+                    ? '목록을 불러오지 못했어요'
+                    : '개체 목록을 불러오는 중이에요',
+              ),
+              if (_phase == AnimalListPhase.error)
+                TextButton(
+                  onPressed: () => AppApiScope.animalListOf(context)?.load(),
+                  child: const Text('다시 시도'),
+                ),
+            ],
+          ),
+        ),
+    ],
+  );
+
   Widget _buildHeader(BuildContext context) {
     final date = _data?.dateLabel ?? _formatDate(now ?? DateTime.now());
-    final title = _hasData ? '${_data!.petName}의 하루' : '오늘의 사육장';
+    final title = _hasData
+        ? '${_animal?.name ?? _data!.petName}의 하루'
+        : '오늘의 사육장';
     return Row(
       key: const ValueKey('home_header'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -375,7 +450,7 @@ class HomeScreen extends StatelessWidget {
               border: Border.all(color: Colors.white),
             ),
             child: Text(
-              _data?.avatarLabel ?? '—',
+              _animal?.name.characters.first ?? _data?.avatarLabel ?? '—',
               style: _dateStyle.copyWith(color: Colors.white, fontSize: 10),
             ),
           ),
@@ -389,7 +464,17 @@ class HomeScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(date, style: _dateStyle),
-                Text(title, style: _greetingStyle),
+                if (_animal == null)
+                  Text(title, style: _greetingStyle)
+                else
+                  InkWell(
+                    key: const ValueKey('home_animal_picker'),
+                    onTap: () => _openAnimalList(context),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Text(title, style: _greetingStyle),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -427,12 +512,14 @@ class HomeScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          _data?.petName ?? '등록된 친구가 없어요',
+                          _animal?.name ?? _data?.petName ?? '등록된 친구가 없어요',
                           style: _heroTitleStyle,
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          _data?.speciesAndAge ?? '친구를 등록하면 여기에 표시돼요',
+                          _animal?.description ??
+                              _data?.speciesAndAge ??
+                              '친구를 등록하면 여기에 표시돼요',
                           style: _captionStyle,
                         ),
                       ],
@@ -465,7 +552,7 @@ class HomeScreen extends StatelessWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: _StatusPill(
-                label: _data?.status ?? '기록 없음',
+                label: _animal?.feed.label ?? _data?.status ?? '기록 없음',
                 active: _hasData,
                 savedExample: _isSavedPreview,
               ),
@@ -517,7 +604,7 @@ class HomeScreen extends StatelessWidget {
   Widget _buildFeedingCallToAction(BuildContext context) {
     return Semantics(
       button: true,
-      label: _data?.feedingTitle ?? '급여 기록이 없어요',
+      label: _animal?.feed.label ?? _data?.feedingTitle ?? '급여 기록이 없어요',
       child: Material(
         key: const ValueKey('home_feeding_cta'),
         color: _forestColor,
@@ -538,12 +625,19 @@ class HomeScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          _data?.feedingTitle ?? '급여 기록이 없어요',
+                          _animal?.feed.label ??
+                              _data?.feedingTitle ??
+                              '급여 기록이 없어요',
                           style: _bodyStyle.copyWith(color: Colors.white),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          _data?.feedingDetail ?? '친구를 등록하면 일정을 확인할 수 있어요',
+                          _animal != null
+                              ? (_animal.feed.nextDate == null
+                                    ? '급여 일정 없음'
+                                    : '다음 급여일 ${_animal.feed.nextDate}')
+                              : _data?.feedingDetail ??
+                                    '친구를 등록하면 일정을 확인할 수 있어요',
                           style: _captionStyle.copyWith(
                             color: const Color(0xFFD7E6DC),
                           ),
@@ -588,6 +682,7 @@ class HomeScreen extends StatelessWidget {
             key: const ValueKey('home_weight_card'),
             height: height,
             type: _MetricType.weight,
+            unavailable: _animal != null,
             savedExample: _isSavedPreview,
             value: _data?.weightValue,
             helper: _data?.weightTrend,
@@ -604,6 +699,7 @@ class HomeScreen extends StatelessWidget {
             key: const ValueKey('home_shed_card'),
             height: height,
             type: _MetricType.shed,
+            unavailable: _animal != null,
             savedExample: _isSavedPreview,
             value: _data?.shedDays,
             helper: _data?.shedEstimate,
@@ -652,8 +748,11 @@ class HomeScreen extends StatelessWidget {
       child: records.isEmpty
           ? ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 116),
-              child: const Center(
-                child: Text('아직 기록이 없어요', style: _captionStyle),
+              child: Center(
+                child: Text(
+                  _animal == null ? '아직 기록이 없어요' : '최근 기록은 별도 조회가 필요해요',
+                  style: _captionStyle,
+                ),
               ),
             )
           : Column(
@@ -792,6 +891,7 @@ class _MetricCard extends StatelessWidget {
     required this.helper,
     required this.onTap,
     this.savedExample = false,
+    this.unavailable = false,
     super.key,
   });
 
@@ -801,6 +901,7 @@ class _MetricCard extends StatelessWidget {
   final String? helper;
   final VoidCallback onTap;
   final bool savedExample;
+  final bool unavailable;
 
   bool get _hasValue => value != null;
   String get _title => type == _MetricType.weight ? '체중' : '탈피';
@@ -830,9 +931,12 @@ class _MetricCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             if (!_hasValue)
-              const Expanded(
+              Expanded(
                 child: Center(
-                  child: Text('기록 없음', style: HomeScreen._captionStyle),
+                  child: Text(
+                    unavailable ? '조회 전' : '기록 없음',
+                    style: HomeScreen._captionStyle,
+                  ),
                 ),
               )
             else ...[

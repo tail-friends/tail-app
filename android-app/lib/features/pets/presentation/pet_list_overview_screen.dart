@@ -5,6 +5,7 @@ import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
 import '../../auth/presentation/login_screen.dart';
 import 'pet_list_loading_screen.dart';
+import '../domain/animal_summary.dart';
 
 TextStyle _text(double size, {Color color = const Color(0xFF2B2A26)}) =>
     TextStyle(
@@ -15,7 +16,19 @@ TextStyle _text(double size, {Color color = const Color(0xFF2B2A26)}) =>
     );
 
 class PetListOverviewScreen extends StatelessWidget {
-  const PetListOverviewScreen.preview({super.key});
+  const PetListOverviewScreen.preview({super.key})
+    : animals = null,
+      selectedId = null,
+      onSelect = null;
+  const PetListOverviewScreen.service({
+    required this.animals,
+    required this.selectedId,
+    required this.onSelect,
+    super.key,
+  });
+  final List<AnimalSummary>? animals;
+  final int? selectedId;
+  final ValueChanged<int>? onSelect;
   static const _pets = [
     ('욱이', '레오파드 게코 · 탠저린', '53.4g', ['오늘 급여']),
     ('치토', '비어디드 드래곤 · 하이포', '412g', ['D-1', '체중 12% 감소']),
@@ -58,7 +71,18 @@ class PetListOverviewScreen extends StatelessWidget {
   }
 
   Widget _card(BuildContext context, int i) {
-    final pet = _pets[i];
+    final animal = animals?[i];
+    final pet = animal == null
+        ? _pets[i]
+        : (
+            animal.name,
+            animal.description,
+            '—',
+            [
+              animal.feed.label,
+              if (animal.alertCount > 0) '열린 경고 ${animal.alertCount}개',
+            ],
+          );
     final info = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -79,27 +103,39 @@ class PetListOverviewScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Text(pet.$3, style: _text(13)),
-        Text('최근 체중', style: _text(11, color: const Color(0xFF736E65))),
+        Text(
+          animal == null ? '최근 체중' : '체중 조회 전',
+          style: _text(11, color: const Color(0xFF736E65)),
+        ),
       ],
     );
     return Padding(
-      padding: EdgeInsets.only(bottom: i == 6 ? 0 : 8),
+      padding: EdgeInsets.only(bottom: i == (animals?.length ?? 7) - 1 ? 0 : 8),
       child: Semantics(
         button: true,
-        label: '${pet.$1}, ${pet.$2}, ${pet.$4.join(', ')}, ${pet.$3}, 예시',
+        selected: animal != null && animal.id == selectedId,
+        label:
+            '${pet.$1}, ${pet.$2}, ${pet.$4.join(', ')}${animal == null ? ', ${pet.$3}, 예시' : ''}',
         child: InkWell(
-          key: ValueKey('pet_overview_$i'),
-          borderRadius: BorderRadius.circular(22),
-          onTap: () => openUiPreviewOr(
-            context,
-            '05',
-            () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('개체 상세 연결은 준비 중입니다. 실제 개체 정보는 조회하지 않았습니다.'),
-              ),
-            ),
+          key: ValueKey(
+            animal == null ? 'pet_overview_$i' : 'animal_${animal.id}',
           ),
+          borderRadius: BorderRadius.circular(22),
+          onTap: animal != null
+              ? () => onSelect?.call(animal.id)
+              : () => openUiPreviewOr(
+                  context,
+                  '05',
+                  () => ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('개체 상세 연결은 준비 중입니다. 실제 개체 정보는 조회하지 않았습니다.'),
+                    ),
+                  ),
+                ),
           child: AppGlassSurface(
+            borderColor: animal != null && animal.id == selectedId
+                ? const Color(0xFF2F6B57)
+                : Colors.white,
             borderRadius: BorderRadius.circular(22),
             gradient: AppColors.glassSoftGradient,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -117,14 +153,17 @@ class PetListOverviewScreen extends StatelessWidget {
                   height: 48,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: i == 4
+                    color:
+                        (animal == null
+                            ? i == 4
+                            : animal.feed.status == AnimalFeedStatus.cooling)
                         ? const Color(0xFF736E65)
                         : const Color(0xFF2F6B57),
                     shape: BoxShape.circle,
                     border: Border.all(color: const Color(0xE6FFFFFF)),
                   ),
                   child: Text(
-                    pet.$1.substring(0, 1),
+                    pet.$1.characters.first,
                     style: _text(13, color: Colors.white),
                   ),
                 );
@@ -165,6 +204,18 @@ class PetListOverviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (animals != null) {
+      return PetListLoadingScreen.service(
+        count: animals!.length,
+        content: Builder(
+          builder: (inner) => Column(
+            children: [
+              for (var i = 0; i < animals!.length; i++) _card(inner, i),
+            ],
+          ),
+        ),
+      );
+    }
     if (!kDebugMode) return const LoginScreen();
     return PetListLoadingScreen.contentPreview(
       content: Builder(

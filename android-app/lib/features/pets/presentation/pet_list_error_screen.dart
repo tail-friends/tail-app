@@ -100,7 +100,7 @@ class _PetListErrorScreenState extends State<PetListErrorScreen> {
       await Navigator.of(context).push<void>(
         MaterialPageRoute(
           builder: (_) =>
-              const ScaffoldMessenger(child: PetRegistrationScreen()),
+              const ScaffoldMessenger(child: PetRegistrationScreen.preview()),
         ),
       );
     } finally {
@@ -391,6 +391,14 @@ class _ErrorHeader extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Same Figma error content, without the Preview-only network toast/shell.
+class PetListErrorContent extends StatelessWidget {
+  const PetListErrorContent({required this.onRetry, super.key});
+  final VoidCallback onRetry;
+  @override
+  Widget build(BuildContext context) => _ErrorContent(onRetry: onRetry);
 }
 
 class _ErrorContent extends StatelessWidget {
