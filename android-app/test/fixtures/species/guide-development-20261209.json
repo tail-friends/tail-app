@@ -1,0 +1,34 @@
+{
+  "success": true,
+  "data": {
+    "speciesId": 1,
+    "name": "레오파드 게코",
+    "sections": [
+      {
+        "key": "HABIT",
+        "title": "습성",
+        "body": "야름답다",
+        "updatedAt": "2026-12-08"
+      },
+      {
+        "key": "FEED",
+        "title": "먹이",
+        "body": "고기",
+        "updatedAt": "2026-12-08"
+      },
+      {
+        "key": "ENV",
+        "title": "환경",
+        "body": "숲",
+        "updatedAt": "2026-12-08"
+      },
+      {
+        "key": "HEALTH",
+        "title": "건강",
+        "body": "건강",
+        "updatedAt": "2026-12-08"
+      }
+    ]
+  },
+  "error": null
+}
