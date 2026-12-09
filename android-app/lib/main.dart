@@ -40,6 +40,7 @@ class _TailFriendsAppState extends State<TailFriendsApp> {
     return AppApiScope(
       speciesRepository: _api.speciesRepository,
       guideRepository: _api.guideRepository,
+      animalRepository: _api.animalRepository,
       child: MaterialApp(
         title: 'Tail Friends',
         debugShowCheckedModeBanner: false,
