@@ -59,6 +59,74 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["다시 열기"].exists)
     }
 
+    func testPhotoThemePreviewShowsFigmaContentAndStaticArtwork() {
+        let app = launchPhotoThemePreview()
+
+        XCTAssertEqual(app.staticTexts["photoTheme.title"].label, "내 사육장 사진으로")
+        XCTAssertEqual(app.staticTexts["photoTheme.sourcePhoto.label"].label, "원본 사진")
+        XCTAssertEqual(app.staticTexts["photoTheme.extracted.heading"].label, "읽어낸 요소")
+        XCTAssertEqual(app.staticTexts["photoTheme.habitat.heading"].label, "2D 배경 미리보기")
+        XCTAssertEqual(app.staticTexts["photoTheme.row.floor.title"].label, "바닥재")
+        XCTAssertEqual(app.staticTexts["photoTheme.row.floor.detail"].label, "샌드 매트")
+        XCTAssertEqual(app.staticTexts["photoTheme.row.wall.title"].label, "벽 색")
+        XCTAssertEqual(app.staticTexts["photoTheme.row.wall.detail"].label, "짙은 회갈색")
+        XCTAssertEqual(app.staticTexts["photoTheme.row.decoration.title"].label, "주요 장식")
+        XCTAssertEqual(app.staticTexts["photoTheme.row.decoration.detail"].label, "바위 2 · 은신처 1 · 식물 1")
+        XCTAssertTrue(app.otherElements["photoTheme.habitat"].exists)
+        XCTAssertTrue(app.buttons["photoTheme.retake"].exists)
+        XCTAssertTrue(app.buttons["photoTheme.usualHabitat"].exists)
+        let backTop = app.buttons["photoTheme.back"].frame.minY
+        let extractedHeadingTop = app.staticTexts["photoTheme.extracted.heading"].frame.minY
+        // iPhone 16 and 17e have different top safe areas; preserve the design spacing
+        // between the navigation control and first section instead of pinning to screen Y.
+        XCTAssertTrue((58...70).contains(backTop))
+        XCTAssertEqual(extractedHeadingTop - backTop, 252, accuracy: 10)
+        XCTAssertEqual(app.otherElements["photoTheme.extracted"].frame.height, 197, accuracy: 10)
+        XCTAssertEqual(app.otherElements["photoTheme.habitat"].frame.minY, 590, accuracy: 10)
+        XCTAssertEqual(app.buttons["photoTheme.retake"].frame.minY, 762, accuracy: 10)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 12-1 photo theme iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testPhotoThemeActionsShowNotConnectedGuidanceOnly() {
+        let app = launchPhotoThemePreview()
+
+        app.buttons["photoTheme.retake"].tap()
+        let retakeNotice = app.alerts["미리보기"]
+        XCTAssertTrue(retakeNotice.waitForExistence(timeout: 3))
+        XCTAssertTrue(retakeNotice.staticTexts["이 화면은 예시예요. 사진을 다시 선택하는 기능은 아직 연결되지 않았어요."].exists)
+        retakeNotice.buttons["확인"].tap()
+
+        app.buttons["photoTheme.usualHabitat"].tap()
+        let habitatNotice = app.alerts["미리보기"]
+        XCTAssertTrue(habitatNotice.waitForExistence(timeout: 3))
+        XCTAssertTrue(habitatNotice.staticTexts["이 화면은 예시예요. 평소 사육장으로 바꾸는 기능은 아직 연결되지 않았어요."].exists)
+    }
+
+    func testPhotoThemeBackReturnsToPreviewDisclosure() {
+        let app = launchPhotoThemePreview()
+        app.buttons["photoTheme.back"].tap()
+
+        XCTAssertTrue(app.staticTexts["photoTheme.preview.disclosure"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["photoTheme.preview.reopen"].exists)
+    }
+
+    private func launchPhotoThemePreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-photo-theme")
+        app.launch()
+
+        let disclosure = app.alerts["디자인 미리보기"]
+        XCTAssertTrue(disclosure.waitForExistence(timeout: 5))
+        XCTAssertTrue(disclosure.staticTexts["화면의 사육장 사진과 읽어낸 정보는 예시예요. 실제 사진 선택·업로드·분석이나 사육장 설정 변경은 실행되지 않아요."].exists)
+        disclosure.buttons["미리보기 열기"].tap()
+        XCTAssertTrue(app.staticTexts["photoTheme.title"].waitForExistence(timeout: 3))
+        return app
+    }
+
     private func launchPhotoHealthCheckPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-photo-health-check")
