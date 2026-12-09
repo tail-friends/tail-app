@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'core/design_system/design_system.dart';
 import 'core/design_system/font_license.dart';
+import 'core/network/app_api_scope.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/privacy_consent_sheet.dart';
 import 'features/auth/presentation/terms_preview_screen.dart';
@@ -17,30 +18,48 @@ void main() {
   runApp(const TailFriendsApp());
 }
 
-class TailFriendsApp extends StatelessWidget {
+class TailFriendsApp extends StatefulWidget {
   const TailFriendsApp({super.key});
 
   @override
+  State<TailFriendsApp> createState() => _TailFriendsAppState();
+}
+
+class _TailFriendsAppState extends State<TailFriendsApp> {
+  late final AppApiDependencies _api = AppApiDependencies.fromEnvironment();
+
+  @override
+  void dispose() {
+    _api.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Tail Friends',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.mist,
-      home: const LoginScreen(),
-      routes: {
-        if (kDebugMode)
-          '/notifications-preview': (_) => const NotificationScreen.preview(),
-        if (kDebugMode)
-          '/feeding-record-preview': (_) => const FeedingRecordPreviewScreen(),
-        if (kDebugMode) '/terms-preview': (_) => const TermsPreviewScreen(),
-        if (kDebugMode)
-          '/consent-preview': (_) => const PrivacyConsentPreviewScreen(),
-        if (kDebugMode)
-          '/design-system-preview': (_) => const DesignSystemPreviewScreen(),
-        if (kDebugMode)
-          '/pet-registration-preview': (_) => const PetRegistrationScreen(),
-        if (kDebugMode) '/home-preview': (_) => const HomeScreen.preview(),
-      },
+    return AppApiScope(
+      speciesRepository: _api.speciesRepository,
+      child: MaterialApp(
+        title: 'Tail Friends',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.mist,
+        home: const LoginScreen(),
+        routes: {
+          if (kDebugMode)
+            '/notifications-preview': (_) => const NotificationScreen.preview(),
+          if (kDebugMode)
+            '/feeding-record-preview': (_) =>
+                const FeedingRecordPreviewScreen(),
+          if (kDebugMode) '/terms-preview': (_) => const TermsPreviewScreen(),
+          if (kDebugMode)
+            '/consent-preview': (_) => const PrivacyConsentPreviewScreen(),
+          if (kDebugMode)
+            '/design-system-preview': (_) => const DesignSystemPreviewScreen(),
+          if (kDebugMode)
+            '/pet-registration-preview': (_) =>
+                const PetRegistrationScreen.preview(),
+          if (kDebugMode) '/home-preview': (_) => const HomeScreen.preview(),
+        },
+      ),
     );
   }
 }

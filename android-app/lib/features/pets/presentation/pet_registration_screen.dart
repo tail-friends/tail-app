@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
+import '../../../core/network/app_api_scope.dart';
 import 'pet_hatching_date_sheet.dart';
 import 'pet_photo_add_sheet.dart';
 import 'pet_species_picker_sheet.dart';
@@ -24,7 +25,18 @@ class PetRegistrationScreen extends StatefulWidget {
     super.key,
   }) : _photoPreview = false,
        _validationPreview = false,
-       _hatchingDatePreview = false;
+       _hatchingDatePreview = false,
+       _designPreview = false;
+
+  /// Keeps the standalone design preview independent of app API configuration.
+  const PetRegistrationScreen.preview({super.key})
+    : datePicker = null,
+      speciesRepository = null,
+      onSpeciesSelected = null,
+      _photoPreview = false,
+      _validationPreview = false,
+      _hatchingDatePreview = false,
+      _designPreview = true;
 
   /// Independent Debug target uses Figma examples without saving any pet.
   const PetRegistrationScreen.photoAddPreview({super.key})
@@ -33,7 +45,8 @@ class PetRegistrationScreen extends StatefulWidget {
       onSpeciesSelected = null,
       _validationPreview = false,
       _photoPreview = true,
-      _hatchingDatePreview = false;
+      _hatchingDatePreview = false,
+      _designPreview = false;
 
   /// Figma samples are confined to this independent Debug preview.
   const PetRegistrationScreen.hatchingDatePreview({super.key})
@@ -42,7 +55,8 @@ class PetRegistrationScreen extends StatefulWidget {
       onSpeciesSelected = null,
       _validationPreview = false,
       _photoPreview = false,
-      _hatchingDatePreview = true;
+      _hatchingDatePreview = true,
+      _designPreview = false;
 
   /// Figma 03-0: local validation only; never submits registration data.
   const PetRegistrationScreen.validationPreview({super.key})
@@ -51,9 +65,11 @@ class PetRegistrationScreen extends StatefulWidget {
       onSpeciesSelected = null,
       _photoPreview = false,
       _hatchingDatePreview = false,
-      _validationPreview = true;
+      _validationPreview = true,
+      _designPreview = false;
 
   final PetDatePicker? datePicker;
+  final bool _designPreview;
   final SpeciesRepository? speciesRepository;
   final ValueChanged<SpeciesSelection>? onSpeciesSelected;
   final bool _photoPreview;
@@ -210,10 +226,18 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
   }
 
   Future<void> _pickSpecies() async {
-    if (widget.speciesRepository != null) {
+    final repository =
+        widget.speciesRepository ??
+        (widget._designPreview ||
+                widget._photoPreview ||
+                widget._validationPreview ||
+                widget._hatchingDatePreview
+            ? null
+            : AppApiScope.speciesOf(context));
+    if (repository != null) {
       final selected = await showServiceSpeciesPicker(
         context: context,
-        repository: widget.speciesRepository!,
+        repository: repository,
         initialSelection: _speciesSelection,
       );
       if (!mounted || selected == null) return;
