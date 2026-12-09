@@ -19,6 +19,7 @@ struct CohabitationPreviewView: View {
                     .scaledToFill()
                     .frame(width: geometry.size.width, height: geometry.size.height)
                     .opacity(0.62)
+                    .blur(radius: 14)
                     .clipped()
                     .ignoresSafeArea()
                     .accessibilityHidden(true)
