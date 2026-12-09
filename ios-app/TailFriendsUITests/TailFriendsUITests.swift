@@ -2040,6 +2040,51 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(notice.staticTexts["입력 내용은 예시이며 실제 진료 기록으로 저장되지 않아요. API 연결 후 사용할 수 있어요."].exists)
     }
 
+    func testPetPlayPreviewShowsFigmaSampleAndLocalTapUpdatesFood() {
+        let app = launchPetPlayPreview()
+
+        XCTAssertEqual(app.staticTexts["petPlay.instruction"].label, "바닥을 누르면 먹이가 떨어져요")
+        XCTAssertEqual(app.staticTexts["petPlay.foodCount"].label, "3마리 먹었어요")
+        XCTAssertTrue(app.images["petPlay.placeholder"].exists)
+        XCTAssertTrue(app.staticTexts["petPlay.disclaimer"].exists)
+        XCTAssertTrue(app.buttons["petPlay.record"].exists)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 12-2 pet play iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        let playfield = app.buttons["petPlay.playfield"]
+        XCTAssertTrue(playfield.exists)
+        playfield.coordinate(withNormalizedOffset: CGVector(dx: 0.62, dy: 0.76)).tap()
+        XCTAssertEqual(app.staticTexts["petPlay.foodCount"].label, "4마리 먹었어요")
+    }
+
+    func testPetPlayRecordButtonShowsDisconnectedGuidance() {
+        let app = launchPetPlayPreview()
+        app.buttons["petPlay.record"].tap()
+
+        XCTAssertTrue(app.staticTexts["petPlay.recordNotice"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
+
+    func testPetPlayBackReturnsToPreviewDisclosureAndCanReopen() {
+        let app = launchPetPlayPreview()
+        app.buttons["petPlay.back"].tap()
+
+        XCTAssertTrue(app.staticTexts["petPlay.preview.disclosure"].waitForExistence(timeout: 3))
+        app.buttons["petPlay.preview.reopen"].tap()
+        XCTAssertTrue(app.staticTexts["petPlay.instruction"].waitForExistence(timeout: 3))
+    }
+
+    private func launchPetPlayPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-pet-play")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["petPlay.instruction"].waitForExistence(timeout: 5))
+        return app
+    }
+
     private func launchVetVisitRecordPreview(emptyDate: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-vet-visit-record")
