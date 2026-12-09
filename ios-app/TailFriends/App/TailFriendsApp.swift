@@ -41,6 +41,8 @@ struct TailFriendsApp: App {
                 ContactInquiryPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-habitat-theme") {
                 HabitatThemeView(onBack: {})
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-photo-theme") {
+                PhotoThemePreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-account-management") {
                 AccountManagementPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-logout-confirmation") {
