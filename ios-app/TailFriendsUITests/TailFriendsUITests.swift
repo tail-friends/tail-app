@@ -75,8 +75,12 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.otherElements["photoTheme.habitat"].exists)
         XCTAssertTrue(app.buttons["photoTheme.retake"].exists)
         XCTAssertTrue(app.buttons["photoTheme.usualHabitat"].exists)
-        XCTAssertEqual(app.buttons["photoTheme.back"].frame.minY, 58, accuracy: 0.5)
-        XCTAssertEqual(app.staticTexts["photoTheme.extracted.heading"].frame.minY, 310, accuracy: 10)
+        let backTop = app.buttons["photoTheme.back"].frame.minY
+        let extractedHeadingTop = app.staticTexts["photoTheme.extracted.heading"].frame.minY
+        // iPhone 16 and 17e have different top safe areas; preserve the design spacing
+        // between the navigation control and first section instead of pinning to screen Y.
+        XCTAssertTrue((58...70).contains(backTop))
+        XCTAssertEqual(extractedHeadingTop - backTop, 252, accuracy: 10)
         XCTAssertEqual(app.otherElements["photoTheme.extracted"].frame.height, 197, accuracy: 10)
         XCTAssertEqual(app.otherElements["photoTheme.habitat"].frame.minY, 590, accuracy: 10)
         XCTAssertEqual(app.buttons["photoTheme.retake"].frame.minY, 762, accuracy: 10)
