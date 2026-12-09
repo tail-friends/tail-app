@@ -45,6 +45,8 @@ struct TailFriendsApp: App {
                 PhotoThemePreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-pet-play") {
                 PetPlayPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-cohabitation") {
+                CohabitationPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-account-management") {
                 AccountManagementPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-logout-confirmation") {
