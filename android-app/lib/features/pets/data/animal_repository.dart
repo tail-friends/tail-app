@@ -3,6 +3,8 @@ import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../domain/species.dart';
+import '../domain/animal_summary.dart';
+import 'animal_list_dto.dart';
 
 enum AnimalSex { male, female, unknown }
 
@@ -84,6 +86,8 @@ class AnimalAuthenticationRequired implements Exception {
 
 abstract interface class AnimalRepository {
   bool get canCreate;
+  bool get canRead;
+  Future<List<AnimalSummary>> load({CancelToken? cancelToken});
   Future<AnimalCreateResponse> create(
     AnimalCreateRequest request, {
     CancelToken? cancelToken,
@@ -98,6 +102,22 @@ final class ApiAnimalRepository implements AnimalRepository {
   final bool Function() isAuthenticated;
   @override
   bool get canCreate => isAuthenticated();
+  @override
+  bool get canRead => isAuthenticated();
+
+  @override
+  Future<List<AnimalSummary>> load({CancelToken? cancelToken}) async {
+    if (!isAuthenticated()) throw const AnimalAuthenticationRequired();
+    final response = await client.request<AnimalListResponse>(
+      '/api/v1/animals',
+      cancelToken: cancelToken,
+      decodeData: AnimalListResponse.fromJson,
+    );
+    if (response.data == null) {
+      throw const ApiException(ApiFailureKind.invalidResponse);
+    }
+    return response.data!.animals;
+  }
 
   @override
   Future<AnimalCreateResponse> create(
