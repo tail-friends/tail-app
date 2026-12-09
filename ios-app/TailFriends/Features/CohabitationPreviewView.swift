@@ -23,27 +23,20 @@ struct CohabitationPreviewView: View {
                     .accessibilityHidden(true)
 
                 ScrollView {
-                    VStack(spacing: 18) {
+                    VStack(alignment: .leading, spacing: 18) {
                         header
                         habitat
                         creaturePicker
                         Text("최대 4마리까지 표시할 수 있어요")
-                            .font(.custom("Jua", size: 12, relativeTo: .caption))
+                            .font(.custom("Jua", size: 11, relativeTo: .caption))
                             .foregroundStyle(CohabitationPalette.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityIdentifier("cohabitation.limit")
 
-                        Text("실제 합사를 권하는 것은 아니에요 · 화면에서만 함께 보여요")
-                            .font(.custom("Jua", size: 12, relativeTo: .caption))
-                            .foregroundStyle(CohabitationPalette.secondary)
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 6)
-                            .accessibilityIdentifier("cohabitation.disclaimer")
+                        disclaimer
                     }
                     .frame(maxWidth: 342)
                     .padding(.horizontal, 24)
-                    .padding(.top, 11)
+                    .padding(.top, 14)
                     .padding(.bottom, 24)
                     .frame(maxWidth: .infinity)
                 }
@@ -130,27 +123,63 @@ struct CohabitationPreviewView: View {
                     toggle(name)
                 } label: {
                     Text(name)
-                        .font(.custom("Jua", size: 13, relativeTo: .body))
-                        .foregroundStyle(CohabitationPalette.ink)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 42)
+                        .font(.custom("Jua", size: 12, relativeTo: .body))
+                        .foregroundStyle(isSelected ? CohabitationPalette.ink : CohabitationPalette.secondary)
+                        .padding(.horizontal, isSelected ? 12 : 14)
+                        .padding(.vertical, 7)
                         .background {
                             if isSelected {
-                                Capsule()
-                                    .fill(.ultraThinMaterial)
-                                    .overlay(Capsule().fill(CohabitationPalette.glass.opacity(0.72)))
+                                Capsule().fill(Color.white)
                             } else {
-                                Capsule().fill(.white.opacity(0.82))
+                                Capsule().fill(.ultraThinMaterial)
+                                    .overlay {
+                                        Capsule().fill(
+                                            LinearGradient(
+                                                colors: [.white.opacity(0.94), .white.opacity(0.64)],
+                                                startPoint: .topLeading,
+                                                endPoint: .bottomTrailing
+                                            )
+                                        )
+                                    }
                             }
                         }
-                        .overlay(Capsule().strokeBorder(.white.opacity(0.95), lineWidth: 1))
-                        .shadow(color: CohabitationPalette.shadow.opacity(isSelected ? 0.02 : 0.08), radius: 7, x: 0, y: 3)
+                        .overlay(Capsule().strokeBorder(isSelected ? CohabitationPalette.pillBorder : .white, lineWidth: 1))
+                        .shadow(color: CohabitationPalette.shadow.opacity(isSelected ? 0.10 : 0), radius: 4, x: 0, y: 2)
                 }
                 .buttonStyle(.plain)
                 .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
                 .accessibilityIdentifier("cohabitation.creature.\(name)")
             }
         }
+    }
+
+    private var disclaimer: some View {
+        Text("실제 합사를 권하는 것은 아니에요 · 화면에서만 함께 보여요")
+            .font(.custom("Jua", size: 11, relativeTo: .caption))
+            .foregroundStyle(CohabitationPalette.warning)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [CohabitationPalette.glass.opacity(0.88), CohabitationPalette.warningWash.opacity(0.75)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                    }
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(.white, lineWidth: 1)
+            }
+            .shadow(color: CohabitationPalette.shadow.opacity(0.06), radius: 12, x: 0, y: 4)
+            .accessibilityIdentifier("cohabitation.disclaimer")
     }
 
     private func toggle(_ name: String) {
@@ -169,6 +198,9 @@ private enum CohabitationPalette {
     static let secondary = Color(red: 107 / 255, green: 103 / 255, blue: 94 / 255)
     static let glass = Color(red: 255 / 255, green: 255 / 255, blue: 255 / 255)
     static let shadow = Color(red: 61 / 255, green: 46 / 255, blue: 31 / 255)
+    static let pillBorder = Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255).opacity(0.9)
+    static let warning = Color(red: 150 / 255, green: 87 / 255, blue: 12 / 255)
+    static let warningWash = Color(red: 243 / 255, green: 226 / 255, blue: 194 / 255)
 }
 
 #if DEBUG
