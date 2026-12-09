@@ -1,0 +1,120 @@
+import 'package:dio/dio.dart';
+
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exception.dart';
+import '../domain/species.dart';
+
+enum AnimalSex { male, female, unknown }
+
+/// Backend AnimalCreateRequest, not a persisted or preview animal.
+final class AnimalCreateRequest {
+  AnimalCreateRequest({
+    required String name,
+    required this.species,
+    required this.feedIntervalDays,
+    this.sex = AnimalSex.unknown,
+    this.hatchDate,
+    this.morph,
+    this.memo,
+    DateTime? now,
+  }) : name = name.trim() {
+    final kst = (now ?? DateTime.now()).toUtc().add(const Duration(hours: 9));
+    if (this.name.isEmpty ||
+        this.name.length > 30 ||
+        feedIntervalDays < 1 ||
+        feedIntervalDays > 60 ||
+        (morph?.length ?? 0) > 40 ||
+        (memo?.length ?? 0) > 300 ||
+        species.name.trim().isEmpty ||
+        (species.isCustom && species.name.length > 40) ||
+        (species.serverId != null && species.serverId! <= 0)) {
+      throw ArgumentError('Invalid animal registration fields.');
+    }
+    if (hatchDate != null &&
+        DateTime.utc(
+          hatchDate!.year,
+          hatchDate!.month,
+          hatchDate!.day,
+        ).isAfter(DateTime.utc(kst.year, kst.month, kst.day))) {
+      throw ArgumentError('Hatch date cannot be after today in Korea.');
+    }
+  }
+
+  final String name;
+  final SpeciesSelection species;
+  final int feedIntervalDays;
+  final AnimalSex sex;
+  final DateTime? hatchDate;
+  final String? morph, memo;
+
+  Map<String, Object?> toJson() => {
+    'name': name,
+    if (species.serverId != null)
+      'speciesId': species.serverId
+    else
+      'speciesName': species.name,
+    'sex': sex.name.toUpperCase(),
+    'feedIntervalDays': feedIntervalDays,
+    if (morph != null) 'morph': morph,
+    if (memo != null) 'memo': memo,
+    if (hatchDate != null)
+      'hatchDate':
+          '${hatchDate!.year.toString().padLeft(4, '0')}-'
+          '${hatchDate!.month.toString().padLeft(2, '0')}-'
+          '${hatchDate!.day.toString().padLeft(2, '0')}',
+  };
+}
+
+final class AnimalCreateResponse {
+  const AnimalCreateResponse(this.id);
+  factory AnimalCreateResponse.fromJson(Object? data) {
+    if (data is! Map<String, dynamic> ||
+        data['id'] is! int ||
+        (data['id'] as int) <= 0) {
+      throw const FormatException('Invalid created animal ID.');
+    }
+    return AnimalCreateResponse(data['id'] as int);
+  }
+  final int id;
+}
+
+class AnimalAuthenticationRequired implements Exception {
+  const AnimalAuthenticationRequired();
+}
+
+abstract interface class AnimalRepository {
+  bool get canCreate;
+  Future<AnimalCreateResponse> create(
+    AnimalCreateRequest request, {
+    CancelToken? cancelToken,
+  });
+}
+
+/// Supply an authenticated ApiClient and its current session predicate together.
+/// There is no automatic retry: POST has no backend idempotency contract.
+final class ApiAnimalRepository implements AnimalRepository {
+  ApiAnimalRepository(this.client, {required this.isAuthenticated});
+  final ApiClient client;
+  final bool Function() isAuthenticated;
+  @override
+  bool get canCreate => isAuthenticated();
+
+  @override
+  Future<AnimalCreateResponse> create(
+    AnimalCreateRequest request, {
+    CancelToken? cancelToken,
+  }) async {
+    if (!canCreate) throw const AnimalAuthenticationRequired();
+    final response = await client.request<AnimalCreateResponse>(
+      '/api/v1/animals',
+      method: 'POST',
+      data: request.toJson(),
+      cancelToken: cancelToken,
+      decodeData: AnimalCreateResponse.fromJson,
+    );
+    if (response.data == null) {
+      throw const ApiException(ApiFailureKind.invalidResponse);
+    }
+    return response.data!;
+  }
+}
