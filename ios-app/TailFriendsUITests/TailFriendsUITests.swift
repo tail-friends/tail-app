@@ -2060,6 +2060,23 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["petPlay.foodCount"].label, "4마리 먹었어요")
     }
 
+    func testPetPlayRecordButtonShowsDisconnectedGuidance() {
+        let app = launchPetPlayPreview()
+        app.buttons["petPlay.record"].tap()
+
+        XCTAssertTrue(app.staticTexts["petPlay.recordNotice"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+    }
+
+    func testPetPlayBackReturnsToPreviewDisclosureAndCanReopen() {
+        let app = launchPetPlayPreview()
+        app.buttons["petPlay.back"].tap()
+
+        XCTAssertTrue(app.staticTexts["petPlay.preview.disclosure"].waitForExistence(timeout: 3))
+        app.buttons["petPlay.preview.reopen"].tap()
+        XCTAssertTrue(app.staticTexts["petPlay.instruction"].waitForExistence(timeout: 3))
+    }
+
     private func launchPetPlayPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-pet-play")
