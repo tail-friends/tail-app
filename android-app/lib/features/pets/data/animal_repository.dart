@@ -8,6 +8,8 @@ import 'animal_list_dto.dart';
 import '../domain/animal_detail.dart';
 import 'animal_detail_dto.dart';
 import 'animal_update_request.dart';
+import 'animal_home_dto.dart';
+import '../domain/animal_home_selection.dart';
 
 export '../domain/animal_detail.dart' show AnimalSex;
 
@@ -92,6 +94,12 @@ abstract interface class AnimalRepository {
   bool get canRead;
   bool get canUpdate;
   bool get canDelete;
+  bool get canChangeHome;
+  Future<AnimalHomeSelection> changeHome(
+    int animalId,
+    AnimalHomeRequest request, {
+    CancelToken? cancelToken,
+  });
   Future<void> delete(int animalId, {CancelToken? cancelToken});
   Future<List<AnimalSummary>> load({CancelToken? cancelToken});
   Future<AnimalDetail> detail(int animalId, {CancelToken? cancelToken});
@@ -120,6 +128,39 @@ final class ApiAnimalRepository implements AnimalRepository {
   bool get canUpdate => isAuthenticated();
   @override
   bool get canDelete => isAuthenticated();
+  @override
+  bool get canChangeHome => isAuthenticated();
+
+  @override
+  Future<AnimalHomeSelection> changeHome(
+    int animalId,
+    AnimalHomeRequest request, {
+    CancelToken? cancelToken,
+  }) async {
+    if (animalId <= 0) throw ArgumentError('A server animal ID is required.');
+    if (!canChangeHome) throw const AnimalAuthenticationRequired();
+    final response = await client.request<AnimalHomeResponse>(
+      '/api/v1/animals/$animalId/home',
+      method: 'PATCH',
+      data: request.toJson(),
+      expectedStatusCode: 200,
+      cancelToken: cancelToken,
+      decodeData: AnimalHomeResponse.fromJson,
+    );
+    if (response.data == null) {
+      throw const ApiException(ApiFailureKind.invalidResponse);
+    }
+    final result = response.data!.selection;
+    if (request.selection.home != null && result != request.selection) {
+      throw const ApiException(ApiFailureKind.invalidResponse);
+    }
+    // An enclosure ID can resolve to a built-in theme on the server.
+    if (result.enclosureId != null &&
+        result.enclosureId != request.selection.enclosureId) {
+      throw const ApiException(ApiFailureKind.invalidResponse);
+    }
+    return result;
+  }
 
   @override
   Future<void> delete(int animalId, {CancelToken? cancelToken}) async {

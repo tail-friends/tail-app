@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../../../core/network/api_exception.dart';
@@ -52,6 +53,21 @@ class AnimalDetailController extends ChangeNotifier {
       }
       if (_mutationRevision != list.mutationRevision) {
         _mutationRevision = list.mutationRevision;
+        if (animalId != null && list.lastHomeChangedId == animalId) {
+          _cancel();
+          final generation = _generation, id = animalId!;
+          final session = _session;
+          scheduleMicrotask(() {
+            if (!_disposed &&
+                generation == _generation &&
+                identical(session, list.sessionIdentity) &&
+                !list.isRemoved(id)) {
+              unawaited(load(id, refresh: true));
+            }
+          });
+          notifyListeners();
+          return;
+        }
         final value = list.lastUpdatedDetail;
         if (value?.id == animalId) {
           _cancel();
@@ -134,6 +150,7 @@ class AnimalDetailController extends ChangeNotifier {
           throw const ApiException(ApiFailureKind.invalidResponse);
         }
         data = value;
+        list.observedDetail(value, session: session!);
         phase = AnimalDetailPhase.ready;
       } catch (error) {
         if (!current()) return;
