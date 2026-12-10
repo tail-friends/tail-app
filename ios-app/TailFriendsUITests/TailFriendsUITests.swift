@@ -12,8 +12,19 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(islandTitle.frame.minY, 60)
         XCTAssertLessThan(islandTitle.frame.maxY, date.frame.minY)
         XCTAssertEqual(date.label, "10월 20일 화요일")
-        XCTAssertEqual(app.staticTexts["widgetLockPreview.time"].label, "9:41")
-        XCTAssertEqual(app.staticTexts["widgetLockPreview.lock.title"].label, "욱이 · 오늘 급여")
+        let time = app.staticTexts["widgetLockPreview.time"]
+        XCTAssertEqual(time.label, "9:41")
+        let lockTitle = app.staticTexts["widgetLockPreview.lock.title"]
+        XCTAssertEqual(lockTitle.label, "욱이 · 오늘 급여")
+        XCTAssertEqual(lockTitle.frame.minX, 103.5, accuracy: 5)
+
+        let screenScale = app.frame.width / 390
+        XCTAssertEqual(date.frame.minY, 132 * screenScale, accuracy: 14)
+        XCTAssertEqual(time.frame.minY, 154 * screenScale, accuracy: 16)
+        XCTAssertEqual(lockTitle.frame.minY, 274 * screenScale, accuracy: 18)
+        XCTAssertGreaterThan(time.frame.minY, date.frame.maxY)
+        XCTAssertGreaterThan(lockTitle.frame.minY, time.frame.maxY)
+
         XCTAssertEqual(app.staticTexts["widgetLockPreview.lock.detail"].label, "레오 2일 지남 · 하루 D-2")
         XCTAssertEqual(app.staticTexts["widgetLockPreview.home.petName"].label, "욱이")
         XCTAssertEqual(app.staticTexts["widgetLockPreview.home.status"].label, "오늘 급여")

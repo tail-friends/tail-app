@@ -27,7 +27,7 @@ struct WidgetLockPreviewView: View {
                         .font(.custom("Jua", size: 14, relativeTo: .body))
                         .foregroundStyle(WidgetLockPreviewPalette.ink)
                         .frame(height: 20)
-                        .padding(.top, 48)
+                        .padding(.top, 38)
                         .accessibilityIdentifier("widgetLockPreview.date")
 
                     Text("9:41")
@@ -39,7 +39,8 @@ struct WidgetLockPreviewView: View {
                         .accessibilityIdentifier("widgetLockPreview.time")
 
                     lockWidget
-                        .padding(.top, 20)
+                        .padding(.top, 28)
+                        .offset(x: -45.5)
 
                     Spacer(minLength: 0)
 
