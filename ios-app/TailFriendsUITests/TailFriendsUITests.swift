@@ -2227,6 +2227,15 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(notice.staticTexts["사진 추가 기능은 아직 연결되지 않았어요."].exists)
     }
 
+    func testGrowthAlbumBackReturnsToPreviewDisclosureAndCanReopen() {
+        let app = launchGrowthAlbumPreview()
+        app.buttons["growthAlbum.back"].tap()
+
+        XCTAssertTrue(app.staticTexts["growthAlbum.preview.disclosure"].waitForExistence(timeout: 3))
+        app.buttons["growthAlbum.preview.reopen"].tap()
+        XCTAssertTrue(app.staticTexts["growthAlbum.title"].waitForExistence(timeout: 3))
+    }
+
     private func launchGrowthAlbumPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-growth-album")
