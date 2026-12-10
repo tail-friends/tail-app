@@ -35,6 +35,7 @@ TLS 검증은 유지하며 Docker/로컬 서버/개발 로그인으로 우회하
 | API-ANIMAL-GET-ANIMALS | GET /api/v1/animals | PR #328. 공유 목록/선택 ID, 홈·목록, 빈/로딩/오류, 세션 전환, 등록 후 갱신 | 인증 대기, 미호출. Mock 응답만 검증 | 실제 빈/복수 목록 HTTP 200, ID 기반 전환, 일반 홈/목록 이동, 권한·계정 전환·오류/취소, 등록 후 갱신 |
 | API-ANIMAL-GET-ANIMAL | GET /api/v1/animals/{animalId} | feat/android-animal-detail-api 구현. 계약·상태·홈/목록·수동 가이드 연결 | 인증 대기, 미호출. Mock 응답만 검증 | 실제 상세 HTTP 200, nullable/enum/요청 ID, 홈·목록→상세·개체 전환·뒤로가기, 401/403/404, 세션 초기화·취소·재시도 |
 | API-ANIMAL-UPDATE | PATCH /api/v1/animals/{animalId} | feat/android-animal-update-api. 변경분 DTO·Repository·기존 수정 폼/급여 주기, 공유 상세·목록·홈 갱신, 중복·응답 유실·세션 경계 | 인증 대기, 미호출. 계약 기반 Mock/단위/Widget 검증 | 실제 로그인 후 일반 상세→수정→HTTP 200/동일 ID 및 필드, 목록·홈 갱신, null/빈 문자열/종 변경 정책, 오류·응답 유실 재조회, 계정 전환·취소 |
+| API-ANIMAL-DELETE | DELETE /api/v1/animals/{animalId} | feat/android-animal-delete-api. 204 무본문, 실제 ID 확인 UI, 목록·홈·상세/선택 동기화, 삭제 ID의 늦은 GET/PATCH 차단, 결과 불명 재조회 | 인증 대기, 미호출. 계약 기반 Mock/단위/Widget 검증 | 실제 로그인/승인된 테스트 개체의 HTTP 204, 연관 데이터 정책, 일반 삭제/취소·마지막 개체·권한·응답 유실·재조회·계정 전환. 목록 부재와 DELETE 성공 구분 |
 
 공개 응답 재확인은 성공 HTTP/JSON을 확인한 것이며, 인증 후 사용자 동선 검증까지
 완료했다는 의미가 아니다. 공개 종 데이터나 가이드 내용을 동물의 진단/검증된
@@ -79,3 +80,8 @@ Merge를 확인하고 최신 origin/develop `0321960d59cde63437c3f10b7bf9f39b46a
 수정 API를 독립 구현했다. PATCH의 null/누락=유지, 모프·메모 빈 문자열=제거,
 명시적 종 선택만 전송 정책과 응답 유실 재조회 절차는 animal-update-api.md에 기록한다.
 기존 인증 보존 브랜치/ZIP을 유지하고 실제 인증 사용자 검증 전 완료 처리하지 않는다.
+
+PR #335 Merge 이후 origin/develop `e9b3a5eae304659774fe3008718ced6e4e5146d9`에서
+삭제 API를 독립 구현했다. 서버 기준은 동일한 `bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a`.
+삭제 정책·응답 불명 재조회·기존 Preview 분리는 animal-delete-api.md에 기록했다.
+실제 DELETE 요청과 인증된 GET은 로그인 및 승인된 테스트 데이터 확보까지 보류한다.
