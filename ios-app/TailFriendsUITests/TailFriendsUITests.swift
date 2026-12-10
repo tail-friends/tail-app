@@ -1,6 +1,34 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testWidgetLockPreviewShowsSampleCopyAndDoesNotRecordFeeding() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-widget-lock-screen")
+        app.launch()
+
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.islandTitle"].label, "욱이 오늘 급여")
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.date"].label, "10월 20일 화요일")
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.time"].label, "9:41")
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.lock.title"].label, "욱이 · 오늘 급여")
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.lock.detail"].label, "레오 2일 지남 · 하루 D-2")
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.home.petName"].label, "욱이")
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.home.status"].label, "오늘 급여")
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.home.hint"].label, "홈 화면 위젯 · 여러 마리면 보일 개체를 골라요")
+
+        app.buttons["widgetLockPreview.home.completeFeeding"].tap()
+        let previewAlert = app.alerts["미리보기"]
+        XCTAssertTrue(previewAlert.waitForExistence(timeout: 3))
+        let notice = "디자인 미리보기입니다. 실제 급여 기록이나 시스템 위젯은 변경되지 않았습니다."
+        XCTAssertEqual(previewAlert.staticTexts[notice].label, notice)
+        previewAlert.buttons["확인"].tap()
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.home.status"].label, "오늘 급여")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 17 widget lock preview iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testPhotoHealthCheckPreviewShowsFigmaSampleContentAndLayout() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-photo-health-check")
