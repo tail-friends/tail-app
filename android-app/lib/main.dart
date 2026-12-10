@@ -14,6 +14,7 @@ import 'features/pets/presentation/pet_registration_screen.dart';
 import 'features/records/presentation/feeding_record_preview_screen.dart';
 import 'features/guide/presentation/husbandry_guide_screen.dart';
 import 'features/pets/presentation/animal_list_screen.dart';
+import 'features/habitat/presentation/enclosure_list_screen.dart';
 
 void main() {
   registerDesignSystemLicenses();
@@ -43,6 +44,7 @@ class _TailFriendsAppState extends State<TailFriendsApp> {
       guideRepository: _api.guideRepository,
       animalRepository: _api.animalRepository,
       animalListController: _api.animalListController,
+      enclosureListController: _api.enclosureListController,
       child: MaterialApp(
         title: 'Tail Friends',
         debugShowCheckedModeBanner: false,
@@ -50,6 +52,7 @@ class _TailFriendsAppState extends State<TailFriendsApp> {
         home: const LoginScreen(),
         routes: {
           '/animals': (_) => const AnimalListScreen(),
+          '/enclosures': (_) => const EnclosureListScreen(),
           '/species-guide': (_) => const HusbandryGuideScreen.service(),
           if (kDebugMode)
             '/notifications-preview': (_) => const NotificationScreen.preview(),
