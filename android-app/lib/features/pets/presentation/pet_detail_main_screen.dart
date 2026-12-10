@@ -8,6 +8,7 @@ import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
 import '../../auth/presentation/login_screen.dart';
 import '../domain/animal_detail.dart';
+import '../domain/animal_home_selection.dart';
 
 TextStyle _text(double size, {Color color = const Color(0xFF2B2A26)}) =>
     TextStyle(
@@ -43,6 +44,8 @@ class PetDetailMainScreen extends StatelessWidget {
        onChooseAnimal = null,
        onEdit = null,
        onDelete = null,
+       onHome = null,
+       homeSelection = null,
        onFeedInterval = null,
        onGuide = null;
   const PetDetailMainScreen.service({
@@ -51,6 +54,8 @@ class PetDetailMainScreen extends StatelessWidget {
     required this.onGuide,
     this.onEdit,
     this.onDelete,
+    this.onHome,
+    this.homeSelection,
     this.onFeedInterval,
     super.key,
   }) : beforeSummary = null,
@@ -65,7 +70,13 @@ class PetDetailMainScreen extends StatelessWidget {
        chartCaption = '',
        chartMaxCaption = '';
   final AnimalDetail? detail;
-  final VoidCallback? onChooseAnimal, onGuide, onEdit, onFeedInterval, onDelete;
+  final VoidCallback? onChooseAnimal,
+      onGuide,
+      onEdit,
+      onFeedInterval,
+      onDelete,
+      onHome;
+  final AnimalHomeSelection? homeSelection;
   bool get _service => detail != null;
   // Debug-only presentation slots; the original 05 preview stays unchanged.
   final Widget? beforeSummary, summaryOverride, recentOverride;
@@ -110,7 +121,7 @@ class PetDetailMainScreen extends StatelessWidget {
   Widget _pill(BuildContext c, String label) => TextButton(
     style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
     onPressed: _service
-        ? (label == '수정' ? onEdit : () => _notice(c))
+        ? (label == '수정' ? onEdit : onHome)
         : () => openUiPreviewOr(
             c,
             label == '수정' ? '05-1' : '09-2',
@@ -201,6 +212,7 @@ class PetDetailMainScreen extends StatelessWidget {
     AnimalMood.normal => '평소 상태',
   };
   String get _homeLabel {
+    if (homeSelection != null) return '${homeSelection!.label} · 평소';
     final character = detail!.character;
     if (character?.enclosureId != null) {
       return '사진 사육장 · ${character!.enclosureId}';

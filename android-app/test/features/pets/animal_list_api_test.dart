@@ -14,6 +14,8 @@ import 'package:tail_friends/features/home/presentation/home_screen.dart';
 import 'package:tail_friends/features/pets/data/animal_list_dto.dart';
 import 'package:tail_friends/features/pets/data/animal_repository.dart';
 import 'package:tail_friends/features/pets/data/animal_update_request.dart';
+import 'package:tail_friends/features/pets/data/animal_home_dto.dart';
+import 'package:tail_friends/features/pets/domain/animal_home_selection.dart';
 import 'package:tail_friends/features/pets/data/species_repository.dart';
 import 'package:tail_friends/features/pets/domain/animal_summary.dart';
 import 'package:tail_friends/features/pets/domain/animal_detail.dart';
@@ -65,6 +67,14 @@ class Repo implements AnimalRepository {
   bool get canUpdate => canCreate;
   @override
   bool get canDelete => canCreate;
+  @override
+  bool get canChangeHome => canCreate;
+  @override
+  Future<AnimalHomeSelection> changeHome(
+    int id,
+    AnimalHomeRequest request, {
+    CancelToken? cancelToken,
+  }) async => throw UnsupportedError('Not used in list tests.');
   @override
   Future<void> delete(int id, {CancelToken? cancelToken}) async =>
       throw UnsupportedError('Not used in list tests.');

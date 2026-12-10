@@ -5,6 +5,8 @@ import '../../features/guide/data/species_guide_repository.dart';
 import '../../features/pets/data/species_repository.dart';
 import '../../features/pets/data/animal_repository.dart';
 import '../../features/pets/data/animal_update_request.dart';
+import '../../features/pets/data/animal_home_dto.dart';
+import '../../features/pets/domain/animal_home_selection.dart';
 import '../../features/pets/domain/species.dart';
 import '../../features/pets/domain/animal_summary.dart';
 import '../../features/pets/domain/animal_detail.dart';
@@ -107,6 +109,14 @@ class _UnconfiguredAnimalRepository implements AnimalRepository {
   bool get canUpdate => false;
   @override
   bool get canDelete => false;
+  @override
+  bool get canChangeHome => false;
+  @override
+  Future<AnimalHomeSelection> changeHome(
+    int id,
+    AnimalHomeRequest request, {
+    CancelToken? cancelToken,
+  }) async => throw const AnimalAuthenticationRequired();
   @override
   Future<void> delete(int animalId, {CancelToken? cancelToken}) async =>
       throw const AnimalAuthenticationRequired();

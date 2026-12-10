@@ -4,6 +4,7 @@ import '../../../core/network/api_exception.dart';
 import '../data/animal_repository.dart';
 import '../domain/animal_summary.dart';
 import '../domain/animal_detail.dart';
+import '../domain/animal_home_selection.dart';
 
 enum AnimalListPhase { signedOut, idle, loading, ready, error }
 
@@ -15,6 +16,9 @@ class AnimalListController extends ChangeNotifier {
   Object? get sessionIdentity => _session;
   AnimalListPhase phase = AnimalListPhase.signedOut;
   AnimalDetail? lastUpdatedDetail;
+  int? lastHomeChangedId;
+  final _homes = <int, AnimalHomeSelection>{};
+  AnimalHomeSelection? homeOf(int id) => _homes[id];
   int mutationRevision = 0;
   final _removedIds = <int>{};
   bool isRemoved(int id) => _removedIds.contains(id);
@@ -36,6 +40,8 @@ class AnimalListController extends ChangeNotifier {
     _invalidate();
     _session = identity;
     lastUpdatedDetail = null;
+    lastHomeChangedId = null;
+    _homes.clear();
     _removedIds.clear();
     _animals = const [];
     selectedId = null;
@@ -79,6 +85,8 @@ class AnimalListController extends ChangeNotifier {
     }
     _invalidate();
     lastUpdatedDetail = value;
+    lastHomeChangedId = null;
+    _observeHome(value);
     mutationRevision++;
     _animals = List.unmodifiable([
       for (final animal in _animals)
@@ -111,6 +119,8 @@ class AnimalListController extends ChangeNotifier {
     }
     _invalidate();
     _removedIds.add(id);
+    _homes.remove(id);
+    lastHomeChangedId = null;
     // This is a removal event, not a replay of an earlier PATCH on another ID.
     lastUpdatedDetail = null;
     mutationRevision++;
@@ -121,6 +131,42 @@ class AnimalListController extends ChangeNotifier {
       selectedId = _animals.firstOrNull?.id;
     }
     phase = AnimalListPhase.ready;
+    notifyListeners();
+  }
+
+  void _observeHome(AnimalDetail value) {
+    if (value.character == null) {
+      return; // No observable setting in this response.
+    }
+    final observed = AnimalHomeSelection.fromDetail(value);
+    if (observed == null) {
+      _homes.remove(value.id);
+    } else {
+      _homes[value.id] = observed;
+    }
+  }
+
+  /// Only a current detail controller calls this after its generation checks.
+  void observedDetail(AnimalDetail value, {required Object session}) {
+    if (_disposed || !identical(session, _session) || isRemoved(value.id)) {
+      return;
+    }
+    final before = _homes[value.id];
+    _observeHome(value);
+    if (before != _homes[value.id]) notifyListeners();
+  }
+
+  void homeChanged(
+    int id,
+    AnimalHomeSelection selection, {
+    required Object session,
+  }) {
+    if (_disposed || !identical(session, _session) || isRemoved(id)) return;
+    _invalidate();
+    _homes[id] = selection;
+    lastUpdatedDetail = null;
+    lastHomeChangedId = id;
+    mutationRevision++;
     notifyListeners();
   }
 

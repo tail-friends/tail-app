@@ -8,6 +8,7 @@ import 'animal_list_screen.dart';
 import 'pet_detail_main_screen.dart';
 import 'animal_update_screen.dart';
 import 'animal_delete_screen.dart';
+import 'animal_home_screen.dart';
 import 'feeding_cycle_settings_screen.dart';
 import '../domain/animal_detail.dart';
 
@@ -118,6 +119,33 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
     }
   }
 
+  Future<void> _home() async {
+    final controller = _controller, detail = _controller?.data;
+    if (_editing || controller == null || detail == null) return;
+    _editing = true;
+    final session = controller.list.sessionIdentity;
+    var attempted = false;
+    try {
+      final saved = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => AnimalHomeScreen(
+            detail: detail,
+            onAttempt: () => attempted = true,
+          ),
+        ),
+      );
+      if (!mounted || !identical(session, controller.list.sessionIdentity)) {
+        return;
+      }
+      if (attempted && saved != true) {
+        unawaited(controller.list.load(refresh: true));
+        await controller.load(detail.id, refresh: true);
+      }
+    } finally {
+      _editing = false;
+    }
+  }
+
   Future<void> _delete() async {
     final controller = _controller;
     final detail = controller?.data;
@@ -221,6 +249,8 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
         onGuide: _guide,
         onEdit: _edit,
         onDelete: _delete,
+        onHome: _home,
+        homeSelection: controller!.list.homeOf(detail.id),
         onFeedInterval: _feedingCycle,
       );
     }
