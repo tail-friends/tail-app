@@ -2206,6 +2206,60 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testScheduleInventoryPreviewShowsFigmaExamples() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-schedule-inventory")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["scheduleInventory.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["scheduleInventory.schedules.calciumDusting.title"].exists)
+        XCTAssertEqual(app.staticTexts["scheduleInventory.schedules.calciumDusting.detail"].label, "욱이 · 하루 · 매주 월·목")
+        XCTAssertEqual(app.staticTexts["scheduleInventory.schedules.uvbLamp.status"].label, "D-42")
+        XCTAssertTrue(app.staticTexts["scheduleInventory.inventory.crickets.title"].exists)
+        XCTAssertEqual(app.staticTexts["scheduleInventory.inventory.mealworms.status"].label, "140마리")
+    }
+
+    func testScheduleInventoryTabsChangeLocalSelectionAndKeepBothLists() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-schedule-inventory")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["scheduleInventory.title"].waitForExistence(timeout: 5))
+
+        let inventoryTab = app.buttons["scheduleInventory.tab.inventory"]
+        inventoryTab.tap()
+
+        XCTAssertEqual(inventoryTab.value as? String, "선택됨")
+        XCTAssertEqual(app.buttons["scheduleInventory.tab.recurring"].value as? String, "선택 안 됨")
+        XCTAssertTrue(app.staticTexts["scheduleInventory.schedules.calciumDusting.title"].exists)
+        XCTAssertTrue(app.staticTexts["scheduleInventory.inventory.crickets.title"].exists)
+    }
+
+    func testScheduleInventoryAddShowsNotConnectedNotice() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-schedule-inventory")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["scheduleInventory.title"].waitForExistence(timeout: 5))
+
+        app.buttons["scheduleInventory.add"].tap()
+        let notice = app.alerts["추가 안내"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 3))
+        XCTAssertTrue(notice.staticTexts["일정 추가 기능은 아직 연결되지 않았어요."].exists)
+        notice.buttons["확인"].tap()
+        XCTAssertTrue(app.staticTexts["scheduleInventory.title"].exists)
+    }
+
+    func testScheduleInventoryPreviewBackShowsDisclosureAndCanReopen() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-schedule-inventory")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["scheduleInventory.title"].waitForExistence(timeout: 5))
+
+        app.buttons["scheduleInventory.back"].tap()
+        XCTAssertTrue(app.staticTexts["scheduleInventory.preview.disclosure"].waitForExistence(timeout: 3))
+        app.buttons["scheduleInventory.preview.reopen"].tap()
+        XCTAssertTrue(app.staticTexts["scheduleInventory.title"].waitForExistence(timeout: 3))
+    }
+
     func testGrowthAlbumStageFiltersOnlyChangeLocalSelection() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-growth-album")
