@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/network/api_exception.dart';
 import '../data/animal_repository.dart';
 import '../domain/animal_summary.dart';
+import '../domain/animal_detail.dart';
 
 enum AnimalListPhase { signedOut, idle, loading, ready, error }
 
@@ -13,6 +14,8 @@ class AnimalListController extends ChangeNotifier {
   Object? _session;
   Object? get sessionIdentity => _session;
   AnimalListPhase phase = AnimalListPhase.signedOut;
+  AnimalDetail? lastUpdatedDetail;
+  int mutationRevision = 0;
   List<AnimalSummary> _animals = const [];
   List<AnimalSummary> get animals => _animals;
   int? selectedId;
@@ -29,6 +32,7 @@ class AnimalListController extends ChangeNotifier {
     if (identical(identity, _session)) return;
     _invalidate();
     _session = identity;
+    lastUpdatedDetail = null;
     _animals = const [];
     selectedId = null;
     phase = identity == null ? AnimalListPhase.signedOut : AnimalListPhase.idle;
@@ -63,6 +67,30 @@ class AnimalListController extends ChangeNotifier {
 
   Future<void> ensureLoaded() =>
       phase == AnimalListPhase.idle ? load() : Future.value();
+
+  /// Publish the PATCH response before refetching summaries. Invalidate old GETs.
+  void updated(AnimalDetail value, {required Object session}) {
+    if (_disposed || !identical(session, _session)) return;
+    _invalidate();
+    lastUpdatedDetail = value;
+    mutationRevision++;
+    _animals = List.unmodifiable([
+      for (final animal in _animals)
+        if (animal.id == value.id)
+          AnimalSummary(
+            id: value.id,
+            name: value.name,
+            species: value.species,
+            morph: value.morph,
+            feed: value.feed,
+            alertCount: value.alerts.length,
+          )
+        else
+          animal,
+    ]);
+    phase = AnimalListPhase.ready;
+    notifyListeners();
+  }
 
   Future<void> load({bool refresh = false, int? selectCreatedId}) {
     if (_disposed) return Future.value();
@@ -99,13 +127,12 @@ class AnimalListController extends ChangeNotifier {
         phase = AnimalListPhase.ready;
       } catch (error) {
         if (!_current(generation, session, token)) return;
-        _animals = const [];
-        selectedId = null;
         if (error is AnimalAuthenticationRequired ||
             (error is ApiException && error.isUnauthorized)) {
-          _session = null;
-          phase = AnimalListPhase.signedOut;
+          setSession(null);
+          return;
         } else {
+          // A failed refresh must not erase the last confirmed PATCH snapshot.
           phase = AnimalListPhase.error;
         }
       } finally {

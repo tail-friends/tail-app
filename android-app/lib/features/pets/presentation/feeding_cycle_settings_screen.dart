@@ -35,9 +35,10 @@ Future<FeedingCycleSelection?> showFeedingCycleSettingsSheet(
   BuildContext context, {
   int initialDays = 4,
   TimeOfDay initialTime = const TimeOfDay(hour: 20, minute: 0),
+  bool service = false,
 }) async {
-  if (!kDebugMode || !context.mounted) return null;
-  assert(initialDays >= 1 && initialDays <= 21);
+  if ((!kDebugMode && !service) || !context.mounted) return null;
+  assert(initialDays >= 1 && initialDays <= (service ? 60 : 21));
   final navigator = Navigator.of(context);
   if (_open[navigator] == true) return null;
   _open[navigator] = true;
@@ -52,6 +53,7 @@ Future<FeedingCycleSelection?> showFeedingCycleSettingsSheet(
       builder: (_) => FeedingCycleSettingsSheet(
         initialDays: initialDays,
         initialTime: initialTime,
+        service: service,
       ),
     );
   } finally {
@@ -63,10 +65,12 @@ class FeedingCycleSettingsSheet extends StatefulWidget {
   const FeedingCycleSettingsSheet({
     this.initialDays = 4,
     this.initialTime = const TimeOfDay(hour: 20, minute: 0),
+    this.service = false,
     super.key,
   });
   final int initialDays;
   final TimeOfDay initialTime;
+  final bool service;
   @override
   State<FeedingCycleSettingsSheet> createState() => _SheetState();
 }
@@ -131,7 +135,9 @@ class _SheetState extends State<FeedingCycleSettingsSheet> {
                     children: [
                       Text('급여 주기', style: _text(16)),
                       Text(
-                        '주기에 맞춰 급여 알림을 보내드려요',
+                        widget.service
+                            ? '선택 후 정보 수정 화면에서 저장해 주세요'
+                            : '주기에 맞춰 급여 알림을 보내드려요',
                         style: _text(11, color: const Color(0xFF736E65)),
                       ),
                     ],
@@ -199,7 +205,7 @@ class _SheetState extends State<FeedingCycleSettingsSheet> {
                       onSelectedItemChanged: (i) =>
                           setState(() => _days = i + 1),
                       childDelegate: ListWheelChildBuilderDelegate(
-                        childCount: 21,
+                        childCount: widget.service ? 60 : 21,
                         builder: (c, i) {
                           final delta = (i + 1 - _days).abs();
                           return Semantics(
@@ -226,72 +232,76 @@ class _SheetState extends State<FeedingCycleSettingsSheet> {
               ),
             ),
             const SizedBox(height: 20),
-            AppGlassSurface(
-              borderRadius: BorderRadius.circular(22),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  InkWell(
-                    key: const ValueKey('feeding_cycle_time'),
-                    onTap: () async {
-                      final value = await showNotificationTimePreviewSheet(
-                        context,
-                        initialTime: _time,
-                      );
-                      if (mounted && value != null) {
-                        setState(() => _time = value);
-                      }
-                    },
-                    child: Padding(
+            if (!widget.service)
+              AppGlassSurface(
+                borderRadius: BorderRadius.circular(22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    InkWell(
+                      key: const ValueKey('feeding_cycle_time'),
+                      onTap: () async {
+                        final value = await showNotificationTimePreviewSheet(
+                          context,
+                          initialTime: _time,
+                        );
+                        if (mounted && value != null) {
+                          setState(() => _time = value);
+                        }
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '알림 시간',
+                                style: _text(
+                                  13,
+                                  color: const Color(0xFF6B675E),
+                                ),
+                              ),
+                            ),
+                            Text(_timeLabel, style: _text(13)),
+                            const SizedBox(width: 4),
+                            SvgPicture.asset(
+                              'assets/icons/home_metric_chevron_right.svg',
+                              width: 14,
+                              height: 14,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1, color: Color(0xFFE6E1D6)),
+                    Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 14,
                       ),
-                      child: Row(
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 20,
+                        runSpacing: 4,
                         children: [
-                          Expanded(
-                            child: Text(
-                              '알림 시간',
-                              style: _text(13, color: const Color(0xFF6B675E)),
-                            ),
+                          Text(
+                            '다음 급여',
+                            style: _text(13, color: const Color(0xFF6B675E)),
                           ),
-                          Text(_timeLabel, style: _text(13)),
-                          const SizedBox(width: 4),
-                          SvgPicture.asset(
-                            'assets/icons/home_metric_chevron_right.svg',
-                            width: 14,
-                            height: 14,
-                          ),
+                          Text('10월 24일 (토)', style: _text(13)),
                         ],
                       ),
                     ),
-                  ),
-                  const Divider(height: 1, color: Color(0xFFE6E1D6)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      spacing: 20,
-                      runSpacing: 4,
-                      children: [
-                        Text(
-                          '다음 급여',
-                          style: _text(13, color: const Color(0xFF6B675E)),
-                        ),
-                        Text('10월 24일 (토)', style: _text(13)),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
             const SizedBox(height: 20),
             AppButton(
               key: const ValueKey('feeding_cycle_save'),
-              label: '저장',
+              label: widget.service ? '정보 수정에 반영' : '저장',
               minHeight: 48,
               backgroundColor: const Color(0xFF2F6B57),
               textStyle: _text(14),

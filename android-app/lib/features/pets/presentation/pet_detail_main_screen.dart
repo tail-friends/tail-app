@@ -41,11 +41,15 @@ class PetDetailMainScreen extends StatelessWidget {
     this.chartMaxCaption = '최대 53.4g · 10월 20일',
   }) : detail = null,
        onChooseAnimal = null,
+       onEdit = null,
+       onFeedInterval = null,
        onGuide = null;
   const PetDetailMainScreen.service({
     required AnimalDetail this.detail,
     required this.onChooseAnimal,
     required this.onGuide,
+    this.onEdit,
+    this.onFeedInterval,
     super.key,
   }) : beforeSummary = null,
        summaryOverride = null,
@@ -59,7 +63,7 @@ class PetDetailMainScreen extends StatelessWidget {
        chartCaption = '',
        chartMaxCaption = '';
   final AnimalDetail? detail;
-  final VoidCallback? onChooseAnimal, onGuide;
+  final VoidCallback? onChooseAnimal, onGuide, onEdit, onFeedInterval;
   bool get _service => detail != null;
   // Debug-only presentation slots; the original 05 preview stays unchanged.
   final Widget? beforeSummary, summaryOverride, recentOverride;
@@ -104,7 +108,7 @@ class PetDetailMainScreen extends StatelessWidget {
   Widget _pill(BuildContext c, String label) => TextButton(
     style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
     onPressed: _service
-        ? () => _notice(c)
+        ? (label == '수정' ? onEdit : () => _notice(c))
         : () => openUiPreviewOr(
             c,
             label == '수정' ? '05-1' : '09-2',
@@ -255,6 +259,11 @@ class PetDetailMainScreen extends StatelessWidget {
           key: const ValueKey('detail_manual_guide'),
           onPressed: onGuide,
           child: const Text('종을 직접 선택해 가이드 보기'),
+        ),
+        TextButton(
+          key: const ValueKey('detail_feed_interval'),
+          onPressed: onFeedInterval,
+          child: const Text('급여 주기 설정'),
         ),
       ],
     ),

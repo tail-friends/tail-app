@@ -10,6 +10,7 @@ import 'package:tail_friends/core/network/api_configuration.dart';
 import 'package:tail_friends/core/network/api_exception.dart';
 import 'package:tail_friends/core/network/app_api_scope.dart';
 import 'package:tail_friends/features/pets/data/animal_repository.dart';
+import 'package:tail_friends/features/pets/data/animal_update_request.dart';
 import 'package:tail_friends/features/pets/data/species_repository.dart';
 import 'package:tail_friends/features/pets/domain/species.dart';
 import 'package:tail_friends/features/pets/domain/animal_summary.dart';
@@ -69,6 +70,14 @@ class SpeciesRepo implements SpeciesRepository {
 }
 
 class Animals implements AnimalRepository {
+  @override
+  bool get canUpdate => canCreate;
+  @override
+  Future<AnimalDetail> update(
+    int id,
+    AnimalUpdateRequest request, {
+    CancelToken? cancelToken,
+  }) async => throw UnsupportedError('Not used in create tests.');
   @override
   Future<AnimalDetail> detail(int animalId, {CancelToken? cancelToken}) async =>
       throw UnsupportedError('Not used in create tests.');
