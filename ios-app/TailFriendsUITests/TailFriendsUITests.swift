@@ -2295,6 +2295,41 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["careGuide.title"].waitForExistence(timeout: 3))
     }
 
+    func testBreedingRecordPreviewShowsFigmaSampleAndRegistrationNotice() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-breeding-record")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["breedingRecord.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["breedingRecord.participant.female.role"].label, "암컷")
+        XCTAssertEqual(app.staticTexts["breedingRecord.participant.female.name"].label, "욱이 (내 개체)")
+        XCTAssertEqual(app.staticTexts["breedingRecord.participant.male.role"].label, "수컷")
+        XCTAssertEqual(app.staticTexts["breedingRecord.participant.male.name"].label, "썬 (외부 개체)")
+        XCTAssertEqual(app.staticTexts["breedingRecord.row.matingDate.value"].label, "2026.08.10")
+        XCTAssertEqual(app.staticTexts["breedingRecord.row.layingDate.value"].label, "2026.09.04 · 2개")
+        XCTAssertEqual(app.staticTexts["breedingRecord.row.incubationTemperature.value"].label, "29.5°C")
+        XCTAssertEqual(app.staticTexts["breedingRecord.row.expectedHatchDate.value"].label, "2026.10.30")
+        XCTAssertEqual(app.staticTexts["breedingRecord.countdown"].label, "해칭까지 D-10")
+        XCTAssertTrue(app.staticTexts["breedingRecord.hatchHelper"].exists)
+        XCTAssertTrue(app.buttons["breedingRecord.registerBaby"].isHittable)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 16 breeding record iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        app.buttons["breedingRecord.registerBaby"].tap()
+        let notice = app.alerts["등록 안내"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 3))
+        XCTAssertTrue(notice.staticTexts["아기 개체 등록은 아직 연결되지 않았어요."].exists)
+        notice.buttons["확인"].tap()
+
+        app.buttons["breedingRecord.back"].tap()
+        XCTAssertTrue(app.staticTexts["breedingRecord.preview.disclosure"].waitForExistence(timeout: 3))
+        app.buttons["breedingRecord.preview.reopen"].tap()
+        XCTAssertTrue(app.staticTexts["breedingRecord.title"].waitForExistence(timeout: 3))
+    }
+
     func testGrowthAlbumStageFiltersOnlyChangeLocalSelection() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-growth-album")
