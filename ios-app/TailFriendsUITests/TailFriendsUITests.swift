@@ -2077,6 +2077,58 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["petPlay.instruction"].waitForExistence(timeout: 3))
     }
 
+    func testCohabitationPreviewShowsFigmaFrameAndLocalSelection() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-cohabitation")
+        app.launch()
+
+        XCTAssertEqual(app.staticTexts["cohabitation.title"].waitForExistence(timeout: 5), true)
+        XCTAssertEqual(app.staticTexts["cohabitation.title"].label, "합사 보기")
+        XCTAssertTrue(app.otherElements["cohabitation.habitat"].exists)
+        XCTAssertTrue(app.images["cohabitation.habitat.placeholder"].exists)
+        XCTAssertTrue(app.staticTexts["cohabitation.limit"].exists)
+        XCTAssertEqual(
+            app.staticTexts["cohabitation.disclaimer"].label,
+            "실제 합사를 권하는 것은 아니에요 · 화면에서만 함께 보여요"
+        )
+
+        for name in ["욱이", "레오", "하루", "치토"] {
+            XCTAssertTrue(app.buttons["cohabitation.creature.\(name)"].exists)
+        }
+
+        let wook = app.buttons["cohabitation.creature.욱이"]
+        let leo = app.buttons["cohabitation.creature.레오"]
+        let haru = app.buttons["cohabitation.creature.하루"]
+        let chito = app.buttons["cohabitation.creature.치토"]
+        XCTAssertEqual(wook.value as? String, "선택됨")
+        XCTAssertEqual(leo.value as? String, "선택됨")
+        XCTAssertEqual(haru.value as? String, "선택됨")
+        XCTAssertEqual(chito.value as? String, "선택 안 됨")
+
+        chito.tap()
+        XCTAssertEqual(chito.value as? String, "선택됨")
+        haru.tap()
+        XCTAssertEqual(haru.value as? String, "선택 안 됨")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 12-3 cohabitation iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testCohabitationBackReturnsToPreviewDisclosureAndCanReopen() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-cohabitation")
+        app.launch()
+
+        let back = app.buttons["cohabitation.back"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        XCTAssertTrue(app.staticTexts["cohabitation.preview.disclosure"].waitForExistence(timeout: 3))
+        app.buttons["cohabitation.preview.reopen"].tap()
+        XCTAssertTrue(app.staticTexts["cohabitation.title"].waitForExistence(timeout: 3))
+    }
+
     private func launchPetPlayPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-pet-play")
