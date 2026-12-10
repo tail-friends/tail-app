@@ -2203,6 +2203,21 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testGrowthAlbumStageFiltersOnlyChangeLocalSelection() {
+        let app = launchGrowthAlbumPreview()
+        let adult = app.buttons["growthAlbum.filter.성체"]
+        let juvenile = app.buttons["growthAlbum.filter.준성체"]
+
+        XCTAssertEqual(adult.value as? String, "선택됨")
+        XCTAssertEqual(juvenile.value as? String, "선택 안 됨")
+        juvenile.tap()
+
+        XCTAssertEqual(juvenile.value as? String, "선택됨")
+        XCTAssertEqual(adult.value as? String, "선택 안 됨")
+        XCTAssertTrue(app.staticTexts["growthAlbum.entry.0.date"].exists)
+        XCTAssertTrue(app.staticTexts["growthAlbum.entry.3.date"].exists)
+    }
+
     private func launchGrowthAlbumPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-growth-album")
