@@ -2177,6 +2177,40 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["habitatItemPurchase.sheet.title"].waitForExistence(timeout: 3))
     }
 
+    func testGrowthAlbumPreviewShowsFigmaSamplesAndLayout() {
+        let app = launchGrowthAlbumPreview()
+
+        XCTAssertEqual(app.staticTexts["growthAlbum.title"].label, "성장 앨범")
+        XCTAssertTrue(app.buttons["growthAlbum.back"].exists)
+        XCTAssertTrue(app.buttons["growthAlbum.addPhoto"].exists)
+        XCTAssertEqual(app.staticTexts["growthAlbum.entry.0.date"].label, "2026.10.20")
+        XCTAssertEqual(app.staticTexts["growthAlbum.entry.0.weight"].label, "53.4g")
+        XCTAssertEqual(app.staticTexts["growthAlbum.entry.0.stage"].label, "성체")
+        XCTAssertEqual(app.staticTexts["growthAlbum.entry.1.date"].label, "2026.06.02")
+        XCTAssertEqual(app.staticTexts["growthAlbum.entry.1.weight"].label, "46.0g")
+        XCTAssertEqual(app.staticTexts["growthAlbum.entry.1.stage"].label, "준성체")
+        XCTAssertEqual(app.staticTexts["growthAlbum.entry.2.date"].label, "2025.01.15")
+        XCTAssertEqual(app.staticTexts["growthAlbum.entry.2.weight"].label, "22.8g")
+        XCTAssertEqual(app.staticTexts["growthAlbum.entry.2.stage"].label, "준성체")
+        XCTAssertEqual(app.staticTexts["growthAlbum.entry.3.date"].label, "2024.08.01")
+        XCTAssertEqual(app.staticTexts["growthAlbum.entry.3.weight"].label, "4.1g")
+        XCTAssertEqual(app.staticTexts["growthAlbum.entry.3.stage"].label, "해칭")
+        XCTAssertTrue(app.staticTexts["growthAlbum.graphHint"].exists)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 13 growth album iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    private func launchGrowthAlbumPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-growth-album")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["growthAlbum.title"].waitForExistence(timeout: 5))
+        return app
+    }
+
     private func launchHabitatItemPurchasePreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-habitat-item-purchase")
