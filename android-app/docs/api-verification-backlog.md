@@ -33,7 +33,7 @@ TLS 검증은 유지하며 Docker/로컬 서버/개발 로그인으로 우회하
 | API-SPECIES-GUIDE-GET-GUIDE | GET /api/v1/species/{speciesId}/guide | PR #325. 일반 서비스 모드와 공개 라우트, 수동 종 선택 | 공개 GET: 2026-12-10 HTTP 200. 종1 전체 4개, FEED 1개, 종2 빈 sections | 일반 앱 접근·오류/재시도·뒤로가기·화면 출력. 개체 연계는 speciesId 계약 부재로 자동 연결 보류 |
 | API-ANIMAL-CREATE | POST /api/v1/animals | PR #327. 등록 폼, 입력 검증, 요청/응답, 중복 및 결과 불명 처리 | 인증 대기, 미호출. 실제 생성 ID 미검증 | 승인된 테스트 데이터 등록, HTTP 201/반환 ID, 목록/상세 확인, 입력 유지, 중복/응답 유실 복구. 서버 idempotency 계약 확인 |
 | API-ANIMAL-GET-ANIMALS | GET /api/v1/animals | PR #328. 공유 목록/선택 ID, 홈·목록, 빈/로딩/오류, 세션 전환, 등록 후 갱신 | 인증 대기, 미호출. Mock 응답만 검증 | 실제 빈/복수 목록 HTTP 200, ID 기반 전환, 일반 홈/목록 이동, 권한·계정 전환·오류/취소, 등록 후 갱신 |
-| API-ANIMAL-GET-ANIMAL | GET /api/v1/animals/{animalId} | feat/android-animal-detail-api 미커밋 구현. 계약·상태·홈/목록·수동 가이드 연결 | 인증 대기, 미호출. Mock 응답만 검증 | 실제 상세 HTTP 200, nullable/enum/요청 ID, 홈·목록→상세·개체 전환·뒤로가기, 401/403/404, 세션 초기화·취소·재시도 |
+| API-ANIMAL-GET-ANIMAL | GET /api/v1/animals/{animalId} | feat/android-animal-detail-api 구현. 계약·상태·홈/목록·수동 가이드 연결 | 인증 대기, 미호출. Mock 응답만 검증 | 실제 상세 HTTP 200, nullable/enum/요청 ID, 홈·목록→상세·개체 전환·뒤로가기, 401/403/404, 세션 초기화·취소·재시도 |
 
 공개 응답 재확인은 성공 HTTP/JSON을 확인한 것이며, 인증 후 사용자 동선 검증까지
 완료했다는 의미가 아니다. 공개 종 데이터나 가이드 내용을 동물의 진단/검증된
@@ -45,7 +45,8 @@ TLS 검증은 유지하며 Docker/로컬 서버/개발 로그인으로 우회하
 - 상세 구현 기준 앱 HEAD: `1ff3c052bd852c93f3839e5f06d40ab4d9ed2b1a`.
 - 2026-12-10 origin/develop은 `c85e67f1e9aec023383a1f1ad6c720b8bfc2882b`.
   추가 8커밋은 iOS PR #329의 파일 4개이며 Android 변경과 겹치지 않는다.
-  미커밋 작업을 보존하고 브랜치를 전환·Merge하지 않았다.
+  이 최종 확인 당시에는 미커밋 작업을 보존하고 브랜치를 전환·Merge하지 않았다.
+  이후 제출 커밋과 최종 HEAD는 실제 PR 본문에 기록한다.
 - 이전 상세 검증: 관련 회귀 테스트 408개, 상세 신규 테스트 51개(408개에 포함).
   2026-12-10 최종 확인에서 기능 코드/Fixture의 당시 SHA-256이 모두 일치했고,
   상세·목록·등록 테스트 127개를 다시 실행해 전부 통과했다(408개와 중복 포함).
