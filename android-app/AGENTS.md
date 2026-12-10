@@ -10,3 +10,10 @@
 - Android 작업 중 `ios-app/`을 생성하거나 수정하지 않는다. `shared/`, `docs/`, `.github/` 변경은 플랫폼 영향을 확인한다.
 - 변경 보고에는 파일 경로와 변경 이유를 적는다.
 - 완료 전 최소 `flutter analyze`와 `flutter test`를 실행하고, Android 설정 변경 시 가능한 경우 debug APK 빌드도 확인한다.
+- API는 실제 백엔드 Controller/DTO/Service를 기준으로 구현한다. 인증 토큰이 없더라도
+  DTO·Repository·상태·일반 사용자 화면 연결과 계약 기반 테스트는 계속 진행한다.
+- 공개 API는 승인된 개발 서버에서 검증한다. 보호된 API는 실제 세션이 준비될 때까지
+  요청을 보류하며 인증 우회·가짜 토큰·가짜 로그인을 앱에 추가하지 않는다.
+- 실서버/일반 사용자 경로 검증이 남은 API는 `docs/api-verification-backlog.md`에
+  누적 기록한다(이 경로는 android-app 기준). Mock 통과를 실서버 성공으로 보고하거나
+  completed:true로 바꾸지 않는다. 로그인 구현 후 보존한 인증 기반을 재사용해 재검증한다.
