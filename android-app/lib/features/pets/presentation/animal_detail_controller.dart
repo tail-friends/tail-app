@@ -43,6 +43,13 @@ class AnimalDetailController extends ChangeNotifier {
 
   void _sessionChanged() {
     if (identical(_session, list.sessionIdentity)) {
+      if (animalId != null && list.isRemoved(animalId!)) {
+        _cancel();
+        data = null;
+        phase = AnimalDetailPhase.notFound;
+        notifyListeners();
+        return;
+      }
       if (_mutationRevision != list.mutationRevision) {
         _mutationRevision = list.mutationRevision;
         final value = list.lastUpdatedDetail;
@@ -78,6 +85,14 @@ class AnimalDetailController extends ChangeNotifier {
   Future<void> load(int id, {bool refresh = false}) {
     if (id <= 0) throw ArgumentError('A server animal ID is required.');
     if (_disposed) return Future.value();
+    if (list.isRemoved(id)) {
+      _cancel();
+      animalId = id;
+      data = null;
+      phase = AnimalDetailPhase.notFound;
+      notifyListeners();
+      return Future.value();
+    }
     if (list.sessionIdentity != null && !repository.canRead) {
       list.setSession(null);
     }

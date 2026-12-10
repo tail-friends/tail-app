@@ -16,6 +16,9 @@ class AnimalListController extends ChangeNotifier {
   AnimalListPhase phase = AnimalListPhase.signedOut;
   AnimalDetail? lastUpdatedDetail;
   int mutationRevision = 0;
+  final _removedIds = <int>{};
+  bool isRemoved(int id) => _removedIds.contains(id);
+  int get readGeneration => _generation;
   List<AnimalSummary> _animals = const [];
   List<AnimalSummary> get animals => _animals;
   int? selectedId;
@@ -33,6 +36,7 @@ class AnimalListController extends ChangeNotifier {
     _invalidate();
     _session = identity;
     lastUpdatedDetail = null;
+    _removedIds.clear();
     _animals = const [];
     selectedId = null;
     phase = identity == null ? AnimalListPhase.signedOut : AnimalListPhase.idle;
@@ -70,7 +74,9 @@ class AnimalListController extends ChangeNotifier {
 
   /// Publish the PATCH response before refetching summaries. Invalidate old GETs.
   void updated(AnimalDetail value, {required Object session}) {
-    if (_disposed || !identical(session, _session)) return;
+    if (_disposed || !identical(session, _session) || isRemoved(value.id)) {
+      return;
+    }
     _invalidate();
     lastUpdatedDetail = value;
     mutationRevision++;
@@ -90,6 +96,55 @@ class AnimalListController extends ChangeNotifier {
     ]);
     phase = AnimalListPhase.ready;
     notifyListeners();
+  }
+
+  /// 204 confirms deletion; a fresh full list can confirm only inaccessibility.
+  /// Both remove this ID from the current session's navigable local state.
+  void removed(
+    int id, {
+    required Object session,
+    List<AnimalSummary>? freshList,
+  }) {
+    if (_disposed || !identical(session, _session)) return;
+    if (id <= 0 || freshList?.any((a) => a.id == id) == true) {
+      throw ArgumentError('Removed animal must not be in the confirmed list.');
+    }
+    _invalidate();
+    _removedIds.add(id);
+    // This is a removal event, not a replay of an earlier PATCH on another ID.
+    lastUpdatedDetail = null;
+    mutationRevision++;
+    _animals = List.unmodifiable(
+      (freshList ?? _animals).where((a) => !isRemoved(a.id)),
+    );
+    if (!_animals.any((a) => a.id == selectedId)) {
+      selectedId = _animals.firstOrNull?.id;
+    }
+    phase = AnimalListPhase.ready;
+    notifyListeners();
+  }
+
+  /// Publish an explicit readback only if no intervening mutation occurred.
+  bool reconciled(
+    List<AnimalSummary> values, {
+    required Object session,
+    required int revision,
+    required int readGeneration,
+  }) {
+    if (_disposed ||
+        !identical(session, _session) ||
+        revision != mutationRevision ||
+        readGeneration != _generation) {
+      return false;
+    }
+    _invalidate();
+    _animals = List.unmodifiable(values.where((a) => !isRemoved(a.id)));
+    if (!_animals.any((a) => a.id == selectedId)) {
+      selectedId = _animals.firstOrNull?.id;
+    }
+    phase = AnimalListPhase.ready;
+    notifyListeners();
+    return true;
   }
 
   Future<void> load({bool refresh = false, int? selectCreatedId}) {
@@ -119,7 +174,7 @@ class AnimalListController extends ChangeNotifier {
           setSession(null);
           return;
         }
-        _animals = List.unmodifiable(values);
+        _animals = List.unmodifiable(values.where((a) => !isRemoved(a.id)));
         final preferred = selectCreatedId ?? selectedId;
         selectedId = _animals.any((a) => a.id == preferred)
             ? preferred

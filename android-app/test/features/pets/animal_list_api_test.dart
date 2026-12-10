@@ -64,6 +64,11 @@ class Repo implements AnimalRepository {
   @override
   bool get canUpdate => canCreate;
   @override
+  bool get canDelete => canCreate;
+  @override
+  Future<void> delete(int id, {CancelToken? cancelToken}) async =>
+      throw UnsupportedError('Not used in list tests.');
+  @override
   Future<AnimalDetail> update(
     int id,
     AnimalUpdateRequest request, {

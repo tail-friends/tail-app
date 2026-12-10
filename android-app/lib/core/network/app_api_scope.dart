@@ -106,6 +106,11 @@ class _UnconfiguredAnimalRepository implements AnimalRepository {
   @override
   bool get canUpdate => false;
   @override
+  bool get canDelete => false;
+  @override
+  Future<void> delete(int animalId, {CancelToken? cancelToken}) async =>
+      throw const AnimalAuthenticationRequired();
+  @override
   Future<AnimalDetail> update(
     int animalId,
     AnimalUpdateRequest request, {

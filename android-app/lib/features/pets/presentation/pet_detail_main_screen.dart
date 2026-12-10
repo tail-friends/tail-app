@@ -42,6 +42,7 @@ class PetDetailMainScreen extends StatelessWidget {
   }) : detail = null,
        onChooseAnimal = null,
        onEdit = null,
+       onDelete = null,
        onFeedInterval = null,
        onGuide = null;
   const PetDetailMainScreen.service({
@@ -49,6 +50,7 @@ class PetDetailMainScreen extends StatelessWidget {
     required this.onChooseAnimal,
     required this.onGuide,
     this.onEdit,
+    this.onDelete,
     this.onFeedInterval,
     super.key,
   }) : beforeSummary = null,
@@ -63,7 +65,7 @@ class PetDetailMainScreen extends StatelessWidget {
        chartCaption = '',
        chartMaxCaption = '';
   final AnimalDetail? detail;
-  final VoidCallback? onChooseAnimal, onGuide, onEdit, onFeedInterval;
+  final VoidCallback? onChooseAnimal, onGuide, onEdit, onFeedInterval, onDelete;
   bool get _service => detail != null;
   // Debug-only presentation slots; the original 05 preview stays unchanged.
   final Widget? beforeSummary, summaryOverride, recentOverride;
@@ -739,6 +741,19 @@ class PetDetailMainScreen extends StatelessWidget {
                     Text('관리', style: _text(13)),
                     const SizedBox(height: 20),
                     _management(context),
+                    if (_service)
+                      TextButton(
+                        key: const ValueKey('detail_delete_animal'),
+                        onPressed: onDelete,
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFFB23B30),
+                          minimumSize: const Size(44, 44),
+                        ),
+                        child: Text(
+                          '이 친구 삭제',
+                          style: _text(13, color: const Color(0xFFB23B30)),
+                        ),
+                      ),
                   ],
                 ),
               ),

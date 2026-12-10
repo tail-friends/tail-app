@@ -38,6 +38,7 @@ class AnimalUpdateController extends ChangeNotifier {
   bool get busy =>
       phase == AnimalUpdatePhase.saving || phase == AnimalUpdatePhase.checking;
   bool get canSubmit =>
+      !list.isRemoved(original.id) &&
       !busy &&
       phase != AnimalUpdatePhase.uncertain &&
       phase != AnimalUpdatePhase.reviewed &&
@@ -51,7 +52,17 @@ class AnimalUpdateController extends ChangeNotifier {
       identical(_session, list.sessionIdentity) &&
       repository.canUpdate;
   void _sessionChanged() {
-    if (_disposed || identical(_session, list.sessionIdentity)) return;
+    if (_disposed) return;
+    if (identical(_session, list.sessionIdentity)) {
+      if (list.isRemoved(original.id)) {
+        _generation++;
+        _token?.cancel('Animal no longer accessible.');
+        result = checked = null;
+        phase = AnimalUpdatePhase.notFound;
+        notifyListeners();
+      }
+      return;
+    }
     _generation++;
     _token?.cancel('Edit session changed.');
     result = checked = null;
