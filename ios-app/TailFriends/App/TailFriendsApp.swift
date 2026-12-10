@@ -47,6 +47,8 @@ struct TailFriendsApp: App {
                 PetPlayPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-cohabitation") {
                 CohabitationPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-habitat-item-purchase") {
+                HabitatItemPurchasePreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-account-management") {
                 AccountManagementPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-logout-confirmation") {
