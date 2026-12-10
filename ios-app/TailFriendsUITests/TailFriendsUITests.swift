@@ -1,6 +1,49 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testWidgetLockPreviewShowsSampleCopyAndDoesNotRecordFeeding() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-widget-lock-screen")
+        app.launch()
+
+        let islandTitle = app.staticTexts["widgetLockPreview.islandTitle"]
+        let date = app.staticTexts["widgetLockPreview.date"]
+        XCTAssertEqual(islandTitle.label, "욱이 오늘 급여")
+        XCTAssertGreaterThanOrEqual(islandTitle.frame.minY, 60)
+        XCTAssertLessThan(islandTitle.frame.maxY, date.frame.minY)
+        XCTAssertEqual(date.label, "10월 20일 화요일")
+        let time = app.staticTexts["widgetLockPreview.time"]
+        XCTAssertEqual(time.label, "9:41")
+        let lockTitle = app.staticTexts["widgetLockPreview.lock.title"]
+        XCTAssertEqual(lockTitle.label, "욱이 · 오늘 급여")
+        XCTAssertEqual(lockTitle.frame.minX, 103.5, accuracy: 5)
+
+        let screenScale = app.frame.width / 390
+        XCTAssertEqual(date.frame.minY, 132 * screenScale, accuracy: 14)
+        XCTAssertEqual(time.frame.minY, 154 * screenScale, accuracy: 16)
+        XCTAssertEqual(lockTitle.frame.minY, 274 * screenScale, accuracy: 18)
+        XCTAssertGreaterThan(time.frame.minY, date.frame.maxY)
+        XCTAssertGreaterThan(lockTitle.frame.minY, time.frame.maxY)
+
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.lock.detail"].label, "레오 2일 지남 · 하루 D-2")
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.home.petName"].label, "욱이")
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.home.status"].label, "오늘 급여")
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.home.hint"].label, "홈 화면 위젯 · 여러 마리면 보일 개체를 골라요")
+
+        app.buttons["widgetLockPreview.home.completeFeeding"].tap()
+        let previewAlert = app.alerts["미리보기"]
+        XCTAssertTrue(previewAlert.waitForExistence(timeout: 3))
+        let notice = "디자인 미리보기입니다. 실제 급여 기록이나 시스템 위젯은 변경되지 않았습니다."
+        XCTAssertEqual(previewAlert.staticTexts[notice].label, notice)
+        previewAlert.buttons["확인"].tap()
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.home.status"].label, "오늘 급여")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 17 widget lock preview iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testPhotoHealthCheckPreviewShowsFigmaSampleContentAndLayout() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-photo-health-check")
