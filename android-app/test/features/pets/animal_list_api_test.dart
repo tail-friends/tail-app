@@ -15,6 +15,7 @@ import 'package:tail_friends/features/pets/data/animal_list_dto.dart';
 import 'package:tail_friends/features/pets/data/animal_repository.dart';
 import 'package:tail_friends/features/pets/data/species_repository.dart';
 import 'package:tail_friends/features/pets/domain/animal_summary.dart';
+import 'package:tail_friends/features/pets/domain/animal_detail.dart';
 import 'package:tail_friends/features/pets/domain/species.dart';
 import 'package:tail_friends/features/pets/presentation/animal_list_controller.dart';
 import 'package:tail_friends/features/pets/presentation/animal_list_screen.dart';
@@ -59,6 +60,9 @@ class Adapter implements HttpClientAdapter {
 }
 
 class Repo implements AnimalRepository {
+  @override
+  Future<AnimalDetail> detail(int animalId, {CancelToken? cancelToken}) async =>
+      throw UnsupportedError('Not used in list tests.');
   @override
   bool get canRead => canCreate;
   @override
