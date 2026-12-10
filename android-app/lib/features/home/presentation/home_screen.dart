@@ -15,6 +15,7 @@ import '../../pets/domain/animal_summary.dart';
 import '../../pets/presentation/animal_list_controller.dart';
 import '../../pets/presentation/animal_list_consumer.dart';
 import '../../pets/presentation/animal_list_screen.dart';
+import '../../pets/presentation/animal_detail_screen.dart';
 
 part 'home_first_visit_content.dart';
 
@@ -325,7 +326,7 @@ class HomeScreen extends StatelessWidget {
                                   children: [
                                     _buildHeader(context),
                                     SizedBox(height: _isSavedPreview ? 40 : 24),
-                                    _buildHero(heroHeight),
+                                    _buildHero(context, heroHeight),
                                     SizedBox(height: _isSavedPreview ? 18 : 24),
                                     _buildFeedingCallToAction(context),
                                     SizedBox(height: _isSavedPreview ? 18 : 24),
@@ -382,7 +383,10 @@ class HomeScreen extends StatelessWidget {
                           ),
                           onTabSelected: (tab) {
                             if (tab == AppTab.pets && _phase != null) {
-                              _openAnimalList(context);
+                              openAnimalListScreen(
+                                context,
+                                selectionOnly: false,
+                              );
                               return;
                             }
                             if (tab != AppTab.habitat) _showComingSoon(context);
@@ -491,11 +495,14 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHero(double height) {
+  Widget _buildHero(BuildContext context, double height) {
     return SizedBox(
       key: const ValueKey('home_hero_card'),
       height: height,
       child: AppCard(
+        onTap: _animal == null
+            ? null
+            : () => openAnimalDetailScreen(context, _animal.id),
         padding: const EdgeInsets.all(17),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -7,15 +7,21 @@ import 'pet_list_empty_screen.dart';
 import 'pet_list_loading_screen.dart';
 import 'pet_list_error_screen.dart';
 import 'pet_list_overview_screen.dart';
+import 'animal_detail_screen.dart';
 
 final _openingLists = Expando<bool>();
-Future<void> openAnimalListScreen(BuildContext context) async {
+Future<void> openAnimalListScreen(
+  BuildContext context, {
+  bool selectionOnly = true,
+}) async {
   final navigator = Navigator.of(context);
   if (_openingLists[navigator] == true) return;
   _openingLists[navigator] = true;
   try {
     await navigator.push<int>(
-      MaterialPageRoute(builder: (_) => const AnimalListScreen()),
+      MaterialPageRoute(
+        builder: (_) => AnimalListScreen(selectionOnly: selectionOnly),
+      ),
     );
   } finally {
     _openingLists[navigator] = false;
@@ -23,7 +29,8 @@ Future<void> openAnimalListScreen(BuildContext context) async {
 }
 
 class AnimalListScreen extends StatelessWidget {
-  const AnimalListScreen({super.key});
+  const AnimalListScreen({this.selectionOnly = false, super.key});
+  final bool selectionOnly;
   @override
   Widget build(BuildContext context) {
     final controller = AppApiScope.animalListOf(context);
@@ -52,7 +59,9 @@ class AnimalListScreen extends StatelessWidget {
                     selectedId: state.selectedId,
                     onSelect: (id) {
                       state.select(id);
-                      if (Navigator.of(context).canPop()) {
+                      if (!selectionOnly) {
+                        openAnimalDetailScreen(context, id);
+                      } else if (Navigator.of(context).canPop()) {
                         Navigator.of(context).pop(id);
                       }
                     },
