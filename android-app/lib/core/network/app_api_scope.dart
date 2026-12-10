@@ -13,11 +13,17 @@ import '../../features/pets/domain/animal_detail.dart';
 import '../../features/pets/presentation/animal_list_controller.dart';
 import 'api_client.dart';
 import 'api_configuration.dart';
+import '../../features/habitat/data/enclosure_repository.dart';
+import '../../features/habitat/presentation/enclosure_list_controller.dart';
 
 /// App-owned dependencies. Construction never sends a request.
 class AppApiDependencies {
   AppApiDependencies({required ApiConfiguration configuration}) {
     _client = ApiClient(configuration: configuration);
+    enclosureRepository = ApiEnclosureRepository(
+      _client!,
+      isAuthenticated: () => false,
+    );
     speciesRepository = ApiSpeciesRepository(_client!);
     guideRepository = ApiSpeciesGuideRepository(_client!);
     animalRepository = ApiAnimalRepository(
@@ -29,6 +35,10 @@ class AppApiDependencies {
   AppApiDependencies.fromEnvironment() {
     try {
       _client = ApiClient(configuration: ApiConfiguration.fromEnvironment());
+      enclosureRepository = ApiEnclosureRepository(
+        _client!,
+        isAuthenticated: () => false,
+      );
       speciesRepository = ApiSpeciesRepository(_client!);
       guideRepository = ApiSpeciesGuideRepository(_client!);
       animalRepository = ApiAnimalRepository(
@@ -46,9 +56,15 @@ class AppApiDependencies {
   SpeciesGuideRepository? guideRepository;
   // Remains closed until an approved real login/session client is composed.
   AnimalRepository? animalRepository;
+  EnclosureRepository? enclosureRepository;
   late final animalListController = AnimalListController(animalRepository!);
+  late final EnclosureListController? enclosureListController =
+      enclosureRepository == null
+      ? null
+      : EnclosureListController(enclosureRepository!, animalListController);
 
   void dispose() {
+    enclosureListController?.dispose();
     animalListController.dispose();
     _client?.close(force: true);
   }
@@ -60,6 +76,7 @@ class AppApiScope extends InheritedWidget {
     this.guideRepository,
     this.animalRepository,
     this.animalListController,
+    this.enclosureListController,
     required super.child,
     super.key,
   });
@@ -68,6 +85,10 @@ class AppApiScope extends InheritedWidget {
   final SpeciesGuideRepository? guideRepository;
   final AnimalRepository? animalRepository;
   final AnimalListController? animalListController;
+  final EnclosureListController? enclosureListController;
+  static EnclosureListController? enclosuresOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<AppApiScope>()
+      ?.enclosureListController;
   static AnimalListController? animalListOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<AppApiScope>()
       ?.animalListController;
@@ -87,6 +108,7 @@ class AppApiScope extends InheritedWidget {
       speciesRepository != oldWidget.speciesRepository ||
       guideRepository != oldWidget.guideRepository ||
       animalRepository != oldWidget.animalRepository ||
+      enclosureListController != oldWidget.enclosureListController ||
       animalListController != oldWidget.animalListController;
 }
 
