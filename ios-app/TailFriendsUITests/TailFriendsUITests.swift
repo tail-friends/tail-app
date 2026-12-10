@@ -2260,6 +2260,41 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["scheduleInventory.title"].waitForExistence(timeout: 3))
     }
 
+    func testCareGuidePreviewShowsFigmaContentAndBackNavigation() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-care-guide")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["careGuide.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["careGuide.profile.name"].label, "레오파드 게코")
+        XCTAssertEqual(app.staticTexts["careGuide.profile.metadata"].label, "관리자 작성 · 2026.10.02 수정")
+        XCTAssertEqual(
+            app.staticTexts["careGuide.section.습성.detail"].label,
+            "야행성이며 온순해요. 꼬리에 영양을 저장해서 꼬리가 통통하면 건강한 편이에요."
+        )
+        XCTAssertEqual(
+            app.staticTexts["careGuide.section.먹이.detail"].label,
+            "성체는 4일마다 귀뚜라미·밀웜 4~6마리. 칼슘 더스팅을 함께 해 주세요."
+        )
+        XCTAssertEqual(
+            app.staticTexts["careGuide.section.환경.detail"].label,
+            "핫존 30–32°C, 쿨존 24–27°C, 습도 30–40%. 탈피 때는 습식 은신처를 넣어 주세요."
+        )
+        let healthDetail = app.staticTexts["careGuide.section.건강.detail"]
+        XCTAssertEqual(healthDetail.label, "거식이 길어지거나 꼬리가 가늘어지면 특수동물 병원 진료를 권해요.")
+        XCTAssertTrue(healthDetail.isHittable, "The fourth guide card should remain visible on iPhone 17e.")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 15 care guide iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        app.buttons["careGuide.back"].tap()
+        XCTAssertTrue(app.staticTexts["careGuide.preview.disclosure"].waitForExistence(timeout: 3))
+        app.buttons["careGuide.preview.reopen"].tap()
+        XCTAssertTrue(app.staticTexts["careGuide.title"].waitForExistence(timeout: 3))
+    }
+
     func testGrowthAlbumStageFiltersOnlyChangeLocalSelection() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-growth-album")
