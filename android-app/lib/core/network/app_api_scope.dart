@@ -6,6 +6,7 @@ import '../../features/pets/data/species_repository.dart';
 import '../../features/pets/data/animal_repository.dart';
 import '../../features/pets/domain/species.dart';
 import '../../features/pets/domain/animal_summary.dart';
+import '../../features/pets/domain/animal_detail.dart';
 import '../../features/pets/presentation/animal_list_controller.dart';
 import 'api_client.dart';
 import 'api_configuration.dart';
@@ -101,6 +102,9 @@ class _UnconfiguredAnimalRepository implements AnimalRepository {
   bool get canCreate => false;
   @override
   bool get canRead => false;
+  @override
+  Future<AnimalDetail> detail(int animalId, {CancelToken? cancelToken}) async =>
+      throw const AnimalAuthenticationRequired();
   @override
   Future<List<AnimalSummary>> load({CancelToken? cancelToken}) async =>
       throw const AnimalAuthenticationRequired();

@@ -13,6 +13,7 @@ import 'package:tail_friends/features/pets/data/animal_repository.dart';
 import 'package:tail_friends/features/pets/data/species_repository.dart';
 import 'package:tail_friends/features/pets/domain/species.dart';
 import 'package:tail_friends/features/pets/domain/animal_summary.dart';
+import 'package:tail_friends/features/pets/domain/animal_detail.dart';
 import 'package:tail_friends/features/pets/presentation/pet_registration_screen.dart';
 
 const species = Species(
@@ -68,6 +69,9 @@ class SpeciesRepo implements SpeciesRepository {
 }
 
 class Animals implements AnimalRepository {
+  @override
+  Future<AnimalDetail> detail(int animalId, {CancelToken? cancelToken}) async =>
+      throw UnsupportedError('Not used in create tests.');
   @override
   bool get canRead => canCreate;
   @override

@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "data": {
+    "id": 11, "name": "상세 계약 예시", "species": "계약 종", "morph": null,
+    "sex": "UNKNOWN", "hatchDate": null, "feedIntervalDays": 4, "memo": "합성 테스트 메모",
+    "feed": {"status": "NO_RECORD", "lastDate": null, "nextDate": null, "daysLeft": null},
+    "shed": {"lastDate": null, "complete": null, "avgIntervalDays": null, "predictedDate": null, "inBluePhase": false},
+    "weight": {"latest": null, "diff": null}, "character": null, "cooling": null,
+    "alerts": [], "mood": "NORMAL"
+  },
+  "error": null
+}

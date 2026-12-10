@@ -5,8 +5,10 @@ import '../../../core/network/api_exception.dart';
 import '../domain/species.dart';
 import '../domain/animal_summary.dart';
 import 'animal_list_dto.dart';
+import '../domain/animal_detail.dart';
+import 'animal_detail_dto.dart';
 
-enum AnimalSex { male, female, unknown }
+export '../domain/animal_detail.dart' show AnimalSex;
 
 /// Backend AnimalCreateRequest, not a persisted or preview animal.
 final class AnimalCreateRequest {
@@ -88,6 +90,7 @@ abstract interface class AnimalRepository {
   bool get canCreate;
   bool get canRead;
   Future<List<AnimalSummary>> load({CancelToken? cancelToken});
+  Future<AnimalDetail> detail(int animalId, {CancelToken? cancelToken});
   Future<AnimalCreateResponse> create(
     AnimalCreateRequest request, {
     CancelToken? cancelToken,
@@ -104,6 +107,22 @@ final class ApiAnimalRepository implements AnimalRepository {
   bool get canCreate => isAuthenticated();
   @override
   bool get canRead => isAuthenticated();
+
+  @override
+  Future<AnimalDetail> detail(int animalId, {CancelToken? cancelToken}) async {
+    if (animalId <= 0) throw ArgumentError('A server animal ID is required.');
+    if (!canRead) throw const AnimalAuthenticationRequired();
+    final response = await client.request<AnimalDetailDto>(
+      '/api/v1/animals/$animalId',
+      cancelToken: cancelToken,
+      decodeData: AnimalDetailDto.fromJson,
+    );
+    final value = response.data?.toDomain();
+    if (value == null || value.id != animalId) {
+      throw const ApiException(ApiFailureKind.invalidResponse);
+    }
+    return value;
+  }
 
   @override
   Future<List<AnimalSummary>> load({CancelToken? cancelToken}) async {
