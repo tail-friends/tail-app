@@ -6,6 +6,9 @@ import '../../guide/presentation/husbandry_guide_screen.dart';
 import 'animal_detail_controller.dart';
 import 'animal_list_screen.dart';
 import 'pet_detail_main_screen.dart';
+import 'animal_update_screen.dart';
+import 'feeding_cycle_settings_screen.dart';
+import '../domain/animal_detail.dart';
 
 final _openingDetails = Expando<bool>();
 Future<void> openAnimalDetailScreen(BuildContext context, int animalId) async {
@@ -30,7 +33,7 @@ class AnimalDetailScreen extends StatefulWidget {
 
 class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
   AnimalDetailController? _controller;
-  bool _choosing = false, _openingGuide = false;
+  bool _choosing = false, _openingGuide = false, _editing = false;
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -102,6 +105,66 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
     }
   }
 
+  Future<void> _edit() async {
+    final controller = _controller;
+    final detail = controller?.data;
+    if (_editing || controller == null || detail == null) return;
+    _editing = true;
+    try {
+      await _openEditor(detail);
+    } finally {
+      _editing = false;
+    }
+  }
+
+  Future<void> _openEditor(AnimalDetail detail, {int? initialDays}) async {
+    final controller = _controller!;
+    final session = controller.list.sessionIdentity;
+    var attempted = false;
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => AnimalUpdateScreen(
+          detail: detail,
+          initialDays: initialDays,
+          onAttempt: () => attempted = true,
+        ),
+      ),
+    );
+    if (!mounted || !identical(session, controller.list.sessionIdentity)) {
+      return;
+    }
+    if (attempted && saved != true) {
+      // A cancelled edit with an uncertain write must not reveal stale data.
+      unawaited(controller.list.load(refresh: true));
+      await controller.load(detail.id, refresh: true);
+    }
+  }
+
+  Future<void> _feedingCycle() async {
+    final controller = _controller;
+    final detail = controller?.data;
+    if (_editing || controller == null || detail == null) return;
+    _editing = true;
+    final session = controller.list.sessionIdentity;
+    try {
+      final value = await showFeedingCycleSettingsSheet(
+        context,
+        initialDays: detail.feedIntervalDays,
+        service: true,
+      );
+      if (!mounted ||
+          value == null ||
+          value.days == detail.feedIntervalDays ||
+          !identical(session, controller.list.sessionIdentity)) {
+        return;
+      }
+      // Same edit flow handles uncertain responses and rechecks; no second writer.
+      await _openEditor(detail, initialDays: value.days);
+    } finally {
+      _editing = false;
+    }
+  }
+
   @override
   void dispose() {
     _controller?.removeListener(_changed);
@@ -117,6 +180,8 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
         detail: detail,
         onChooseAnimal: _choose,
         onGuide: _guide,
+        onEdit: _edit,
+        onFeedInterval: _feedingCycle,
       );
     }
     final phase = controller?.phase ?? AnimalDetailPhase.signedOut;
