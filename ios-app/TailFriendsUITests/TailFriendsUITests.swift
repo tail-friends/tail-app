@@ -2129,6 +2129,62 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["cohabitation.title"].waitForExistence(timeout: 3))
     }
 
+    func testHabitatItemPurchaseShowsFigmaSampleAndConfirmationAmounts() {
+        let app = launchHabitatItemPurchasePreview()
+
+        XCTAssertEqual(app.staticTexts["habitatItemPurchase.title"].label, "사육장 꾸미기")
+        XCTAssertTrue(app.otherElements["habitatItemPurchase.habitat"].exists)
+        XCTAssertTrue(app.staticTexts["habitatItemPurchase.points"].exists)
+        XCTAssertEqual(app.staticTexts["habitatItemPurchase.sheet.title"].label, "코르크 은신처")
+        XCTAssertEqual(app.staticTexts["habitatItemPurchase.price"].label, "300P")
+        XCTAssertEqual(app.staticTexts["habitatItemPurchase.ownedPoints"].label, "1,240P")
+        XCTAssertEqual(app.staticTexts["habitatItemPurchase.remainingPoints"].label, "940P")
+        XCTAssertTrue(app.buttons["habitatItemPurchase.cancel"].exists)
+        XCTAssertTrue(app.buttons["habitatItemPurchase.buy"].exists)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 12-4 item purchase iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testHabitatItemPurchaseCancelReturnsToStoreWithoutChangingPoints() {
+        let app = launchHabitatItemPurchasePreview()
+        app.buttons["habitatItemPurchase.cancel"].tap()
+
+        XCTAssertTrue(app.staticTexts["habitatItemPurchase.title"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["habitatItemPurchase.sheet.title"].exists)
+        XCTAssertEqual(app.staticTexts["habitatItemPurchase.points"].label, "1,240P")
+        XCTAssertTrue(app.staticTexts["코르크 은신처"].exists)
+    }
+
+    func testHabitatItemPurchaseBuyIsPreviewOnlyAndReturnsToStore() {
+        let app = launchHabitatItemPurchasePreview()
+        app.buttons["habitatItemPurchase.buy"].tap()
+
+        XCTAssertTrue(app.staticTexts["habitatItemPurchase.title"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["habitatItemPurchase.sheet.title"].exists)
+        XCTAssertEqual(app.staticTexts["habitatItemPurchase.points"].label, "1,240P")
+        XCTAssertTrue(app.staticTexts["코르크 은신처"].exists)
+    }
+
+    func testHabitatItemPurchaseBackReturnsToPreviewDisclosureAndCanReopen() {
+        let app = launchHabitatItemPurchasePreview()
+        app.buttons["habitatItemPurchase.back"].tap()
+
+        XCTAssertTrue(app.staticTexts["habitatItemPurchase.disclosure"].waitForExistence(timeout: 3))
+        app.buttons["habitatItemPurchase.reopen"].tap()
+        XCTAssertTrue(app.staticTexts["habitatItemPurchase.sheet.title"].waitForExistence(timeout: 3))
+    }
+
+    private func launchHabitatItemPurchasePreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-habitat-item-purchase")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["habitatItemPurchase.sheet.title"].waitForExistence(timeout: 5))
+        return app
+    }
+
     private func launchPetPlayPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-pet-play")
