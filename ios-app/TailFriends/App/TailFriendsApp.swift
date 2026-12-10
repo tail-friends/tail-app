@@ -7,6 +7,8 @@ struct TailFriendsApp: App {
 #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("--preview-health-care-temperature-humidity") {
                 HealthCareTemperatureHumidityPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-growth-album") {
+                GrowthAlbumPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-health-care-visit-list") {
                 HealthCareVisitListPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-vet-visit-record") {

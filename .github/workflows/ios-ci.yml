@@ -141,23 +141,33 @@ jobs:
                           int(new_start), int(new_count or 1),
                       ))
 
-          def is_within_new_test(path, start, count, blocks):
+          def is_within_new_tests(path, start, count, blocks, ref):
               if count == 0:
                   return True
               end = start + count - 1
-              return any(
-                  test_id in new_tests
-                  and block_path == path
-                  and block_start <= start
-                  and end <= block_end
+              test_ranges = [
+                  (block_start, block_end)
                   for test_id, (block_path, block_start, block_end) in blocks.items()
+                  if test_id in new_tests and block_path == path
+              ]
+              if not test_ranges:
+                  return False
+
+              source = subprocess.run(
+                  ["git", "show", f"{ref}:{path}"],
+                  check=True, capture_output=True, text=True,
+              ).stdout.splitlines()
+              return all(
+                  not source[line_number - 1].strip()
+                  or any(block_start <= line_number <= block_end for block_start, block_end in test_ranges)
+                  for line_number in range(start, end + 1)
               )
 
           base_blocks = test_blocks(base_ref)
           head_blocks = test_blocks("HEAD")
           focused_tests_are_safe = bool(new_tests) and all(
-              is_within_new_test(path, old_start, old_count, base_blocks)
-              and is_within_new_test(path, new_start, new_count, head_blocks)
+              is_within_new_tests(path, old_start, old_count, base_blocks, base_ref)
+              and is_within_new_tests(path, new_start, new_count, head_blocks, "HEAD")
               for path, old_start, old_count, new_start, new_count in changed_ranges
           )
 
