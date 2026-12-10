@@ -6,8 +6,12 @@ final class TailFriendsUITests: XCTestCase {
         app.launchArguments.append("--preview-widget-lock-screen")
         app.launch()
 
-        XCTAssertEqual(app.staticTexts["widgetLockPreview.islandTitle"].label, "욱이 오늘 급여")
-        XCTAssertEqual(app.staticTexts["widgetLockPreview.date"].label, "10월 20일 화요일")
+        let islandTitle = app.staticTexts["widgetLockPreview.islandTitle"]
+        let date = app.staticTexts["widgetLockPreview.date"]
+        XCTAssertEqual(islandTitle.label, "욱이 오늘 급여")
+        XCTAssertGreaterThanOrEqual(islandTitle.frame.minY, 60)
+        XCTAssertLessThan(islandTitle.frame.maxY, date.frame.minY)
+        XCTAssertEqual(date.label, "10월 20일 화요일")
         XCTAssertEqual(app.staticTexts["widgetLockPreview.time"].label, "9:41")
         XCTAssertEqual(app.staticTexts["widgetLockPreview.lock.title"].label, "욱이 · 오늘 급여")
         XCTAssertEqual(app.staticTexts["widgetLockPreview.lock.detail"].label, "레오 2일 지남 · 하루 D-2")

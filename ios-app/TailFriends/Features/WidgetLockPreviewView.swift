@@ -8,6 +8,9 @@ struct WidgetLockPreviewView: View {
     var body: some View {
         GeometryReader { geometry in
             let scale = min(geometry.size.width / 390, geometry.size.height / 844)
+            // This preview is rendered edge-to-edge; keep the simulated pill below
+            // the iPhone 17e's physical notch, which otherwise hides its top row.
+            let topClearance: CGFloat = 64
 
             ZStack(alignment: .top) {
                 WidgetLockPreviewPalette.canvas
@@ -18,7 +21,7 @@ struct WidgetLockPreviewView: View {
 
                 VStack(spacing: 0) {
                     dynamicIsland
-                        .padding(.top, 12)
+                        .padding(.top, topClearance)
 
                     Text("10월 20일 화요일")
                         .font(.custom("Jua", size: 14, relativeTo: .body))
