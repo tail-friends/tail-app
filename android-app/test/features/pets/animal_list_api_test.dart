@@ -13,6 +13,7 @@ import 'package:tail_friends/core/network/app_api_scope.dart';
 import 'package:tail_friends/features/home/presentation/home_screen.dart';
 import 'package:tail_friends/features/pets/data/animal_list_dto.dart';
 import 'package:tail_friends/features/pets/data/animal_repository.dart';
+import 'package:tail_friends/features/pets/data/animal_update_request.dart';
 import 'package:tail_friends/features/pets/data/species_repository.dart';
 import 'package:tail_friends/features/pets/domain/animal_summary.dart';
 import 'package:tail_friends/features/pets/domain/animal_detail.dart';
@@ -60,6 +61,14 @@ class Adapter implements HttpClientAdapter {
 }
 
 class Repo implements AnimalRepository {
+  @override
+  bool get canUpdate => canCreate;
+  @override
+  Future<AnimalDetail> update(
+    int id,
+    AnimalUpdateRequest request, {
+    CancelToken? cancelToken,
+  }) async => throw UnsupportedError('Not used in list tests.');
   @override
   Future<AnimalDetail> detail(int animalId, {CancelToken? cancelToken}) async =>
       throw UnsupportedError('Not used in list tests.');

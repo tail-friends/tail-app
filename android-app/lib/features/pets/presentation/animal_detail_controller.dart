@@ -18,12 +18,14 @@ enum AnimalDetailPhase {
 /// Screen-owned detail data, separate from the app-owned list summary.
 class AnimalDetailController extends ChangeNotifier {
   AnimalDetailController(this.repository, this.list)
-    : _session = list.sessionIdentity {
+    : _session = list.sessionIdentity,
+      _mutationRevision = list.mutationRevision {
     list.addListener(_sessionChanged);
   }
   final AnimalRepository repository;
   final AnimalListController list;
   Object? _session;
+  int _mutationRevision;
   AnimalDetailPhase phase = AnimalDetailPhase.idle;
   AnimalDetail? data;
   int? animalId;
@@ -40,7 +42,19 @@ class AnimalDetailController extends ChangeNotifier {
   }
 
   void _sessionChanged() {
-    if (identical(_session, list.sessionIdentity)) return;
+    if (identical(_session, list.sessionIdentity)) {
+      if (_mutationRevision != list.mutationRevision) {
+        _mutationRevision = list.mutationRevision;
+        final value = list.lastUpdatedDetail;
+        if (value?.id == animalId) {
+          _cancel();
+          data = value;
+          phase = AnimalDetailPhase.ready;
+          notifyListeners();
+        }
+      }
+      return;
+    }
     _cancel();
     _session = list.sessionIdentity;
     data = null;

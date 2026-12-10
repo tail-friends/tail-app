@@ -7,6 +7,7 @@ import '../domain/animal_summary.dart';
 import 'animal_list_dto.dart';
 import '../domain/animal_detail.dart';
 import 'animal_detail_dto.dart';
+import 'animal_update_request.dart';
 
 export '../domain/animal_detail.dart' show AnimalSex;
 
@@ -89,8 +90,14 @@ class AnimalAuthenticationRequired implements Exception {
 abstract interface class AnimalRepository {
   bool get canCreate;
   bool get canRead;
+  bool get canUpdate;
   Future<List<AnimalSummary>> load({CancelToken? cancelToken});
   Future<AnimalDetail> detail(int animalId, {CancelToken? cancelToken});
+  Future<AnimalDetail> update(
+    int animalId,
+    AnimalUpdateRequest request, {
+    CancelToken? cancelToken,
+  });
   Future<AnimalCreateResponse> create(
     AnimalCreateRequest request, {
     CancelToken? cancelToken,
@@ -107,6 +114,31 @@ final class ApiAnimalRepository implements AnimalRepository {
   bool get canCreate => isAuthenticated();
   @override
   bool get canRead => isAuthenticated();
+  @override
+  bool get canUpdate => isAuthenticated();
+
+  @override
+  Future<AnimalDetail> update(
+    int animalId,
+    AnimalUpdateRequest request, {
+    CancelToken? cancelToken,
+  }) async {
+    if (animalId <= 0) throw ArgumentError('A server animal ID is required.');
+    if (!canUpdate) throw const AnimalAuthenticationRequired();
+    if (request.isEmpty) throw ArgumentError('An update must contain changes.');
+    final response = await client.request<AnimalDetailDto>(
+      '/api/v1/animals/$animalId',
+      method: 'PATCH',
+      data: request.toJson(),
+      cancelToken: cancelToken,
+      decodeData: AnimalDetailDto.fromJson,
+    );
+    final value = response.data?.toDomain();
+    if (value == null || value.id != animalId) {
+      throw const ApiException(ApiFailureKind.invalidResponse);
+    }
+    return value;
+  }
 
   @override
   Future<AnimalDetail> detail(int animalId, {CancelToken? cancelToken}) async {
