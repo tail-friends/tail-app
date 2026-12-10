@@ -9,6 +9,8 @@ struct TailFriendsApp: App {
                 HealthCareTemperatureHumidityPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-care-guide") {
                 CareGuidePreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-breeding-record") {
+                BreedingRecordPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-growth-album") {
                 GrowthAlbumPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-schedule-inventory") {
