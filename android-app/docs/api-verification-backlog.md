@@ -1,7 +1,8 @@
 # Android API 실서버·사용자 경로 검증 대기 목록
 
-최종 확인: 2026-12-10. 자체 로그인 백엔드가 아직 없어 실제 사용자 세션을 발급받을
-수 없다. 구현을 중단하지 않고 계약·코드·Mock/단위/Widget 검증과 실서버 검증을
+최종 확인: 2026-12-10. Google/Kakao OAuth로 확정되었고 Android 콘솔 등록을 기다리고
+있다. 인증 작업은 보존 브랜치에 유지하며 실제 앱 세션은 아직 검증하지 못했다.
+기존 이력의 자체 로그인 대기 문구는 당시 상황이다. 계약·코드·Mock/단위/Widget 검증과 실서버 검증을
 별도로 기록한다. 이 문서는 진행률 JSON을 대체하거나 완료율을 직접 변경하지 않는다.
 
 ## 적용 규칙
@@ -36,6 +37,7 @@ TLS 검증은 유지하며 Docker/로컬 서버/개발 로그인으로 우회하
 | API-ANIMAL-GET-ANIMAL | GET /api/v1/animals/{animalId} | feat/android-animal-detail-api 구현. 계약·상태·홈/목록·수동 가이드 연결 | 인증 대기, 미호출. Mock 응답만 검증 | 실제 상세 HTTP 200, nullable/enum/요청 ID, 홈·목록→상세·개체 전환·뒤로가기, 401/403/404, 세션 초기화·취소·재시도 |
 | API-ANIMAL-UPDATE | PATCH /api/v1/animals/{animalId} | feat/android-animal-update-api. 변경분 DTO·Repository·기존 수정 폼/급여 주기, 공유 상세·목록·홈 갱신, 중복·응답 유실·세션 경계 | 인증 대기, 미호출. 계약 기반 Mock/단위/Widget 검증 | 실제 로그인 후 일반 상세→수정→HTTP 200/동일 ID 및 필드, 목록·홈 갱신, null/빈 문자열/종 변경 정책, 오류·응답 유실 재조회, 계정 전환·취소 |
 | API-ANIMAL-DELETE | DELETE /api/v1/animals/{animalId} | feat/android-animal-delete-api. 204 무본문, 실제 ID 확인 UI, 목록·홈·상세/선택 동기화, 삭제 ID의 늦은 GET/PATCH 차단, 결과 불명 재조회 | 인증 대기, 미호출. 계약 기반 Mock/단위/Widget 검증 | 실제 로그인/승인된 테스트 개체의 HTTP 204, 연관 데이터 정책, 일반 삭제/취소·마지막 개체·권한·응답 유실·재조회·계정 전환. 목록 부재와 DELETE 성공 구분 |
+| API-ANIMAL-CHANGE-HOME | PATCH /api/v1/animals/{animalId}/home | feat/android-animal-change-home-api. 기본 테마 선택·기존 09-2 서비스 모드·공유 설정/상세/목록 갱신. enclosureId DTO/Repository 계약 지원, 사진 선택은 목록 API 미연결 | 보호된 PATCH/GET 미호출. Swagger/OpenAPI 문서만 HTTP 200 | OAuth 실제 앱 경로·HTTP 200·현재 설정·세션/결과 불명. 캐릭터 없는 상세 GET은 설정 확인 불가. 사진 선택은 독립 API-ENCLOSURE-GET-ENCLOSURES 선행 필요 |
 
 공개 응답 재확인은 성공 HTTP/JSON을 확인한 것이며, 인증 후 사용자 동선 검증까지
 완료했다는 의미가 아니다. 공개 종 데이터나 가이드 내용을 동물의 진단/검증된
@@ -60,7 +62,7 @@ TLS 검증은 유지하며 Docker/로컬 서버/개발 로그인으로 우회하
 
 ## 로그인 구현 후 검증 순서
 
-1. 자체 로그인 Request/Response, 토큰 만료·재발급·로그아웃 계약과 승인된 테스트
+1. 승인된 Google/Kakao OAuth Request/Response, Android 콘솔 설정, 토큰 만료·재발급·로그아웃 계약과 승인된 테스트
    계정을 확보한다. 로컬 인증 보존 브랜치를 재사용할 범위를 재검토한다.
 2. 일반 main 진입점에서 실제 로그인 → 홈으로 이동한다. Preview 진입이나
    임의 capability=true를 실제 인증으로 대신하지 않는다.
@@ -85,3 +87,9 @@ PR #335 Merge 이후 origin/develop `e9b3a5eae304659774fe3008718ced6e4e5146d9`�
 삭제 API를 독립 구현했다. 서버 기준은 동일한 `bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a`.
 삭제 정책·응답 불명 재조회·기존 Preview 분리는 animal-delete-api.md에 기록했다.
 실제 DELETE 요청과 인증된 GET은 로그인 및 승인된 테스트 데이터 확보까지 보류한다.
+
+PR #338의 develop Merge를 확인하고 origin/develop `133f5dbe79f3b3517325003cb48e925b64fc87fd`에서
+평소 사육장 변경을 독립 구현했다. 이번 서버 출처는 `b51cec7718f4aba71a6debeceea937d5fc3b8aac`.
+보호된 요청 없이 Swagger 문서와 Controller/DTO/Service를 비교했다. 기본 테마는 home
+enum으로 독립 구현할 수 있지만 카탈로그의 사육장 목록 의존성은 전체 사진 선택 경로에 남는다.
+사육장 목록 GET은 최초 기본 사육장 생성 부작용이 있어 실제 검증 시 승인된 계정을 사용한다.
