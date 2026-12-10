@@ -2178,7 +2178,10 @@ final class TailFriendsUITests: XCTestCase {
     }
 
     func testGrowthAlbumPreviewShowsFigmaSamplesAndLayout() {
-        let app = launchGrowthAlbumPreview()
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-growth-album")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["growthAlbum.title"].waitForExistence(timeout: 5))
 
         XCTAssertEqual(app.staticTexts["growthAlbum.title"].label, "성장 앨범")
         XCTAssertTrue(app.buttons["growthAlbum.back"].exists)
@@ -2204,7 +2207,10 @@ final class TailFriendsUITests: XCTestCase {
     }
 
     func testGrowthAlbumStageFiltersOnlyChangeLocalSelection() {
-        let app = launchGrowthAlbumPreview()
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-growth-album")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["growthAlbum.title"].waitForExistence(timeout: 5))
         let adult = app.buttons["growthAlbum.filter.성체"]
         let juvenile = app.buttons["growthAlbum.filter.준성체"]
 
@@ -2219,7 +2225,10 @@ final class TailFriendsUITests: XCTestCase {
     }
 
     func testGrowthAlbumPhotoAddShowsDisconnectedNotice() {
-        let app = launchGrowthAlbumPreview()
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-growth-album")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["growthAlbum.title"].waitForExistence(timeout: 5))
         app.buttons["growthAlbum.addPhoto"].tap()
 
         let notice = app.alerts["사진 추가"]
@@ -2228,20 +2237,15 @@ final class TailFriendsUITests: XCTestCase {
     }
 
     func testGrowthAlbumBackReturnsToPreviewDisclosureAndCanReopen() {
-        let app = launchGrowthAlbumPreview()
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-growth-album")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["growthAlbum.title"].waitForExistence(timeout: 5))
         app.buttons["growthAlbum.back"].tap()
 
         XCTAssertTrue(app.staticTexts["growthAlbum.preview.disclosure"].waitForExistence(timeout: 3))
         app.buttons["growthAlbum.preview.reopen"].tap()
         XCTAssertTrue(app.staticTexts["growthAlbum.title"].waitForExistence(timeout: 3))
-    }
-
-    private func launchGrowthAlbumPreview() -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments.append("--preview-growth-album")
-        app.launch()
-        XCTAssertTrue(app.staticTexts["growthAlbum.title"].waitForExistence(timeout: 5))
-        return app
     }
 
     private func launchHabitatItemPurchasePreview() -> XCUIApplication {
