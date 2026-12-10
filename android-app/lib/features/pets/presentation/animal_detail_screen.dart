@@ -7,6 +7,7 @@ import 'animal_detail_controller.dart';
 import 'animal_list_screen.dart';
 import 'pet_detail_main_screen.dart';
 import 'animal_update_screen.dart';
+import 'animal_delete_screen.dart';
 import 'feeding_cycle_settings_screen.dart';
 import '../domain/animal_detail.dart';
 
@@ -117,6 +118,44 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
     }
   }
 
+  Future<void> _delete() async {
+    final controller = _controller;
+    final detail = controller?.data;
+    if (_editing || controller == null || detail == null) return;
+    _editing = true;
+    final session = controller.list.sessionIdentity;
+    var attempted = false;
+    try {
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => AnimalDeleteScreen(
+            detail: detail,
+            onAttempt: () => attempted = true,
+          ),
+        ),
+      );
+      if (!mounted || !identical(session, controller.list.sessionIdentity)) {
+        return;
+      }
+      if (controller.list.isRemoved(detail.id)) {
+        final navigator = Navigator.of(context);
+        if (navigator.canPop()) {
+          navigator.pop();
+        } else {
+          await navigator.pushReplacement<void, void>(
+            MaterialPageRoute(builder: (_) => const AnimalListScreen()),
+          );
+        }
+      } else if (attempted) {
+        // An unknown result is not success. A normal read may discover a 404.
+        unawaited(controller.list.load(refresh: true));
+        await controller.load(detail.id, refresh: true);
+      }
+    } finally {
+      _editing = false;
+    }
+  }
+
   Future<void> _openEditor(AnimalDetail detail, {int? initialDays}) async {
     final controller = _controller!;
     final session = controller.list.sessionIdentity;
@@ -181,6 +220,7 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
         onChooseAnimal: _choose,
         onGuide: _guide,
         onEdit: _edit,
+        onDelete: _delete,
         onFeedInterval: _feedingCycle,
       );
     }
