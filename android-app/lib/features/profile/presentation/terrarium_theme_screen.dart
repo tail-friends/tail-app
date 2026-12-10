@@ -8,6 +8,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
 import '../../auth/presentation/login_screen.dart';
+import '../../pets/domain/animal_detail.dart';
+import '../../pets/presentation/animal_home_controller.dart';
 
 const terrariumThemePreviewNotice =
     '이 화면은 Figma 디자인 미리보기입니다. 사용 중인 테마는 예시이며 실제 사육장 설정이나 사진은 변경되지 않습니다.';
@@ -48,7 +50,9 @@ Future<void> showTerrariumThemePreview(BuildContext context) async {
 
 /// A static design catalogue. "사용 중" is a Figma example, not user data.
 class TerrariumThemeScreen extends StatefulWidget {
-  const TerrariumThemeScreen.preview({super.key});
+  const TerrariumThemeScreen.preview({super.key}) : controller = null;
+  const TerrariumThemeScreen.service({required this.controller, super.key});
+  final AnimalHomeController? controller;
   @override
   State<TerrariumThemeScreen> createState() => _TerrariumThemeScreenState();
 }
@@ -59,6 +63,14 @@ class _TerrariumThemeScreenState extends State<TerrariumThemeScreen> {
   static const _secondary = Color(0xFF6B675E);
   static const _tertiary = Color(0xFF736E65);
   final _messenger = GlobalKey<ScaffoldMessengerState>();
+  bool get _service => widget.controller != null;
+  static const _homes = [
+    AnimalHome.desert,
+    AnimalHome.forest,
+    AnimalHome.rock,
+    AnimalHome.pond,
+    AnimalHome.night,
+  ];
 
   void _unavailable() {
     _messenger.currentState
@@ -67,6 +79,10 @@ class _TerrariumThemeScreenState extends State<TerrariumThemeScreen> {
   }
 
   void _back() {
+    if (widget.controller?.busy == true) {
+      _notice('요청 결과를 확인 중입니다. 잠시 기다려 주세요.');
+      return;
+    }
     _messenger.currentState?.removeCurrentSnackBar();
     final navigator = Navigator.of(context);
     if (navigator.canPop()) {
@@ -78,11 +94,84 @@ class _TerrariumThemeScreenState extends State<TerrariumThemeScreen> {
     }
   }
 
+  void _notice(String message) => _messenger.currentState
+    ?..removeCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+
+  Widget _servicePanel() {
+    final c = widget.controller!;
+    final message = switch (c.phase) {
+      AnimalHomePhase.saving => '평소 사육장을 변경하는 중입니다.',
+      AnimalHomePhase.invalid => '선택 값을 확인해 주세요. 기존 설정은 유지됩니다.',
+      AnimalHomePhase.forbidden => '사육장을 변경할 권한이 없습니다.',
+      AnimalHomePhase.notFound => '개체 또는 사육장이 없거나 접근할 수 없습니다.',
+      AnimalHomePhase.uncertain => '반영 여부를 확인하지 못했습니다. 자동으로 다시 저장하지 않습니다.',
+      AnimalHomePhase.checking => '서버 설정을 다시 확인하는 중입니다.',
+      AnimalHomePhase.reviewed => '조회된 설정을 확인한 뒤 다시 선택할 수 있습니다.',
+      AnimalHomePhase.unobservable =>
+        '캐릭터 정보가 없어 현재 사육장을 조회할 수 없습니다. 서버 계약 확인이 필요합니다.',
+      _ => '',
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          '${c.detail.name} · 확인된 사육장: ${c.current?.label ?? '확인할 수 없음'}',
+          key: const ValueKey('home_current'),
+        ),
+        if (message.isNotEmpty)
+          Text(message, key: const ValueKey('home_status')),
+        if (c.busy) const LinearProgressIndicator(),
+        if (c.canRecheck)
+          TextButton(
+            key: const ValueKey('home_recheck'),
+            onPressed: c.recheck,
+            child: const Text('서버 설정 다시 확인'),
+          ),
+        if (c.phase == AnimalHomePhase.reviewed) ...[
+          Text(
+            '재조회한 설정: ${c.checked?.label ?? '미지정'}',
+            key: const ValueKey('home_checked'),
+          ),
+          TextButton(
+            key: const ValueKey('home_accept_checked'),
+            onPressed: c.acceptChecked,
+            child: const Text('조회한 설정을 확인하고 다시 선택'),
+          ),
+        ],
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+
+  VoidCallback? _action(int index) {
+    final c = widget.controller;
+    if (c == null) return _unavailable;
+    if (!c.canEdit) return null;
+    if (index == 5) {
+      return () => _notice('사진 사육장 목록 조회가 아직 연결되지 않았습니다. 사진이나 설정은 변경되지 않았습니다.');
+    }
+    return () => c.choose(_homes[index]);
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (!kDebugMode) return const LoginScreen();
+    if (!kDebugMode && !_service) return const LoginScreen();
+    if (widget.controller?.phase == AnimalHomePhase.signedOut ||
+        (_service && !widget.controller!.repository.canChangeHome)) {
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              TextButton(onPressed: _back, child: const Text('뒤로가기')),
+              const Text('사육장 변경은 로그인 연결 후 사용할 수 있습니다.'),
+            ],
+          ),
+        ),
+      );
+    }
     return PopScope(
-      canPop: Navigator.of(context).canPop(),
+      canPop: Navigator.of(context).canPop() && widget.controller?.busy != true,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
@@ -192,6 +281,7 @@ class _TerrariumThemeScreenState extends State<TerrariumThemeScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 20),
+                                if (_service) _servicePanel(),
                                 LayoutBuilder(
                                   builder: (context, constraints) => Column(
                                     key: const ValueKey('terrarium_theme_grid'),
@@ -225,6 +315,17 @@ class _TerrariumThemeScreenState extends State<TerrariumThemeScreen> {
                                     ],
                                   ),
                                 ),
+                                if (_service) ...[
+                                  const SizedBox(height: 20),
+                                  AppButton(
+                                    key: const ValueKey('home_save'),
+                                    label: '저장',
+                                    backgroundColor: const Color(0xFF2F6B57),
+                                    onPressed: widget.controller!.canSave
+                                        ? widget.controller!.save
+                                        : null,
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -242,9 +343,22 @@ class _TerrariumThemeScreenState extends State<TerrariumThemeScreen> {
   }
 
   Widget _card(int index) {
-    final selected = index == 0;
-    final dimmed = index == 1 || index == 5;
-    final status = selected
+    final c = widget.controller;
+    final selected = c == null
+        ? index == 0
+        : index < 5
+        ? c.selected?.home == _homes[index]
+        : c.selected?.enclosureId != null;
+    final dimmed = c == null ? index == 1 || index == 5 : index == 5;
+    final status = c != null
+        ? index == 5
+              ? (c.current?.enclosureId != null ? '사용 중' : '미연결')
+              : c.current?.home == _homes[index]
+              ? '사용 중'
+              : selected
+              ? '선택'
+              : '선택하기'
+        : selected
         ? '사용 중'
         : index == 5
         ? '확장'
@@ -341,17 +455,18 @@ class _TerrariumThemeScreenState extends State<TerrariumThemeScreen> {
     return Semantics(
       key: ValueKey('terrarium_theme_card_$index'),
       button: true,
-      enabled: true,
+      enabled: _action(index) != null,
       selected: selected,
-      label: '${_names[index]}, $status${selected ? ', 디자인 예시' : ''}',
-      onTap: _unavailable,
+      label:
+          '${_names[index]}, $status${selected && !_service ? ', 디자인 예시' : ''}',
+      onTap: _action(index),
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
           key: ValueKey('terrarium_theme_tap_$index'),
-          onTap: _unavailable,
+          onTap: _action(index),
           excludeFromSemantics: true,
           borderRadius: BorderRadius.circular(22),
           child: Opacity(
