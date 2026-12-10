@@ -91,6 +91,8 @@ abstract interface class AnimalRepository {
   bool get canCreate;
   bool get canRead;
   bool get canUpdate;
+  bool get canDelete;
+  Future<void> delete(int animalId, {CancelToken? cancelToken});
   Future<List<AnimalSummary>> load({CancelToken? cancelToken});
   Future<AnimalDetail> detail(int animalId, {CancelToken? cancelToken});
   Future<AnimalDetail> update(
@@ -116,6 +118,21 @@ final class ApiAnimalRepository implements AnimalRepository {
   bool get canRead => isAuthenticated();
   @override
   bool get canUpdate => isAuthenticated();
+  @override
+  bool get canDelete => isAuthenticated();
+
+  @override
+  Future<void> delete(int animalId, {CancelToken? cancelToken}) async {
+    if (animalId <= 0) throw ArgumentError('A server animal ID is required.');
+    if (!canDelete) throw const AnimalAuthenticationRequired();
+    await client.request<void>(
+      '/api/v1/animals/$animalId',
+      method: 'DELETE',
+      expectedStatusCode: 204,
+      cancelToken: cancelToken,
+      decodeData: (_) => throw const FormatException('Expected no content.'),
+    );
+  }
 
   @override
   Future<AnimalDetail> update(

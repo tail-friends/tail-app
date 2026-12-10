@@ -59,6 +59,7 @@ final class ApiClient {
     Object? data,
     Map<String, dynamic>? queryParameters,
     CancelToken? cancelToken,
+    int? expectedStatusCode,
   }) async {
     _validatePath(path);
     try {
@@ -69,6 +70,10 @@ final class ApiClient {
         cancelToken: cancelToken,
         options: Options(method: method, responseType: ResponseType.json),
       );
+      if (expectedStatusCode != null &&
+          response.statusCode != expectedStatusCode) {
+        throw const ApiException(ApiFailureKind.invalidResponse);
+      }
       if (response.statusCode == 204) {
         return ApiResponse<T>(success: true);
       }
