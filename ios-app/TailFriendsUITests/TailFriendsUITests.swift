@@ -1552,7 +1552,7 @@ final class TailFriendsUITests: XCTestCase {
         app.launch()
 
         XCTAssertTrue(app.scrollViews["creatureDetail.scroll"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["레오파드 게코 · 탄제린 · 수컷 · 생후 2년 3개월"].exists)
+        XCTAssertTrue(app.staticTexts["레오파드 게코 · 탠저린 · 수컷 · 생후 2년 3개월"].exists)
         XCTAssertEqual(app.buttons["creatureDetail.food.귀뚜라미"].value as? String, "선택됨")
         XCTAssertEqual(app.staticTexts["creatureDetail.quantity.value"].label, "0")
         XCTAssertEqual(app.buttons["creatureDetail.notEaten"].value as? String, "켬")
@@ -1564,9 +1564,26 @@ final class TailFriendsUITests: XCTestCase {
         screenshot.lifetime = .keepAlways
         add(screenshot)
 
-        app.buttons["creatureDetail.notEaten"].tap()
+        let chart = app.otherElements["creatureDetail.weightChart"]
+        let scrollView = app.scrollViews["creatureDetail.scroll"]
+        for _ in 0..<6 where !chart.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(chart.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["체중 변화"].exists)
+
+        let chartScreenshot = XCTAttachment(screenshot: app.screenshot())
+        chartScreenshot.name = "Figma 05-a2 graph iPhone 17e"
+        chartScreenshot.lifetime = .keepAlways
+        add(chartScreenshot)
+
+        let notEaten = app.buttons["creatureDetail.notEaten"]
+        for _ in 0..<6 where !notEaten.isHittable {
+            scrollView.swipeDown()
+        }
+        notEaten.tap()
         XCTAssertEqual(app.staticTexts["creatureDetail.quantity.value"].label, "50")
-        XCTAssertEqual(app.buttons["creatureDetail.notEaten"].value as? String, "끔")
+        XCTAssertEqual(notEaten.value as? String, "끔")
     }
 
     func testFeedingRecordUnavailableTypesStayOnFeedingAndShowNotice() {
@@ -1696,7 +1713,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["욱이"].exists)
         XCTAssertTrue(app.staticTexts["creatureDetail.description"].exists)
-        XCTAssertEqual(app.staticTexts["creatureDetail.description"].label, "레오파드 게코 · 탄제린 · 수컷 · 생후 1년 7개월")
+        XCTAssertEqual(app.staticTexts["creatureDetail.description"].label, "레오파드 게코 · 탠저린 · 수컷 · 생후 1년 7개월")
         XCTAssertTrue(app.staticTexts["급여 기록"].exists)
         XCTAssertTrue(app.staticTexts["직전 기록으로 채웠어요"].exists)
 
