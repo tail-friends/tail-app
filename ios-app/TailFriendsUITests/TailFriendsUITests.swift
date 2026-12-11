@@ -1857,6 +1857,19 @@ final class TailFriendsUITests: XCTestCase {
         saveNotice.buttons["확인"].tap()
     }
 
+    func testCreatureDetailCleaningCategoryOpensTheRecordSheet() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-feeding")
+        app.launch()
+
+        let cleaningCategory = app.buttons["creatureDetail.category.청소"]
+        XCTAssertTrue(cleaningCategory.waitForExistence(timeout: 5))
+        cleaningCategory.tap()
+        XCTAssertTrue(app.staticTexts["cleaningWaste.title"].waitForExistence(timeout: 3))
+        app.buttons["cleaningWaste.close"].tap()
+        XCTAssertFalse(app.staticTexts["cleaningWaste.title"].exists)
+    }
+
     func testCreatureDetailPreviewBackReturnsToHome() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-feeding")
