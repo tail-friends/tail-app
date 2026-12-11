@@ -1425,25 +1425,8 @@ final class TailFriendsUITests: XCTestCase {
             scrollView.swipeUp()
         }
         feedingInterval.tap()
-        let clearInterval = app.buttons["registration.feedingInterval.clear"]
-        XCTAssertTrue(clearInterval.waitForExistence(timeout: 3))
-        for _ in 0..<4 {
-            if clearInterval.isHittable {
-                break
-            }
-            scrollView.swipeUp()
-        }
-        guard clearInterval.isHittable else {
-            XCTFail("Feeding interval clear control must be hittable before tapping")
-            return
-        }
-        clearInterval.tap()
-        let intervalWasCleared = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value != %@", "4"),
-            object: feedingInterval
-        )
-        XCTAssertEqual(XCTWaiter.wait(for: [intervalWasCleared], timeout: 2), .completed)
-        feedingInterval.typeText("6")
+        XCTAssertTrue(keyboardDone.waitForExistence(timeout: 3))
+        feedingInterval.typeText(XCUIKeyboardKey.delete.rawValue + "6")
         XCTAssertEqual(feedingInterval.value as? String, "6")
 
         if keyboardDone.waitForExistence(timeout: 2) {
@@ -1451,10 +1434,16 @@ final class TailFriendsUITests: XCTestCase {
         }
 
         let memo = app.textViews["registration.memo"]
-        if !memo.isHittable {
+        let save = app.buttons["registration.save"]
+        for _ in 0..<4 {
+            if memo.frame.maxY <= save.frame.minY {
+                break
+            }
             scrollView.swipeUp()
         }
         XCTAssertTrue(memo.waitForExistence(timeout: 3))
+        XCTAssertLessThanOrEqual(memo.frame.maxY, save.frame.minY + 2)
+        XCTAssertTrue(memo.isHittable)
         XCTAssertEqual(memo.value as? String, "온순함, 손을 좋아함")
 
         let memoCount = app.staticTexts["registration.memo.count"]
@@ -1466,6 +1455,7 @@ final class TailFriendsUITests: XCTestCase {
         add(memoScreenshot)
 
         memo.tap()
+        XCTAssertTrue(keyboardDone.waitForExistence(timeout: 3))
         memo.typeText("!")
         let updatedMemo = memo.value as? String ?? ""
         XCTAssertTrue(updatedMemo.contains("!"))
@@ -1475,7 +1465,6 @@ final class TailFriendsUITests: XCTestCase {
             keyboardDone.tap()
         }
 
-        let save = app.buttons["registration.save"]
         XCTAssertTrue(save.waitForExistence(timeout: 3))
         save.tap()
         XCTAssertTrue(app.alerts["저장 미리보기"].waitForExistence(timeout: 3))

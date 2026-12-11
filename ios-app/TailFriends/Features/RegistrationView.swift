@@ -54,7 +54,7 @@ struct RegistrationView: View {
                         .frame(maxWidth: contentWidth)
                         .padding(.horizontal, 24)
                         .padding(.top, 8)
-                        .padding(.bottom, 24)
+                        .padding(.bottom, 80)
                         .frame(maxWidth: .infinity)
                     }
                     .scrollDismissesKeyboard(.interactively)
