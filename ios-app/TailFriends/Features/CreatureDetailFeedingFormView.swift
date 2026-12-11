@@ -116,86 +116,98 @@ struct CreatureDetailFeedingFormView: View {
 
     private var heroCard: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [DetailPalette.photoTop, DetailPalette.photoBottom],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(DetailPalette.photoPlaceholder)
 
-            Image(systemName: "photo")
-                .font(.system(size: 30, weight: .light))
-                .foregroundStyle(DetailPalette.secondary.opacity(0.38))
+            Image("creature_detail_photo_placeholder")
+                .resizable()
+                .frame(width: 28, height: 24)
                 .accessibilityHidden(true)
 
-            VStack(spacing: 8) {
-                HStack {
-                    Button {
-                        if let onBack {
-                            onBack()
-                        } else {
-                            dismiss()
-                        }
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(DetailPalette.primary)
-                            .frame(width: 44, height: 44)
-                            .background(.white.opacity(0.82), in: Circle())
+            HStack {
+                Button {
+                    if let onBack {
+                        onBack()
+                    } else {
+                        dismiss()
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("뒤로")
-                    .accessibilityIdentifier("creatureDetail.back")
-
-                    Spacer()
-
-                    Button {
-                        showNotice(title: "수정 미리보기", message: "친구 정보 수정은 준비 중이에요.")
-                    } label: {
-                        Text("수정")
-                            .font(.custom("Jua", size: 13, relativeTo: .subheadline))
-                            .foregroundStyle(DetailPalette.primary)
-                            .frame(minWidth: 60, minHeight: 44)
-                            .background(.white.opacity(0.82), in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("creatureDetail.edit")
-                }
-
-                HStack {
-                    Text("오늘 밥 먹는 날!")
-                        .font(.custom("Jua", size: 12, relativeTo: .caption))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 30)
-                        .background(DetailPalette.forest, in: Capsule())
-                    Spacer()
-                }
-
-                Spacer(minLength: 0)
-
-                HStack {
-                    Text("사막 · 평소")
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(DetailPalette.primary)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 30)
-                        .background(.white.opacity(0.84), in: Capsule())
-                    Spacer()
+                        .frame(width: 36, height: 36)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 1))
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel("뒤로")
+                .accessibilityIdentifier("creatureDetail.back")
+
+                Spacer()
+
+                Button {
+                    showNotice(title: "수정 미리보기", message: "친구 정보 수정은 준비 중이에요.")
+                } label: {
+                    Text("수정")
+                        .font(.custom("Jua", size: 12, relativeTo: .subheadline))
+                        .foregroundStyle(DetailPalette.sand)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 7)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .overlay(Capsule().strokeBorder(.white.opacity(0.9), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("creatureDetail.edit")
             }
-            .padding(12)
+            .frame(width: 318, height: 36)
+            .position(x: 11 + 159, y: 11 + 18)
+
+            speechBubble
+                .padding(.leading, 175)
+                .padding(.top, 73)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+
+            Button {
+                showNotice(title: "테마 미리보기", message: "사육장 테마 선택은 준비 중이에요.")
+            } label: {
+                Text("사막 · 평소")
+                    .font(.custom("Jua", size: 12, relativeTo: .caption))
+                    .foregroundStyle(DetailPalette.sand)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay(Capsule().strokeBorder(.white.opacity(0.9), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .opacity(0.45)
+            .padding(.leading, 11)
+            .padding(.top, 185)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .frame(height: 230)
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .strokeBorder(.white.opacity(0.78), lineWidth: 1)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("creatureDetail.hero")
+    }
+
+    private var speechBubble: some View {
+        Text("오늘 밥 먹는 날!")
+            .font(.custom("Jua", size: 12, relativeTo: .caption))
+            .foregroundStyle(DetailPalette.primary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background {
+                Capsule()
+                    .fill(.ultraThinMaterial)
+                    .overlay(Capsule().fill(DetailPalette.bubbleGradient))
+            }
+            .overlay(Capsule().strokeBorder(.white, lineWidth: 1))
+            .shadow(color: DetailPalette.softShadow, radius: 8, x: 0, y: 3)
+            .accessibilityIdentifier("creatureDetail.hero.speechBubble")
     }
 
     private var creatureSummary: some View {
@@ -206,7 +218,7 @@ struct CreatureDetailFeedingFormView: View {
                     .foregroundStyle(DetailPalette.primary)
                     .accessibilityAddTraits(.isHeader)
 
-                Text("레오파드 게코 · 탄제린 · 수컷 · 생후 \(creatureAgeDescription)")
+                Text("레오파드 게코 · 탠저린 · 수컷 · 생후 \(creatureAgeDescription)")
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
                     .foregroundStyle(DetailPalette.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -229,7 +241,14 @@ struct CreatureDetailFeedingFormView: View {
         }
         .padding(.vertical, 15)
         .frame(height: 101)
-        .background(DetailPalette.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(.ultraThinMaterial)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .fill(DetailPalette.glassGradient)
+                        }
+                }
         .overlay {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .strokeBorder(.white.opacity(0.85), lineWidth: 1)
@@ -248,17 +267,17 @@ struct CreatureDetailFeedingFormView: View {
     private func metric(title: String, value: String, detail: String, identifier: String) -> some View {
         VStack(spacing: 4) {
             Text(title)
-                .font(.custom("Jua", size: 10, relativeTo: .caption))
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
                 .foregroundStyle(DetailPalette.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
             Text(value)
-                .font(.custom("Jua", size: 15, relativeTo: .body))
-                .foregroundStyle(DetailPalette.primary)
+                .font(.custom("Jua", size: 16, relativeTo: .body))
+                .foregroundStyle(identifier == "feeding" ? DetailPalette.warning : DetailPalette.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Text(detail)
-                .font(.custom("Jua", size: 10, relativeTo: .caption))
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
                 .foregroundStyle(DetailPalette.tertiary)
                 .lineLimit(1)
         }
@@ -293,15 +312,8 @@ struct CreatureDetailFeedingFormView: View {
                         Text(category.title)
                             .font(.custom("Jua", size: 11, relativeTo: .caption))
                     }
-                    .foregroundStyle(category.title == "급여" ? DetailPalette.forest : DetailPalette.secondary)
+                    .foregroundStyle(category.title == "급여" ? DetailPalette.primary : DetailPalette.secondary)
                     .frame(maxWidth: .infinity, minHeight: 59)
-                    .background {
-                        if category.title == "급여" {
-                            RoundedRectangle(cornerRadius: 17, style: .continuous)
-                                .fill(.white.opacity(0.92))
-                                .shadow(color: DetailPalette.shadow, radius: 5, x: 0, y: 2)
-                        }
-                    }
                     .contentShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
                 }
                 .buttonStyle(.plain)
@@ -311,7 +323,19 @@ struct CreatureDetailFeedingFormView: View {
             }
         }
         .padding(4)
-        .background(DetailPalette.track, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .fill(DetailPalette.glassGradient)
+                    }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .strokeBorder(.white.opacity(0.9), lineWidth: 1)
+                    }
+                    .shadow(color: DetailPalette.softShadow, radius: 16, x: 0, y: 6)
+            }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("creatureDetail.categoryPicker")
     }
@@ -377,18 +401,19 @@ struct CreatureDetailFeedingFormView: View {
             }
             .frame(height: 54, alignment: .topLeading)
             .padding(.top, 14)
+            .opacity(didNotEat ? 0.4 : 1)
 
             HStack(spacing: 10) {
                 Text("개수")
                     .font(.custom("Jua", size: 13, relativeTo: .body))
-                    .foregroundStyle(DetailPalette.primary)
+                    .foregroundStyle(DetailPalette.secondary)
                 Spacer()
                 countButton(symbol: "minus", label: "개수 줄이기", identifier: "creatureDetail.quantity.decrease", isDisabled: didNotEat) {
                     quantity = max(0, quantity - 1)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text("\(quantity)")
-                        .font(.custom("Jua", size: 15, relativeTo: .body))
+                        .font(.custom("Jua", size: 13, relativeTo: .body))
                         .accessibilityIdentifier("creatureDetail.quantity.value")
                     Text("마리")
                         .font(.custom("Jua", size: 11, relativeTo: .caption))
@@ -399,11 +424,11 @@ struct CreatureDetailFeedingFormView: View {
                     quantity += 1
                 }
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 0)
             .frame(maxWidth: .infinity)
             .frame(height: 28)
-            .background(DetailPalette.control, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
             .padding(.top, 14)
+            .opacity(didNotEat ? 0.4 : 1)
 
             Button {
                 isMemoFocused = false
@@ -532,26 +557,38 @@ struct CreatureDetailFeedingFormView: View {
             Image(systemName: symbol)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(DetailPalette.primary)
-                .frame(width: 34, height: 34)
-                .background(.white, in: Circle())
+                .frame(width: 28, height: 28)
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 1))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .disabled(isDisabled)
-        .opacity(isDisabled ? 0.45 : 1)
         .accessibilityLabel(label)
         .accessibilityIdentifier(identifier)
     }
 
     private func foodChip(_ food: String, selected: Bool) -> some View {
         Text(food)
-            .font(.custom("Jua", size: 11, relativeTo: .subheadline))
-            .foregroundStyle(selected ? DetailPalette.forest : DetailPalette.secondary)
-            .padding(.horizontal, 13)
-            .frame(minWidth: 44)
-            .frame(height: 32)
-            .background(selected ? .white : DetailPalette.chip, in: Capsule())
-            .overlay(Capsule().strokeBorder(selected ? .white : .clear, lineWidth: 1))
+            .font(.custom("Jua", size: 12, relativeTo: .subheadline))
+            .foregroundStyle(selected ? DetailPalette.primary : DetailPalette.secondary)
+            .padding(.horizontal, selected ? 12 : 14)
+            .padding(.vertical, 7)
+            .background {
+                Capsule()
+                    .fill(selected ? Color.white : .white.opacity(0.55))
+                    .overlay {
+                        if !selected {
+                            Capsule().fill(DetailPalette.bubbleGradient)
+                        }
+                    }
+            }
+            .overlay(Capsule().strokeBorder(selected ? DetailPalette.line : .white, lineWidth: 1))
+            .overlay(alignment: .top) {
+                if !selected {
+                    Capsule().strokeBorder(.white.opacity(0.9), lineWidth: 1).padding(.top, 1)
+                }
+            }
             .shadow(color: selected ? DetailPalette.shadow : .clear, radius: 4, x: 0, y: 2)
             .contentShape(Rectangle())
     }
@@ -589,49 +626,47 @@ struct CreatureDetailFeedingFormView: View {
     }
 
     private var weightChart: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text("체중 변화")
-                    .font(.custom("Jua", size: 16, relativeTo: .headline))
-                    .foregroundStyle(DetailPalette.primary)
+                    .font(.custom("Jua", size: 13, relativeTo: .headline))
+                    .foregroundStyle(DetailPalette.secondary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Text("최근 53.4g (+1.4g)")
-                    .font(.custom("Jua", size: 10, relativeTo: .caption))
-                    .foregroundStyle(DetailPalette.forest)
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(DetailPalette.secondary)
             }
+            .frame(height: 19)
 
-            GeometryReader { geometry in
-                let horizontalInset: CGFloat = 8
-                let verticalInset: CGFloat = 8
-                let plotSize = CGSize(
-                    width: max(0, geometry.size.width - horizontalInset),
-                    height: max(0, geometry.size.height - verticalInset * 2)
-                )
-                let endpoint = WeightTrendShape.endpoint(in: CGRect(origin: .zero, size: plotSize))
+            ZStack(alignment: .topLeading) {
+                Image("creature_detail_graph_upper_bound")
+                    .resizable()
+                    .frame(width: 304, height: 1)
+                    .offset(y: 14)
 
-                ZStack(alignment: .topLeading) {
-                    VStack {
-                        ForEach(0..<3) { _ in
-                            Rectangle()
-                                .fill(DetailPalette.line)
-                                .frame(height: 1)
-                            Spacer(minLength: 0)
-                        }
-                    }
-                    WeightTrendShape()
-                        .stroke(DetailPalette.forest, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                        .padding(.vertical, verticalInset)
-                        .padding(.trailing, horizontalInset)
-                    Circle()
-                        .fill(DetailPalette.forest)
-                        .frame(width: 8, height: 8)
-                        .overlay(Circle().stroke(.white, lineWidth: 2))
-                        .position(x: endpoint.x, y: verticalInset + endpoint.y)
-                }
-                .frame(width: geometry.size.width, height: geometry.size.height)
+                Image("creature_detail_graph_lower_bound")
+                    .resizable()
+                    .frame(width: 304, height: 1)
+                    .offset(y: 104)
+
+                Image("creature_detail_graph_curve")
+                    .resizable()
+                    .frame(width: 293.733, height: 85.8964)
+                    .offset(x: 5.9, y: 13.6)
+
+                Image("creature_detail_graph_endpoint_outline")
+                    .resizable()
+                    .frame(width: 16.69, height: 17)
+                    .position(x: 298.9, y: 22.75)
+
+                Image("creature_detail_graph_endpoint_dot")
+                    .resizable()
+                    .frame(width: 8.82581, height: 9)
+                    .position(x: 298.9, y: 22.75)
             }
-            .frame(height: 82)
+            .frame(width: 304, height: 120)
+            .frame(maxWidth: .infinity)
             .accessibilityHidden(true)
 
             HStack {
@@ -639,16 +674,25 @@ struct CreatureDetailFeedingFormView: View {
                 Spacer()
                 Text("최대 53.4g · 10월 20일")
             }
-            .font(.custom("Jua", size: 9, relativeTo: .caption2))
+            .font(.custom("Jua", size: 11, relativeTo: .caption2))
             .foregroundStyle(DetailPalette.tertiary)
+            .frame(height: 14)
         }
-        .padding(16)
+        .padding(18)
         .frame(height: 211)
-        .background(DetailPalette.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(DetailPalette.glassGradient)
+                }
+        }
         .overlay {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(.white.opacity(0.9), lineWidth: 1)
+                .strokeBorder(.white, lineWidth: 1)
         }
+        .shadow(color: DetailPalette.softShadow, radius: 16, x: 0, y: 6)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("creatureDetail.weightChart")
     }
@@ -802,51 +846,32 @@ private struct CreatureRecord: Identifiable {
     ]
 }
 
-private struct WeightTrendShape: Shape {
-    private static let normalizedPoints: [CGPoint] = [
-        CGPoint(x: 0, y: 0.82),
-        CGPoint(x: 0.18, y: 0.68),
-        CGPoint(x: 0.34, y: 0.75),
-        CGPoint(x: 0.51, y: 0.46),
-        CGPoint(x: 0.67, y: 0.53),
-        CGPoint(x: 0.83, y: 0.28),
-        CGPoint(x: 1, y: 0.12)
-    ]
-
-    static func endpoint(in rect: CGRect) -> CGPoint {
-        guard let point = normalizedPoints.last else { return .zero }
-        return CGPoint(
-            x: rect.minX + point.x * rect.width,
-            y: rect.minY + point.y * rect.height
-        )
-    }
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        for (index, point) in Self.normalizedPoints.enumerated() {
-            let scaled = CGPoint(x: point.x * rect.width, y: point.y * rect.height)
-            if index == 0 { path.move(to: scaled) } else { path.addLine(to: scaled) }
-        }
-        return path
-    }
-}
-
 private enum DetailPalette {
     static let canvas = Color(detailHex: 0xFAF7F0)
     static let primary = Color(detailHex: 0x2B2A26)
     static let secondary = Color(detailHex: 0x6B675E)
     static let tertiary = Color(detailHex: 0x8B857A)
+    static let sand = Color(detailHex: 0x555149)
     static let forest = Color(detailHex: 0x2F6B57)
+    static let warning = Color(detailHex: 0x96570C)
+    static let photoPlaceholder = Color(detailHex: 0xE4DDD3)
+    static let glassGradient = LinearGradient(
+        colors: [.white.opacity(0.78), .white.opacity(0.4)],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
+    static let bubbleGradient = LinearGradient(
+        colors: [.white.opacity(0.94), .white.opacity(0.64)],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
     static let card = Color.white.opacity(0.82)
-    static let track = Color.white.opacity(0.42)
-    static let chip = Color.white.opacity(0.52)
     static let control = Color.white.opacity(0.68)
     static let line = Color(detailHex: 0xE7E1D6)
     static let divider = Color(detailHex: 0xE7E1D6).opacity(0.8)
-    static let photoTop = Color(detailHex: 0xDAD6C9)
-    static let photoBottom = Color(detailHex: 0xC8C5B9)
     static let clay = Color(detailHex: 0xB78E71)
     static let shadow = Color(detailHex: 0x3D3329).opacity(0.1)
+    static let softShadow = Color(detailHex: 0x3D3329).opacity(0.08)
 }
 
 private extension Color {
