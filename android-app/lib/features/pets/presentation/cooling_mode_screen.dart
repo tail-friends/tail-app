@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
 import '../../auth/presentation/login_screen.dart';
+import 'animal_cooling_controller.dart';
 
 const coolingModeScreenPreviewNotice =
     '이 화면은 Figma 디자인 미리보기입니다. 날짜와 휴면 상태는 예시이고 스위치·달력은 로컬 UI만 변경합니다. 실제 동물의 휴면 유도 지침이 아니며 급여 알림·거식 경고·돌봄 상태·캐릭터·저장은 변경되지 않습니다.';
@@ -52,6 +53,57 @@ class CoolingModeScreen extends StatefulWidget {
 }
 
 final _sheetNavigators = Expando<bool>();
+Future<bool?> showAnimalCoolingSheet(
+  BuildContext context,
+  AnimalCoolingController controller,
+) async {
+  final nav = Navigator.of(context);
+  if (_sheetNavigators[nav] == true) return null;
+  _sheetNavigators[nav] = true;
+  final route = ModalBottomSheetRoute<bool>(
+    builder: (_) => ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        if (controller.phase == AnimalCoolingPhase.signedOut ||
+            !controller.repository.canChangeCooling) {
+          return const Material(
+            child: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text('쿨링 설정은 로그인 연결 후 사용할 수 있습니다.'),
+              ),
+            ),
+          );
+        }
+        return PopScope(
+          canPop: !controller.busy,
+          child: _Sheet(controller: controller),
+        );
+      },
+    ),
+    isScrollControlled: true,
+    useSafeArea: true,
+    enableDrag: false,
+    backgroundColor: Colors.transparent,
+    modalBarrierColor: const Color(0x332F6B57),
+  );
+  void changed() {
+    if (controller.phase == AnimalCoolingPhase.saved && route.isCurrent) {
+      nav.pop(true);
+    }
+  }
+
+  controller.addListener(changed);
+  try {
+    final result = await nav.push(route);
+    await route.completed;
+    return result;
+  } finally {
+    controller.removeListener(changed);
+    _sheetNavigators[nav] = false;
+  }
+}
+
 Future<void> showCoolingModeScreenSheet(BuildContext context) async {
   if (!kDebugMode || !context.mounted) return;
   final nav = Navigator.of(context);
@@ -297,7 +349,8 @@ class _Backdrop extends StatelessWidget {
 }
 
 class _Sheet extends StatefulWidget {
-  const _Sheet();
+  const _Sheet({this.controller});
+  final AnimalCoolingController? controller;
   @override
   State<_Sheet> createState() => _SheetState();
 }
@@ -306,7 +359,26 @@ class _SheetState extends State<_Sheet> {
   bool _showingNotice = false;
   DateTime _start = DateTime(2026, 11, 15), _end = DateTime(2027, 2, 20);
   bool _enabled = true, _picking = false;
+  bool get _service => widget.controller != null;
+  bool get _canEdit => widget.controller?.canEdit ?? true;
+  bool get _selectedEnabled => widget.controller?.enabled ?? _enabled;
+  void _close() {
+    if (widget.controller?.busy != true) Navigator.pop(context);
+  }
+
+  DateTime? _selectedDate(bool start) {
+    if (!_service) return start ? _start : _end;
+    final value = start
+        ? widget.controller!.startDate
+        : widget.controller!.endDate;
+    return value == null ? null : DateTime.parse(value);
+  }
+
   Future<void> _save() async {
+    if (_service) {
+      await widget.controller!.save();
+      return;
+    }
     if (_showingNotice) return;
     _showingNotice = true;
     try {
@@ -348,24 +420,28 @@ class _SheetState extends State<_Sheet> {
           ),
         ),
         Semantics(
-          label: '쿨링 모드 디자인 예시',
+          label: _service ? '쿨링 기간 설정' : '쿨링 모드 디자인 예시',
           child: Switch(
             key: const ValueKey('mode'),
-            value: _enabled,
+            value: _selectedEnabled,
             activeThumbColor: Colors.white,
             activeTrackColor: const Color(0xFF2F6B57),
-            onChanged: (v) => setState(() => _enabled = v),
+            onChanged: !_canEdit
+                ? null
+                : (v) => _service
+                      ? widget.controller!.setEnabled(v)
+                      : setState(() => _enabled = v),
           ),
         ),
         Semantics(
           button: true,
           label: '닫기',
           excludeSemantics: true,
-          onTap: () => Navigator.pop(context),
+          onTap: _close,
           child: GestureDetector(
             key: const ValueKey('close'),
             behavior: HitTestBehavior.opaque,
-            onTap: () => Navigator.pop(context),
+            onTap: _close,
             child: SizedBox.square(
               dimension: 44,
               child: Center(
@@ -433,6 +509,46 @@ class _SheetState extends State<_Sheet> {
                   ),
                   const SizedBox(height: 16),
                   _header(),
+                  if (_service) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      '${widget.controller!.detail.name} · 기간을 설정해 주세요',
+                      style: _style(12),
+                    ),
+                    if (widget.controller!.busy)
+                      const LinearProgressIndicator(),
+                    if (widget.controller!.phase ==
+                        AnimalCoolingPhase.uncertain) ...[
+                      Text(
+                        '반영 여부를 확인하지 못했습니다. 자동으로 다시 저장하지 않습니다.',
+                        key: const ValueKey('cooling_uncertain'),
+                        style: _style(12),
+                      ),
+                      TextButton(
+                        key: const ValueKey('cooling_recheck'),
+                        onPressed: widget.controller!.recheck,
+                        child: const Text('서버 설정 다시 확인'),
+                      ),
+                    ],
+                    if (widget.controller!.phase ==
+                        AnimalCoolingPhase.reviewed) ...[
+                      Text(
+                        '조회된 기간: ${widget.controller!.detail.cooling?.startDate ?? '꺼짐'} – ${widget.controller!.detail.cooling?.endDate ?? '종료일 미지정'}',
+                        style: _style(12),
+                      ),
+                      TextButton(
+                        key: const ValueKey('cooling_accept'),
+                        onPressed: widget.controller!.acceptChecked,
+                        child: const Text('조회한 설정 확인 후 다시 선택'),
+                      ),
+                    ],
+                    if (widget.controller!.phase ==
+                            AnimalCoolingPhase.forbidden ||
+                        widget.controller!.phase ==
+                            AnimalCoolingPhase.notFound ||
+                        widget.controller!.phase == AnimalCoolingPhase.invalid)
+                      Text('개체 접근 권한과 선택한 기간을 확인해 주세요.', style: _style(12)),
+                  ],
                   const SizedBox(height: 16),
                   LayoutBuilder(
                     builder: (context, box) {
@@ -457,6 +573,17 @@ class _SheetState extends State<_Sheet> {
                     },
                   ),
                   const SizedBox(height: 20),
+                  if (_service)
+                    TextButton(
+                      key: const ValueKey('cooling_no_end'),
+                      onPressed: _canEdit && _selectedEnabled
+                          ? () => widget.controller!.setDate(
+                              start: false,
+                              value: null,
+                            )
+                          : null,
+                      child: const Text('종료일 미지정'),
+                    ),
                   _glass(
                     Row(
                       children: [
@@ -477,7 +604,11 @@ class _SheetState extends State<_Sheet> {
                                     vertical: 3,
                                   ),
                                   child: Text(
-                                    _enabled ? '휴면 중 · Zzz' : '일반 상태 · 예시',
+                                    _service
+                                        ? '기간 설정 · 실제 돌봄 상태는 서버 조회 기준'
+                                        : _enabled
+                                        ? '휴면 중 · Zzz'
+                                        : '일반 상태 · 예시',
                                     style: _style(11, const Color(0xFF6B675E)),
                                   ),
                                 ),
@@ -506,11 +637,13 @@ class _SheetState extends State<_Sheet> {
                   const SizedBox(height: 20),
                   AppButton(
                     key: const ValueKey('save'),
-                    label: '쿨링 시작',
+                    label: _service ? '쿨링 설정 저장' : '쿨링 시작',
                     minHeight: 48,
                     textStyle: _style(14, Colors.white),
                     backgroundColor: const Color(0xFF2F6B57),
-                    onPressed: _save,
+                    onPressed: _service && !widget.controller!.canSave
+                        ? null
+                        : _save,
                   ),
                 ],
               ),
@@ -522,16 +655,24 @@ class _SheetState extends State<_Sheet> {
   );
 
   Future<void> _pick(bool start) async {
-    if (_picking) return;
+    if (_picking || !_canEdit || (_service && !_selectedEnabled)) return;
     _picking = true;
     try {
       final date = await showDatePicker(
         context: context,
-        initialDate: start ? _start : _end,
+        initialDate: _selectedDate(start) ?? DateTime.now(),
         firstDate: DateTime(1900),
         lastDate: DateTime(2100, 12, 31),
       );
       if (date != null && mounted) {
+        if (_service) {
+          widget.controller!.setDate(
+            start: start,
+            value:
+                '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+          );
+          return;
+        }
         setState(() {
           if (start) {
             _start = date;
@@ -546,7 +687,7 @@ class _SheetState extends State<_Sheet> {
   }
 
   Widget _date(bool start) {
-    final date = start ? _start : _end;
+    final date = _selectedDate(start);
     final label = start ? '시작일' : '종료일';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -555,7 +696,8 @@ class _SheetState extends State<_Sheet> {
         const SizedBox(height: 6),
         Semantics(
           button: true,
-          label: '$label ${date.month}월 ${date.day}일, 디자인 예시',
+          label:
+              '$label ${date == null ? '미지정' : '${date.month}월 ${date.day}일'}${_service ? '' : ', 디자인 예시'}',
           excludeSemantics: true,
           onTap: () => _pick(start),
           child: InkWell(
@@ -567,7 +709,7 @@ class _SheetState extends State<_Sheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      '${date.month}월 ${date.day}일',
+                      date == null ? '날짜 선택' : '${date.month}월 ${date.day}일',
                       style: _style(13),
                     ),
                   ),

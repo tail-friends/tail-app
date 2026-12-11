@@ -45,6 +45,7 @@ class PetDetailMainScreen extends StatelessWidget {
        onEdit = null,
        onDelete = null,
        onHome = null,
+       onCooling = null,
        homeSelection = null,
        onFeedInterval = null,
        onGuide = null;
@@ -55,6 +56,7 @@ class PetDetailMainScreen extends StatelessWidget {
     this.onEdit,
     this.onDelete,
     this.onHome,
+    this.onCooling,
     this.homeSelection,
     this.onFeedInterval,
     super.key,
@@ -75,6 +77,7 @@ class PetDetailMainScreen extends StatelessWidget {
       onEdit,
       onFeedInterval,
       onDelete,
+      onCooling,
       onHome;
   final AnimalHomeSelection? homeSelection;
   bool get _service => detail != null;
@@ -579,7 +582,9 @@ class PetDetailMainScreen extends StatelessWidget {
               InkWell(
                 key: ValueKey('pet_detail_manage_${item.$1}'),
                 onTap: _service
-                    ? () => _notice(context)
+                    ? item.$1 == '쿨링(휴면) 모드' && onCooling != null
+                          ? onCooling
+                          : () => _notice(context)
                     : () => openUiPreviewOr(
                         context,
                         const {
@@ -611,7 +616,14 @@ class PetDetailMainScreen extends StatelessWidget {
                                 color: const Color(0xFFF3EFE6),
                                 borderRadius: BorderRadius.circular(999),
                               ),
-                              child: Text('준비 중', style: _text(10)),
+                              child: Text(
+                                _service &&
+                                        item.$1 == '쿨링(휴면) 모드' &&
+                                        onCooling != null
+                                    ? '설정'
+                                    : '준비 중',
+                                style: _text(10),
+                              ),
                             );
                             return b.maxWidth < 170 ||
                                     MediaQuery.textScalerOf(c).scale(13) > 18

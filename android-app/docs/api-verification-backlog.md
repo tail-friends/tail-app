@@ -57,6 +57,15 @@ GET 최초 호출이 누락된 기본 사육장을 생성할 수 있으므로 �
 
 ## 출처와 검증 근거
 
+2026-12-11 `API-ANIMAL-CHANGE-COOLING`을 독립 구현했다.
+PUT /api/v1/animals/{animalId}/cooling, Bearer, 예상 HTTP 200이다.
+일반 상세→기존 05-g sheet, 날짜/해제 DTO·Repository·세션/결과 불명·공유 갱신을
+Mock으로 검증한다. 실제 PUT/인증 GET은 미호출이며 completed:false다.
+실제 OAuth 이후 승인된 테스트 개체로 기간/null 해제·재조회·목록/상세/홈 파생 상태,
+계정 전환·권한·Timeout을 확인해야 한다. 사진 목록은 열린 #346을 재사용하고
+생성/삭제는 해당 선행 Merge 이후 별도 구현한다. 일반 사육장 수정 Endpoint는 없다.
+계약과 재개 순서는 animal-cooling-api.md 및 api-batch-dependencies.md에 기록한다.
+
 - 백엔드 develop: `bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a` (2026-12-10 재확인).
 - 상세 구현 기준 앱 HEAD: `1ff3c052bd852c93f3839e5f06d40ab4d9ed2b1a`.
 - 2026-12-10 origin/develop은 `c85e67f1e9aec023383a1f1ad6c720b8bfc2882b`.

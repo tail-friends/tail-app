@@ -17,6 +17,7 @@ class AnimalListController extends ChangeNotifier {
   AnimalListPhase phase = AnimalListPhase.signedOut;
   AnimalDetail? lastUpdatedDetail;
   int? lastHomeChangedId;
+  int? lastCoolingChangedId;
   final _homes = <int, AnimalHomeSelection>{};
   AnimalHomeSelection? homeOf(int id) => _homes[id];
   int mutationRevision = 0;
@@ -41,6 +42,7 @@ class AnimalListController extends ChangeNotifier {
     _session = identity;
     lastUpdatedDetail = null;
     lastHomeChangedId = null;
+    lastCoolingChangedId = null;
     _homes.clear();
     _removedIds.clear();
     _animals = const [];
@@ -86,6 +88,7 @@ class AnimalListController extends ChangeNotifier {
     _invalidate();
     lastUpdatedDetail = value;
     lastHomeChangedId = null;
+    lastCoolingChangedId = null;
     _observeHome(value);
     mutationRevision++;
     _animals = List.unmodifiable([
@@ -120,6 +123,7 @@ class AnimalListController extends ChangeNotifier {
     _invalidate();
     _removedIds.add(id);
     _homes.remove(id);
+    lastCoolingChangedId = null;
     lastHomeChangedId = null;
     // This is a removal event, not a replay of an earlier PATCH on another ID.
     lastUpdatedDetail = null;
@@ -164,8 +168,20 @@ class AnimalListController extends ChangeNotifier {
     if (_disposed || !identical(session, _session) || isRemoved(id)) return;
     _invalidate();
     _homes[id] = selection;
+    lastCoolingChangedId = null;
     lastUpdatedDetail = null;
     lastHomeChangedId = id;
+    mutationRevision++;
+    notifyListeners();
+  }
+
+  /// PUT only returns dates. Refetch derived feed/health status, never infer it.
+  void coolingChanged(int id, {required Object session}) {
+    if (_disposed || !identical(session, _session) || isRemoved(id)) return;
+    _invalidate();
+    lastUpdatedDetail = null;
+    lastHomeChangedId = null;
+    lastCoolingChangedId = id;
     mutationRevision++;
     notifyListeners();
   }

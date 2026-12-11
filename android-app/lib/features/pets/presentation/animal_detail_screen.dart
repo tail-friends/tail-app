@@ -9,6 +9,8 @@ import 'pet_detail_main_screen.dart';
 import 'animal_update_screen.dart';
 import 'animal_delete_screen.dart';
 import 'animal_home_screen.dart';
+import 'animal_cooling_controller.dart';
+import 'cooling_mode_screen.dart';
 import 'feeding_cycle_settings_screen.dart';
 import '../domain/animal_detail.dart';
 
@@ -146,6 +148,34 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
     }
   }
 
+  Future<void> _cooling() async {
+    final owner = _controller, detail = _controller?.data;
+    if (_editing || owner == null || detail == null) return;
+    _editing = true;
+    final session = owner.list.sessionIdentity;
+    final state = AnimalCoolingController(owner.repository, owner.list, detail);
+    var attempted = false;
+    void changed() {
+      if (state.phase == AnimalCoolingPhase.saving) attempted = true;
+    }
+
+    state.addListener(changed);
+    try {
+      final saved = await showAnimalCoolingSheet(context, state);
+      if (mounted &&
+          identical(session, owner.list.sessionIdentity) &&
+          attempted &&
+          saved != true) {
+        unawaited(owner.list.load(refresh: true));
+        await owner.load(detail.id, refresh: true);
+      }
+    } finally {
+      state.removeListener(changed);
+      state.dispose();
+      _editing = false;
+    }
+  }
+
   Future<void> _delete() async {
     final controller = _controller;
     final detail = controller?.data;
@@ -250,6 +280,7 @@ class _AnimalDetailScreenState extends State<AnimalDetailScreen> {
         onEdit: _edit,
         onDelete: _delete,
         onHome: _home,
+        onCooling: _cooling,
         homeSelection: controller!.list.homeOf(detail.id),
         onFeedInterval: _feedingCycle,
       );

@@ -6,6 +6,7 @@ import '../../features/pets/data/species_repository.dart';
 import '../../features/pets/data/animal_repository.dart';
 import '../../features/pets/data/animal_update_request.dart';
 import '../../features/pets/data/animal_home_dto.dart';
+import '../../features/pets/data/animal_cooling_dto.dart';
 import '../../features/pets/domain/animal_home_selection.dart';
 import '../../features/pets/domain/species.dart';
 import '../../features/pets/domain/animal_summary.dart';
@@ -122,6 +123,14 @@ class _UnconfiguredSpeciesRepository implements SpeciesRepository {
 }
 
 class _UnconfiguredAnimalRepository implements AnimalRepository {
+  @override
+  bool get canChangeCooling => false;
+  @override
+  Future<AnimalCooling?> changeCooling(
+    int animalId,
+    AnimalCoolingRequest request, {
+    CancelToken? cancelToken,
+  }) async => throw const AnimalAuthenticationRequired();
   const _UnconfiguredAnimalRepository();
   @override
   bool get canCreate => false;

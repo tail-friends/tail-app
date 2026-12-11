@@ -9,6 +9,7 @@ import '../domain/animal_detail.dart';
 import 'animal_detail_dto.dart';
 import 'animal_update_request.dart';
 import 'animal_home_dto.dart';
+import 'animal_cooling_dto.dart';
 import '../domain/animal_home_selection.dart';
 
 export '../domain/animal_detail.dart' show AnimalSex;
@@ -90,6 +91,12 @@ class AnimalAuthenticationRequired implements Exception {
 }
 
 abstract interface class AnimalRepository {
+  bool get canChangeCooling;
+  Future<AnimalCooling?> changeCooling(
+    int animalId,
+    AnimalCoolingRequest request, {
+    CancelToken? cancelToken,
+  });
   bool get canCreate;
   bool get canRead;
   bool get canUpdate;
@@ -117,6 +124,35 @@ abstract interface class AnimalRepository {
 /// Supply an authenticated ApiClient and its current session predicate together.
 /// There is no automatic retry: POST has no backend idempotency contract.
 final class ApiAnimalRepository implements AnimalRepository {
+  @override
+  bool get canChangeCooling => isAuthenticated();
+  @override
+  Future<AnimalCooling?> changeCooling(
+    int animalId,
+    AnimalCoolingRequest request, {
+    CancelToken? cancelToken,
+  }) async {
+    if (animalId <= 0) throw ArgumentError('A server animal ID is required.');
+    if (!canChangeCooling) throw const AnimalAuthenticationRequired();
+    final response = await client.request<AnimalCoolingResponse>(
+      '/api/v1/animals/$animalId/cooling',
+      method: 'PUT',
+      data: request.toJson(),
+      expectedStatusCode: 200,
+      cancelToken: cancelToken,
+      decodeData: AnimalCoolingResponse.fromJson,
+    );
+    if (response.data == null) {
+      throw const ApiException(ApiFailureKind.invalidResponse);
+    }
+    final value = response.data!.cooling;
+    if (value?.startDate != request.startDate ||
+        value?.endDate != request.endDate) {
+      throw const ApiException(ApiFailureKind.invalidResponse);
+    }
+    return value;
+  }
+
   ApiAnimalRepository(this.client, {required this.isAuthenticated});
   final ApiClient client;
   final bool Function() isAuthenticated;
