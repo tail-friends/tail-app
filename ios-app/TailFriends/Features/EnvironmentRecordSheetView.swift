@@ -121,7 +121,7 @@ struct EnvironmentRecordSheetView: View {
                 Text(value)
                     .font(.custom("Jua", size: 28, relativeTo: .title))
                     .tracking(-1)
-                    .foregroundStyle(EnvironmentRecordPalette.ink)
+                    .foregroundStyle(isHighlighted ? EnvironmentRecordPalette.warning : EnvironmentRecordPalette.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .accessibilityIdentifier("environmentRecord.\(identifier).value")
