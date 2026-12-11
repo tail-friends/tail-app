@@ -1840,17 +1840,20 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(partial.value as? String, "선택 안 됨")
         XCTAssertEqual(soft.value as? String, "선택됨")
         XCTAssertEqual(normal.value as? String, "선택 안 됨")
+        XCTAssertFalse(app.buttons["cleaningWaste.memo.done"].exists)
 
         let memo = app.textFields["cleaningWaste.memo"]
         XCTAssertTrue(memo.exists)
         XCTAssertEqual(app.staticTexts["cleaningWaste.memo.count"].label, "8/200")
         memo.tap()
         memo.typeText(String(repeating: "a", count: 210))
-        app.buttons["cleaningWaste.memo.done"].tap()
-        XCTAssertEqual((memo.value as? String ?? "").count, 200)
-        XCTAssertEqual(app.staticTexts["cleaningWaste.memo.count"].label, "200/200")
+        let memoCount = app.staticTexts["cleaningWaste.memo.count"]
+        let countReachedLimit = NSPredicate(format: "label == %@", "200/200")
+        expectation(for: countReachedLimit, evaluatedWith: memoCount)
+        waitForExpectations(timeout: 3)
 
         app.buttons["cleaningWaste.save"].tap()
+        XCTAssertEqual((memo.value as? String ?? "").count, 200)
         let saveNotice = app.alerts["저장 미리보기"]
         XCTAssertTrue(saveNotice.waitForExistence(timeout: 3))
         XCTAssertTrue(saveNotice.staticTexts["저장 기능은 아직 연결되지 않았어요. 입력한 청소·배변 정보는 실제로 저장되지 않아요."].exists)

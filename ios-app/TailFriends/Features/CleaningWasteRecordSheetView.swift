@@ -39,13 +39,6 @@ struct CleaningWasteRecordSheetView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color.white)
         .preferredColorScheme(.light)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("완료") { isMemoFocused = false }
-                    .accessibilityIdentifier("cleaningWaste.memo.done")
-            }
-        }
         .alert("저장 미리보기", isPresented: $isSaveNoticePresented) {
             Button("확인", role: .cancel) { }
         } message: {
@@ -55,7 +48,7 @@ struct CleaningWasteRecordSheetView: View {
 
     private var header: some View {
         HStack(alignment: .center) {
-            VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text("청소 · 배변")
                     .font(.custom("Jua", size: 16, relativeTo: .headline))
                     .foregroundStyle(CleaningWastePalette.ink)
