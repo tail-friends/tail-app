@@ -267,6 +267,11 @@ struct CreatureDetailFeedingFormView: View {
                         isCleaningRecordPresented = true
                         return
                     }
+                    if category.title == "환경" {
+                        isMemoFocused = false
+                        isEnvironmentRecordPresented = true
+                        return
+                    }
                     guard category.title == "급여" else {
                         showNotice(title: "준비 중", message: "\(category.title) 기록은 준비 중이에요.")
                         return
