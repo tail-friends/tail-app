@@ -30,6 +30,12 @@ struct CreatureDetailFeedingFormView: View {
         ZStack {
             DetailPalette.canvas.ignoresSafeArea()
 
+            Image("home_background")
+                .resizable()
+                .scaledToFill()
+                .ignoresSafeArea()
+                .accessibilityHidden(true)
+
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
                     heroCard
