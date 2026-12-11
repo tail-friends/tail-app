@@ -317,17 +317,19 @@ struct CreatureDetailFeedingFormView: View {
     }
 
     private var feedingForm: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 Text("급여 기록")
-                    .font(.custom("Jua", size: 17, relativeTo: .headline))
+                    .font(.custom("Jua", size: 13, relativeTo: .headline))
                     .foregroundStyle(DetailPalette.primary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Text("직전 기록으로 채웠어요")
-                    .font(.custom("Jua", size: 10, relativeTo: .caption))
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
                     .foregroundStyle(DetailPalette.tertiary)
             }
+            .frame(height: 19)
+            .padding(.top, 17)
 
             Button {
                 isMemoFocused = false
@@ -335,25 +337,26 @@ struct CreatureDetailFeedingFormView: View {
             } label: {
                 HStack {
                     Text("날짜")
-                        .font(.custom("Jua", size: 12, relativeTo: .subheadline))
+                        .font(.custom("Jua", size: 11, relativeTo: .subheadline))
                         .foregroundStyle(DetailPalette.secondary)
                     Spacer()
                     Text(dateLabel)
-                        .font(.custom("Jua", size: 12, relativeTo: .subheadline))
+                        .font(.custom("Jua", size: 13, relativeTo: .subheadline))
                         .foregroundStyle(DetailPalette.primary)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(DetailPalette.tertiary)
                 }
-                .frame(minHeight: 44)
+                .frame(height: 19)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("creatureDetail.date")
+            .padding(.top, 14)
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text("먹이 종류")
-                    .font(.custom("Jua", size: 12, relativeTo: .subheadline))
+                    .font(.custom("Jua", size: 11, relativeTo: .subheadline))
                     .foregroundStyle(DetailPalette.secondary)
 
                 HStack(spacing: 8) {
@@ -363,18 +366,7 @@ struct CreatureDetailFeedingFormView: View {
                             isMemoFocused = false
                             selectedFood = food
                         } label: {
-                            Text(food)
-                                .font(.custom("Jua", size: 12, relativeTo: .subheadline))
-                                .foregroundStyle(isSelected ? DetailPalette.forest : DetailPalette.secondary)
-                                .padding(.horizontal, 13)
-                                .frame(minHeight: 38)
-                                .background(isSelected ? .white : DetailPalette.chip, in: Capsule())
-                                .overlay {
-                                    Capsule().strokeBorder(isSelected ? .white : .clear, lineWidth: 1)
-                                }
-                                .shadow(color: isSelected ? DetailPalette.shadow : .clear, radius: 4, x: 0, y: 2)
-                                .frame(minWidth: 44, minHeight: 44)
-                                .contentShape(Rectangle())
+                            foodChip(food, selected: isSelected)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(food)
@@ -383,13 +375,15 @@ struct CreatureDetailFeedingFormView: View {
                     }
                 }
             }
+            .frame(height: 54, alignment: .topLeading)
+            .padding(.top, 14)
 
             HStack(spacing: 10) {
                 Text("개수")
                     .font(.custom("Jua", size: 13, relativeTo: .body))
                     .foregroundStyle(DetailPalette.primary)
                 Spacer()
-                countButton(symbol: "minus", label: "개수 줄이기", identifier: "creatureDetail.quantity.decrease") {
+                countButton(symbol: "minus", label: "개수 줄이기", identifier: "creatureDetail.quantity.decrease", isDisabled: didNotEat) {
                     quantity = max(0, quantity - 1)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
@@ -401,7 +395,7 @@ struct CreatureDetailFeedingFormView: View {
                 }
                 .foregroundStyle(DetailPalette.primary)
                 .fixedSize()
-                countButton(symbol: "plus", label: "개수 늘리기", identifier: "creatureDetail.quantity.increase") {
+                countButton(symbol: "plus", label: "개수 늘리기", identifier: "creatureDetail.quantity.increase", isDisabled: didNotEat) {
                     quantity += 1
                 }
             }
