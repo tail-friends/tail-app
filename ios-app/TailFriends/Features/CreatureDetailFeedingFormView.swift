@@ -56,7 +56,7 @@ struct CreatureDetailFeedingFormView: View {
                 .accessibilityHidden(true)
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 14) {
+                VStack(spacing: 20) {
                     heroCard
                     creatureSummary
                     metricsCard
@@ -66,10 +66,10 @@ struct CreatureDetailFeedingFormView: View {
                     recentRecordSection
                     managementSection
                 }
-                .padding(.top, 8)
+                .padding(.top, 0)
                 .padding(.bottom, 28)
-                .frame(maxWidth: 390)
                 .padding(.horizontal, 24)
+                .frame(maxWidth: 390)
                 .frame(maxWidth: .infinity)
             }
             .accessibilityIdentifier("creatureDetail.scroll")
@@ -188,7 +188,7 @@ struct CreatureDetailFeedingFormView: View {
             }
             .padding(12)
         }
-        .frame(height: 204)
+        .frame(height: 230)
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 28, style: .continuous)
@@ -206,7 +206,7 @@ struct CreatureDetailFeedingFormView: View {
                     .foregroundStyle(DetailPalette.primary)
                     .accessibilityAddTraits(.isHeader)
 
-                Text("레오파드 게코 · 탄제린 · 수컷 · 생후 1년 7개월")
+                Text("레오파드 게코 · 탄제린 · 수컷 · 생후 \(creatureAgeDescription)")
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
                     .foregroundStyle(DetailPalette.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -216,6 +216,7 @@ struct CreatureDetailFeedingFormView: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: 48)
     }
 
     private var metricsCard: some View {
@@ -227,6 +228,7 @@ struct CreatureDetailFeedingFormView: View {
             metric(title: "체중", value: "53.4g", detail: "+1.4g", identifier: "weight")
         }
         .padding(.vertical, 15)
+        .frame(height: 101)
         .background(DetailPalette.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -292,7 +294,7 @@ struct CreatureDetailFeedingFormView: View {
                             .font(.custom("Jua", size: 11, relativeTo: .caption))
                     }
                     .foregroundStyle(category.title == "급여" ? DetailPalette.forest : DetailPalette.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 58)
+                    .frame(maxWidth: .infinity, minHeight: 59)
                     .background {
                         if category.title == "급여" {
                             RoundedRectangle(cornerRadius: 17, style: .continuous)
@@ -623,7 +625,7 @@ struct CreatureDetailFeedingFormView: View {
     }
 
     private var recentRecordSection: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 20) {
             HStack {
                 Text("최근 기록")
                     .font(.custom("Jua", size: 16, relativeTo: .headline))
@@ -639,8 +641,9 @@ struct CreatureDetailFeedingFormView: View {
                     }
                     .font(.custom("Jua", size: 10, relativeTo: .caption))
                     .foregroundStyle(DetailPalette.secondary)
-                    .frame(minHeight: 44)
+                    .frame(height: 24)
                 }
+        .frame(height: 211)
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("creatureDetail.records.all")
             }
@@ -672,9 +675,10 @@ struct CreatureDetailFeedingFormView: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("\(record.title) 기록 삭제")
                         .accessibilityIdentifier("creatureDetail.record.delete.\(record.id)")
+            .frame(height: 24)
                     }
                     .padding(.horizontal, 14)
-                    .frame(minHeight: 58)
+                    .frame(height: 67)
                     if record.id != recentRecords.last?.id {
                         Divider().overlay(DetailPalette.line).padding(.leading, 32)
                     }
@@ -689,7 +693,7 @@ struct CreatureDetailFeedingFormView: View {
     }
 
     private var managementSection: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 20) {
             HStack {
                 Text("관리")
                     .font(.custom("Jua", size: 16, relativeTo: .headline))
@@ -708,6 +712,7 @@ struct CreatureDetailFeedingFormView: View {
                         HStack {
                             Text(title)
                                 .font(.custom("Jua", size: 12, relativeTo: .subheadline))
+            .frame(height: 204)
                                 .foregroundStyle(DetailPalette.primary)
                             Spacer()
                             Text("준비 중")
@@ -718,13 +723,14 @@ struct CreatureDetailFeedingFormView: View {
                                 .foregroundStyle(DetailPalette.tertiary)
                         }
                         .padding(.horizontal, 14)
-                        .frame(minHeight: 52)
+                        .frame(height: 48.75)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("creatureDetail.management.\(index)")
                     if index < 3 {
                         Divider().overlay(DetailPalette.line).padding(.leading, 14)
+            .frame(height: 23)
                     }
                 }
             }
@@ -761,6 +767,7 @@ private struct CreatureRecord: Identifiable {
 
     static let previewRecords = [
         CreatureRecord(id: "weight-1020", kind: .weight, title: "53.4g · +1.4g", date: "10월 20일"),
+            .frame(height: 198)
         CreatureRecord(id: "feeding-1016", kind: .feeding, title: "귀뚜라미 50마리", date: "10월 16일"),
         CreatureRecord(id: "weight-1013", kind: .weight, title: "52.0g · +0.5g", date: "10월 13일")
     ]
@@ -773,6 +780,7 @@ private struct WeightTrendShape: Shape {
         CGPoint(x: 0.34, y: 0.75),
         CGPoint(x: 0.51, y: 0.46),
         CGPoint(x: 0.67, y: 0.53),
+        quantityBeforeRefusal = 50
         CGPoint(x: 0.83, y: 0.28),
         CGPoint(x: 1, y: 0.12)
     ]
