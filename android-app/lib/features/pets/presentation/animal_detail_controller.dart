@@ -53,8 +53,14 @@ class AnimalDetailController extends ChangeNotifier {
       }
       if (_mutationRevision != list.mutationRevision) {
         _mutationRevision = list.mutationRevision;
-        if (animalId != null && list.lastHomeChangedId == animalId) {
+        if (animalId != null &&
+            (list.lastHomeChangedId == animalId ||
+                list.lastCoolingChangedId == animalId)) {
           _cancel();
+          if (list.lastCoolingChangedId == animalId) {
+            data = null;
+            phase = AnimalDetailPhase.loading;
+          }
           final generation = _generation, id = animalId!;
           final session = _session;
           scheduleMicrotask(() {
