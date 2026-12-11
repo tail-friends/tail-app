@@ -4,9 +4,11 @@ struct CreatureDetailFeedingFormView: View {
     @Environment(\.dismiss) private var dismiss
     @FocusState private var isMemoFocused: Bool
     var onBack: (() -> Void)? = nil
+    private let creatureAgeDescription: String
 
     @State private var selectedFood = "귀뚜라미"
     @State private var quantity = 50
+    @State private var quantityBeforeRefusal = 50
     @State private var didNotEat = false
     @State private var memo = "잘 받아먹음"
     @State private var selectedDate = Calendar.current.date(from: DateComponents(year: 2025, month: 10, day: 20)) ?? .now
@@ -25,17 +27,22 @@ struct CreatureDetailFeedingFormView: View {
         ("청소", "sparkles"),
         ("환경", "sun.max.fill")
     ]
-    private let foodOptions = ["귀뚜라미", "밀웜", "두비아"]
+    private let foodOptions = ["귀뚜라미", "밀웜", "듀비아"]
     private let managementItems = ["성장 앨범", "합사 보기", "번식 기록", "쿨링(휴면) 모드"]
 
     init(
         onBack: (() -> Void)? = nil,
         startsWithCleaningRecord: Bool = false,
-        startsWithEnvironmentRecord: Bool = false
+        startsWithEnvironmentRecord: Bool = false,
+        startsWithRefusal: Bool = false
     ) {
         self.onBack = onBack
+        creatureAgeDescription = startsWithRefusal ? "2년 3개월" : "1년 7개월"
         _isCleaningRecordPresented = State(initialValue: startsWithCleaningRecord)
         _isEnvironmentRecordPresented = State(initialValue: startsWithEnvironmentRecord)
+        _didNotEat = State(initialValue: startsWithRefusal)
+        _quantity = State(initialValue: startsWithRefusal ? 0 : 50)
+        _memo = State(initialValue: startsWithRefusal ? "" : "잘 받아먹음")
     }
 
     var body: some View {
