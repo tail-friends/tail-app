@@ -526,8 +526,13 @@ final class TailFriendsUITests: XCTestCase {
 
         let cancel = app.buttons["dataPhotos.delete.cancel"]
         XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        let confirmationTitle = app.staticTexts["dataPhotos.confirmation.title"]
         cancel.tap()
-        XCTAssertFalse(app.staticTexts["dataPhotos.confirmation.title"].exists)
+        let dismissalExpectation = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"),
+            object: confirmationTitle
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [dismissalExpectation], timeout: 2), .completed)
 
         app.buttons["dataPhotos.deleteAll"].tap()
         let confirm = app.buttons["dataPhotos.delete.confirm"]
@@ -1745,7 +1750,7 @@ final class TailFriendsUITests: XCTestCase {
             .matching(identifier: "creatureDetail.feedingForm")
             .firstMatch
         XCTAssertTrue(feedingFormCard.waitForExistence(timeout: 3))
-        XCTAssertEqual(feedingFormCard.frame.minX, 24, accuracy: 1)
+        XCTAssertEqual(feedingFormCard.frame.midX, app.frame.midX, accuracy: 1)
         XCTAssertEqual(feedingFormCard.frame.width, 342, accuracy: 1)
 
         let feeding = app.buttons["creatureDetail.category.급여"]
