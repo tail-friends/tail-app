@@ -15,6 +15,7 @@ import 'package:tail_friends/features/pets/data/animal_list_dto.dart';
 import 'package:tail_friends/features/pets/data/animal_repository.dart';
 import 'package:tail_friends/features/pets/data/animal_update_request.dart';
 import 'package:tail_friends/features/pets/data/animal_home_dto.dart';
+import 'package:tail_friends/features/pets/data/animal_cooling_dto.dart';
 import 'package:tail_friends/features/pets/domain/animal_home_selection.dart';
 import 'package:tail_friends/features/pets/data/species_repository.dart';
 import 'package:tail_friends/features/pets/domain/animal_summary.dart';
@@ -63,6 +64,14 @@ class Adapter implements HttpClientAdapter {
 }
 
 class Repo implements AnimalRepository {
+  @override
+  bool get canChangeCooling => canCreate;
+  @override
+  Future<AnimalCooling?> changeCooling(
+    int animalId,
+    AnimalCoolingRequest request, {
+    CancelToken? cancelToken,
+  }) async => throw UnsupportedError('Not used in list tests.');
   @override
   bool get canUpdate => canCreate;
   @override

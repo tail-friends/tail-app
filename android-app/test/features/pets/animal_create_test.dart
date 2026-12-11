@@ -12,6 +12,7 @@ import 'package:tail_friends/core/network/app_api_scope.dart';
 import 'package:tail_friends/features/pets/data/animal_repository.dart';
 import 'package:tail_friends/features/pets/data/animal_update_request.dart';
 import 'package:tail_friends/features/pets/data/animal_home_dto.dart';
+import 'package:tail_friends/features/pets/data/animal_cooling_dto.dart';
 import 'package:tail_friends/features/pets/domain/animal_home_selection.dart';
 import 'package:tail_friends/features/pets/data/species_repository.dart';
 import 'package:tail_friends/features/pets/domain/species.dart';
@@ -72,6 +73,14 @@ class SpeciesRepo implements SpeciesRepository {
 }
 
 class Animals implements AnimalRepository {
+  @override
+  bool get canChangeCooling => canCreate;
+  @override
+  Future<AnimalCooling?> changeCooling(
+    int animalId,
+    AnimalCoolingRequest request, {
+    CancelToken? cancelToken,
+  }) async => throw UnsupportedError('Not used in registration tests.');
   @override
   bool get canUpdate => canCreate;
   @override
