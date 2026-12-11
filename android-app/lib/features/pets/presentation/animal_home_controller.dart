@@ -7,6 +7,8 @@ import '../data/animal_home_dto.dart';
 import '../domain/animal_detail.dart';
 import '../domain/animal_home_selection.dart';
 import 'animal_list_controller.dart';
+import '../../habitat/domain/enclosure_summary.dart';
+import '../../habitat/presentation/enclosure_list_controller.dart';
 
 enum AnimalHomePhase {
   editing,
@@ -57,6 +59,24 @@ class AnimalHomeController extends ChangeNotifier {
   void choose(AnimalHome home) {
     if (!canEdit || !_active) return;
     selected = AnimalHomeSelection.builtIn(home);
+    notifyListeners();
+  }
+
+  /// Accept only an enclosure returned by this session's current catalogue.
+  void chooseEnclosure(
+    EnclosureSummary enclosure,
+    EnclosureListController catalog,
+  ) {
+    if (!canEdit ||
+        !_active ||
+        !identical(catalog.animals, list) ||
+        !identical(catalog.sessionIdentity, _session) ||
+        !catalog.repository.canRead ||
+        catalog.phase != EnclosureListPhase.ready ||
+        !catalog.items.any((item) => identical(item, enclosure))) {
+      return;
+    }
+    selected = enclosure.selection;
     notifyListeners();
   }
 

@@ -10,6 +10,8 @@ import '../../../core/design_system/widgets/app_glass_surface.dart';
 import '../../auth/presentation/login_screen.dart';
 import '../../pets/domain/animal_detail.dart';
 import '../../pets/presentation/animal_home_controller.dart';
+import '../../../core/network/app_api_scope.dart';
+import '../../habitat/presentation/enclosure_list_screen.dart';
 
 const terrariumThemePreviewNotice =
     '이 화면은 Figma 디자인 미리보기입니다. 사용 중인 테마는 예시이며 실제 사육장 설정이나 사진은 변경되지 않습니다.';
@@ -63,6 +65,7 @@ class _TerrariumThemeScreenState extends State<TerrariumThemeScreen> {
   static const _secondary = Color(0xFF6B675E);
   static const _tertiary = Color(0xFF736E65);
   final _messenger = GlobalKey<ScaffoldMessengerState>();
+  bool _pickingPhoto = false;
   bool get _service => widget.controller != null;
   static const _homes = [
     AnimalHome.desert,
@@ -149,9 +152,28 @@ class _TerrariumThemeScreenState extends State<TerrariumThemeScreen> {
     if (c == null) return _unavailable;
     if (!c.canEdit) return null;
     if (index == 5) {
-      return () => _notice('사진 사육장 목록 조회가 아직 연결되지 않았습니다. 사진이나 설정은 변경되지 않았습니다.');
+      return _pickingPhoto ? null : _pickPhoto;
     }
     return () => c.choose(_homes[index]);
+  }
+
+  Future<void> _pickPhoto() async {
+    final c = widget.controller;
+    final catalog = AppApiScope.enclosuresOf(context);
+    if (_pickingPhoto || c == null || !c.canEdit) return;
+    if (catalog == null) {
+      _notice('사육장 목록 의존성이 연결되지 않았습니다.');
+      return;
+    }
+    final session = c.list.sessionIdentity;
+    setState(() => _pickingPhoto = true);
+    try {
+      final value = await pickPhotoEnclosure(context);
+      if (!mounted || !identical(session, c.list.sessionIdentity)) return;
+      if (value != null) c.chooseEnclosure(value, catalog);
+    } finally {
+      if (mounted) setState(() => _pickingPhoto = false);
+    }
   }
 
   @override
@@ -349,10 +371,14 @@ class _TerrariumThemeScreenState extends State<TerrariumThemeScreen> {
         : index < 5
         ? c.selected?.home == _homes[index]
         : c.selected?.enclosureId != null;
-    final dimmed = c == null ? index == 1 || index == 5 : index == 5;
+    final dimmed = c == null ? index == 1 || index == 5 : false;
     final status = c != null
         ? index == 5
-              ? (c.current?.enclosureId != null ? '사용 중' : '미연결')
+              ? (c.selected?.enclosureId != null
+                    ? '선택'
+                    : c.current?.enclosureId != null
+                    ? '사용 중'
+                    : '선택하기')
               : c.current?.home == _homes[index]
               ? '사용 중'
               : selected

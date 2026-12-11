@@ -471,10 +471,7 @@ void main() {
       expect(find.text('사용 중'), findsNothing);
       await tap(t, 'terrarium_theme_tap_5');
       expect(r.changes, 0);
-      expect(
-        find.textContaining('사진 사육장 목록 조회가 아직 연결되지 않았습니다.'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('사육장 목록 의존성이 연결되지 않았습니다.'), findsOneWidget);
     },
   );
   testWidgets('timeout locks save until explicit observable readback review', (
