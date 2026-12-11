@@ -1558,6 +1558,9 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.buttons["creatureDetail.notEaten"].value as? String, "켬")
         XCTAssertTrue(app.staticTexts["creatureDetail.refusal.helper"].exists)
         XCTAssertEqual(app.textFields["creatureDetail.memo"].value as? String, "메모 (선택)")
+        for title in ["급여", "탈피", "체중", "청소", "환경"] {
+            XCTAssertTrue(app.images["creatureDetail.category.icon.\(title)"].exists)
+        }
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 05-a2 feeding refusal iPhone 17e"
@@ -1576,6 +1579,27 @@ final class TailFriendsUITests: XCTestCase {
         chartScreenshot.name = "Figma 05-a2 graph iPhone 17e"
         chartScreenshot.lifetime = .keepAlways
         add(chartScreenshot)
+
+        let lastManagementRow = app.buttons["creatureDetail.management.3"]
+        for _ in 0..<6 where !lastManagementRow.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(lastManagementRow.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["creatureDetail.record.title.weight-1020"].exists)
+        XCTAssertEqual(app.staticTexts["creatureDetail.record.detail.weight-1020"].label, "53.4g · +1.4g")
+        XCTAssertTrue(app.staticTexts["creatureDetail.record.title.feeding-1016"].exists)
+        XCTAssertEqual(app.staticTexts["creatureDetail.record.detail.feeding-1016"].label, "귀뚜라미 5마리")
+        XCTAssertEqual(app.staticTexts["creatureDetail.record.title.weight-1013"].label, "체중")
+        for index in 0..<4 {
+            XCTAssertTrue(app.buttons["creatureDetail.management.\(index)"].isHittable)
+            XCTAssertTrue(app.images["creatureDetail.management.icon.\(index)"].exists)
+            XCTAssertEqual(app.staticTexts["creatureDetail.management.badge.\(index)"].label, "준비 중")
+        }
+
+        let lowerSectionsScreenshot = XCTAttachment(screenshot: app.screenshot())
+        lowerSectionsScreenshot.name = "Figma 05-a2 recent and management iPhone 17e"
+        lowerSectionsScreenshot.lifetime = .keepAlways
+        add(lowerSectionsScreenshot)
 
         let notEaten = app.buttons["creatureDetail.notEaten"]
         for _ in 0..<6 where !notEaten.isHittable {

@@ -20,15 +20,20 @@ struct CreatureDetailFeedingFormView: View {
     @State private var noticeMessage = ""
     @State private var recentRecords = CreatureRecord.previewRecords
 
-    private let categories: [(title: String, symbol: String)] = [
-        ("급여", "takeoutbag.and.cup.and.straw.fill"),
-        ("탈피", "square.3.layers.3d"),
-        ("체중", "scalemass.fill"),
-        ("청소", "sparkles"),
-        ("환경", "sun.max.fill")
+    private let categories: [(title: String, image: String)] = [
+        ("급여", "creature_detail_category_feeding"),
+        ("탈피", "creature_detail_category_molting"),
+        ("체중", "creature_detail_category_weight"),
+        ("청소", "creature_detail_category_cleaning"),
+        ("환경", "creature_detail_category_environment")
     ]
     private let foodOptions = ["귀뚜라미", "밀웜", "듀비아"]
-    private let managementItems = ["성장 앨범", "합사 보기", "번식 기록", "쿨링(휴면) 모드"]
+    private let managementItems: [(title: String, image: String)] = [
+        ("성장 앨범", "creature_detail_manage_camera"),
+        ("합사 보기", "creature_detail_manage_home"),
+        ("번식 기록", "creature_detail_manage_egg"),
+        ("쿨링(휴면) 모드", "creature_detail_manage_thermo")
+    ]
 
     init(
         onBack: (() -> Void)? = nil,
@@ -307,10 +312,13 @@ struct CreatureDetailFeedingFormView: View {
                     isMemoFocused = false
                 } label: {
                     VStack(spacing: 5) {
-                        Image(systemName: category.symbol)
-                            .font(.system(size: 15, weight: .semibold))
+                        Image(category.image)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 14, height: 14)
+                            .accessibilityIdentifier("creatureDetail.category.icon.\(category.title)")
                         Text(category.title)
-                            .font(.custom("Jua", size: 11, relativeTo: .caption))
+                            .font(.custom("Jua", size: 12, relativeTo: .caption))
                     }
                     .foregroundStyle(category.title == "급여" ? DetailPalette.primary : DetailPalette.secondary)
                     .frame(maxWidth: .infinity, minHeight: 59)
@@ -701,7 +709,7 @@ struct CreatureDetailFeedingFormView: View {
         VStack(spacing: 20) {
             HStack {
                 Text("최근 기록")
-                    .font(.custom("Jua", size: 16, relativeTo: .headline))
+                    .font(.custom("Jua", size: 13, relativeTo: .headline))
                     .foregroundStyle(DetailPalette.primary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -712,7 +720,7 @@ struct CreatureDetailFeedingFormView: View {
                         Text("전체 보기")
                         Image(systemName: "chevron.right")
                     }
-                    .font(.custom("Jua", size: 10, relativeTo: .caption))
+                    .font(.custom("Jua", size: 14, relativeTo: .caption))
                     .foregroundStyle(DetailPalette.secondary)
                     .frame(height: 24)
                 }
@@ -723,45 +731,77 @@ struct CreatureDetailFeedingFormView: View {
 
             VStack(spacing: 0) {
                 ForEach(recentRecords) { record in
-                    HStack(spacing: 10) {
-                        Circle()
-                            .fill(record.kind == .feeding ? DetailPalette.forest : DetailPalette.clay)
-                            .frame(width: 8, height: 8)
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(record.title)
-                                .font(.custom("Jua", size: 12, relativeTo: .subheadline))
-                                .foregroundStyle(DetailPalette.primary)
-                            Text(record.date)
-                                .font(.custom("Jua", size: 9, relativeTo: .caption2))
-                                .foregroundStyle(DetailPalette.tertiary)
+                    HStack(spacing: 4) {
+                        HStack(spacing: 14) {
+                            Image(record.image)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 16, height: 16)
+                                .frame(width: 34, height: 34)
+                                .background {
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .fill(DetailPalette.bubbleGradient)
+                                }
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .strokeBorder(.white, lineWidth: 1)
+                                }
+                                .accessibilityIdentifier("creatureDetail.record.icon.\(record.id)")
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(record.title)
+                                    .font(.custom("Jua", size: 13, relativeTo: .subheadline))
+                                    .foregroundStyle(DetailPalette.primary)
+                                    .accessibilityIdentifier("creatureDetail.record.title.\(record.id)")
+                                Text(record.detail)
+                                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                                    .foregroundStyle(DetailPalette.secondary)
+                                    .accessibilityIdentifier("creatureDetail.record.detail.\(record.id)")
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        Spacer()
+                        .padding(.vertical, 14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(record.date)
+                            .font(.custom("Jua", size: 12, relativeTo: .caption))
+                            .foregroundStyle(DetailPalette.tertiary)
                         Button {
                             recentRecords.removeAll { $0.id == record.id }
                         } label: {
-                            Image(systemName: "xmark")
-                                .font(.system(size: 10, weight: .semibold))
-                                .foregroundStyle(DetailPalette.tertiary)
-                                .frame(width: 44, height: 44)
+                            Image("creature_detail_recent_delete")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 10, height: 10)
+                                .frame(width: 26, height: 26)
+                                .contentShape(Circle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("\(record.title) 기록 삭제")
                         .accessibilityIdentifier("creatureDetail.record.delete.\(record.id)")
                     }
-                    .padding(.horizontal, 14)
+                    .padding(.leading, 16)
+                    .padding(.trailing, 10)
                     .frame(height: 67)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("creatureDetail.record.row.\(record.id)")
                     if record.id != recentRecords.last?.id {
                         Divider().overlay(DetailPalette.line).padding(.leading, 32)
                     }
                 }
             }
             .frame(height: 204)
-            .background(DetailPalette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(.white.opacity(0.9), lineWidth: 1)
+            .background {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .fill(DetailPalette.glassGradient)
+                    }
             }
+            .overlay {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(.white, lineWidth: 1)
+            }
+            .shadow(color: DetailPalette.softShadow, radius: 16, x: 0, y: 6)
         }
     }
 
@@ -779,23 +819,36 @@ struct CreatureDetailFeedingFormView: View {
             VStack(spacing: 0) {
                 ForEach(Array(managementItems.enumerated()), id: \.offset) { item in
                     let index = item.offset
-                    let title = item.element
+                    let title = item.element.title
+                    let image = item.element.image
                     Button {
                         showNotice(title: "준비 중", message: "\(title)은 준비 중이에요.")
                     } label: {
-                        HStack {
+                        HStack(spacing: 10) {
+                            Image(image)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 18, height: 18)
+                                .accessibilityIdentifier("creatureDetail.management.icon.\(index)")
                             Text(title)
-                                .font(.custom("Jua", size: 12, relativeTo: .subheadline))
+                                .font(.custom("Jua", size: 13, relativeTo: .subheadline))
                                 .foregroundStyle(DetailPalette.primary)
+                                .lineLimit(1)
+                                .accessibilityIdentifier("creatureDetail.management.title.\(index)")
                             Spacer()
                             Text("준비 중")
-                                .font(.custom("Jua", size: 9, relativeTo: .caption2))
-                                .foregroundStyle(DetailPalette.tertiary)
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 10, weight: .semibold))
-                                .foregroundStyle(DetailPalette.tertiary)
+                                .font(.custom("Jua", size: 10, relativeTo: .caption2))
+                                .foregroundStyle(DetailPalette.secondary)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(DetailPalette.managementBadge, in: Capsule())
+                                .accessibilityIdentifier("creatureDetail.management.badge.\(index)")
+                            Image("creature_detail_manage_chevron")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 14, height: 14)
                         }
-                        .padding(.horizontal, 14)
+                        .padding(.horizontal, 16)
                         .frame(height: 48.75)
                         .contentShape(Rectangle())
                     }
@@ -806,12 +859,20 @@ struct CreatureDetailFeedingFormView: View {
                     }
                 }
             }
-            .background(DetailPalette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .fill(DetailPalette.glassGradient)
+                    }
+            }
             .overlay {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(.white.opacity(0.9), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(.white, lineWidth: 1)
             }
             .frame(height: 198)
+            .shadow(color: DetailPalette.softShadow, radius: 16, x: 0, y: 6)
         }
     }
 
@@ -832,17 +893,16 @@ struct CreatureDetailFeedingFormView: View {
 }
 
 private struct CreatureRecord: Identifiable {
-    enum Kind: Equatable { case weight, feeding }
-
     let id: String
-    let kind: Kind
+    let image: String
     let title: String
+    let detail: String
     let date: String
 
     static let previewRecords = [
-        CreatureRecord(id: "weight-1020", kind: .weight, title: "53.4g · +1.4g", date: "10월 20일"),
-        CreatureRecord(id: "feeding-1016", kind: .feeding, title: "귀뚜라미 50마리", date: "10월 16일"),
-        CreatureRecord(id: "weight-1013", kind: .weight, title: "52.0g · +0.5g", date: "10월 13일")
+        CreatureRecord(id: "weight-1020", image: "creature_detail_recent_weight", title: "체중", detail: "53.4g · +1.4g", date: "10.20"),
+        CreatureRecord(id: "feeding-1016", image: "creature_detail_recent_feeding", title: "급여", detail: "귀뚜라미 5마리", date: "10.16"),
+        CreatureRecord(id: "weight-1013", image: "creature_detail_recent_weight", title: "체중", detail: "52.0g · +0.5g", date: "10.13")
     ]
 }
 
@@ -868,6 +928,7 @@ private enum DetailPalette {
     static let card = Color.white.opacity(0.82)
     static let control = Color.white.opacity(0.68)
     static let line = Color(detailHex: 0xE7E1D6)
+    static let managementBadge = Color(detailHex: 0xF3EFE6)
     static let divider = Color(detailHex: 0xE7E1D6).opacity(0.8)
     static let clay = Color(detailHex: 0xB78E71)
     static let shadow = Color(detailHex: 0x3D3329).opacity(0.1)
