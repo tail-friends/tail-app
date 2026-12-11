@@ -1809,6 +1809,70 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
     }
 
+    func testCleaningWasteRecordPreviewShowsFigmaControlsAndKeepsSaveDisconnected() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-cleaning-bowel-record")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["cleaningWaste.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["cleaningWaste.subtitle"].label, "욱이 · 10월 20일")
+
+        let partial = app.buttons["cleaningWaste.scope.partial"]
+        let full = app.buttons["cleaningWaste.scope.full"]
+        let normal = app.buttons["cleaningWaste.condition.normal"]
+        let soft = app.buttons["cleaningWaste.condition.soft"]
+        let none = app.buttons["cleaningWaste.condition.none"]
+        XCTAssertEqual(partial.value as? String, "선택됨")
+        XCTAssertEqual(full.value as? String, "선택 안 됨")
+        XCTAssertEqual(normal.value as? String, "선택됨")
+        XCTAssertEqual(soft.value as? String, "선택 안 됨")
+        XCTAssertEqual(none.value as? String, "선택 안 됨")
+        XCTAssertTrue(app.staticTexts["cleaningWaste.condition.helper"].exists)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 05-e cleaning and bowel record iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        full.tap()
+        soft.tap()
+        XCTAssertEqual(full.value as? String, "선택됨")
+        XCTAssertEqual(partial.value as? String, "선택 안 됨")
+        XCTAssertEqual(soft.value as? String, "선택됨")
+        XCTAssertEqual(normal.value as? String, "선택 안 됨")
+        XCTAssertFalse(app.buttons["cleaningWaste.memo.done"].exists)
+
+        let memo = app.textFields["cleaningWaste.memo"]
+        XCTAssertTrue(memo.exists)
+        XCTAssertEqual(app.staticTexts["cleaningWaste.memo.count"].label, "8/200")
+        memo.tap()
+        memo.typeText(String(repeating: "a", count: 210))
+        let memoCount = app.staticTexts["cleaningWaste.memo.count"]
+        let countReachedLimit = NSPredicate(format: "label == %@", "200/200")
+        expectation(for: countReachedLimit, evaluatedWith: memoCount)
+        waitForExpectations(timeout: 3)
+
+        app.buttons["cleaningWaste.save"].tap()
+        XCTAssertEqual((memo.value as? String ?? "").count, 200)
+        let saveNotice = app.alerts["저장 미리보기"]
+        XCTAssertTrue(saveNotice.waitForExistence(timeout: 3))
+        XCTAssertTrue(saveNotice.staticTexts["저장 기능은 아직 연결되지 않았어요. 입력한 청소·배변 정보는 실제로 저장되지 않아요."].exists)
+        saveNotice.buttons["확인"].tap()
+    }
+
+    func testCreatureDetailCleaningCategoryOpensTheRecordSheet() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-feeding")
+        app.launch()
+
+        let cleaningCategory = app.buttons["creatureDetail.category.청소"]
+        XCTAssertTrue(cleaningCategory.waitForExistence(timeout: 5))
+        cleaningCategory.tap()
+        XCTAssertTrue(app.staticTexts["cleaningWaste.title"].waitForExistence(timeout: 3))
+        app.buttons["cleaningWaste.close"].tap()
+        XCTAssertFalse(app.staticTexts["cleaningWaste.title"].exists)
+    }
+
     func testCreatureDetailPreviewBackReturnsToHome() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-feeding")

@@ -11,6 +11,7 @@ struct CreatureDetailFeedingFormView: View {
     @State private var memo = "잘 받아먹음"
     @State private var selectedDate = Calendar.current.date(from: DateComponents(year: 2025, month: 10, day: 20)) ?? .now
     @State private var isDatePickerPresented = false
+    @State private var isCleaningRecordPresented: Bool
     @State private var isNoticePresented = false
     @State private var noticeTitle = ""
     @State private var noticeMessage = ""
@@ -26,9 +27,20 @@ struct CreatureDetailFeedingFormView: View {
     private let foodOptions = ["귀뚜라미", "밀웜", "두비아"]
     private let managementItems = ["성장 앨범", "합사 보기", "번식 기록", "쿨링(휴면) 모드"]
 
+    init(onBack: (() -> Void)? = nil, startsWithCleaningRecord: Bool = false) {
+        self.onBack = onBack
+        _isCleaningRecordPresented = State(initialValue: startsWithCleaningRecord)
+    }
+
     var body: some View {
         ZStack {
             DetailPalette.canvas.ignoresSafeArea()
+
+            Image("home_background")
+                .resizable()
+                .scaledToFill()
+                .ignoresSafeArea()
+                .accessibilityHidden(true)
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
@@ -62,6 +74,16 @@ struct CreatureDetailFeedingFormView: View {
                 .presentationDetents([.height(430)])
                 .presentationDragIndicator(.visible)
         }
+        .sheet(isPresented: $isCleaningRecordPresented) {
+            CleaningWasteRecordSheetView {
+                isCleaningRecordPresented = false
+            }
+            .presentationDetents([.height(478)])
+            .presentationCornerRadius(32)
+            .presentationDragIndicator(.hidden)
+            .presentationBackground(.white)
+        }
+        .animation(.easeInOut(duration: 0.2), value: isCleaningRecordPresented)
         .alert(noticeTitle, isPresented: $isNoticePresented) {
             Button("확인", role: .cancel) { }
         } message: {
@@ -224,6 +246,11 @@ struct CreatureDetailFeedingFormView: View {
         HStack(spacing: 2) {
             ForEach(categories, id: \.title) { category in
                 Button {
+                    if category.title == "청소" {
+                        isMemoFocused = false
+                        isCleaningRecordPresented = true
+                        return
+                    }
                     guard category.title == "급여" else {
                         showNotice(title: "준비 중", message: "\(category.title) 기록은 준비 중이에요.")
                         return
