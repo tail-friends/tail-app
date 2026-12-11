@@ -400,12 +400,21 @@ struct CreatureDetailFeedingFormView: View {
                 }
             }
             .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .frame(maxWidth: .infinity)
+            .frame(height: 28)
             .background(DetailPalette.control, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+            .padding(.top, 14)
 
             Button {
                 isMemoFocused = false
-                didNotEat.toggle()
+                if didNotEat {
+                    didNotEat = false
+                    quantity = max(1, quantityBeforeRefusal)
+                } else {
+                    quantityBeforeRefusal = max(1, quantity)
+                    quantity = 0
+                    didNotEat = true
+                }
             } label: {
                 HStack(spacing: 10) {
                     Image(systemName: didNotEat ? "checkmark.square.fill" : "square")
@@ -416,20 +425,26 @@ struct CreatureDetailFeedingFormView: View {
                         .foregroundStyle(DetailPalette.primary)
                     Spacer()
                 }
-                .frame(minHeight: 44)
+                .frame(height: 19)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("안 먹음")
             .accessibilityValue(didNotEat ? "켬" : "끔")
             .accessibilityIdentifier("creatureDetail.notEaten")
+            .padding(.top, 14)
 
-            VStack(alignment: .leading, spacing: 7) {
-                Text("메모 (선택)")
-                    .font(.custom("Jua", size: 12, relativeTo: .subheadline))
-                    .foregroundStyle(DetailPalette.secondary)
+            Text("안 먹음으로 저장하면 개수는 0이 되고 다음 급여일 계산에서 빠져요")
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .foregroundStyle(DetailPalette.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(height: 14, alignment: .leading)
+                .accessibilityIdentifier("creatureDetail.refusal.helper")
+                .padding(.top, 14)
 
-                TextField("메모를 입력해 주세요", text: $memo, axis: .vertical)
+            ZStack(alignment: .leading) {
+                TextField("메모 (선택)", text: $memo, axis: .vertical)
                     .lineLimit(1...4)
                     .font(.custom("Jua", size: 13, relativeTo: .body))
                     .foregroundStyle(DetailPalette.primary)
@@ -443,7 +458,7 @@ struct CreatureDetailFeedingFormView: View {
                         if value.count > 300 { memo = String(value.prefix(300)) }
                     }
                     .padding(.trailing, isMemoFocused && !memo.isEmpty ? 44 : 0)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: 42)
                     .overlay(alignment: .trailing) {
                         if isMemoFocused && !memo.isEmpty {
                             Button {
@@ -453,7 +468,7 @@ struct CreatureDetailFeedingFormView: View {
                                 Image(systemName: "xmark.circle.fill")
                                     .font(.system(size: 16))
                                     .foregroundStyle(DetailPalette.secondary.opacity(0.72))
-                                    .frame(width: 44, height: 44)
+                                    .frame(width: 36, height: 36)
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -463,12 +478,13 @@ struct CreatureDetailFeedingFormView: View {
                         }
                     }
                     .padding(.horizontal, 13)
-                    .background(.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(.white.opacity(0.45), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .strokeBorder(DetailPalette.line, lineWidth: 1)
                     }
             }
+            .padding(.top, 14)
 
             HStack(spacing: 10) {
                 Button {
@@ -497,8 +513,11 @@ struct CreatureDetailFeedingFormView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("creatureDetail.save")
             }
+            .padding(.top, 14)
         }
-        .padding(16)
+        .padding(.horizontal, 17)
+        .padding(.bottom, 17)
+        .frame(height: 375)
         .background(DetailPalette.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
@@ -508,7 +527,7 @@ struct CreatureDetailFeedingFormView: View {
         .accessibilityIdentifier("creatureDetail.feedingForm")
     }
 
-    private func countButton(symbol: String, label: String, identifier: String, action: @escaping () -> Void) -> some View {
+    private func countButton(symbol: String, label: String, identifier: String, isDisabled: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 12, weight: .semibold))
@@ -518,8 +537,23 @@ struct CreatureDetailFeedingFormView: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
+        .disabled(isDisabled)
+        .opacity(isDisabled ? 0.45 : 1)
         .accessibilityLabel(label)
         .accessibilityIdentifier(identifier)
+    }
+
+    private func foodChip(_ food: String, selected: Bool) -> some View {
+        Text(food)
+            .font(.custom("Jua", size: 11, relativeTo: .subheadline))
+            .foregroundStyle(selected ? DetailPalette.forest : DetailPalette.secondary)
+            .padding(.horizontal, 13)
+            .frame(minWidth: 44)
+            .frame(height: 32)
+            .background(selected ? .white : DetailPalette.chip, in: Capsule())
+            .overlay(Capsule().strokeBorder(selected ? .white : .clear, lineWidth: 1))
+            .shadow(color: selected ? DetailPalette.shadow : .clear, radius: 4, x: 0, y: 2)
+            .contentShape(Rectangle())
     }
 
     private var dateLabel: String {
@@ -609,6 +643,7 @@ struct CreatureDetailFeedingFormView: View {
             .foregroundStyle(DetailPalette.tertiary)
         }
         .padding(16)
+        .frame(height: 211)
         .background(DetailPalette.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -637,10 +672,10 @@ struct CreatureDetailFeedingFormView: View {
                     .foregroundStyle(DetailPalette.secondary)
                     .frame(height: 24)
                 }
-        .frame(height: 211)
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("creatureDetail.records.all")
             }
+            .frame(height: 24)
 
             VStack(spacing: 0) {
                 ForEach(recentRecords) { record in
@@ -669,7 +704,6 @@ struct CreatureDetailFeedingFormView: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("\(record.title) 기록 삭제")
                         .accessibilityIdentifier("creatureDetail.record.delete.\(record.id)")
-            .frame(height: 24)
                     }
                     .padding(.horizontal, 14)
                     .frame(height: 67)
@@ -678,6 +712,7 @@ struct CreatureDetailFeedingFormView: View {
                     }
                 }
             }
+            .frame(height: 204)
             .background(DetailPalette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -695,6 +730,7 @@ struct CreatureDetailFeedingFormView: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
             }
+            .frame(height: 23)
 
             VStack(spacing: 0) {
                 ForEach(Array(managementItems.enumerated()), id: \.offset) { item in
@@ -706,7 +742,6 @@ struct CreatureDetailFeedingFormView: View {
                         HStack {
                             Text(title)
                                 .font(.custom("Jua", size: 12, relativeTo: .subheadline))
-            .frame(height: 204)
                                 .foregroundStyle(DetailPalette.primary)
                             Spacer()
                             Text("준비 중")
@@ -724,7 +759,6 @@ struct CreatureDetailFeedingFormView: View {
                     .accessibilityIdentifier("creatureDetail.management.\(index)")
                     if index < 3 {
                         Divider().overlay(DetailPalette.line).padding(.leading, 14)
-            .frame(height: 23)
                     }
                 }
             }
@@ -733,6 +767,7 @@ struct CreatureDetailFeedingFormView: View {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .strokeBorder(.white.opacity(0.9), lineWidth: 1)
             }
+            .frame(height: 198)
         }
     }
 
@@ -745,6 +780,7 @@ struct CreatureDetailFeedingFormView: View {
     private func resetForm() {
         selectedFood = "귀뚜라미"
         quantity = 50
+        quantityBeforeRefusal = 50
         didNotEat = false
         memo = "잘 받아먹음"
         selectedDate = Calendar.current.date(from: DateComponents(year: 2025, month: 10, day: 20)) ?? .now
@@ -761,7 +797,6 @@ private struct CreatureRecord: Identifiable {
 
     static let previewRecords = [
         CreatureRecord(id: "weight-1020", kind: .weight, title: "53.4g · +1.4g", date: "10월 20일"),
-            .frame(height: 198)
         CreatureRecord(id: "feeding-1016", kind: .feeding, title: "귀뚜라미 50마리", date: "10월 16일"),
         CreatureRecord(id: "weight-1013", kind: .weight, title: "52.0g · +0.5g", date: "10월 13일")
     ]
@@ -774,7 +809,6 @@ private struct WeightTrendShape: Shape {
         CGPoint(x: 0.34, y: 0.75),
         CGPoint(x: 0.51, y: 0.46),
         CGPoint(x: 0.67, y: 0.53),
-        quantityBeforeRefusal = 50
         CGPoint(x: 0.83, y: 0.28),
         CGPoint(x: 1, y: 0.12)
     ]
