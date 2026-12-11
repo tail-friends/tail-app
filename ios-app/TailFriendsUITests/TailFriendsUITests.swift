@@ -1873,6 +1873,40 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["cleaningWaste.title"].exists)
     }
 
+    func testEnvironmentRecordSheetMatchesFigmaValuesAndDismissesWithoutSaving() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-environment-record")
+        app.launch()
+
+        let title = app.staticTexts["environmentRecord.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["environmentRecord.subtitle"].label, "레오파드 게코 적정 범위 기준")
+        XCTAssertEqual(app.staticTexts["environmentRecord.hotZone.value"].label, "31.5")
+        XCTAssertEqual(app.staticTexts["environmentRecord.coolZone.value"].label, "22.0")
+        XCTAssertEqual(app.staticTexts["environmentRecord.humidity.value"].label, "38")
+        XCTAssertEqual(app.staticTexts["environmentRecord.coolZone.status"].label, "적정 24–27°C")
+        XCTAssertEqual(
+            app.staticTexts["environmentRecord.guidance"].label,
+            "쿨존이 낮아서 캐릭터가 웅크리고 있어요. 적당해지면 바스킹 바위로 올라가요."
+        )
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 05-f environment record iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        app.buttons["environmentRecord.close"].tap()
+        let environmentCategory = app.buttons["creatureDetail.category.환경"]
+        XCTAssertTrue(environmentCategory.waitForExistence(timeout: 3))
+        XCTAssertFalse(title.exists)
+
+        environmentCategory.tap()
+        XCTAssertTrue(title.waitForExistence(timeout: 3))
+        app.buttons["environmentRecord.save"].tap()
+        XCTAssertTrue(environmentCategory.waitForExistence(timeout: 3))
+        XCTAssertFalse(title.exists)
+    }
+
     func testCreatureDetailPreviewBackReturnsToHome() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-feeding")

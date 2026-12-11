@@ -12,6 +12,7 @@ struct CreatureDetailFeedingFormView: View {
     @State private var selectedDate = Calendar.current.date(from: DateComponents(year: 2025, month: 10, day: 20)) ?? .now
     @State private var isDatePickerPresented = false
     @State private var isCleaningRecordPresented: Bool
+    @State private var isEnvironmentRecordPresented: Bool
     @State private var isNoticePresented = false
     @State private var noticeTitle = ""
     @State private var noticeMessage = ""
@@ -27,9 +28,14 @@ struct CreatureDetailFeedingFormView: View {
     private let foodOptions = ["귀뚜라미", "밀웜", "두비아"]
     private let managementItems = ["성장 앨범", "합사 보기", "번식 기록", "쿨링(휴면) 모드"]
 
-    init(onBack: (() -> Void)? = nil, startsWithCleaningRecord: Bool = false) {
+    init(
+        onBack: (() -> Void)? = nil,
+        startsWithCleaningRecord: Bool = false,
+        startsWithEnvironmentRecord: Bool = false
+    ) {
         self.onBack = onBack
         _isCleaningRecordPresented = State(initialValue: startsWithCleaningRecord)
+        _isEnvironmentRecordPresented = State(initialValue: startsWithEnvironmentRecord)
     }
 
     var body: some View {
@@ -83,7 +89,17 @@ struct CreatureDetailFeedingFormView: View {
             .presentationDragIndicator(.hidden)
             .presentationBackground(.white)
         }
+        .sheet(isPresented: $isEnvironmentRecordPresented) {
+            EnvironmentRecordSheetView {
+                isEnvironmentRecordPresented = false
+            }
+            .presentationDetents([.height(360)])
+            .presentationCornerRadius(32)
+            .presentationDragIndicator(.hidden)
+            .presentationBackground(.white)
+        }
         .animation(.easeInOut(duration: 0.2), value: isCleaningRecordPresented)
+        .animation(.easeInOut(duration: 0.2), value: isEnvironmentRecordPresented)
         .alert(noticeTitle, isPresented: $isNoticePresented) {
             Button("확인", role: .cancel) { }
         } message: {
@@ -249,6 +265,11 @@ struct CreatureDetailFeedingFormView: View {
                     if category.title == "청소" {
                         isMemoFocused = false
                         isCleaningRecordPresented = true
+                        return
+                    }
+                    if category.title == "환경" {
+                        isMemoFocused = false
+                        isEnvironmentRecordPresented = true
                         return
                     }
                     guard category.title == "급여" else {
