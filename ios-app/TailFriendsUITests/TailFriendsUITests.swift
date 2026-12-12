@@ -1615,6 +1615,51 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(notEaten.value as? String, "끔")
     }
 
+    func testCoolingModePreviewShowsSampleSheetAndKeepsStartPreviewOnly() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-cooling-mode")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["coolingMode.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["coolingMode.subtitle"].label, "기간 동안 급여 알림과 거식 경고를 멈춰요")
+        XCTAssertEqual(app.staticTexts["coolingMode.startDate.value"].label, "11월 15일")
+        XCTAssertEqual(app.staticTexts["coolingMode.endDate.value"].label, "2월 20일")
+        XCTAssertEqual(app.staticTexts["coolingMode.status"].label, "휴면 중 · Zzz")
+        XCTAssertEqual(
+            app.staticTexts["coolingMode.preview.description"].label,
+            "캐릭터는 은신처에서 잠들고, 종료일에 깨어나요"
+        )
+        XCTAssertEqual(app.staticTexts["coolingMode.preview.disclaimer"].label, "중간에 끄면 바로 일반 상태로 돌아가요")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 05-g cooling mode preview"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        app.buttons["coolingMode.start"].tap()
+        let previewAlert = app.alerts["미리보기"]
+        XCTAssertTrue(previewAlert.waitForExistence(timeout: 3))
+        XCTAssertTrue(
+            previewAlert.staticTexts["화면 미리보기에서는 쿨링 모드를 시작하거나 실제 상태를 바꾸지 않아요."].exists
+        )
+    }
+
+    func testCoolingModePreviewCloseReturnsToCreatureDetail() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-cooling-mode")
+        app.launch()
+
+        XCTAssertTrue(app.buttons["coolingMode.close"].waitForExistence(timeout: 5))
+        app.buttons["coolingMode.close"].tap()
+
+        XCTAssertTrue(app.staticTexts["creatureDetail.description"].waitForExistence(timeout: 3))
+        XCTAssertEqual(
+            app.staticTexts["creatureDetail.description"].label,
+            "레오파드 게코 · 탠저린 · 수컷 · 생후 2년 3개월"
+        )
+        XCTAssertFalse(app.staticTexts["coolingMode.title"].exists)
+    }
+
     func testFeedingRecordUnavailableTypesStayOnFeedingAndShowNotice() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-record")
