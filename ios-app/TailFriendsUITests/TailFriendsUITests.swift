@@ -526,8 +526,13 @@ final class TailFriendsUITests: XCTestCase {
 
         let cancel = app.buttons["dataPhotos.delete.cancel"]
         XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        let confirmationTitle = app.staticTexts["dataPhotos.confirmation.title"]
         cancel.tap()
-        XCTAssertFalse(app.staticTexts["dataPhotos.confirmation.title"].exists)
+        let dismissalExpectation = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"),
+            object: confirmationTitle
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [dismissalExpectation], timeout: 2), .completed)
 
         app.buttons["dataPhotos.deleteAll"].tap()
         let confirm = app.buttons["dataPhotos.delete.confirm"]
@@ -1546,6 +1551,70 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.alerts["저장 미리보기"].waitForExistence(timeout: 3))
     }
 
+    func testCreatureDetailFeedingRefusalPreviewMatchesFigmaStateAndRestoresQuantity() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-feeding-refusal")
+        app.launch()
+
+        XCTAssertTrue(app.scrollViews["creatureDetail.scroll"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["레오파드 게코 · 탠저린 · 수컷 · 생후 2년 3개월"].exists)
+        XCTAssertEqual(app.buttons["creatureDetail.food.귀뚜라미"].value as? String, "선택됨")
+        XCTAssertEqual(app.staticTexts["creatureDetail.quantity.value"].label, "0")
+        XCTAssertEqual(app.buttons["creatureDetail.notEaten"].value as? String, "켬")
+        XCTAssertTrue(app.staticTexts["creatureDetail.refusal.helper"].exists)
+        XCTAssertEqual(app.textFields["creatureDetail.memo"].value as? String, "메모 (선택)")
+        for title in ["급여", "탈피", "체중", "청소", "환경"] {
+            XCTAssertTrue(app.images["creatureDetail.category.icon.\(title)"].exists)
+        }
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 05-a2 feeding refusal iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        let chart = app.otherElements["creatureDetail.weightChart"]
+        let scrollView = app.scrollViews["creatureDetail.scroll"]
+        for _ in 0..<6 where !chart.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(chart.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["체중 변화"].exists)
+
+        let chartScreenshot = XCTAttachment(screenshot: app.screenshot())
+        chartScreenshot.name = "Figma 05-a2 graph iPhone 17e"
+        chartScreenshot.lifetime = .keepAlways
+        add(chartScreenshot)
+
+        let lastManagementRow = app.buttons["creatureDetail.management.3"]
+        for _ in 0..<6 where !lastManagementRow.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(lastManagementRow.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["creatureDetail.record.title.weight-1020"].exists)
+        XCTAssertEqual(app.staticTexts["creatureDetail.record.detail.weight-1020"].label, "53.4g · +1.4g")
+        XCTAssertTrue(app.staticTexts["creatureDetail.record.title.feeding-1016"].exists)
+        XCTAssertEqual(app.staticTexts["creatureDetail.record.detail.feeding-1016"].label, "귀뚜라미 5마리")
+        XCTAssertEqual(app.staticTexts["creatureDetail.record.title.weight-1013"].label, "체중")
+        for index in 0..<4 {
+            XCTAssertTrue(app.buttons["creatureDetail.management.\(index)"].isHittable)
+            XCTAssertTrue(app.images["creatureDetail.management.icon.\(index)"].exists)
+            XCTAssertEqual(app.staticTexts["creatureDetail.management.badge.\(index)"].label, "준비 중")
+        }
+
+        let lowerSectionsScreenshot = XCTAttachment(screenshot: app.screenshot())
+        lowerSectionsScreenshot.name = "Figma 05-a2 recent and management iPhone 17e"
+        lowerSectionsScreenshot.lifetime = .keepAlways
+        add(lowerSectionsScreenshot)
+
+        let notEaten = app.buttons["creatureDetail.notEaten"]
+        for _ in 0..<6 where !notEaten.isHittable {
+            scrollView.swipeDown()
+        }
+        notEaten.tap()
+        XCTAssertEqual(app.staticTexts["creatureDetail.quantity.value"].label, "50")
+        XCTAssertEqual(notEaten.value as? String, "끔")
+    }
+
     func testFeedingRecordUnavailableTypesStayOnFeedingAndShowNotice() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-record")
@@ -1673,6 +1742,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["욱이"].exists)
         XCTAssertTrue(app.staticTexts["creatureDetail.description"].exists)
+        XCTAssertEqual(app.staticTexts["creatureDetail.description"].label, "레오파드 게코 · 탠저린 · 수컷 · 생후 1년 7개월")
         XCTAssertTrue(app.staticTexts["급여 기록"].exists)
         XCTAssertTrue(app.staticTexts["직전 기록으로 채웠어요"].exists)
 
@@ -1680,8 +1750,8 @@ final class TailFriendsUITests: XCTestCase {
             .matching(identifier: "creatureDetail.feedingForm")
             .firstMatch
         XCTAssertTrue(feedingFormCard.waitForExistence(timeout: 3))
-        XCTAssertEqual(feedingFormCard.frame.minX, 24, accuracy: 1)
-        XCTAssertEqual(feedingFormCard.frame.maxX, scrollView.frame.maxX - 24, accuracy: 1)
+        XCTAssertEqual(feedingFormCard.frame.midX, app.frame.midX, accuracy: 1)
+        XCTAssertEqual(feedingFormCard.frame.width, 342, accuracy: 1)
 
         let feeding = app.buttons["creatureDetail.category.급여"]
         let molting = app.buttons["creatureDetail.category.탈피"]
@@ -1711,7 +1781,10 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(notEaten.value as? String, "끔")
         notEaten.tap()
         XCTAssertEqual(notEaten.value as? String, "켬")
+        XCTAssertEqual(quantity.label, "0")
+        XCTAssertFalse(app.buttons["creatureDetail.quantity.increase"].isEnabled)
         notEaten.tap()
+        XCTAssertEqual(quantity.label, "50")
 
         let memo = app.textFields["creatureDetail.memo"]
         for _ in 0..<5 where !memo.isHittable {
@@ -1731,7 +1804,7 @@ final class TailFriendsUITests: XCTestCase {
         )
         XCTAssertEqual(XCTWaiter.wait(for: [memoClearedExpectation], timeout: 3), .completed)
         let memoValueAfterClear = memo.value as? String ?? ""
-        XCTAssertTrue(memoValueAfterClear.isEmpty || memoValueAfterClear == "메모를 입력해 주세요")
+        XCTAssertTrue(memoValueAfterClear.isEmpty || memoValueAfterClear == "메모 (선택)")
         memo.tap()
         memo.typeText("잘 먹었어요")
         XCTAssertEqual(memo.value as? String, "잘 먹었어요")

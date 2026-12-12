@@ -106,6 +106,8 @@ struct TailFriendsApp: App {
                 CreatureDetailRecordEmptyPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-detail-feeding") {
                 CreatureDetailFeedingPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-detail-feeding-refusal") {
+                CreatureDetailFeedingPreviewHost(startsWithRefusal: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-detail-record-delete") {
                 CreatureDetailRecordDeletePreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-detail-health-warning") {
@@ -599,6 +601,7 @@ private struct CreatureDetailFeedingPreviewHost: View {
     @State private var isDetailPresented = true
     var startsWithCleaningRecord = false
     var startsWithEnvironmentRecord = false
+    var startsWithRefusal = false
 
     var body: some View {
         Group {
@@ -606,7 +609,8 @@ private struct CreatureDetailFeedingPreviewHost: View {
                 CreatureDetailFeedingFormView(
                     onBack: { isDetailPresented = false },
                     startsWithCleaningRecord: startsWithCleaningRecord,
-                    startsWithEnvironmentRecord: startsWithEnvironmentRecord
+                    startsWithEnvironmentRecord: startsWithEnvironmentRecord,
+                    startsWithRefusal: startsWithRefusal
                 )
             } else {
                 HomeView()
