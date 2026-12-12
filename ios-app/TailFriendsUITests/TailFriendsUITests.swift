@@ -381,6 +381,86 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["todayTasks.date"].waitForExistence(timeout: 3))
     }
 
+    func testTodayTasksPreviewShowsFigmaSectionsAndTogglesSchedulesLocally() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-today-tasks")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["todayTasks.date"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["todayTasks.title"].label, "오늘 할 일")
+        XCTAssertTrue(app.staticTexts["todayTasks.section.지난 급여"].exists)
+        XCTAssertTrue(app.staticTexts["todayTasks.section.오늘 급여"].exists)
+        XCTAssertTrue(app.staticTexts["todayTasks.section.오늘 일정"].exists)
+        XCTAssertTrue(app.buttons["todayTasks.healthWarning"].exists)
+        XCTAssertTrue(app.buttons["todayTasks.completed"].exists)
+        XCTAssertEqual(app.staticTexts["todayTasks.row.leo.status"].label, "2일 지남")
+        XCTAssertEqual(app.staticTexts["todayTasks.row.wook.status"].label, "오늘 급여")
+        XCTAssertEqual(app.staticTexts["todayTasks.row.chito.status"].label, "확인 필요")
+
+        let calcium = app.buttons["todayTasks.schedule.calcium"]
+        XCTAssertTrue(calcium.exists)
+        XCTAssertEqual(calcium.value as? String, "완료")
+        calcium.tap()
+        XCTAssertEqual(calcium.value as? String, "미완료")
+        calcium.tap()
+        XCTAssertEqual(calcium.value as? String, "완료")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 10 today tasks iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testTodayTasksPreviewNavigatesToBatchHealthAndCompletedScreens() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-today-tasks")
+        app.launch()
+
+        app.buttons["todayTasks.multiSelect"].tap()
+        XCTAssertTrue(app.buttons["batchRecord.cancel"].waitForExistence(timeout: 4))
+        app.buttons["batchRecord.cancel"].tap()
+        XCTAssertTrue(app.buttons["todayTasks.multiSelect"].waitForExistence(timeout: 4))
+
+        app.buttons["todayTasks.healthWarning"].tap()
+        let warningNotice = app.alerts["미리보기"]
+        XCTAssertTrue(warningNotice.waitForExistence(timeout: 4))
+        XCTAssertTrue(warningNotice.staticTexts["건강 경고는 샘플 화면 안내예요. 이 미리보기에서는 경고 데이터를 확인하거나 건강 상태를 판정하지 않아요."].exists)
+        warningNotice.buttons["확인"].tap()
+        XCTAssertTrue(app.buttons["todayTasks.healthWarning"].exists)
+
+        let completedSection = app.buttons["todayTasks.completed"]
+        app.scrollViews.firstMatch.swipeUp()
+        XCTAssertTrue(completedSection.waitForExistence(timeout: 4))
+        XCTAssertTrue(completedSection.isHittable)
+        completedSection.tap()
+        XCTAssertTrue(app.staticTexts["todayTasks.allDone"].waitForExistence(timeout: 4))
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 10 to 10-1 completion route"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testTodayTasksTabsOpenExistingPublishedScreens() {
+        let mainTabsApp = XCUIApplication()
+        mainTabsApp.launchArguments.append("--preview-today-tasks")
+        mainTabsApp.launch()
+
+        mainTabsApp.buttons["todayTasks.tab.habitat"].tap()
+        XCTAssertTrue(mainTabsApp.staticTexts["오늘의 사육장"].waitForExistence(timeout: 4))
+        mainTabsApp.buttons["home.bottomNavigation.records"].tap()
+        XCTAssertTrue(mainTabsApp.staticTexts["careDial.headline"].waitForExistence(timeout: 4))
+        mainTabsApp.buttons["feeding.bottomNavigation.pets"].tap()
+        XCTAssertTrue(mainTabsApp.staticTexts["creatureList.empty.title"].waitForExistence(timeout: 4))
+        mainTabsApp.terminate()
+
+        let profileApp = XCUIApplication()
+        profileApp.launchArguments.append("--preview-today-tasks")
+        profileApp.launch()
+        profileApp.buttons["todayTasks.tab.profile"].tap()
+        XCTAssertTrue(profileApp.staticTexts["account.title"].waitForExistence(timeout: 4))
+    }
+
     func testVeterinarianPDFReportPreviewShowsSampleReportAndActionsStayPreviewOnly() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-vet-pdf-report")
