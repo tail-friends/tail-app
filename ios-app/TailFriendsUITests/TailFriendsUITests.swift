@@ -461,6 +461,24 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(profileApp.staticTexts["account.title"].waitForExistence(timeout: 4))
     }
 
+    func testTodayTasksCompletedScreenReturnsToTaskList() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-today-tasks")
+        app.launch()
+
+        let completedSection = app.buttons["todayTasks.completed"]
+        app.scrollViews.firstMatch.swipeUp()
+        XCTAssertTrue(completedSection.waitForExistence(timeout: 4))
+        completedSection.tap()
+        XCTAssertTrue(app.staticTexts["todayTasks.allDone"].waitForExistence(timeout: 4))
+
+        let edgeStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
+        let edgeEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
+        edgeStart.press(forDuration: 0.05, thenDragTo: edgeEnd)
+        XCTAssertTrue(app.staticTexts["todayTasks.title"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.buttons["todayTasks.completed"].exists)
+    }
+
     func testVeterinarianPDFReportPreviewShowsSampleReportAndActionsStayPreviewOnly() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-vet-pdf-report")
