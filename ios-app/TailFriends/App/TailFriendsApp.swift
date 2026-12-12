@@ -35,6 +35,8 @@ struct TailFriendsApp: App {
                 VeterinarianPDFReportPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-today-tasks-all-done") {
                 TodayTasksAllDonePreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-today-tasks") {
+                TodayTasksPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-csv-export") {
                 CSVExportPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-data-photos") {
@@ -133,6 +135,68 @@ struct TailFriendsApp: App {
 }
 
 #if DEBUG
+private struct TodayTasksPreviewHost: View {
+    @State private var route: Route = .tasks
+    @State private var noticeMessage: String?
+
+    var body: some View {
+        Group {
+            switch route {
+            case .tasks:
+                TodayTasksView(
+                    onMultiSelect: { route = .multiSelect },
+                    onHealthWarning: {
+                        noticeMessage = "건강 경고는 샘플 화면 안내예요. 이 미리보기에서는 경고 데이터를 확인하거나 건강 상태를 판정하지 않아요."
+                    },
+                    onCompleted: { route = .completed },
+                    onTabSelected: { route = .tab($0) }
+                )
+            case .multiSelect:
+                BatchRecordSelectionView(onCancel: { route = .tasks })
+            case .completed:
+                TodayTasksAllDoneView(onBack: { route = .tasks })
+            case .tab(let tab):
+                switch tab {
+                case .habitat:
+                    MainTabHostView(initialTab: .habitat)
+                case .records:
+                    MainTabHostView(initialTab: .records)
+                case .pets:
+                    MainTabHostView(initialTab: .pets)
+                case .profile:
+                    AccountManagementPreviewHost()
+                }
+            }
+        }
+        .animation(.easeInOut(duration: 0.18), value: route.id)
+        .preferredColorScheme(.light)
+        .alert("미리보기", isPresented: Binding(
+            get: { noticeMessage != nil },
+            set: { if !$0 { noticeMessage = nil } }
+        )) {
+            Button("확인", role: .cancel) { noticeMessage = nil }
+        } message: {
+            Text(noticeMessage ?? "")
+        }
+    }
+
+    private enum Route {
+        case tasks
+        case multiSelect
+        case completed
+        case tab(MainTab)
+
+        var id: String {
+            switch self {
+            case .tasks: "tasks"
+            case .multiSelect: "multiSelect"
+            case .completed: "completed"
+            case .tab(let tab): "tab-\(tab.rawValue)"
+            }
+        }
+    }
+}
+
 private struct TodayTasksAllDonePreviewHost: View {
     @State private var isShowingScreen = true
     @State private var showsDisclosure = true
