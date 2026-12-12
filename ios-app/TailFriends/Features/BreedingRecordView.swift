@@ -54,11 +54,6 @@ struct BreedingRecordView: View {
                 }
         }
         .preferredColorScheme(.light)
-        .alert("등록 안내", isPresented: $isShowingRegistrationNotice) {
-            Button("확인", role: .cancel) { }
-        } message: {
-            Text(BreedingRecordExamples.registrationNotice)
-        }
     }
 
     private var header: some View {
@@ -107,6 +102,11 @@ struct BreedingRecordView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("breedingRecord.registerBaby")
+        .alert("등록 안내", isPresented: $isShowingRegistrationNotice) {
+            Button("확인", role: .cancel) { }
+        } message: {
+            Text(BreedingRecordExamples.registrationNotice)
+        }
     }
 }
 
