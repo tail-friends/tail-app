@@ -7,6 +7,8 @@ struct TailFriendsApp: App {
 #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("--preview-health-care-temperature-humidity") {
                 HealthCareTemperatureHumidityPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-health-management") {
+                HealthManagementPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-widget-lock-screen") {
                 WidgetLockPreviewView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-care-guide") {
@@ -135,6 +137,30 @@ struct TailFriendsApp: App {
 }
 
 #if DEBUG
+private struct HealthManagementPreviewHost: View {
+    @State private var route: Route = .overview
+
+    private enum Route { case overview, warningDetail }
+
+    var body: some View {
+        Group {
+            switch route {
+            case .overview:
+                HealthManagementView(
+                    onBack: {},
+                    onOpenChitoWarning: { route = .warningDetail }
+                )
+            case .warningDetail:
+                CreatureDetailRecordDeleteView(
+                    onBack: { route = .overview },
+                    showsHealthWarning: true
+                )
+            }
+        }
+        .preferredColorScheme(.light)
+    }
+}
+
 private struct TodayTasksPreviewHost: View {
     @State private var route: Route = .tasks
     @State private var noticeMessage: String?

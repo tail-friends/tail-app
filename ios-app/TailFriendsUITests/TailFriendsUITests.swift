@@ -2297,6 +2297,31 @@ final class TailFriendsUITests: XCTestCase {
         return app
     }
 
+    func testHealthManagementPreviewShowsWarningsAndStaticLeoAction() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-health-management")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["healthOverview.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["healthOverview.warning.치토.title"].exists)
+        XCTAssertTrue(app.staticTexts["healthOverview.warning.레오.title"].exists)
+        XCTAssertTrue(app.staticTexts["healthOverview.past.title"].exists)
+        XCTAssertFalse(app.buttons["healthOverview.leo.confirm"].exists)
+        XCTAssertTrue(app.staticTexts["healthOverview.leo.confirm"].exists)
+
+        app.buttons["healthOverview.tab.사진 체크"].tap()
+        let notice = app.buttons["healthOverview.toast"]
+        notice.tap()
+        XCTAssertFalse(notice.exists)
+
+        app.buttons["healthOverview.tab.온습도"].tap()
+        XCTAssertTrue(notice.waitForExistence(timeout: 3))
+        XCTAssertTrue(notice.waitForNonExistence(timeout: 5))
+
+        app.buttons["healthOverview.chito.confirm"].tap()
+        XCTAssertTrue(app.staticTexts["creatureDetailRecordDelete.healthWarning.title"].waitForExistence(timeout: 5))
+    }
+
     func testHealthCareVisitListPreviewShowsSampleRecordsAndSelectedCategory() {
         let app = launchHealthCareVisitListPreview()
 
