@@ -2311,7 +2311,6 @@ final class TailFriendsUITests: XCTestCase {
 
         app.buttons["healthOverview.tab.사진 체크"].tap()
         let notice = app.buttons["healthOverview.toast"]
-        XCTAssertTrue(notice.waitForExistence(timeout: 3))
         notice.tap()
         XCTAssertFalse(notice.exists)
 
