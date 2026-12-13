@@ -121,9 +121,6 @@ struct HabitatDecorateView: View {
                         .position(x: 159, y: 196)
                 }
 
-            glassPill("1,240P", fontSize: 13)
-                .position(x: 46, y: 29)
-                .accessibilityIdentifier("habitatDecorate.points")
             glassPill("장식 3/20", fontSize: 11)
                 .position(x: 296, y: 29)
                 .accessibilityIdentifier("habitatDecorate.decorationCount")
