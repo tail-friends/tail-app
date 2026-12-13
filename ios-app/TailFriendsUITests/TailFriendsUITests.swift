@@ -2555,7 +2555,7 @@ final class TailFriendsUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["habitatDecorate.title"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.otherElements["habitatDecorate.canvas"].exists)
-        XCTAssertTrue(app.staticTexts["habitatDecorate.points"].exists)
+        XCTAssertFalse(app.staticTexts["habitatDecorate.points"].exists)
         XCTAssertTrue(app.staticTexts["habitatDecorate.decorationCount"].exists)
         XCTAssertTrue(app.buttons["habitatDecorate.environment.사막 · 평소"].exists)
         XCTAssertTrue(app.buttons["habitatDecorate.category.은신처"].exists)
