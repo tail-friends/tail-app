@@ -21,7 +21,7 @@ struct HabitatDecorateView: View {
                 .scaledToFill()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .blur(radius: 4)
-                .opacity(0.62)
+                .opacity(0.78)
                 .clipped()
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
