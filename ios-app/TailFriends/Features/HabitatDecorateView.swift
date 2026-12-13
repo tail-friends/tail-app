@@ -13,9 +13,18 @@ struct HabitatDecorateView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
+            Color(red: 250.0 / 255.0, green: 247.0 / 255.0, blue: 240.0 / 255.0)
+                .ignoresSafeArea()
+
             Image("habitat_purchase_background")
                 .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .blur(radius: 18)
+                .opacity(0.24)
+                .clipped()
                 .ignoresSafeArea()
+                .accessibilityHidden(true)
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 18) {
