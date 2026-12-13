@@ -2561,6 +2561,16 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["habitatDecorate.category.은신처"].exists)
         XCTAssertTrue(app.buttons["habitatDecorate.item.cork"].exists)
         XCTAssertTrue(app.buttons["habitatDecorate.setDefault"].exists)
+
+        let rainforest = app.buttons["habitatDecorate.environment.열대우림"]
+        XCTAssertTrue(app.buttons["habitatDecorate.environment.사막 · 평소"].isSelected)
+        rainforest.tap()
+        XCTAssertTrue(rainforest.isSelected)
+
+        let plants = app.buttons["habitatDecorate.category.식물"]
+        XCTAssertTrue(app.buttons["habitatDecorate.category.은신처"].isSelected)
+        plants.tap()
+        XCTAssertTrue(plants.isSelected)
     }
 
     func testGrowthAlbumPreviewShowsFigmaSamplesAndLayout() {
