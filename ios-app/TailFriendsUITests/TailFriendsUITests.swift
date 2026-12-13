@@ -2571,6 +2571,15 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["habitatDecorate.category.은신처"].isSelected)
         plants.tap()
         XCTAssertTrue(plants.isSelected)
+
+        app.buttons["habitatDecorate.item.cork"].tap()
+        XCTAssertTrue(app.staticTexts["habitatItemPurchase.sheet.title"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["1,240P"].exists)
+
+        app.buttons["habitatItemPurchase.back"].tap()
+        XCTAssertTrue(app.staticTexts["habitatDecorate.title"].waitForExistence(timeout: 3))
+        app.buttons["habitatDecorate.setDefault"].tap()
+        XCTAssertTrue(app.buttons["creatureDetailRecordEmpty.back"].waitForExistence(timeout: 3))
     }
 
     func testGrowthAlbumPreviewShowsFigmaSamplesAndLayout() {
