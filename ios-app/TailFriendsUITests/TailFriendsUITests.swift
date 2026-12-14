@@ -1820,7 +1820,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(toe.value as? String, "선택됨")
     }
 
-    func testFeedingRecordWeightTabRemainsPreviewOnly() {
+    func testFeedingRecordWeightTabShowsEntryPreview() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-record")
         app.launch()
@@ -1831,11 +1831,49 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(feeding.value as? String, "선택됨")
 
         weight.tap()
-        let notice = app.alerts["준비 중"]
-        XCTAssertTrue(notice.waitForExistence(timeout: 3))
-        XCTAssertTrue(notice.staticTexts["체중 기록은 준비 중이에요."].exists)
-        XCTAssertEqual(feeding.value as? String, "선택됨")
-        XCTAssertEqual(weight.value as? String, "선택 안 됨")
+        XCTAssertEqual(weight.value as? String, "선택됨")
+        XCTAssertTrue(app.otherElements["feeding.weight.display"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["feeding.weight.key.1"].exists)
+        XCTAssertTrue(app.buttons["feeding.weight.date"].exists)
+    }
+
+    func testWeightRecordSupportsLocalKeypadDateAndPreviewSave() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-weight-record")
+        app.launch()
+
+        let weight = app.buttons["feeding.type.weight"]
+        XCTAssertTrue(weight.waitForExistence(timeout: 5))
+        XCTAssertEqual(weight.value as? String, "선택됨")
+
+        let value = app.staticTexts["feeding.weight.value"]
+        XCTAssertEqual(value.label, "53.4")
+        let scrollView = app.scrollViews["feeding.scroll"]
+        let valueTop = value.frame.minY
+        scrollView.swipeUp()
+        XCTAssertEqual(value.frame.minY, valueTop, accuracy: 1)
+
+        app.buttons["feeding.weight.key.delete"].tap()
+        app.buttons["feeding.weight.key.delete"].tap()
+        XCTAssertEqual(value.label, "53")
+        app.buttons["feeding.weight.key.decimal"].tap()
+        app.buttons["feeding.weight.key.2"].tap()
+        XCTAssertEqual(value.label, "53.2")
+        XCTAssertTrue(app.staticTexts["feeding.weight.helper"].label.contains("+1.2g"))
+
+        let date = app.buttons["feeding.weight.date"]
+        XCTAssertTrue(date.label.contains("10월 20일 오전 9:12"))
+        date.tap()
+        XCTAssertTrue(app.datePickers["feeding.weight.datePicker"].waitForExistence(timeout: 3))
+        app.buttons["feeding.weight.date.done"].tap()
+
+        app.buttons["feeding.save"].tap()
+        XCTAssertTrue(app.otherElements["home.moltSavePreview.header"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["home.moltSavePreview.disclosure"].exists)
+        XCTAssertTrue(app.otherElements["home.moltSavePreview.records"].exists)
+        app.buttons["home.moltSavePreview.undo"].tap()
+        XCTAssertTrue(app.otherElements["feeding.weight.display"].waitForExistence(timeout: 3))
+        XCTAssertEqual(value.label, "53.2")
     }
 
     func testFeedingRecordSheetCanBeDismissedByDraggingHandle() {
