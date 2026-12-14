@@ -2548,40 +2548,6 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["habitatItemPurchase.sheet.title"].waitForExistence(timeout: 3))
     }
 
-    func testHabitatDecoratePreviewShowsFigmaContentAndRoutesWithoutSaving() {
-        let app = XCUIApplication()
-        app.launchArguments.append("--preview-habitat-decorate")
-        app.launch()
-
-        XCTAssertTrue(app.staticTexts["habitatDecorate.title"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.otherElements["habitatDecorate.canvas"].exists)
-        XCTAssertFalse(app.staticTexts["habitatDecorate.points"].exists)
-        XCTAssertTrue(app.staticTexts["habitatDecorate.decorationCount"].exists)
-        XCTAssertTrue(app.buttons["habitatDecorate.environment.사막 · 평소"].exists)
-        XCTAssertTrue(app.buttons["habitatDecorate.category.은신처"].exists)
-        XCTAssertTrue(app.buttons["habitatDecorate.item.cork"].exists)
-        XCTAssertTrue(app.buttons["habitatDecorate.setDefault"].exists)
-
-        let rainforest = app.buttons["habitatDecorate.environment.열대우림"]
-        XCTAssertTrue(app.buttons["habitatDecorate.environment.사막 · 평소"].isSelected)
-        rainforest.tap()
-        XCTAssertTrue(rainforest.isSelected)
-
-        let plants = app.buttons["habitatDecorate.category.식물"]
-        XCTAssertTrue(app.buttons["habitatDecorate.category.은신처"].isSelected)
-        plants.tap()
-        XCTAssertTrue(plants.isSelected)
-
-        app.buttons["habitatDecorate.item.cork"].tap()
-        XCTAssertTrue(app.staticTexts["habitatItemPurchase.sheet.title"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.staticTexts["1,240P"].exists)
-
-        app.buttons["habitatItemPurchase.back"].tap()
-        XCTAssertTrue(app.staticTexts["habitatDecorate.title"].waitForExistence(timeout: 3))
-        app.buttons["habitatDecorate.setDefault"].tap()
-        XCTAssertTrue(app.buttons["creatureDetailRecordEmpty.back"].waitForExistence(timeout: 3))
-    }
-
     func testGrowthAlbumPreviewShowsFigmaSamplesAndLayout() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-growth-album")
@@ -2807,5 +2773,39 @@ final class TailFriendsUITests: XCTestCase {
         disclosure.buttons["계속 보기"].tap()
         XCTAssertTrue(app.staticTexts["vetVisit.title"].waitForExistence(timeout: 3))
         return app
+    }
+
+    func testHabitatDecoratePreviewShowsFigmaContentAndRoutesWithoutSaving() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-habitat-decorate")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["habitatDecorate.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.otherElements["habitatDecorate.canvas"].exists)
+        XCTAssertFalse(app.staticTexts["habitatDecorate.points"].exists)
+        XCTAssertTrue(app.staticTexts["habitatDecorate.decorationCount"].exists)
+        XCTAssertTrue(app.buttons["habitatDecorate.environment.사막 · 평소"].exists)
+        XCTAssertTrue(app.buttons["habitatDecorate.category.은신처"].exists)
+        XCTAssertTrue(app.buttons["habitatDecorate.item.cork"].exists)
+        XCTAssertTrue(app.buttons["habitatDecorate.setDefault"].exists)
+
+        let rainforest = app.buttons["habitatDecorate.environment.열대우림"]
+        XCTAssertTrue(app.buttons["habitatDecorate.environment.사막 · 평소"].isSelected)
+        rainforest.tap()
+        XCTAssertTrue(rainforest.isSelected)
+
+        let plants = app.buttons["habitatDecorate.category.식물"]
+        XCTAssertTrue(app.buttons["habitatDecorate.category.은신처"].isSelected)
+        plants.tap()
+        XCTAssertTrue(plants.isSelected)
+
+        app.buttons["habitatDecorate.item.cork"].tap()
+        XCTAssertTrue(app.staticTexts["habitatItemPurchase.sheet.title"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["1,240P"].exists)
+
+        app.buttons["habitatItemPurchase.back"].tap()
+        XCTAssertTrue(app.staticTexts["habitatDecorate.title"].waitForExistence(timeout: 3))
+        app.buttons["habitatDecorate.setDefault"].tap()
+        XCTAssertTrue(app.buttons["creatureDetailRecordEmpty.back"].waitForExistence(timeout: 3))
     }
 }
