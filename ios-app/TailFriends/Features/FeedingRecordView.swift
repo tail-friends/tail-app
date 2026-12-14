@@ -819,6 +819,8 @@ struct FeedingRecordView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .disabled(didNotEat)
+        .opacity(didNotEat ? 0.4 : 1)
     }
 
     private var quantitySection: some View {
