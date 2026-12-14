@@ -872,6 +872,8 @@ struct FeedingRecordView: View {
         .background(FeedingPalette.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("feeding.quantity")
+        .disabled(didNotEat)
+        .opacity(didNotEat ? 0.4 : 1)
     }
 
     private var notEatenSection: some View {
