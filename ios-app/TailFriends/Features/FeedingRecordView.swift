@@ -10,6 +10,14 @@ struct FeedingRecordView: View {
     @State private var quantity = 5
     @State private var didNotEat = false
     @State private var memo = "잘 받아먹음"
+    @State private var moltStatus = MoltStatus.complete
+    @State private var retainedAreas: Set<MoltRetainedArea> = [.toe, .tailTip]
+    @State private var moltDate = Calendar(identifier: .gregorian).date(
+        from: DateComponents(year: 2026, month: 10, day: 20, hour: 9, minute: 12)
+    ) ?? .now
+    @State private var moltMemo = "발가락 허물은 미온수로 불려서 제거"
+    @State private var isMoltDatePickerPresented = false
+    @State private var isMoltCompletionPreviewVisible = false
     @State private var isNoticePresented = false
     @State private var noticeTitle = ""
     @State private var noticeMessage = ""
@@ -32,19 +40,27 @@ struct FeedingRecordView: View {
             let sheetHeight = max(500, fullHeight - 294)
 
             ZStack(alignment: .bottom) {
-                homeBackdrop(topInset: topInset, size: CGSize(width: geometry.size.width, height: fullHeight))
-
-                if isSheetPresented {
-                    sheet(
-                        bottomInset: bottomInset,
-                        dismissalDistance: fullHeight,
-                        backdropTopInset: topInset,
-                        backdropSize: CGSize(width: geometry.size.width, height: fullHeight),
-                        backdropVerticalOffset: fullHeight - sheetHeight
+                if isMoltCompletionPreviewVisible {
+                    HomeView(
+                        showsMoltSavePreview: true,
+                        moltPreviewTopInset: topInset,
+                        onMoltSavePreviewUndo: { isMoltCompletionPreviewVisible = false }
                     )
-                        .frame(height: sheetHeight)
-                        .frame(maxWidth: .infinity)
-                        .offset(y: sheetDragOffset)
+                } else {
+                    homeBackdrop(topInset: topInset, size: CGSize(width: geometry.size.width, height: fullHeight))
+
+                    if isSheetPresented {
+                        sheet(
+                            bottomInset: bottomInset,
+                            dismissalDistance: fullHeight,
+                            backdropTopInset: topInset,
+                            backdropSize: CGSize(width: geometry.size.width, height: fullHeight),
+                            backdropVerticalOffset: fullHeight - sheetHeight
+                        )
+                            .frame(height: sheetHeight)
+                            .frame(maxWidth: .infinity)
+                            .offset(y: sheetDragOffset)
+                    }
                 }
             }
             .frame(width: geometry.size.width, height: fullHeight)
@@ -81,6 +97,11 @@ struct FeedingRecordView: View {
             Button("확인", role: .cancel) { }
         } message: {
             Text(noticeMessage)
+        }
+        .sheet(isPresented: $isMoltDatePickerPresented) {
+            moltDatePicker
+                .presentationDetents([.height(390)])
+                .presentationDragIndicator(.visible)
         }
         .preferredColorScheme(.light)
     }
@@ -188,14 +209,22 @@ struct FeedingRecordView: View {
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: 16) {
                             recordTypeControl
-                            foodSection
-                            quantitySection
-                            notEatenSection
-                            memoSection
-                                .id("feeding.memo.focus-target")
+                            if selectedRecordType == .molting {
+                                moltStatusSection
+                                retainedAreasSection
+                                moltDateRow
+                                memoSection(text: $moltMemo, identifier: "feeding.molting.memo", usesMoltGlassStyle: true)
+                                    .id("feeding.memo.focus-target")
+                            } else {
+                                foodSection
+                                quantitySection
+                                notEatenSection
+                                memoSection(text: $memo, identifier: "feeding.memo")
+                                    .id("feeding.memo.focus-target")
+                            }
                         }
                         .padding(.horizontal, 24)
-                        .padding(.bottom, max(12, scrollGeometry.size.height - keyboardInset))
+                        .padding(.bottom, selectedRecordType == .molting ? 12 : max(12, scrollGeometry.size.height - keyboardInset))
                     }
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         Color.clear
@@ -240,11 +269,17 @@ struct FeedingRecordView: View {
                         .blur(radius: 18)
                         .offset(y: -backdropVerticalOffset)
 
-                    LinearGradient(
-                        colors: [.white.opacity(0.94), .white.opacity(0.64)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
+                    Group {
+                        if selectedRecordType == .molting {
+                            Color.white
+                        } else {
+                            LinearGradient(
+                                colors: [.white.opacity(0.94), .white.opacity(0.64)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        }
+                    }
                     .frame(width: backgroundGeometry.size.width, height: backgroundGeometry.size.height)
                 }
                 .frame(
@@ -326,8 +361,8 @@ struct FeedingRecordView: View {
                     .accessibilityAddTraits(.isHeader)
 
                 Text("욱이 · 10월 20일")
-                    .font(.custom("Jua", size: 10, relativeTo: .caption))
-                    .foregroundStyle(FeedingPalette.secondary)
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(FeedingPalette.tertiary)
             }
 
             Spacer(minLength: 0)
@@ -338,8 +373,10 @@ struct FeedingRecordView: View {
                 Image(systemName: "xmark")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(FeedingPalette.primary)
-                    .frame(width: 44, height: 44)
+                    .frame(width: 36, height: 36)
                     .background(.white.opacity(0.82), in: Circle())
+                    .overlay { Circle().strokeBorder(.white, lineWidth: 1) }
+                    .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("닫기")
@@ -357,6 +394,8 @@ struct FeedingRecordView: View {
                     isMemoFocused = false
                     if type == .feeding {
                         selectedRecordType = .feeding
+                    } else if type == .molting {
+                        selectedRecordType = .molting
                     } else {
                         noticeTitle = "준비 중"
                         noticeMessage = "\(type.title) 기록은 준비 중이에요."
@@ -364,11 +403,13 @@ struct FeedingRecordView: View {
                     }
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: type.symbol)
-                            .font(.system(size: 15, weight: .semibold))
+                        Image(type.iconName)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 15, height: 15)
                             .accessibilityHidden(true)
                         Text(type.title)
-                            .font(.custom("Jua", size: 13, relativeTo: .subheadline))
+                            .font(.custom("Jua", size: 12, relativeTo: .subheadline))
                     }
                     .foregroundStyle(isSelected ? FeedingPalette.primary : FeedingPalette.secondary)
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -391,6 +432,176 @@ struct FeedingRecordView: View {
         .background(FeedingPalette.controlTrack, in: Capsule())
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("feeding.typePicker")
+    }
+
+    private var moltStatusSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("탈피 상태")
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .foregroundStyle(FeedingPalette.secondary)
+                .accessibilityAddTraits(.isHeader)
+
+            HStack(spacing: 8) {
+                ForEach(MoltStatus.allCases) { status in
+                    let isSelected = moltStatus == status
+                    Button {
+                        moltStatus = status
+                    } label: {
+                        Text(status.title)
+                            .font(.custom("Jua", size: isSelected ? 13 : 11, relativeTo: .subheadline))
+                            .foregroundStyle(isSelected ? FeedingPalette.primary : FeedingPalette.tertiary)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 30)
+                            .background(isSelected ? Color.white : Color(feedingHex: 0xF1EFEA), in: Capsule())
+                            .overlay {
+                                if isSelected {
+                                    Capsule().strokeBorder(Color(feedingHex: 0xE6E1D6), lineWidth: 1)
+                                }
+                            }
+                            .shadow(color: isSelected ? FeedingPalette.moltShadow.opacity(0.06) : .clear, radius: 2, x: 0, y: 1)
+                            .shadow(color: isSelected ? FeedingPalette.moltShadow.opacity(0.10) : .clear, radius: 8, x: 0, y: 2)
+                            .frame(minHeight: 44)
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    .accessibilityIdentifier("feeding.molting.status.\(status.rawValue)")
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var retainedAreasSection: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("남은 허물 확인 (부분 탈피 시)")
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .foregroundStyle(FeedingPalette.secondary)
+                .accessibilityAddTraits(.isHeader)
+
+            HStack(spacing: 8) {
+                ForEach(MoltRetainedArea.allCases) { area in
+                    let isSelected = retainedAreas.contains(area)
+                    Button {
+                        toggleRetainedArea(area)
+                    } label: {
+                        Text(area.title)
+                            .font(.custom("Jua", size: 12, relativeTo: .subheadline))
+                            .foregroundStyle(isSelected ? FeedingPalette.primary : FeedingPalette.tertiary)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 30)
+                            .background(isSelected ? Color.white : Color(feedingHex: 0xF1EFEA), in: Capsule())
+                            .overlay {
+                                if isSelected {
+                                    Capsule().strokeBorder(Color(feedingHex: 0xE6E1D6), lineWidth: 1)
+                                }
+                            }
+                            .shadow(color: isSelected ? FeedingPalette.moltShadow.opacity(0.06) : .clear, radius: 2, x: 0, y: 1)
+                            .shadow(color: isSelected ? FeedingPalette.moltShadow.opacity(0.10) : .clear, radius: 8, x: 0, y: 2)
+                            .frame(minHeight: 44)
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    .accessibilityIdentifier("feeding.molting.area.\(area.rawValue)")
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func toggleRetainedArea(_ area: MoltRetainedArea) {
+        if retainedAreas.contains(area) {
+            retainedAreas.remove(area)
+        } else if area == .none {
+            retainedAreas = [.none]
+        } else {
+            retainedAreas.remove(.none)
+            retainedAreas.insert(area)
+        }
+    }
+
+    private var moltDateRow: some View {
+        Button {
+            isMemoFocused = false
+            isMoltDatePickerPresented = true
+        } label: {
+            HStack {
+                Text("날짜")
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .foregroundStyle(FeedingPalette.secondary)
+
+                Spacer(minLength: 8)
+
+                Text(moltDateLabel)
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .foregroundStyle(FeedingPalette.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(FeedingPalette.secondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .fill(LinearGradient(
+                                colors: [.white.opacity(0.78), .white.opacity(0.4)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ))
+                    }
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(.white.opacity(0.92), lineWidth: 1)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("날짜, \(moltDateLabel), 변경")
+        .accessibilityIdentifier("feeding.molting.date")
+    }
+
+    private var moltDateLabel: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ko_KR")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateFormat = "M월 d일 a h:mm"
+        return formatter.string(from: moltDate)
+    }
+
+    private var moltDatePicker: some View {
+        VStack(spacing: 10) {
+            HStack {
+                Text("날짜와 시간")
+                    .font(.custom("Jua", size: 16, relativeTo: .headline))
+                    .foregroundStyle(FeedingPalette.primary)
+                Spacer()
+                Button("완료") { isMoltDatePickerPresented = false }
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .accessibilityIdentifier("feeding.molting.date.done")
+            }
+            .padding(.horizontal, 20)
+
+            DatePicker("날짜와 시간", selection: $moltDate, displayedComponents: [.date, .hourAndMinute])
+                .datePickerStyle(.wheel)
+                .labelsHidden()
+                .tint(FeedingPalette.forest)
+                .accessibilityIdentifier("feeding.molting.datePicker")
+                .padding(.horizontal, 8)
+        }
+        .padding(.top, 20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(FeedingPalette.sheet.ignoresSafeArea())
     }
 
     private var foodSection: some View {
@@ -524,34 +735,34 @@ struct FeedingRecordView: View {
         .accessibilityIdentifier("feeding.notEaten")
     }
 
-    private var memoSection: some View {
+    private func memoSection(text: Binding<String>, identifier: String, usesMoltGlassStyle: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("메모")
-                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .font(.custom("Jua", size: usesMoltGlassStyle ? 12 : 11, relativeTo: .caption))
                 .foregroundStyle(FeedingPalette.secondary)
                 .accessibilityAddTraits(.isHeader)
 
-            TextField("메모를 입력해 주세요", text: $memo, axis: .vertical)
+            TextField("메모를 입력해 주세요", text: text, axis: .vertical)
                 .lineLimit(1...4)
-                .font(.custom("Jua", size: 14, relativeTo: .body))
+                .font(.custom("Jua", size: usesMoltGlassStyle ? 13 : 14, relativeTo: .body))
                 .foregroundStyle(FeedingPalette.primary)
                 .textInputAutocapitalization(.never)
                 .submitLabel(.done)
                 .focused($isMemoFocused)
                 .onSubmit { isMemoFocused = false }
                 .accessibilityLabel("메모")
-                .accessibilityIdentifier("feeding.memo")
-                .onChange(of: memo) { _, newValue in
+                .accessibilityIdentifier(identifier)
+                .onChange(of: text.wrappedValue) { _, newValue in
                     if newValue.count > 300 {
-                        memo = String(newValue.prefix(300))
+                        text.wrappedValue = String(newValue.prefix(300))
                     }
                 }
-                .padding(.trailing, isMemoFocused && !memo.isEmpty ? 44 : 0)
-                .frame(maxWidth: .infinity, minHeight: 54)
+                .padding(.trailing, isMemoFocused && !text.wrappedValue.isEmpty ? 44 : 0)
+                .frame(maxWidth: .infinity, minHeight: usesMoltGlassStyle ? 48 : 54)
                 .overlay(alignment: .trailing) {
-                    if isMemoFocused && !memo.isEmpty {
+                    if isMemoFocused && !text.wrappedValue.isEmpty {
                         Button {
-                            memo = ""
+                            text.wrappedValue = ""
                         } label: {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.system(size: 16))
@@ -561,16 +772,36 @@ struct FeedingRecordView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("메모 지우기")
-                        .accessibilityIdentifier("feeding.memo.clear")
+                        .accessibilityIdentifier("\(identifier).clear")
                         .zIndex(1)
                     }
                 }
             .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(.white.opacity(0.94), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(.white, lineWidth: 1)
+            .frame(maxWidth: .infinity, minHeight: usesMoltGlassStyle ? 48 : 54)
+            .background {
+                if usesMoltGlassStyle {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(.ultraThinMaterial)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(LinearGradient(
+                                    colors: [.white.opacity(0.94), .white.opacity(0.64)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ))
+                        }
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .strokeBorder(.white.opacity(0.92), lineWidth: 1)
+                        }
+                } else {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(.white.opacity(0.94))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .strokeBorder(.white, lineWidth: 1)
+                        }
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -579,14 +810,18 @@ struct FeedingRecordView: View {
     private var saveAction: some View {
         Button {
             isMemoFocused = false
-            noticeTitle = "저장 미리보기"
-            noticeMessage = "입력한 기록은 이 미리보기에서만 유지되며 실제로 저장되지 않습니다."
-            isNoticePresented = true
+            if selectedRecordType == .molting {
+                isMoltCompletionPreviewVisible = true
+            } else {
+                noticeTitle = "저장 미리보기"
+                noticeMessage = "입력한 기록은 이 미리보기에서만 유지되며 실제로 저장되지 않습니다."
+                isNoticePresented = true
+            }
         } label: {
             Text("저장")
                 .font(.custom("Jua", size: 14, relativeTo: .body))
                 .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 50)
+                .frame(maxWidth: .infinity, minHeight: selectedRecordType == .molting ? 48 : 50)
                 .background(FeedingPalette.forest, in: Capsule())
                 .contentShape(Capsule())
         }
@@ -617,6 +852,48 @@ private enum FeedingRecordType: String, CaseIterable, Identifiable {
         case .weight: "scalemass.fill"
         }
     }
+
+    var iconName: String {
+        switch self {
+        case .feeding: "icon/feed"
+        case .molting: "icon/shed"
+        case .weight: "icon/weight"
+        }
+    }
+}
+
+private enum MoltStatus: String, CaseIterable, Identifiable {
+    case complete
+    case partial
+    case blueStage
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .complete: "완전 탈피"
+        case .partial: "부분 탈피"
+        case .blueStage: "블루 단계"
+        }
+    }
+}
+
+private enum MoltRetainedArea: String, CaseIterable, Identifiable, Hashable {
+    case toe
+    case tailTip
+    case eye
+    case none
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .toe: "발가락"
+        case .tailTip: "꼬리 끝"
+        case .eye: "눈"
+        case .none: "없음"
+        }
+    }
 }
 
 private enum FeedingFood: String, CaseIterable, Identifiable {
@@ -641,6 +918,7 @@ private enum FeedingPalette {
     static let sheet = Color(feedingHex: 0xFAF7F0)
     static let primary = Color(feedingHex: 0x2B2A26)
     static let secondary = Color(feedingHex: 0x6B675E)
+    static let tertiary = Color(feedingHex: 0x736E65)
     static let forest = Color(feedingHex: 0x2F6B57)
     static let card = Color.white.opacity(0.82)
     static let controlTrack = Color.white.opacity(0.42)
@@ -648,6 +926,7 @@ private enum FeedingPalette {
     static let toggleTrack = Color(feedingHex: 0xE3DED3)
     static let handle = Color(feedingHex: 0xE4DED2)
     static let shadow = Color(feedingHex: 0x3D3329).opacity(0.14)
+    static let moltShadow = Color(feedingHex: 0x3D2E1F)
 }
 
 private extension Color {

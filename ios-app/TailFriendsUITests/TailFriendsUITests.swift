@@ -1758,26 +1758,80 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["coolingMode.title"].exists)
     }
 
-    func testFeedingRecordUnavailableTypesStayOnFeedingAndShowNotice() {
+    func testMoltRecordPreviewSupportsLocalSelectionDateAndSaveRoute() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-record")
+        app.launch()
+
+        let molting = app.buttons["feeding.type.molting"]
+        XCTAssertTrue(molting.waitForExistence(timeout: 5))
+        molting.tap()
+        XCTAssertEqual(molting.value as? String, "선택됨")
+
+        let complete = app.buttons["feeding.molting.status.complete"]
+        let scrollView = app.scrollViews["feeding.scroll"]
+        let completeStatusTop = complete.frame.minY
+        scrollView.swipeUp()
+        XCTAssertEqual(complete.frame.minY, completeStatusTop, accuracy: 1)
+        let partial = app.buttons["feeding.molting.status.partial"]
+        XCTAssertEqual(complete.value as? String, "선택됨")
+        XCTAssertEqual(app.buttons["feeding.molting.status.blueStage"].value as? String, "선택 안 됨")
+        partial.tap()
+        XCTAssertEqual(partial.value as? String, "선택됨")
+
+        let toe = app.buttons["feeding.molting.area.toe"]
+        let tailTip = app.buttons["feeding.molting.area.tailTip"]
+        let none = app.buttons["feeding.molting.area.none"]
+        XCTAssertEqual(toe.value as? String, "선택됨")
+        XCTAssertEqual(tailTip.value as? String, "선택됨")
+        none.tap()
+        XCTAssertEqual(none.value as? String, "선택됨")
+        XCTAssertEqual(toe.value as? String, "선택 안 됨")
+        XCTAssertEqual(tailTip.value as? String, "선택 안 됨")
+        toe.tap()
+        XCTAssertEqual(toe.value as? String, "선택됨")
+        XCTAssertEqual(none.value as? String, "선택 안 됨")
+
+        let date = app.buttons["feeding.molting.date"]
+        XCTAssertTrue(date.label.contains("10월 20일 오전 9:12"))
+        date.tap()
+        let dateDone = app.buttons["feeding.molting.date.done"]
+        XCTAssertTrue(dateDone.waitForExistence(timeout: 3))
+        dateDone.tap()
+
+        let memo = app.textFields["feeding.molting.memo"]
+        if !memo.isHittable {
+            app.scrollViews["feeding.scroll"].swipeUp()
+        }
+        XCTAssertEqual(memo.value as? String, "발가락 허물은 미온수로 불려서 제거")
+
+        let save = app.buttons["feeding.save"]
+        if !save.isHittable {
+            app.scrollViews["feeding.scroll"].swipeUp()
+        }
+        save.tap()
+
+        XCTAssertTrue(app.otherElements["home.moltSavePreview.header"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["home.moltSavePreview.disclosure"].exists)
+        XCTAssertTrue(app.otherElements["home.moltSavePreview.records"].exists)
+        app.buttons["home.moltSavePreview.undo"].tap()
+        XCTAssertTrue(app.staticTexts["기록 추가"].waitForExistence(timeout: 3))
+        XCTAssertEqual(partial.value as? String, "선택됨")
+        XCTAssertEqual(toe.value as? String, "선택됨")
+    }
+
+    func testFeedingRecordWeightTabRemainsPreviewOnly() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-record")
         app.launch()
 
         let feeding = app.buttons["feeding.type.feeding"]
-        let molting = app.buttons["feeding.type.molting"]
         let weight = app.buttons["feeding.type.weight"]
         XCTAssertTrue(feeding.waitForExistence(timeout: 5))
         XCTAssertEqual(feeding.value as? String, "선택됨")
 
-        molting.tap()
-        let notice = app.alerts["준비 중"]
-        XCTAssertTrue(notice.waitForExistence(timeout: 3))
-        XCTAssertTrue(notice.staticTexts["탈피 기록은 준비 중이에요."].exists)
-        XCTAssertEqual(feeding.value as? String, "선택됨")
-        XCTAssertEqual(molting.value as? String, "선택 안 됨")
-        notice.buttons["확인"].tap()
-
         weight.tap()
+        let notice = app.alerts["준비 중"]
         XCTAssertTrue(notice.waitForExistence(timeout: 3))
         XCTAssertTrue(notice.staticTexts["체중 기록은 준비 중이에요."].exists)
         XCTAssertEqual(feeding.value as? String, "선택됨")

@@ -4,6 +4,9 @@ struct HomeView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var showsBottomNavigation = true
     var onAllRecordsTap: (() -> Void)? = nil
+    var showsMoltSavePreview = false
+    var moltPreviewTopInset: CGFloat = 0
+    var onMoltSavePreviewUndo: (() -> Void)? = nil
 
     private var dateText: String {
         let formatter = DateFormatter()
@@ -29,6 +32,17 @@ struct HomeView: View {
     }
 
     var body: some View {
+        Group {
+            if showsMoltSavePreview {
+                moltSaveCompletionPreview
+            } else {
+                defaultHome
+            }
+        }
+        .preferredColorScheme(.light)
+    }
+
+    private var defaultHome: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
                 HomePalette.canvas
@@ -77,7 +91,306 @@ struct HomeView: View {
                 }
             }
         }
-        .preferredColorScheme(.light)
+    }
+
+    private var moltSaveCompletionPreview: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .top) {
+                HomePalette.canvas.ignoresSafeArea()
+                Image("home_background")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: geometry.size.width, height: geometry.size.height)
+                    .clipped()
+                    .ignoresSafeArea()
+                    .accessibilityHidden(true)
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 0) {
+                        moltPreviewHeader
+                            .padding(.bottom, 25)
+                        moltPreviewHero
+                            .frame(height: 232)
+                            .padding(.bottom, 18)
+                        moltPreviewFeedingCTA
+                            .padding(.bottom, 18)
+                        moltPreviewMetrics
+                            .padding(.bottom, 12)
+                        moltPreviewRecentRecords
+                    }
+                    .frame(maxWidth: 342)
+                    .padding(.horizontal, 24)
+                    .padding(.top, max(geometry.safeAreaInsets.top, moltPreviewTopInset) + 4)
+                    .padding(.bottom, 150)
+                    .frame(maxWidth: .infinity)
+                }
+                .accessibilityIdentifier("home.moltSavePreview.scroll")
+            }
+            .overlay(alignment: .bottom) {
+                VStack(spacing: 12) {
+                    moltPreviewToast
+                    bottomNavigation
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, max(4, geometry.safeAreaInsets.bottom))
+                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private var moltPreviewHeader: some View {
+        HStack(spacing: 10) {
+            Text("욱")
+                .font(.custom("Jua", size: 10, relativeTo: .caption))
+                .foregroundStyle(.white)
+                .frame(width: 40, height: 40)
+                .background(HomePalette.forest, in: Circle())
+                .overlay { Circle().strokeBorder(.white, lineWidth: 1) }
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text("10월 20일 화요일")
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(HomePalette.tertiary)
+                Text("욱이의 하루")
+                    .font(.custom("Jua", size: 20, relativeTo: .title2))
+                    .foregroundStyle(HomePalette.forest)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Image(systemName: "bell")
+                .font(.system(size: 16))
+                .foregroundStyle(HomePalette.primary)
+                .frame(width: 36, height: 36)
+                .background(.ultraThinMaterial, in: Circle())
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.moltSavePreview.header")
+    }
+
+    private var moltPreviewHero: some View {
+        HomeGlassCard {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("욱이")
+                            .font(.custom("Jua", size: 19, relativeTo: .title2))
+                            .foregroundStyle(HomePalette.primary)
+                        Text("레오파드 게코 · 2살 3개월")
+                            .font(.custom("Jua", size: 11, relativeTo: .caption))
+                            .foregroundStyle(HomePalette.secondary)
+                    }
+                    Spacer(minLength: 4)
+                    Text("냠냠, 잘 먹었어요")
+                        .font(.custom("Jua", size: 11, relativeTo: .caption))
+                        .foregroundStyle(HomePalette.primary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(.white.opacity(0.78), in: Capsule())
+                }
+                Spacer(minLength: 8)
+                HStack(spacing: 6) {
+                    Circle().fill(HomePalette.muted).frame(width: 6, height: 6)
+                    Text("배부름")
+                        .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .foregroundStyle(HomePalette.primary)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 5)
+                .background(.white.opacity(0.78), in: Capsule())
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.moltSavePreview.hero")
+    }
+
+    private var moltPreviewFeedingCTA: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("다음 급여는 10월 24일이에요")
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .foregroundStyle(.white)
+                Text("오늘 급여 완료 · 귀뚜라미 5마리")
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(HomePalette.softText)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(HomePalette.forest)
+                .frame(width: 34, height: 34)
+                .background(.white, in: Circle())
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 59)
+        .background(HomePalette.forest, in: RoundedRectangle(cornerRadius: 22))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.moltSavePreview.feedingCTA")
+    }
+
+    private var moltPreviewMetrics: some View {
+        HStack(alignment: .top, spacing: 8) {
+            HomeGlassCard {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text("체중")
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                    }
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .foregroundStyle(HomePalette.secondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 2) {
+                        Text("52").font(.custom("Jua", size: 28, relativeTo: .title))
+                        Text("g").font(.custom("Jua", size: 12, relativeTo: .caption))
+                    }
+                    .foregroundStyle(HomePalette.primary)
+                    GeometryReader { proxy in
+                        Path { path in
+                            path.move(to: CGPoint(x: 0, y: proxy.size.height * 0.75))
+                            path.addCurve(
+                                to: CGPoint(x: proxy.size.width, y: proxy.size.height * 0.28),
+                                control1: CGPoint(x: proxy.size.width * 0.35, y: proxy.size.height * 0.72),
+                                control2: CGPoint(x: proxy.size.width * 0.7, y: proxy.size.height * 0.38)
+                            )
+                        }
+                        .stroke(HomePalette.secondary, style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
+                    }
+                    .frame(height: 22)
+                    Text("지난주보다 +2g")
+                        .font(.custom("Jua", size: 11, relativeTo: .caption))
+                        .foregroundStyle(HomePalette.tertiary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(height: 140)
+            .accessibilityIdentifier("home.moltSavePreview.weight")
+
+            HomeGlassCard {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text("탈피")
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                    }
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .foregroundStyle(HomePalette.secondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 2) {
+                        Text("12").font(.custom("Jua", size: 28, relativeTo: .title))
+                        Text("일 전").font(.custom("Jua", size: 12, relativeTo: .caption))
+                    }
+                    .foregroundStyle(HomePalette.primary)
+                    HStack(spacing: 3) {
+                        ForEach(0..<7) { index in
+                            Capsule()
+                                .fill(index < 4 ? HomePalette.primary : HomePalette.line)
+                                .frame(height: 4)
+                        }
+                    }
+                    .frame(height: 22)
+                    HStack(spacing: 5) {
+                        Text("예상")
+                            .font(.custom("Jua", size: 10, relativeTo: .caption2))
+                            .foregroundStyle(HomePalette.forest)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(HomePalette.highlight, in: Capsule())
+                        Text("약 9일 뒤 탈피")
+                            .font(.custom("Jua", size: 10, relativeTo: .caption2))
+                            .foregroundStyle(HomePalette.tertiary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(height: 140)
+            .accessibilityIdentifier("home.moltSavePreview.molting")
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.moltSavePreview.metrics")
+    }
+
+    private var moltPreviewRecentRecords: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Text("최근 기록")
+                    .font(.custom("Jua", size: 16, relativeTo: .headline))
+                    .foregroundStyle(HomePalette.primary)
+                Spacer()
+                Text("전체")
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(HomePalette.secondary)
+            }
+
+            HomeGlassCard {
+                VStack(spacing: 0) {
+                    previewRecordRow(icon: "icon/feed", title: "급여", detail: "귀뚜라미 5마리 · 잘 받아먹음", date: "10.17")
+                    Rectangle()
+                        .fill(HomePalette.line.opacity(0.8))
+                        .frame(height: 1)
+                    previewRecordRow(icon: "icon/weight", title: "체중", detail: "52g · +1g", date: "10.13")
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.moltSavePreview.records")
+    }
+
+    private func previewRecordRow(icon: String, title: String, detail: String, date: String) -> some View {
+        HStack(spacing: 14) {
+            Image(icon)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 16, height: 16)
+                .frame(width: 34, height: 34)
+                .background(.white.opacity(0.82), in: RoundedRectangle(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .foregroundStyle(HomePalette.primary)
+                Text(detail)
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(HomePalette.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(date)
+                .font(.custom("Jua", size: 12, relativeTo: .subheadline))
+                .foregroundStyle(HomePalette.tertiary)
+        }
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var moltPreviewToast: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 17))
+                .foregroundStyle(HomePalette.softText)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("저장 미리보기")
+                    .font(.custom("Jua", size: 12, relativeTo: .subheadline))
+                    .foregroundStyle(.white)
+                Text("실제 기록은 저장되지 않았어요")
+                    .font(.custom("Jua", size: 9, relativeTo: .caption2))
+                    .foregroundStyle(.white.opacity(0.78))
+                    .accessibilityIdentifier("home.moltSavePreview.disclosure")
+            }
+            Button("되돌리기", action: { onMoltSavePreviewUndo?() })
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 10)
+                .frame(minHeight: 32)
+                .background(.white.opacity(0.14), in: Capsule())
+                .accessibilityIdentifier("home.moltSavePreview.undo")
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(HomePalette.primary, in: Capsule())
+        .shadow(color: HomePalette.shadow, radius: 12, x: 0, y: 8)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.moltSavePreview.toast")
     }
 
     private var header: some View {
@@ -451,6 +764,20 @@ private enum HomePalette {
         red: 171.0 / 255.0,
         green: 164.0 / 255.0,
         blue: 152.0 / 255.0,
+        opacity: 1
+    )
+    static let line = Color(
+        .sRGB,
+        red: 230.0 / 255.0,
+        green: 225.0 / 255.0,
+        blue: 214.0 / 255.0,
+        opacity: 1
+    )
+    static let highlight = Color(
+        .sRGB,
+        red: 243.0 / 255.0,
+        green: 226.0 / 255.0,
+        blue: 194.0 / 255.0,
         opacity: 1
     )
     static let softText = Color(
