@@ -227,7 +227,7 @@ struct FeedingRecordView: View {
                                 moltStatusSection
                                 retainedAreasSection
                                 moltDateRow
-                                memoSection(text: $moltMemo, identifier: "feeding.molting.memo", usesMoltGlassStyle: true)
+                                memoSection(text: $moltMemo, identifier: "feeding.molting.memo", usesGlassStyle: true)
                                     .id("feeding.memo.focus-target")
                             } else if selectedRecordType == .weight {
                                 weightDisplay
@@ -237,7 +237,7 @@ struct FeedingRecordView: View {
                                 foodSection
                                 quantitySection
                                 notEatenSection
-                                memoSection(text: $memo, identifier: "feeding.memo")
+                                memoSection(text: $memo, identifier: "feeding.memo", usesGlassStyle: didNotEat)
                                     .id("feeding.memo.focus-target")
                             }
                         }
@@ -884,9 +884,9 @@ struct FeedingRecordView: View {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("안 먹음")
-                        .font(.custom("Jua", size: 14, relativeTo: .body))
+                        .font(.custom("Jua", size: 13, relativeTo: .body))
                         .foregroundStyle(FeedingPalette.primary)
-                    Text("체크하면 다음 급여일 계산에서 빠져요")
+                    Text(didNotEat ? "안 먹음으로 기록하면 수량은 0으로 저장돼요" : "체크하면 다음 급여일 계산에서 빠져요")
                         .font(.custom("Jua", size: 11, relativeTo: .caption))
                         .foregroundStyle(FeedingPalette.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -921,7 +921,7 @@ struct FeedingRecordView: View {
 
             TextField("메모를 입력해 주세요", text: text, axis: .vertical)
                 .lineLimit(1...4)
-                .font(.custom("Jua", size: usesMoltGlassStyle ? 13 : 14, relativeTo: .body))
+                .font(.custom("Jua", size: usesGlassStyle ? 13 : 14, relativeTo: .body))
                 .foregroundStyle(FeedingPalette.primary)
                 .textInputAutocapitalization(.never)
                 .submitLabel(.done)
@@ -935,7 +935,7 @@ struct FeedingRecordView: View {
                     }
                 }
                 .padding(.trailing, isMemoFocused && !text.wrappedValue.isEmpty ? 44 : 0)
-                .frame(maxWidth: .infinity, minHeight: usesMoltGlassStyle ? 48 : 54)
+                .frame(maxWidth: .infinity, minHeight: usesGlassStyle ? 48 : 54)
                 .overlay(alignment: .trailing) {
                     if isMemoFocused && !text.wrappedValue.isEmpty {
                         Button {
@@ -954,9 +954,9 @@ struct FeedingRecordView: View {
                     }
                 }
             .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: usesMoltGlassStyle ? 48 : 54)
+            .frame(maxWidth: .infinity, minHeight: usesGlassStyle ? 48 : 54)
             .background {
-                if usesMoltGlassStyle {
+                if usesGlassStyle {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(.ultraThinMaterial)
                         .overlay {
