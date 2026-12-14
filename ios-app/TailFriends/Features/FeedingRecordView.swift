@@ -987,7 +987,7 @@ struct FeedingRecordView: View {
     private var saveAction: some View {
         Button {
             isMemoFocused = false
-            if selectedRecordType == .molting || selectedRecordType == .weight {
+            if selectedRecordType == .molting || selectedRecordType == .weight || didNotEat {
                 isRecordCompletionPreviewVisible = true
             } else {
                 noticeTitle = "저장 미리보기"
