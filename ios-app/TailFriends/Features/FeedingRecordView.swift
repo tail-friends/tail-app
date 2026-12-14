@@ -5,7 +5,7 @@ struct FeedingRecordView: View {
     @Environment(\.dismiss) private var dismiss
     @FocusState private var isMemoFocused: Bool
 
-    @State private var selectedRecordType: FeedingRecordType = .feeding
+    @State private var selectedRecordType: FeedingRecordType = ProcessInfo.processInfo.arguments.contains("--preview-weight-record") ? .weight : .feeding
     @State private var selectedFood = FeedingFood.cricket
     @State private var quantity = 5
     @State private var didNotEat = false
@@ -15,9 +15,13 @@ struct FeedingRecordView: View {
     @State private var moltDate = Calendar(identifier: .gregorian).date(
         from: DateComponents(year: 2026, month: 10, day: 20, hour: 9, minute: 12)
     ) ?? .now
+    @State private var weightDate = Calendar(identifier: .gregorian).date(
+        from: DateComponents(year: 2026, month: 10, day: 20, hour: 9, minute: 12)
+    ) ?? .now
+    @State private var weightInput = "53.4"
     @State private var moltMemo = "발가락 허물은 미온수로 불려서 제거"
-    @State private var isMoltDatePickerPresented = false
-    @State private var isMoltCompletionPreviewVisible = false
+    @State private var isRecordDatePickerPresented = false
+    @State private var isRecordCompletionPreviewVisible = false
     @State private var isNoticePresented = false
     @State private var noticeTitle = ""
     @State private var noticeMessage = ""
@@ -37,14 +41,15 @@ struct FeedingRecordView: View {
             let fullHeight = stableFullHeight ?? measuredFullHeight
             let topInset = stableTopInset ?? measuredTopInset
             let bottomInset = stableBottomInset ?? measuredBottomInset
-            let sheetHeight = max(500, fullHeight - 294)
+            let sheetTopOffset: CGFloat = selectedRecordType == .weight ? 173 : 294
+            let sheetHeight = max(500, fullHeight - sheetTopOffset)
 
             ZStack(alignment: .bottom) {
-                if isMoltCompletionPreviewVisible {
+                if isRecordCompletionPreviewVisible {
                     HomeView(
                         showsMoltSavePreview: true,
                         moltPreviewTopInset: topInset,
-                        onMoltSavePreviewUndo: { isMoltCompletionPreviewVisible = false }
+                        onMoltSavePreviewUndo: { isRecordCompletionPreviewVisible = false }
                     )
                 } else {
                     homeBackdrop(topInset: topInset, size: CGSize(width: geometry.size.width, height: fullHeight))
@@ -98,8 +103,8 @@ struct FeedingRecordView: View {
         } message: {
             Text(noticeMessage)
         }
-        .sheet(isPresented: $isMoltDatePickerPresented) {
-            moltDatePicker
+        .sheet(isPresented: $isRecordDatePickerPresented) {
+            recordDatePicker
                 .presentationDetents([.height(390)])
                 .presentationDragIndicator(.visible)
         }
@@ -215,6 +220,10 @@ struct FeedingRecordView: View {
                                 moltDateRow
                                 memoSection(text: $moltMemo, identifier: "feeding.molting.memo", usesMoltGlassStyle: true)
                                     .id("feeding.memo.focus-target")
+                            } else if selectedRecordType == .weight {
+                                weightDisplay
+                                weightKeypad
+                                weightDateRow
                             } else {
                                 foodSection
                                 quantitySection
@@ -224,7 +233,7 @@ struct FeedingRecordView: View {
                             }
                         }
                         .padding(.horizontal, 24)
-                        .padding(.bottom, selectedRecordType == .molting ? 12 : max(12, scrollGeometry.size.height - keyboardInset))
+                        .padding(.bottom, selectedRecordType == .feeding ? max(12, scrollGeometry.size.height - keyboardInset) : 12)
                     }
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         Color.clear
@@ -270,7 +279,7 @@ struct FeedingRecordView: View {
                         .offset(y: -backdropVerticalOffset)
 
                     Group {
-                        if selectedRecordType == .molting {
+                        if selectedRecordType != .feeding {
                             Color.white
                         } else {
                             LinearGradient(
@@ -396,6 +405,8 @@ struct FeedingRecordView: View {
                         selectedRecordType = .feeding
                     } else if type == .molting {
                         selectedRecordType = .molting
+                    } else if type == .weight {
+                        selectedRecordType = .weight
                     } else {
                         noticeTitle = "준비 중"
                         noticeMessage = "\(type.title) 기록은 준비 중이에요."
@@ -412,7 +423,7 @@ struct FeedingRecordView: View {
                             .font(.custom("Jua", size: 12, relativeTo: .subheadline))
                     }
                     .foregroundStyle(isSelected ? FeedingPalette.primary : FeedingPalette.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: selectedRecordType == .weight ? 36 : 44)
                     .background {
                         if isSelected {
                             Capsule()
@@ -428,10 +439,155 @@ struct FeedingRecordView: View {
                 .accessibilityIdentifier("feeding.type.\(type.rawValue)")
             }
         }
-        .padding(4)
+        .padding(selectedRecordType == .weight ? 3 : 4)
         .background(FeedingPalette.controlTrack, in: Capsule())
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("feeding.typePicker")
+    }
+
+    private var weightDisplay: some View {
+        VStack(spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(weightInput.isEmpty ? "0" : weightInput)
+                    .font(.custom("Jua", size: 40, relativeTo: .largeTitle))
+                    .tracking(-1.2)
+                    .foregroundStyle(FeedingPalette.primary)
+                    .accessibilityIdentifier("feeding.weight.value")
+
+                Text("g")
+                    .font(.custom("Jua", size: 12, relativeTo: .caption))
+                    .foregroundStyle(FeedingPalette.secondary)
+            }
+
+            Text(weightHelperText)
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .foregroundStyle(isWeightValid ? Color(feedingHex: 0x336B41) : FeedingPalette.tertiary)
+                .accessibilityIdentifier("feeding.weight.helper")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 12)
+        .padding(.vertical, 16)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("feeding.weight.display")
+    }
+
+    private var weightKeypad: some View {
+        let rows = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], [".", "0", "delete"]]
+        return VStack(spacing: 6) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                HStack(spacing: 6) {
+                    ForEach(row, id: \.self) { key in
+                        weightKey(key)
+                    }
+                }
+            }
+        }
+        .padding(.top, 16)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("feeding.weight.keypad")
+    }
+
+    private func weightKey(_ key: String) -> some View {
+        Button {
+            applyWeightKey(key)
+        } label: {
+            Group {
+                if key == "delete" {
+                    Image(systemName: "delete.left")
+                        .font(.system(size: 16, weight: .regular))
+                } else {
+                    Text(key)
+                        .font(.custom("Jua", size: 18, relativeTo: .title3))
+                }
+            }
+            .foregroundStyle(FeedingPalette.primary)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(key == "delete" ? "삭제" : key == "." ? "소수점" : key)
+        .accessibilityIdentifier("feeding.weight.key.\(key == "delete" ? "delete" : key == "." ? "decimal" : key)")
+    }
+
+    private var isWeightValid: Bool {
+        guard let value = Double(weightInput) else { return false }
+        return value > 0 && value <= 999.9 && !weightInput.hasSuffix(".")
+    }
+
+    private var weightHelperText: String {
+        guard isWeightValid, let value = Double(weightInput) else { return "체중을 입력해 주세요" }
+        let difference = value - 52.0
+        let formattedDifference = String(format: "%+.1f", locale: Locale(identifier: "en_US_POSIX"), difference)
+        return "지난 측정보다 \(formattedDifference)g · 10월 13일 52.0g"
+    }
+
+    private func applyWeightKey(_ key: String) {
+        if key == "delete" {
+            guard !weightInput.isEmpty else { return }
+            weightInput.removeLast()
+            return
+        }
+
+        if key == "." {
+            guard !weightInput.contains("."), weightInput.count < 5 else { return }
+            weightInput = weightInput.isEmpty ? "0." : weightInput + "."
+            return
+        }
+
+        guard key.count == 1, key.first?.isNumber == true else { return }
+        let integerPart = weightInput.split(separator: ".", omittingEmptySubsequences: false).first ?? ""
+        let fractionalPart = weightInput.split(separator: ".", omittingEmptySubsequences: false).dropFirst().first
+        if weightInput.contains(".") {
+            guard (fractionalPart?.count ?? 0) < 1, weightInput.count < 5 else { return }
+        } else {
+            guard integerPart.count < 3 else { return }
+        }
+
+        if weightInput == "0" {
+            weightInput = key == "0" ? "0" : key
+        } else {
+            weightInput += key
+        }
+    }
+
+    private var weightDateRow: some View {
+        Button {
+            isRecordDatePickerPresented = true
+        } label: {
+            HStack {
+                Text("측정 시각")
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .foregroundStyle(FeedingPalette.secondary)
+
+                Spacer(minLength: 8)
+
+                Text(weightDateLabel)
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .foregroundStyle(FeedingPalette.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(FeedingPalette.secondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("측정 시각, \(weightDateLabel), 변경")
+        .accessibilityIdentifier("feeding.weight.date")
+    }
+
+    private var weightDateLabel: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ko_KR")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateFormat = "M월 d일 a h:mm"
+        return formatter.string(from: weightDate)
     }
 
     private var moltStatusSection: some View {
@@ -526,7 +682,7 @@ struct FeedingRecordView: View {
     private var moltDateRow: some View {
         Button {
             isMemoFocused = false
-            isMoltDatePickerPresented = true
+            isRecordDatePickerPresented = true
         } label: {
             HStack {
                 Text("날짜")
@@ -579,29 +735,42 @@ struct FeedingRecordView: View {
         return formatter.string(from: moltDate)
     }
 
-    private var moltDatePicker: some View {
+    private var recordDatePicker: some View {
         VStack(spacing: 10) {
             HStack {
-                Text("날짜와 시간")
+                Text(selectedRecordType == .weight ? "측정 시각" : "날짜와 시간")
                     .font(.custom("Jua", size: 16, relativeTo: .headline))
                     .foregroundStyle(FeedingPalette.primary)
                 Spacer()
-                Button("완료") { isMoltDatePickerPresented = false }
+                Button("완료") { isRecordDatePickerPresented = false }
                     .font(.custom("Jua", size: 13, relativeTo: .body))
-                    .accessibilityIdentifier("feeding.molting.date.done")
+                    .accessibilityIdentifier(selectedRecordType == .weight ? "feeding.weight.date.done" : "feeding.molting.date.done")
             }
             .padding(.horizontal, 20)
 
-            DatePicker("날짜와 시간", selection: $moltDate, displayedComponents: [.date, .hourAndMinute])
+            DatePicker("날짜와 시간", selection: selectedRecordDate, displayedComponents: [.date, .hourAndMinute])
                 .datePickerStyle(.wheel)
                 .labelsHidden()
                 .tint(FeedingPalette.forest)
-                .accessibilityIdentifier("feeding.molting.datePicker")
+                .accessibilityIdentifier(selectedRecordType == .weight ? "feeding.weight.datePicker" : "feeding.molting.datePicker")
                 .padding(.horizontal, 8)
         }
         .padding(.top, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(FeedingPalette.sheet.ignoresSafeArea())
+    }
+
+    private var selectedRecordDate: Binding<Date> {
+        Binding(
+            get: { selectedRecordType == .weight ? weightDate : moltDate },
+            set: { newDate in
+                if selectedRecordType == .weight {
+                    weightDate = newDate
+                } else {
+                    moltDate = newDate
+                }
+            }
+        )
     }
 
     private var foodSection: some View {
@@ -810,8 +979,8 @@ struct FeedingRecordView: View {
     private var saveAction: some View {
         Button {
             isMemoFocused = false
-            if selectedRecordType == .molting {
-                isMoltCompletionPreviewVisible = true
+            if selectedRecordType == .molting || selectedRecordType == .weight {
+                isRecordCompletionPreviewVisible = true
             } else {
                 noticeTitle = "저장 미리보기"
                 noticeMessage = "입력한 기록은 이 미리보기에서만 유지되며 실제로 저장되지 않습니다."
@@ -821,11 +990,12 @@ struct FeedingRecordView: View {
             Text("저장")
                 .font(.custom("Jua", size: 14, relativeTo: .body))
                 .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: selectedRecordType == .molting ? 48 : 50)
+                .frame(maxWidth: .infinity, minHeight: selectedRecordType == .feeding ? 50 : 48)
                 .background(FeedingPalette.forest, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .disabled(selectedRecordType == .weight && !isWeightValid)
         .accessibilityIdentifier("feeding.save")
     }
 }

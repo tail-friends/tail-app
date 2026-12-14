@@ -124,6 +124,8 @@ struct TailFriendsApp: App {
                 CreatureDetailFeedingPreviewHost(startsWithCleaningRecord: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-environment-record") {
                 CreatureDetailFeedingPreviewHost(startsWithEnvironmentRecord: true)
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-weight-record") {
+                FeedingRecordView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-record") {
                 FeedingRecordView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-home") {
