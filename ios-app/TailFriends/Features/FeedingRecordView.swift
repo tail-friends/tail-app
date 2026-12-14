@@ -890,20 +890,15 @@ struct FeedingRecordView: View {
                         .font(.custom("Jua", size: 11, relativeTo: .caption))
                         .foregroundStyle(FeedingPalette.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("feeding.refusal.helper")
                 }
 
                 Spacer(minLength: 0)
 
-                ZStack(alignment: didNotEat ? .trailing : .leading) {
-                    Capsule()
-                        .fill(didNotEat ? FeedingPalette.forest : FeedingPalette.toggleTrack)
-                        .frame(width: 48, height: 28)
-                    Circle()
-                        .fill(.white)
-                        .frame(width: 22, height: 22)
-                        .padding(.horizontal, 3)
-                }
-                .accessibilityHidden(true)
+                Image(didNotEat ? "batch_feeding_confirmation_switch_on" : "batch_feeding_confirmation_switch_off")
+                    .resizable()
+                    .frame(width: 40, height: 24)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 64)
@@ -917,10 +912,10 @@ struct FeedingRecordView: View {
         .accessibilityIdentifier("feeding.notEaten")
     }
 
-    private func memoSection(text: Binding<String>, identifier: String, usesMoltGlassStyle: Bool = false) -> some View {
+    private func memoSection(text: Binding<String>, identifier: String, usesGlassStyle: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("메모")
-                .font(.custom("Jua", size: usesMoltGlassStyle ? 12 : 11, relativeTo: .caption))
+                .font(.custom("Jua", size: usesGlassStyle ? 12 : 11, relativeTo: .caption))
                 .foregroundStyle(FeedingPalette.secondary)
                 .accessibilityAddTraits(.isHeader)
 
