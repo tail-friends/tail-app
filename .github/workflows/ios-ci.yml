@@ -44,35 +44,6 @@ jobs:
           class_pattern = re.compile(r"^\s*(?:final\s+)?class\s+(\w+)\s*:\s*XCTestCase\b")
           test_pattern = re.compile(r"^\s*func\s+(test\w+)\s*\(")
 
-          def test_ids(ref):
-              paths = subprocess.run(
-                  ["git", "ls-tree", "-r", "--name-only", ref, "--", test_file_root],
-                  check=True, capture_output=True, text=True,
-              ).stdout.splitlines()
-              found = set()
-              for path in paths:
-                  source = subprocess.run(
-                      ["git", "show", f"{ref}:{path}"],
-                      check=True, capture_output=True, text=True,
-                  ).stdout
-                  current_class = None
-                  class_depth = 0
-                  for line in source.splitlines():
-                      if current_class is None:
-                          match = class_pattern.match(line)
-                          if match:
-                              current_class = match.group(1)
-                              class_depth = line.count("{") - line.count("}")
-                              continue
-                      else:
-                          match = test_pattern.match(line)
-                          if match:
-                              found.add(f"{current_class}/{match.group(1)}")
-                          class_depth += line.count("{") - line.count("}")
-                          if class_depth <= 0:
-                              current_class = None
-              return found
-
           def test_blocks(ref):
               paths = subprocess.run(
                   ["git", "ls-tree", "-r", "--name-only", ref, "--", test_file_root],
@@ -117,10 +88,6 @@ jobs:
                               current_class = None
               return blocks
 
-          base_ids = test_ids(base_ref)
-          head_ids = test_ids("HEAD")
-          new_tests = sorted(head_ids - base_ids)
-
           diff = subprocess.run(
               ["git", "diff", "--unified=0", f"{base_ref}...HEAD", "--", test_file_root],
               check=True, capture_output=True, text=True,
@@ -141,14 +108,24 @@ jobs:
                           int(new_start), int(new_count or 1),
                       ))
 
-          def is_within_new_tests(path, start, count, blocks, ref):
+          def tests_intersecting(path, start, count, blocks):
+              count = max(count, 1)
+              end = start + count - 1
+              return {
+                  test_id for test_id, (block_path, block_start, block_end) in blocks.items()
+                  if block_path == path and start <= block_end and block_start <= end
+              }
+
+          def is_within_tests(path, start, count, blocks, ref):
               if count == 0:
-                  return True
+                  if ref != "HEAD":
+                      return True
+                  count = 1
               end = start + count - 1
               test_ranges = [
                   (block_start, block_end)
-                  for test_id, (block_path, block_start, block_end) in blocks.items()
-                  if test_id in new_tests and block_path == path
+                  for block_path, block_start, block_end in blocks.values()
+                  if block_path == path
               ]
               if not test_ranges:
                   return False
@@ -165,17 +142,29 @@ jobs:
 
           base_blocks = test_blocks(base_ref)
           head_blocks = test_blocks("HEAD")
-          focused_tests_are_safe = bool(new_tests) and all(
-              is_within_new_tests(path, old_start, old_count, base_blocks, base_ref)
-              and is_within_new_tests(path, new_start, new_count, head_blocks, "HEAD")
-              for path, old_start, old_count, new_start, new_count in changed_ranges
-          )
+          new_tests = set(head_blocks) - set(base_blocks)
+          affected_tests = set()
+          focused_tests_are_safe = bool(changed_ranges)
+          for path, old_start, old_count, new_start, new_count in changed_ranges:
+              if not is_within_tests(path, old_start, old_count, base_blocks, base_ref):
+                  focused_tests_are_safe = False
+                  break
+              if not is_within_tests(path, new_start, new_count, head_blocks, "HEAD"):
+                  focused_tests_are_safe = False
+                  break
+              changed_head_tests = tests_intersecting(path, new_start, new_count, head_blocks)
+              if new_count == 0 and not changed_head_tests.intersection(new_tests):
+                  focused_tests_are_safe = False
+                  break
+              affected_tests.update(changed_head_tests)
+
+          focused_tests_are_safe &= bool(affected_tests)
 
           with open(output_path, "a", encoding="utf-8") as output:
               if focused_tests_are_safe:
                   output.write("mode=focused\n")
                   output.write("tests<<EOF\n")
-                  output.write("\n".join(new_tests) + "\n")
+                  output.write("\n".join(sorted(affected_tests)) + "\n")
                   output.write("EOF\n")
               else:
                   output.write("mode=full\n")
