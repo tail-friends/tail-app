@@ -7,8 +7,9 @@ struct FeedingRecordView: View {
 
     @State private var selectedRecordType: FeedingRecordType = ProcessInfo.processInfo.arguments.contains("--preview-weight-record") ? .weight : .feeding
     @State private var selectedFood = FeedingFood.cricket
-    @State private var quantity = 5
-    @State private var didNotEat = false
+    @State private var quantity = ProcessInfo.processInfo.arguments.contains("--preview-feeding-refusal") ? 0 : 5
+    @State private var quantityBeforeRefusal = 5
+    @State private var didNotEat = ProcessInfo.processInfo.arguments.contains("--preview-feeding-refusal")
     @State private var memo = "잘 받아먹음"
     @State private var moltStatus = MoltStatus.complete
     @State private var retainedAreas: Set<MoltRetainedArea> = [.toe, .tailTip]
@@ -75,6 +76,14 @@ struct FeedingRecordView: View {
                     stableFullHeight = measuredFullHeight
                     stableTopInset = measuredTopInset
                     stableBottomInset = measuredBottomInset
+                }
+            }
+            .onChange(of: didNotEat) { _, isNotEating in
+                if isNotEating {
+                    quantityBeforeRefusal = quantity > 0 ? quantity : quantityBeforeRefusal
+                    quantity = 0
+                } else {
+                    quantity = quantityBeforeRefusal
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
