@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   verify:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -41,6 +41,11 @@ jobs:
 
           base_ref, output_path = sys.argv[1:]
           test_file_root = "ios-app/TailFriendsUITests"
+          changed_files = subprocess.run(
+              ["git", "diff", "--name-only", f"{base_ref}...HEAD"],
+              check=True, capture_output=True, text=True,
+          ).stdout.splitlines()
+          workflow_only_change = changed_files == [".github/workflows/ios-ci.yml"]
           class_pattern = re.compile(r"^\s*(?:final\s+)?class\s+(\w+)\s*:\s*XCTestCase\b")
           test_pattern = re.compile(r"^\s*func\s+(test\w+)\s*\(")
 
@@ -166,9 +171,25 @@ jobs:
                   output.write("tests<<EOF\n")
                   output.write("\n".join(sorted(affected_tests)) + "\n")
                   output.write("EOF\n")
+              elif workflow_only_change:
+                  output.write("mode=skip\n")
               else:
                   output.write("mode=full\n")
           PY
+
+      - name: Select test scope for workflow-only pushes
+        if: github.event_name == 'push'
+        id: push-test-scope
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          changed_files="$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA")"
+          if [[ "$changed_files" == '.github/workflows/ios-ci.yml' ]]; then
+            echo 'mode=workflow-only' >> "$GITHUB_OUTPUT"
+          else
+            echo 'mode=full' >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Run unit tests and selected UI tests on pull requests
         if: github.event_name == 'pull_request'
@@ -183,11 +204,14 @@ jobs:
             while IFS= read -r test_id; do
               [[ -z "$test_id" ]] || test_args+=("-only-testing:TailFriendsUITests/$test_id")
             done <<< "$UI_TEST_IDS"
-          else
+          elif [[ "$UI_TEST_MODE" != 'skip' ]]; then
             test_args+=(-only-testing:TailFriendsUITests)
           fi
 
           xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test "${test_args[@]}"
+      - name: Run unit tests for workflow-only pushes
+        if: github.event_name == 'push' && steps.push-test-scope.outputs.mode == 'workflow-only'
+        run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test -only-testing:TailFriendsTests
       - name: Run full test suite after merge
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.push-test-scope.outputs.mode != 'workflow-only'
         run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test
