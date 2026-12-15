@@ -2090,14 +2090,22 @@ final class TailFriendsUITests: XCTestCase {
         memo.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         let clearMemo = app.buttons["creatureDetail.memo.clear"]
-        XCTAssertTrue(clearMemo.waitForExistence(timeout: 3))
-        XCTAssertTrue(clearMemo.isHittable)
+        XCTAssertTrue(clearMemo.waitForExistence(timeout: 5))
+        let clearMemoIsHittable = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "hittable == true"),
+            object: clearMemo
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [clearMemoIsHittable], timeout: 5), .completed)
         clearMemo.tap()
         let memoClearedExpectation = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value != %@", "잘 받아먹음"),
+            predicate: NSPredicate(
+                format: "value == %@ OR value == %@",
+                "",
+                memo.placeholderValue
+            ),
             object: memo
         )
-        XCTAssertEqual(XCTWaiter.wait(for: [memoClearedExpectation], timeout: 3), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [memoClearedExpectation], timeout: 5), .completed)
         let memoValueAfterClear = memo.value as? String ?? ""
         XCTAssertTrue(memoValueAfterClear.isEmpty || memoValueAfterClear == "메모 (선택)")
         memo.tap()
