@@ -7,6 +7,8 @@ struct HomeView: View {
     var showsMoltSavePreview = false
     var moltPreviewTopInset: CGFloat = 0
     var onMoltSavePreviewUndo: (() -> Void)? = nil
+    var onMoltSavePreviewAllRecordsTap: (() -> Void)? = nil
+    var onMoltSavePreviewTabTap: ((MainTab) -> Void)? = nil
 
     private var dateText: String {
         let formatter = DateFormatter()
@@ -318,9 +320,17 @@ struct HomeView: View {
                     .font(.custom("Jua", size: 16, relativeTo: .headline))
                     .foregroundStyle(HomePalette.primary)
                 Spacer()
-                Text("전체")
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(HomePalette.secondary)
+                if let onMoltSavePreviewAllRecordsTap {
+                    Button("전체", action: onMoltSavePreviewAllRecordsTap)
+                        .font(.custom("Jua", size: 11, relativeTo: .caption))
+                        .foregroundStyle(HomePalette.secondary)
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("home.moltSavePreview.allRecords")
+                } else {
+                    Text("전체")
+                        .font(.custom("Jua", size: 11, relativeTo: .caption))
+                        .foregroundStyle(HomePalette.secondary)
+                }
             }
 
             HomeGlassCard {
@@ -369,9 +379,10 @@ struct HomeView: View {
                 .foregroundStyle(HomePalette.softText)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
-                Text("저장 미리보기")
+                Text("급여 기록을 저장했어요")
                     .font(.custom("Jua", size: 12, relativeTo: .subheadline))
                     .foregroundStyle(.white)
+                    .accessibilityIdentifier("home.moltSavePreview.toastTitle")
                 Text("실제 기록은 저장되지 않았어요")
                     .font(.custom("Jua", size: 9, relativeTo: .caption2))
                     .foregroundStyle(.white.opacity(0.78))
@@ -607,25 +618,29 @@ struct HomeView: View {
                 title: "사육장",
                 icon: "icon/home",
                 selected: true,
-                identifier: "habitat"
+                identifier: "habitat",
+                onTap: onMoltSavePreviewTabTap.map { action in { action(.habitat) } }
             )
             navigationItem(
                 title: "기록",
                 icon: "icon/record",
                 selected: false,
-                identifier: "records"
+                identifier: "records",
+                onTap: onMoltSavePreviewTabTap.map { action in { action(.records) } }
             )
             navigationItem(
                 title: "내 아이들",
                 icon: "icon/egg",
                 selected: false,
-                identifier: "pets"
+                identifier: "pets",
+                onTap: onMoltSavePreviewTabTap.map { action in { action(.pets) } }
             )
             navigationItem(
                 title: "마이",
                 icon: "icon/user",
                 selected: false,
-                identifier: "profile"
+                identifier: "profile",
+                onTap: onMoltSavePreviewTabTap.map { action in { action(.profile) } }
             )
         }
         .padding(.horizontal, 10)
@@ -657,13 +672,15 @@ struct HomeView: View {
         .accessibilityIdentifier("home.bottomNavigation")
     }
 
+    @ViewBuilder
     private func navigationItem(
         title: String,
         icon: String,
         selected: Bool,
-        identifier: String
+        identifier: String,
+        onTap: (() -> Void)? = nil
     ) -> some View {
-        VStack(spacing: 2) {
+        let label = VStack(spacing: 2) {
             Image(icon)
                 .resizable()
                 .scaledToFit()
@@ -689,6 +706,13 @@ struct HomeView: View {
         .accessibilityLabel(title)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("home.bottomNavigation.\(identifier)")
+
+        if let onTap {
+            Button(action: onTap) { label }
+                .buttonStyle(.plain)
+        } else {
+            label
+        }
     }
 }
 
