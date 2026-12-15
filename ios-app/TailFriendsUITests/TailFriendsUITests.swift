@@ -2101,7 +2101,7 @@ final class TailFriendsUITests: XCTestCase {
             predicate: NSPredicate(
                 format: "value == %@ OR value == %@",
                 "",
-                memo.placeholderValue
+                "메모 (선택)"
             ),
             object: memo
         )
