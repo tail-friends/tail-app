@@ -7,8 +7,9 @@ struct FeedingRecordView: View {
 
     @State private var selectedRecordType: FeedingRecordType = ProcessInfo.processInfo.arguments.contains("--preview-weight-record") ? .weight : .feeding
     @State private var selectedFood = FeedingFood.cricket
-    @State private var quantity = 5
-    @State private var didNotEat = false
+    @State private var quantity = ProcessInfo.processInfo.arguments.contains("--preview-feeding-refusal") ? 0 : 5
+    @State private var quantityBeforeRefusal = 5
+    @State private var didNotEat = ProcessInfo.processInfo.arguments.contains("--preview-feeding-refusal")
     @State private var memo = "잘 받아먹음"
     @State private var moltStatus = MoltStatus.complete
     @State private var retainedAreas: Set<MoltRetainedArea> = [.toe, .tailTip]
@@ -75,6 +76,14 @@ struct FeedingRecordView: View {
                     stableFullHeight = measuredFullHeight
                     stableTopInset = measuredTopInset
                     stableBottomInset = measuredBottomInset
+                }
+            }
+            .onChange(of: didNotEat) { _, isNotEating in
+                if isNotEating {
+                    quantityBeforeRefusal = quantity > 0 ? quantity : quantityBeforeRefusal
+                    quantity = 0
+                } else {
+                    quantity = quantityBeforeRefusal
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
@@ -218,7 +227,7 @@ struct FeedingRecordView: View {
                                 moltStatusSection
                                 retainedAreasSection
                                 moltDateRow
-                                memoSection(text: $moltMemo, identifier: "feeding.molting.memo", usesMoltGlassStyle: true)
+                                memoSection(text: $moltMemo, identifier: "feeding.molting.memo", usesGlassStyle: true)
                                     .id("feeding.memo.focus-target")
                             } else if selectedRecordType == .weight {
                                 weightDisplay
@@ -228,7 +237,7 @@ struct FeedingRecordView: View {
                                 foodSection
                                 quantitySection
                                 notEatenSection
-                                memoSection(text: $memo, identifier: "feeding.memo")
+                                memoSection(text: $memo, identifier: "feeding.memo", usesGlassStyle: didNotEat)
                                     .id("feeding.memo.focus-target")
                             }
                         }
@@ -810,6 +819,8 @@ struct FeedingRecordView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .disabled(didNotEat)
+        .opacity(didNotEat ? 0.4 : 1)
     }
 
     private var quantitySection: some View {
@@ -861,6 +872,8 @@ struct FeedingRecordView: View {
         .background(FeedingPalette.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("feeding.quantity")
+        .disabled(didNotEat)
+        .opacity(didNotEat ? 0.4 : 1)
     }
 
     private var notEatenSection: some View {
@@ -871,26 +884,21 @@ struct FeedingRecordView: View {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("안 먹음")
-                        .font(.custom("Jua", size: 14, relativeTo: .body))
+                        .font(.custom("Jua", size: 13, relativeTo: .body))
                         .foregroundStyle(FeedingPalette.primary)
-                    Text("체크하면 다음 급여일 계산에서 빠져요")
+                    Text(didNotEat ? "안 먹음으로 기록하면 수량은 0으로 저장돼요" : "체크하면 다음 급여일 계산에서 빠져요")
                         .font(.custom("Jua", size: 11, relativeTo: .caption))
                         .foregroundStyle(FeedingPalette.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("feeding.refusal.helper")
                 }
 
                 Spacer(minLength: 0)
 
-                ZStack(alignment: didNotEat ? .trailing : .leading) {
-                    Capsule()
-                        .fill(didNotEat ? FeedingPalette.forest : FeedingPalette.toggleTrack)
-                        .frame(width: 48, height: 28)
-                    Circle()
-                        .fill(.white)
-                        .frame(width: 22, height: 22)
-                        .padding(.horizontal, 3)
-                }
-                .accessibilityHidden(true)
+                Image(didNotEat ? "batch_feeding_confirmation_switch_on" : "batch_feeding_confirmation_switch_off")
+                    .resizable()
+                    .frame(width: 40, height: 24)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 64)
@@ -904,16 +912,16 @@ struct FeedingRecordView: View {
         .accessibilityIdentifier("feeding.notEaten")
     }
 
-    private func memoSection(text: Binding<String>, identifier: String, usesMoltGlassStyle: Bool = false) -> some View {
+    private func memoSection(text: Binding<String>, identifier: String, usesGlassStyle: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("메모")
-                .font(.custom("Jua", size: usesMoltGlassStyle ? 12 : 11, relativeTo: .caption))
+                .font(.custom("Jua", size: usesGlassStyle ? 12 : 11, relativeTo: .caption))
                 .foregroundStyle(FeedingPalette.secondary)
                 .accessibilityAddTraits(.isHeader)
 
             TextField("메모를 입력해 주세요", text: text, axis: .vertical)
                 .lineLimit(1...4)
-                .font(.custom("Jua", size: usesMoltGlassStyle ? 13 : 14, relativeTo: .body))
+                .font(.custom("Jua", size: usesGlassStyle ? 13 : 14, relativeTo: .body))
                 .foregroundStyle(FeedingPalette.primary)
                 .textInputAutocapitalization(.never)
                 .submitLabel(.done)
@@ -927,7 +935,7 @@ struct FeedingRecordView: View {
                     }
                 }
                 .padding(.trailing, isMemoFocused && !text.wrappedValue.isEmpty ? 44 : 0)
-                .frame(maxWidth: .infinity, minHeight: usesMoltGlassStyle ? 48 : 54)
+                .frame(maxWidth: .infinity, minHeight: usesGlassStyle ? 48 : 54)
                 .overlay(alignment: .trailing) {
                     if isMemoFocused && !text.wrappedValue.isEmpty {
                         Button {
@@ -946,9 +954,9 @@ struct FeedingRecordView: View {
                     }
                 }
             .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: usesMoltGlassStyle ? 48 : 54)
+            .frame(maxWidth: .infinity, minHeight: usesGlassStyle ? 48 : 54)
             .background {
-                if usesMoltGlassStyle {
+                if usesGlassStyle {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(.ultraThinMaterial)
                         .overlay {
@@ -979,7 +987,7 @@ struct FeedingRecordView: View {
     private var saveAction: some View {
         Button {
             isMemoFocused = false
-            if selectedRecordType == .molting || selectedRecordType == .weight {
+            if selectedRecordType == .molting || selectedRecordType == .weight || didNotEat {
                 isRecordCompletionPreviewVisible = true
             } else {
                 noticeTitle = "저장 미리보기"

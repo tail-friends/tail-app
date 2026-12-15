@@ -1649,6 +1649,66 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.alerts["저장 미리보기"].waitForExistence(timeout: 3))
     }
 
+    func testFeedingRefusalPreviewDisablesInputsAndSavesSampleOnly() {
+        let app = XCUIApplication()
+        app.launchArguments.append(contentsOf: ["--preview-feeding-record", "--preview-feeding-refusal"])
+        app.launch()
+
+        let scrollView = app.scrollViews["feeding.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["feeding.type.feeding"].value as? String, "선택됨")
+
+        let refusal = app.buttons["feeding.notEaten"]
+        XCTAssertTrue(refusal.waitForExistence(timeout: 3))
+        XCTAssertEqual(refusal.value as? String, "켬")
+        XCTAssertEqual(app.staticTexts["feeding.refusal.helper"].label, "안 먹음으로 기록하면 수량은 0으로 저장돼요")
+
+        let quantity = app.staticTexts["feeding.quantity.value"]
+        let decrease = app.buttons["feeding.quantity.decrease"]
+        let increase = app.buttons["feeding.quantity.increase"]
+        let cricket = app.buttons["feeding.food.cricket"]
+        let mealworm = app.buttons["feeding.food.mealworm"]
+        XCTAssertEqual(quantity.label, "0")
+        XCTAssertFalse(decrease.isEnabled)
+        XCTAssertFalse(increase.isEnabled)
+        XCTAssertFalse(cricket.isEnabled)
+        XCTAssertFalse(mealworm.isEnabled)
+
+        let refusalScreenshot = XCTAttachment(screenshot: app.screenshot())
+        refusalScreenshot.name = "Figma 04-4 feeding refusal iPhone 17e"
+        refusalScreenshot.lifetime = .keepAlways
+        add(refusalScreenshot)
+
+        refusal.tap()
+        XCTAssertEqual(refusal.value as? String, "끔")
+        XCTAssertEqual(quantity.label, "5")
+        XCTAssertTrue(decrease.isEnabled)
+        XCTAssertTrue(increase.isEnabled)
+        XCTAssertTrue(cricket.isEnabled)
+        mealworm.tap()
+        XCTAssertEqual(mealworm.value as? String, "선택됨")
+        decrease.tap()
+        XCTAssertEqual(quantity.label, "4")
+
+        refusal.tap()
+        XCTAssertEqual(refusal.value as? String, "켬")
+        XCTAssertEqual(quantity.label, "0")
+        XCTAssertFalse(increase.isEnabled)
+
+        let memo = app.textFields["feeding.memo"]
+        if !memo.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertEqual(memo.value as? String, "잘 받아먹음")
+
+        let save = app.buttons["feeding.save"]
+        XCTAssertTrue(save.isHittable)
+        save.tap()
+        XCTAssertTrue(app.otherElements["home.moltSavePreview.header"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["home.moltSavePreview.disclosure"].exists)
+        XCTAssertTrue(app.otherElements["home.moltSavePreview.records"].exists)
+    }
+
     func testCreatureDetailFeedingRefusalPreviewMatchesFigmaStateAndRestoresQuantity() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-feeding-refusal")
