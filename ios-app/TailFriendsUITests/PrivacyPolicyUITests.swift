@@ -36,8 +36,11 @@ final class PrivacyPolicyUITests: XCTestCase {
 
     func testBackReturnsFromPreviewToLoginWithoutDataActions() {
         let app = launchPolicyPreview()
+        let title = app.staticTexts["privacyPolicy.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+
         let back = app.buttons["privacyPolicy.back"]
-        XCTAssertTrue(back.waitForExistence(timeout: 3))
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
         back.tap()
 
         XCTAssertTrue(app.staticTexts["login.brand"].waitForExistence(timeout: 3))

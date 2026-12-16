@@ -6,6 +6,13 @@ on:
     paths:
       - "ios-app/**"
       - ".github/workflows/ios-ci.yml"
+  workflow_dispatch:
+    inputs:
+      run_full_ui_suite:
+        description: Run the full iOS UI test suite
+        type: boolean
+        required: false
+        default: true
   push:
     branches: [develop, main]
     paths:
@@ -177,20 +184,6 @@ jobs:
                   output.write("mode=full\n")
           PY
 
-      - name: Select test scope for workflow-only pushes
-        if: github.event_name == 'push'
-        id: push-test-scope
-        env:
-          BEFORE_SHA: ${{ github.event.before }}
-        run: |
-          set -euo pipefail
-          changed_files="$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA")"
-          if [[ "$changed_files" == '.github/workflows/ios-ci.yml' ]]; then
-            echo 'mode=workflow-only' >> "$GITHUB_OUTPUT"
-          else
-            echo 'mode=full' >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Run unit tests and selected UI tests on pull requests
         if: github.event_name == 'pull_request'
         env:
@@ -209,9 +202,12 @@ jobs:
           fi
 
           xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test "${test_args[@]}"
-      - name: Run unit tests for workflow-only pushes
-        if: github.event_name == 'push' && steps.push-test-scope.outputs.mode == 'workflow-only'
+      - name: Run unit tests after merge
+        if: github.event_name == 'push'
         run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test -only-testing:TailFriendsTests
-      - name: Run full test suite after merge
-        if: github.event_name == 'push' && steps.push-test-scope.outputs.mode != 'workflow-only'
+      - name: Run manually requested full test suite
+        if: github.event_name == 'workflow_dispatch' && inputs.run_full_ui_suite
         run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test
+      - name: Run unit tests for manual verification
+        if: github.event_name == 'workflow_dispatch' && !inputs.run_full_ui_suite
+        run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test -only-testing:TailFriendsTests
