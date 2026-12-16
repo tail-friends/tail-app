@@ -2793,18 +2793,25 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["scheduleInventory.inventory.crickets.title"].exists)
     }
 
-    func testScheduleInventoryAddShowsNotConnectedNotice() {
+    func testScheduleInventoryAddShowsScheduleFormAndSavesPreview() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-schedule-inventory")
         app.launch()
         XCTAssertTrue(app.staticTexts["scheduleInventory.title"].waitForExistence(timeout: 5))
 
         app.buttons["scheduleInventory.add"].tap()
-        let notice = app.alerts["추가 안내"]
-        XCTAssertTrue(notice.waitForExistence(timeout: 3))
-        XCTAssertTrue(notice.staticTexts["일정 추가 기능은 아직 연결되지 않았어요."].exists)
-        notice.buttons["확인"].tap()
-        XCTAssertTrue(app.staticTexts["scheduleInventory.title"].exists)
+        XCTAssertTrue(app.staticTexts["반복 일정 추가"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.textFields["scheduleAdd.name"].value as? String, "칼슘 더스팅")
+        XCTAssertTrue(app.buttons["scheduleAdd.recurrence.요일 지정"].exists)
+        XCTAssertTrue(app.buttons["scheduleAdd.weekday.0"].exists)
+        XCTAssertTrue(app.buttons["scheduleAdd.pet.욱이"].exists)
+        XCTAssertTrue(app.buttons["scheduleAdd.notificationTime"].label.contains("8:00"))
+        XCTAssertTrue(app.buttons["scheduleAdd.endDate"].label.contains("없음"))
+
+        app.buttons["scheduleAdd.recurrence.n일마다"].tap()
+        XCTAssertTrue(app.staticTexts["4일마다"].exists)
+        app.buttons["scheduleAdd.save"].tap()
+        XCTAssertTrue(app.staticTexts["scheduleInventory.title"].waitForExistence(timeout: 5))
     }
 
     func testScheduleInventoryPreviewBackShowsDisclosureAndCanReopen() {
