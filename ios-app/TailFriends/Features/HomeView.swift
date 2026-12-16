@@ -122,7 +122,7 @@ struct HomeView: View {
                     }
                     .frame(maxWidth: 342)
                     .padding(.horizontal, 24)
-                    .padding(.top, max(geometry.safeAreaInsets.top, moltPreviewTopInset) + 4)
+                    .padding(.top, max(0, max(geometry.safeAreaInsets.top, moltPreviewTopInset) - 12))
                     .padding(.bottom, 150)
                     .frame(maxWidth: .infinity)
                 }
@@ -134,7 +134,7 @@ struct HomeView: View {
                     bottomNavigation
                 }
                 .padding(.horizontal, 24)
-                .padding(.bottom, max(4, geometry.safeAreaInsets.bottom))
+                .offset(y: geometry.safeAreaInsets.bottom - 24)
                 .frame(maxWidth: .infinity)
             }
         }
@@ -374,9 +374,14 @@ struct HomeView: View {
 
     private var moltPreviewToast: some View {
         HStack(spacing: 8) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 17))
-                .foregroundStyle(HomePalette.softText)
+            ZStack {
+                Circle()
+                    .fill(HomePalette.softText)
+                Image(systemName: "checkmark")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(HomePalette.forest)
+            }
+            .frame(width: 18, height: 18)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text("급여 기록을 저장했어요")
@@ -384,8 +389,8 @@ struct HomeView: View {
                     .foregroundStyle(.white)
                     .accessibilityIdentifier("home.moltSavePreview.toastTitle")
                 Text("실제 기록은 저장되지 않았어요")
-                    .font(.custom("Jua", size: 9, relativeTo: .caption2))
-                    .foregroundStyle(.white.opacity(0.78))
+                    .font(.custom("Jua", size: 10, relativeTo: .caption))
+                    .foregroundStyle(.white.opacity(0.95))
                     .accessibilityIdentifier("home.moltSavePreview.disclosure")
             }
             Button("되돌리기", action: { onMoltSavePreviewUndo?() })
