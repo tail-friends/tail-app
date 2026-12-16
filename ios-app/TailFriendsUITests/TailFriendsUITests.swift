@@ -1880,6 +1880,39 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(toe.value as? String, "선택됨")
     }
 
+    func testFeedingSavedPreviewShowsSampleStateAndPrototypeDestinations() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-saved")
+        app.launch()
+
+        let title = app.staticTexts["home.moltSavePreview.toastTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "급여 기록을 저장했어요")
+        XCTAssertEqual(
+            app.staticTexts["home.moltSavePreview.disclosure"].label,
+            "실제 기록은 저장되지 않았어요"
+        )
+        XCTAssertTrue(app.otherElements["home.moltSavePreview.header"].exists)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 04-3 feeding saved preview iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        app.buttons["home.moltSavePreview.allRecords"].tap()
+        XCTAssertTrue(app.staticTexts["recordList.title"].waitForExistence(timeout: 3))
+        app.buttons["recordList.back"].tap()
+        XCTAssertTrue(title.waitForExistence(timeout: 3))
+
+        app.buttons["home.bottomNavigation.pets"].tap()
+        XCTAssertTrue(app.staticTexts["creatureList.title"].waitForExistence(timeout: 3))
+
+        app.terminate()
+        app.launch()
+        app.buttons["home.moltSavePreview.undo"].tap()
+        XCTAssertTrue(app.scrollViews["home.scroll"].waitForExistence(timeout: 3))
+    }
+
     func testFeedingRecordWeightTabShowsEntryPreview() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-record")

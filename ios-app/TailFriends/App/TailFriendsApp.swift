@@ -77,6 +77,8 @@ struct TailFriendsApp: App {
                 MainTabHostView(initialTab: .records, startsWithCareWeekly: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-care-calendar") {
                 MainTabHostView(initialTab: .records, startsWithCareCalendar: true)
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-saved") {
+                FeedingSavedPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-record-edit") {
                 FeedingRecordEditView(
                     initialData: FeedingRecordEditData(
@@ -141,6 +143,43 @@ struct TailFriendsApp: App {
 }
 
 #if DEBUG
+private struct FeedingSavedPreviewHost: View {
+    @State private var route: Route = .saved
+
+    var body: some View {
+        Group {
+            switch route {
+            case .saved:
+                HomeView(
+                    showsMoltSavePreview: true,
+                    onMoltSavePreviewUndo: { route = .home },
+                    onMoltSavePreviewAllRecordsTap: { route = .records },
+                    onMoltSavePreviewTabTap: { route = .tab($0) }
+                )
+            case .home:
+                HomeView()
+            case .records:
+                RecordListView(onBack: { route = .saved })
+            case .tab(let tab):
+                switch tab {
+                case .profile:
+                    AccountManagementPreviewHost()
+                case .habitat, .records, .pets:
+                    MainTabHostView(initialTab: tab)
+                }
+            }
+        }
+        .preferredColorScheme(.light)
+    }
+
+    private enum Route {
+        case saved
+        case home
+        case records
+        case tab(MainTab)
+    }
+}
+
 private struct HealthManagementPreviewHost: View {
     @State private var route: Route = .overview
 
