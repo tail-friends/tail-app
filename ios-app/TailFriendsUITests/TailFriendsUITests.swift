@@ -1342,6 +1342,57 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(homeHeader.exists)
     }
 
+    func testLoginConsentPreviewUsesFigmaDefaultsAndRequiredGating() {
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["login.apple.button"].tap()
+
+        XCTAssertTrue(app.staticTexts["consent.title"].waitForExistence(timeout: 5))
+        let personalConsent = app.buttons["consent.required.personalInformation"]
+        let imageConsent = app.buttons["consent.required.imageAnalysis"]
+        let photoConsent = app.buttons["consent.optional.originalPhotoStorage"]
+        let notificationConsent = app.buttons["consent.optional.notifications"]
+        let continueButton = app.buttons["consent.continue"]
+
+        XCTAssertTrue(personalConsent.isSelected)
+        XCTAssertTrue(imageConsent.isSelected)
+        XCTAssertFalse(photoConsent.isSelected)
+        XCTAssertFalse(notificationConsent.isSelected)
+        XCTAssertTrue(continueButton.isEnabled)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 01-1 consent preview — iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        personalConsent.tap()
+        XCTAssertFalse(continueButton.isEnabled)
+        personalConsent.tap()
+        XCTAssertTrue(continueButton.isEnabled)
+
+        app.buttons["consent.selectAll"].tap()
+        XCTAssertTrue(photoConsent.isSelected)
+        XCTAssertTrue(notificationConsent.isSelected)
+        app.buttons["consent.selectAll"].tap()
+        XCTAssertFalse(personalConsent.isSelected)
+        XCTAssertFalse(continueButton.isEnabled)
+    }
+
+    func testLoginConsentContinueOpensExistingHomePreview() {
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["login.kakao.button"].tap()
+
+        let continueButton = app.buttons["consent.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+        continueButton.tap()
+
+        let homeHeader = app.descendants(matching: .any)
+            .matching(identifier: "home.header")
+            .firstMatch
+        XCTAssertTrue(homeHeader.waitForExistence(timeout: 5))
+    }
+
     func testHomePreviewScrollsAndKeepsBottomNavigationVisible() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-home")
@@ -2082,14 +2133,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(feedingFormCard.frame.width, 342, accuracy: 1)
 
         let feeding = app.buttons["creatureDetail.category.급여"]
-        let molting = app.buttons["creatureDetail.category.탈피"]
         XCTAssertEqual(feeding.value as? String, "선택됨")
-        molting.tap()
-        let unavailableNotice = app.alerts["준비 중"]
-        XCTAssertTrue(unavailableNotice.waitForExistence(timeout: 3))
-        XCTAssertTrue(unavailableNotice.staticTexts["탈피 기록은 준비 중이에요."].exists)
-        XCTAssertEqual(feeding.value as? String, "선택됨")
-        unavailableNotice.buttons["확인"].tap()
 
         let cricket = app.buttons["creatureDetail.food.귀뚜라미"]
         let mealworm = app.buttons["creatureDetail.food.밀웜"]
@@ -2154,6 +2198,20 @@ final class TailFriendsUITests: XCTestCase {
         cancel.tap()
         XCTAssertEqual(quantity.label, "50")
         XCTAssertEqual(app.buttons["creatureDetail.food.귀뚜라미"].value as? String, "선택됨")
+    }
+
+    func testCreatureDetailMoltingCategoryShowsUnavailableAlert() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-feeding")
+        app.launch()
+
+        let molting = app.buttons["creatureDetail.category.탈피"]
+        XCTAssertTrue(molting.waitForExistence(timeout: 5))
+        molting.tap()
+
+        let unavailableNotice = app.alerts["준비 중"]
+        XCTAssertTrue(unavailableNotice.waitForExistence(timeout: 3))
+        XCTAssertTrue(unavailableNotice.staticTexts["탈피 기록은 준비 중이에요."].exists)
     }
 
     func testCreatureDetailDateSaveAndLowerSections() {
