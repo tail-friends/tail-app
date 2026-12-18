@@ -161,13 +161,23 @@ jobs:
               if not is_within_tests(path, old_start, old_count, base_blocks, base_ref):
                   focused_tests_are_safe = False
                   break
+
+              if new_count == 0:
+                  # A deletion-only hunk has no new lines to intersect. Keep the
+                  # corresponding test focused when that test still exists in HEAD;
+                  # if the whole test was removed, fall back to the full suite.
+                  removed_tests = tests_intersecting(path, old_start, old_count, base_blocks)
+                  retained_tests = removed_tests.intersection(head_blocks)
+                  if not retained_tests:
+                      focused_tests_are_safe = False
+                      break
+                  affected_tests.update(retained_tests)
+                  continue
+
               if not is_within_tests(path, new_start, new_count, head_blocks, "HEAD"):
                   focused_tests_are_safe = False
                   break
               changed_head_tests = tests_intersecting(path, new_start, new_count, head_blocks)
-              if new_count == 0 and not changed_head_tests.intersection(new_tests):
-                  focused_tests_are_safe = False
-                  break
               affected_tests.update(changed_head_tests)
 
           focused_tests_are_safe &= bool(affected_tests)
