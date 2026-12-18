@@ -1,9 +1,12 @@
 import SwiftUI
 
 struct HomeView: View {
+    var firstVisit = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var showsBottomNavigation = true
     var onAllRecordsTap: (() -> Void)? = nil
+    var onRegisterTap: (() -> Void)? = nil
+    var onNotificationsTap: (() -> Void)? = nil
     var showsMoltSavePreview = false
     var moltPreviewTopInset: CGFloat = 0
     var onMoltSavePreviewUndo: (() -> Void)? = nil
@@ -37,11 +40,218 @@ struct HomeView: View {
         Group {
             if showsMoltSavePreview {
                 moltSaveCompletionPreview
+            } else if firstVisit {
+                firstVisitHome
             } else {
                 defaultHome
             }
         }
         .preferredColorScheme(.light)
+    }
+
+    private var firstVisitHome: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .top) {
+                HomePalette.canvas.ignoresSafeArea()
+                Image("home_background")
+                    .resizable().scaledToFill()
+                    .frame(width: geometry.size.width, height: geometry.size.height)
+                    .clipped().ignoresSafeArea().accessibilityHidden(true)
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 18) {
+                        firstVisitHeader
+                        Color.clear.frame(height: 4).accessibilityHidden(true)
+                        firstVisitEmptyCard
+                        firstVisitFeaturesCard
+                    }
+                    .frame(maxWidth: 342)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 6)
+                    .padding(.bottom, scrollBottomPadding)
+                    .frame(maxWidth: .infinity)
+                }
+                .accessibilityIdentifier("home.firstVisit.scroll")
+            }
+            .overlay(alignment: .bottom) {
+                if showsBottomNavigation {
+                    bottomNavigation
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, max(4, geometry.safeAreaInsets.bottom))
+                        .frame(maxWidth: .infinity)
+                }
+            }
+        }
+    }
+
+    private var firstVisitHeader: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("10월 20일 화요일")
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(HomePalette.tertiary)
+                    .accessibilityIdentifier("home.firstVisit.date")
+                Text("반가워요, 민준님")
+                    .font(.custom("Jua", size: 16, relativeTo: .headline))
+                    .foregroundStyle(HomePalette.primary)
+                    .accessibilityIdentifier("home.firstVisit.greeting")
+            }
+            Spacer(minLength: 0)
+            Button {
+                onNotificationsTap?()
+            } label: {
+                Image(systemName: "bell")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(HomePalette.primary)
+                    .frame(width: 36, height: 36)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .overlay(Circle().strokeBorder(.white, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("알림")
+            .accessibilityIdentifier("home.firstVisit.notification")
+        }
+        .frame(height: 36)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.firstVisit.header")
+    }
+
+    private var firstVisitEmptyCard: some View {
+        VStack(spacing: 14) {
+            Circle()
+                .strokeBorder(
+                    HomePalette.line,
+                    style: StrokeStyle(lineWidth: 1, dash: [3, 4])
+                )
+                .frame(width: 88, height: 88)
+                .accessibilityHidden(true)
+
+            VStack(spacing: 4) {
+                Text("아직 함께하는 친구가 없어요")
+                    .font(.custom("Jua", size: 16, relativeTo: .headline))
+                    .foregroundStyle(HomePalette.primary)
+                    .frame(height: 22)
+                    .accessibilityIdentifier("home.firstVisit.emptyTitle")
+                Text("사진 한 장이면 우리 아이 캐릭터가 만들어져요")
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(HomePalette.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .frame(height: 14)
+                    .accessibilityIdentifier("home.firstVisit.emptySubtitle")
+            }
+
+            Button {
+                onRegisterTap?()
+            } label: {
+                Text("첫 친구 등록하기")
+                    .font(.custom("Jua", size: 14, relativeTo: .body))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 48)
+                    .background(HomePalette.forest, in: Capsule())
+                    .overlay(Capsule().strokeBorder(.white.opacity(0.18), lineWidth: 1))
+                    .shadow(color: Color.black.opacity(0.18), radius: 10, x: 0, y: 8)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.firstVisit.register")
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 36)
+        .padding(.bottom, 24)
+        .frame(maxWidth: .infinity)
+        .background {
+            RoundedRectangle(cornerRadius: 24)
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 24)
+                        .fill(
+                            LinearGradient(
+                                colors: [.white.opacity(0.78), .white.opacity(0.4)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                }
+        }
+        .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(.white, lineWidth: 1))
+        .shadow(color: HomePalette.shadow.opacity(0.65), radius: 16, x: 0, y: 12)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.firstVisit.empty")
+    }
+
+    private var firstVisitFeaturesCard: some View {
+        VStack(spacing: 0) {
+            firstVisitFeatureRow(
+                icon: "icon/record",
+                title: "기록하면 캐릭터가 반응해요",
+                subtitle: "급여·탈피·체중을 남겨 보세요"
+            )
+            Rectangle().fill(HomePalette.line).frame(height: 1).padding(.leading, 46)
+            firstVisitFeatureRow(
+                icon: "bell",
+                title: "돌봄 주기를 알려드려요",
+                subtitle: "급여일과 탈피 예정일 알림"
+            )
+            Rectangle().fill(HomePalette.line).frame(height: 1).padding(.leading, 46)
+            firstVisitFeatureRow(
+                icon: "icon/weight",
+                title: "성장을 한눈에",
+                subtitle: "체중 변화를 그래프로 확인"
+            )
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 4)
+        .background {
+            RoundedRectangle(cornerRadius: 22)
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 22)
+                        .fill(
+                            LinearGradient(
+                                colors: [.white.opacity(0.78), .white.opacity(0.4)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                }
+        }
+        .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(.white, lineWidth: 1))
+        .shadow(color: HomePalette.shadow.opacity(0.65), radius: 16, x: 0, y: 12)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.firstVisit.features")
+    }
+
+    private func firstVisitFeatureRow(icon: String, title: String, subtitle: String) -> some View {
+        let featureID = icon.split(separator: "/").last.map(String.init) ?? icon
+        return HStack(spacing: 12) {
+            Group {
+                if icon == "bell" {
+                    Image(systemName: "bell")
+                } else {
+                    Image(icon).resizable().scaledToFit()
+                }
+            }
+                .frame(width: 16, height: 16)
+                .frame(width: 34, height: 34)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white, lineWidth: 1))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title)
+                    .font(.custom("Jua", size: 13, relativeTo: .subheadline))
+                    .foregroundStyle(HomePalette.primary)
+                    .frame(height: 19, alignment: .leading)
+                    .accessibilityIdentifier("home.firstVisit.feature.\(featureID).title")
+                Text(subtitle)
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(HomePalette.tertiary)
+                    .frame(height: 14, alignment: .leading)
+                    .accessibilityIdentifier("home.firstVisit.feature.\(featureID).subtitle")
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var defaultHome: some View {
