@@ -65,6 +65,27 @@ Mock으로 검증한다. 실제 PUT/인증 GET은 미호출이며 completed:fals
 계정 전환·권한·Timeout을 확인해야 한다. 사진 목록은 열린 #346을 재사용하고
 생성/삭제는 해당 선행 Merge 이후 별도 구현한다. 일반 사육장 수정 Endpoint는 없다.
 계약과 재개 순서는 animal-cooling-api.md 및 api-batch-dependencies.md에 기록한다.
+2026-12-11 OAuth 복구: `API-AUTH-LOGIN`, `API-AUTH-REISSUE`, `API-USER-GET-ME`,
+`API-CONSENT-GET-CONSENTS`, `API-CONSENT-SAVE-CONSENTS`, `API-AUTH-LOGOUT`은
+기존 보존 기반을 재사용해 일반 앱 연결/계약 테스트를 구현했다. 실제 callback,
+토큰 발급/회전, me, 동의 PUT, logout 204와 계정 전환은 실서버 미검증이다.
+당시 Google 빈 redirectUri는 서버 @NotBlank와 호환되지 않았으며 Kakao
+Android 인가 코드 전달/Redirect URI·키 해시 등록도 확인 대기다. 기기/AVD가 없다.
+이 여섯 API는 모두 completed:false다. 기존 개체 관리 API의 실제 검증도 계속 대기한다.
+로그인 이후 승인된 테스트 계정/데이터로만 생성·수정·삭제를 검증한다.
+
+2026-12-18 Google 재개: 서버 PR #217/develop
+`7a675c7af0631db0e8141b9a90b8ad749244decd`에 맞춰 Google native
+serverAuthCode의 빈 redirectUri를 생략하여 callback에 연결했다. 기존 보안 저장,
+재발급, 로그아웃, 일반 홈을 복구하고 이후 머지된 Animal/Enclosure Repository의
+인증 capability와 목록 세션을 연결했다. 기존 쿨링 구현도 유지한다.
+공개 OpenAPI GET은 HTTP 200이나 아직 redirectUri required/minLength 1이다.
+릴리스 #215는 open이며 배포 반영은 미확인이다. 연결된 Android 기기/AVD도 없다.
+따라서 여섯 인증 API와 보호된 개체/사육장 API는 계속 completed:false다.
+실제 callback/토큰 발급, me·동의, refresh 회전, 재실행 유지, logout 204,
+실제 사용자별 목록 조회/초기화는 배포 및 승인된 기기/계정 확보 이후 검증한다.
+Kakao/Apple 실제 인증은 이번 작업에 포함하지 않는다.
+상세 근거와 백엔드 요청안은 oauth-android-integration.md를 참고한다.
 
 - 백엔드 develop: `bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a` (2026-12-10 재확인).
 - 상세 구현 기준 앱 HEAD: `1ff3c052bd852c93f3839e5f06d40ab4d9ed2b1a`.
