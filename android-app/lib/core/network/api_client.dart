@@ -12,6 +12,7 @@ final class ApiClient {
     required ApiConfiguration configuration,
     HttpClientAdapter? adapter,
     List<Interceptor> interceptors = const [],
+    List<Interceptor> Function(Dio transport)? interceptorFactory,
   }) : _configuration = configuration,
        _dio = Dio(
          BaseOptions(
@@ -25,6 +26,7 @@ final class ApiClient {
        ) {
     if (adapter != null) _dio.httpClientAdapter = adapter;
     _dio.interceptors.addAll(interceptors);
+    _dio.interceptors.addAll(interceptorFactory?.call(_dio) ?? const []);
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
@@ -60,6 +62,7 @@ final class ApiClient {
     Map<String, dynamic>? queryParameters,
     CancelToken? cancelToken,
     int? expectedStatusCode,
+    Map<String, dynamic>? extra,
   }) async {
     _validatePath(path);
     try {
@@ -68,7 +71,11 @@ final class ApiClient {
         data: data,
         queryParameters: queryParameters,
         cancelToken: cancelToken,
-        options: Options(method: method, responseType: ResponseType.json),
+        options: Options(
+          method: method,
+          responseType: ResponseType.json,
+          extra: extra,
+        ),
       );
       if (expectedStatusCode != null &&
           response.statusCode != expectedStatusCode) {
@@ -151,6 +158,7 @@ final class ApiClient {
   }
 
   static ApiException _mapException(DioException error) {
+    if (error.error is ApiException) return error.error as ApiException;
     final serverError = _readServerError(error.response?.data);
     final kind = switch (error.type) {
       DioExceptionType.connectionTimeout ||
