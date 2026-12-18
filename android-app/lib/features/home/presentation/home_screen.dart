@@ -16,6 +16,7 @@ import '../../pets/presentation/animal_list_controller.dart';
 import '../../pets/presentation/animal_list_consumer.dart';
 import '../../pets/presentation/animal_list_screen.dart';
 import '../../pets/presentation/animal_detail_screen.dart';
+import '../../profile/presentation/account_management_screen.dart';
 
 part 'home_first_visit_content.dart';
 
@@ -382,6 +383,20 @@ class HomeScreen extends StatelessWidget {
                             height: 13 / 10,
                           ),
                           onTabSelected: (tab) {
+                            if (tab == AppTab.profile && _phase != null) {
+                              final auth = AppApiScope.authOf(context);
+                              if (auth?.canUseApis == true) {
+                                Navigator.of(context).push<void>(
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        AccountManagementScreen.service(
+                                          auth: auth!,
+                                        ),
+                                  ),
+                                );
+                                return;
+                              }
+                            }
                             if (tab == AppTab.pets && _phase != null) {
                               openAnimalListScreen(
                                 context,

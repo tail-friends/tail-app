@@ -16,46 +16,79 @@ import 'api_client.dart';
 import 'api_configuration.dart';
 import '../../features/habitat/data/enclosure_repository.dart';
 import '../../features/habitat/presentation/enclosure_list_controller.dart';
+import '../auth/auth_runtime.dart';
+import '../auth/token_store.dart';
+import '../../features/auth/data/oauth_gateway.dart';
+import '../../features/auth/presentation/auth_controller.dart';
 
 /// App-owned dependencies. Construction never sends a request.
 class AppApiDependencies {
-  AppApiDependencies({required ApiConfiguration configuration}) {
-    _client = ApiClient(configuration: configuration);
-    enclosureRepository = ApiEnclosureRepository(
-      _client!,
-      isAuthenticated: () => false,
-    );
-    speciesRepository = ApiSpeciesRepository(_client!);
-    guideRepository = ApiSpeciesGuideRepository(_client!);
-    animalRepository = ApiAnimalRepository(
-      _client!,
-      isAuthenticated: () => false,
+  AppApiDependencies({
+    required ApiConfiguration configuration,
+    TokenStore? tokenStore,
+    OAuthGateway? oauthGateway,
+    HttpClientAdapter? publicAdapter,
+    HttpClientAdapter? authenticatedAdapter,
+  }) {
+    _configure(
+      configuration,
+      tokenStore: tokenStore,
+      oauthGateway: oauthGateway,
+      publicAdapter: publicAdapter,
+      authenticatedAdapter: authenticatedAdapter,
     );
   }
 
   AppApiDependencies.fromEnvironment() {
     try {
-      _client = ApiClient(configuration: ApiConfiguration.fromEnvironment());
-      enclosureRepository = ApiEnclosureRepository(
-        _client!,
-        isAuthenticated: () => false,
-      );
-      speciesRepository = ApiSpeciesRepository(_client!);
-      guideRepository = ApiSpeciesGuideRepository(_client!);
-      animalRepository = ApiAnimalRepository(
-        _client!,
-        isAuthenticated: () => false,
-      );
+      _configure(ApiConfiguration.fromEnvironment());
     } on ArgumentError {
       speciesRepository = const _UnconfiguredSpeciesRepository();
       animalRepository = const _UnconfiguredAnimalRepository();
     }
   }
 
+  void _configure(
+    ApiConfiguration configuration, {
+    TokenStore? tokenStore,
+    OAuthGateway? oauthGateway,
+    HttpClientAdapter? publicAdapter,
+    HttpClientAdapter? authenticatedAdapter,
+  }) {
+    _client = ApiClient(configuration: configuration, adapter: publicAdapter);
+    auth = AuthController(
+      AuthRuntime(
+        configuration: configuration,
+        publicClient: _client!,
+        store: tokenStore,
+        adapter: authenticatedAdapter,
+      ),
+      oauthGateway ?? AndroidOAuthGateway(),
+    );
+    speciesRepository = ApiSpeciesRepository(_client!);
+    guideRepository = ApiSpeciesGuideRepository(_client!);
+    animalRepository = ApiAnimalRepository(
+      auth!.runtime.authenticatedClient,
+      isAuthenticated: () => auth!.canUseApis,
+    );
+    enclosureRepository = ApiEnclosureRepository(
+      auth!.runtime.authenticatedClient,
+      isAuthenticated: () => auth!.canUseApis,
+    );
+    auth!.addListener(_sessionChanged);
+  }
+
   ApiClient? _client;
+  AuthController? auth;
+  void _sessionChanged() {
+    animalListController.setSession(
+      auth?.canUseApis == true ? auth!.sessionIdentity : null,
+    );
+  }
+
   late final SpeciesRepository speciesRepository;
   SpeciesGuideRepository? guideRepository;
-  // Remains closed until an approved real login/session client is composed.
+  // Capabilities open only after profile and required consents are verified.
   AnimalRepository? animalRepository;
   EnclosureRepository? enclosureRepository;
   late final animalListController = AnimalListController(animalRepository!);
@@ -66,6 +99,9 @@ class AppApiDependencies {
 
   void dispose() {
     enclosureListController?.dispose();
+    auth?.removeListener(_sessionChanged);
+    auth?.dispose();
+    auth?.runtime.dispose();
     animalListController.dispose();
     _client?.close(force: true);
   }
@@ -78,6 +114,7 @@ class AppApiScope extends InheritedWidget {
     this.animalRepository,
     this.animalListController,
     this.enclosureListController,
+    this.auth,
     required super.child,
     super.key,
   });
@@ -90,6 +127,9 @@ class AppApiScope extends InheritedWidget {
   static EnclosureListController? enclosuresOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<AppApiScope>()
       ?.enclosureListController;
+  final AuthController? auth;
+  static AuthController? authOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppApiScope>()?.auth;
   static AnimalListController? animalListOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<AppApiScope>()
       ?.animalListController;
@@ -110,6 +150,7 @@ class AppApiScope extends InheritedWidget {
       guideRepository != oldWidget.guideRepository ||
       animalRepository != oldWidget.animalRepository ||
       enclosureListController != oldWidget.enclosureListController ||
+      auth != oldWidget.auth ||
       animalListController != oldWidget.animalListController;
 }
 
