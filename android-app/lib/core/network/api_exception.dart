@@ -9,6 +9,9 @@ enum ApiFailureKind {
   server,
   invalidResponse,
   unknown,
+  authenticationRequired,
+  sessionExpired,
+  secureStorage,
 }
 
 final class ApiException implements Exception {

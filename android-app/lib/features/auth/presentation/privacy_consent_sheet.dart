@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
 import 'login_screen.dart';
+import '../data/auth_dto.dart';
 
 /// Development preview only; opening this route does not authenticate a user.
 class PrivacyConsentPreviewScreen extends StatefulWidget {
@@ -47,7 +48,14 @@ Future<void> showPrivacyConsentPreview(BuildContext context) {
 }
 
 class PrivacyConsentSheet extends StatefulWidget {
-  const PrivacyConsentSheet({super.key});
+  const PrivacyConsentSheet({super.key}) : onSubmit = null, busy = false;
+  const PrivacyConsentSheet.service({
+    required this.onSubmit,
+    required this.busy,
+    super.key,
+  });
+  final void Function(ConsentSubmission value)? onSubmit;
+  final bool busy;
 
   @override
   State<PrivacyConsentSheet> createState() => _PrivacyConsentSheetState();
@@ -110,12 +118,24 @@ class _PrivacyConsentSheetState extends State<PrivacyConsentSheet> {
       .every((item) => _selected.contains(item.id));
 
   void _toggle(String id) {
+    if (widget.busy) return;
     setState(() {
       if (!_selected.add(id)) _selected.remove(id);
     });
   }
 
   void _showPreviewNotice() {
+    if (widget.onSubmit != null) {
+      widget.onSubmit!(
+        ConsentSubmission(
+          privacy: _selected.contains('personal'),
+          photoAnalysis: _selected.contains('analysis'),
+          keepOriginal: _selected.contains('original'),
+          notification: _selected.contains('notifications'),
+        ),
+      );
+      return;
+    }
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -134,8 +154,10 @@ class _PrivacyConsentSheetState extends State<PrivacyConsentSheet> {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '개인정보 동의 미리보기',
-      onDismiss: () => Navigator.of(context).pop(),
+      label: widget.onSubmit == null ? '개인정보 동의 미리보기' : '개인정보 동의',
+      onDismiss: widget.onSubmit == null
+          ? () => Navigator.of(context).pop()
+          : null,
       child: Material(
         key: const ValueKey('privacy_consent_sheet'),
         color: Colors.white,
@@ -183,6 +205,7 @@ class _PrivacyConsentSheetState extends State<PrivacyConsentSheet> {
                   label: '전체 동의',
                   checked: _allSelected,
                   onTap: () => setState(() {
+                    if (widget.busy) return;
                     if (_allSelected) {
                       _selected.clear();
                     } else {
@@ -261,7 +284,9 @@ class _PrivacyConsentSheetState extends State<PrivacyConsentSheet> {
                     height: 20 / 14,
                     letterSpacing: -0.2,
                   ),
-                  onPressed: _requiredSelected ? _showPreviewNotice : null,
+                  onPressed: _requiredSelected && !widget.busy
+                      ? _showPreviewNotice
+                      : null,
                 ),
               ),
             ],

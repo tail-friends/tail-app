@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'core/design_system/design_system.dart';
 import 'core/design_system/font_license.dart';
 import 'core/network/app_api_scope.dart';
-import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/privacy_consent_sheet.dart';
 import 'features/auth/presentation/terms_preview_screen.dart';
 import 'features/design_system_preview/design_system_preview_screen.dart';
@@ -15,6 +14,7 @@ import 'features/records/presentation/feeding_record_preview_screen.dart';
 import 'features/guide/presentation/husbandry_guide_screen.dart';
 import 'features/pets/presentation/animal_list_screen.dart';
 import 'features/habitat/presentation/enclosure_list_screen.dart';
+import 'features/auth/presentation/auth_gate.dart';
 
 void main() {
   registerDesignSystemLicenses();
@@ -45,11 +45,12 @@ class _TailFriendsAppState extends State<TailFriendsApp> {
       animalRepository: _api.animalRepository,
       animalListController: _api.animalListController,
       enclosureListController: _api.enclosureListController,
+      auth: _api.auth,
       child: MaterialApp(
         title: 'Tail Friends',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.mist,
-        home: const LoginScreen(),
+        home: const AuthGate(),
         routes: {
           '/animals': (_) => const AnimalListScreen(),
           '/enclosures': (_) => const EnclosureListScreen(),

@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/design_system/design_system.dart';
+import '../data/auth_dto.dart';
 
 class LoginScreen extends StatelessWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({this.onLogin, this.busy = false, super.key});
+  final void Function(OAuthProvider provider)? onLogin;
+  final bool busy;
 
   static const _backgroundColor = Color(0xFFFAF7F0);
   static const _primaryTextColor = Color(0xFF2B2A26);
@@ -163,7 +166,11 @@ class LoginScreen extends StatelessWidget {
                                     key: const ValueKey('login_google_button'),
                                     provider: AppSocialProvider.google,
                                     textStyle: _buttonStyle,
-                                    onPressed: () => _showComingSoon(context),
+                                    onPressed: busy
+                                        ? null
+                                        : () => onLogin != null
+                                              ? onLogin!(OAuthProvider.google)
+                                              : _showComingSoon(context),
                                   ),
                                 ),
                                 const SizedBox(height: AppSpacing.x2),
