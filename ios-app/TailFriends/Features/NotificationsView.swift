@@ -57,7 +57,7 @@ struct NotificationsView: View {
                     .background {
                         Circle()
                             .fill(.ultraThinMaterial)
-                            .overlay(Circle().fill(NotificationPalette.glassGradient))
+                            .overlay(Circle().fill(NotificationsPalette.glassGradient))
                     }
                     .overlay(Circle().strokeBorder(.white, lineWidth: 1))
                     .frame(width: 44, height: 44, alignment: .leading)
@@ -74,13 +74,13 @@ struct NotificationsView: View {
             } label: {
                 Text("모두 읽음")
                     .font(.custom("Jua", size: 12, relativeTo: .caption))
-                    .foregroundStyle(NotificationPalette.primary)
+                    .foregroundStyle(NotificationsPalette.primary)
                     .padding(.horizontal, 14)
                     .frame(height: 32)
                     .background {
                         Capsule()
                             .fill(.ultraThinMaterial)
-                            .overlay(Capsule().fill(NotificationPalette.glassGradient))
+                            .overlay(Capsule().fill(NotificationsPalette.glassGradient))
                     }
                     .overlay(Capsule().strokeBorder(.white, lineWidth: 1))
                     .frame(minWidth: 44, minHeight: 44)
@@ -94,7 +94,7 @@ struct NotificationsView: View {
         .overlay {
             Text("알림")
                 .font(.custom("Jua", size: 14, relativeTo: .headline))
-                .foregroundStyle(NotificationPalette.primary)
+                .foregroundStyle(NotificationsPalette.primary)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("notifications.title")
                 .allowsHitTesting(false)
@@ -107,7 +107,7 @@ struct NotificationsView: View {
     private func sectionTitle(_ title: String, identifier: String) -> some View {
         Text(title)
             .font(.custom("Jua", size: 12, relativeTo: .caption))
-            .foregroundStyle(NotificationPalette.secondary)
+            .foregroundStyle(NotificationsPalette.secondary)
             .accessibilityIdentifier(identifier)
     }
 
@@ -124,7 +124,7 @@ struct NotificationsView: View {
 
                 if index < samples.count - 1 {
                     Rectangle()
-                        .fill(NotificationPalette.divider)
+                        .fill(NotificationsPalette.divider)
                         .frame(height: 1)
                         .padding(.leading, 46)
                         .accessibilityHidden(true)
@@ -138,12 +138,12 @@ struct NotificationsView: View {
                 .fill(.ultraThinMaterial)
                 .overlay {
                     RoundedRectangle(cornerRadius: 22)
-                        .fill(NotificationPalette.glassGradient)
+                        .fill(NotificationsPalette.glassGradient)
                 }
         }
         .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(.white, lineWidth: 1))
         .shadow(
-            color: NotificationPalette.shadow.opacity(0.08),
+            color: NotificationsPalette.shadow.opacity(0.08),
             radius: 16,
             x: 0,
             y: 12
@@ -153,7 +153,7 @@ struct NotificationsView: View {
     }
 }
 
-enum NotificationPalette {
+enum NotificationsPalette {
     static let primary = Color(red: 43.0 / 255.0, green: 42.0 / 255.0, blue: 38.0 / 255.0)
     static let secondary = Color(red: 107.0 / 255.0, green: 103.0 / 255.0, blue: 94.0 / 255.0)
     static let tertiary = Color(red: 115.0 / 255.0, green: 110.0 / 255.0, blue: 101.0 / 255.0)

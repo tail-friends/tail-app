@@ -14,18 +14,18 @@ struct NotificationRowView: View {
                 if dynamicTypeSize.isAccessibilitySize {
                     Text(sample.title)
                         .font(.custom("Jua", size: 13, relativeTo: .body))
-                        .foregroundStyle(isRead ? NotificationPalette.secondary : NotificationPalette.primary)
+                        .foregroundStyle(isRead ? NotificationsPalette.secondary : NotificationsPalette.primary)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Text(sample.timestamp)
                         .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(NotificationPalette.tertiary)
+                        .foregroundStyle(NotificationsPalette.tertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text(sample.title)
                             .font(.custom("Jua", size: 13, relativeTo: .body))
-                            .foregroundStyle(isRead ? NotificationPalette.secondary : NotificationPalette.primary)
+                            .foregroundStyle(isRead ? NotificationsPalette.secondary : NotificationsPalette.primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.82)
 
@@ -33,13 +33,13 @@ struct NotificationRowView: View {
 
                         Text(sample.timestamp)
                             .font(.custom("Jua", size: 11, relativeTo: .caption))
-                            .foregroundStyle(NotificationPalette.tertiary)
+                            .foregroundStyle(NotificationsPalette.tertiary)
                             .fixedSize()
                     }
 
                     Text(sample.subtitle)
                         .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(NotificationPalette.tertiary)
+                        .foregroundStyle(NotificationsPalette.tertiary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.82)
                 }
@@ -71,7 +71,7 @@ struct NotificationRowView: View {
                     .fill(.ultraThinMaterial)
                     .overlay {
                         RoundedRectangle(cornerRadius: 12)
-                            .fill(NotificationPalette.glassGradient)
+                            .fill(NotificationsPalette.glassGradient)
                     }
             }
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white, lineWidth: 1))
