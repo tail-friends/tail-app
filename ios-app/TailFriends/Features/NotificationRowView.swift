@@ -57,6 +57,7 @@ struct NotificationRowView: View {
         .padding(.vertical, 14)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(sample.accessibilityLabel(isRead: isRead))
+        .accessibilityValue(isRead ? "읽음" : "읽지 않음")
         .accessibilityIdentifier("notifications.row.\(sample.id)")
     }
 

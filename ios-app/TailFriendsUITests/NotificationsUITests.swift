@@ -25,13 +25,13 @@ final class NotificationsUITests: XCTestCase {
         let feeding = app.otherElements["notifications.row.feeding"]
         let shedding = app.otherElements["notifications.row.shedding"]
         XCTAssertTrue(feeding.waitForExistence(timeout: 5))
-        XCTAssertTrue(feeding.label.contains("읽지 않음"))
-        XCTAssertTrue(shedding.label.contains("읽지 않음"))
+        XCTAssertEqual(feeding.value as? String, "읽지 않음")
+        XCTAssertEqual(shedding.value as? String, "읽지 않음")
 
         app.buttons["notifications.readAll"].tap()
 
-        XCTAssertTrue(feeding.label.contains("읽음"))
-        XCTAssertTrue(shedding.label.contains("읽음"))
+        XCTAssertEqual(feeding.value as? String, "읽음")
+        XCTAssertEqual(shedding.value as? String, "읽음")
         XCTAssertEqual(app.buttons["notifications.readAll"].value as? String, "모두 읽음")
     }
 
