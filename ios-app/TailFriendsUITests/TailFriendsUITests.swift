@@ -1410,6 +1410,16 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
     }
 
+    func testBaseHomePreviewRemainsSeparateFromFirstVisitHome() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-home")
+        app.launch()
+
+        XCTAssertTrue(app.scrollViews["home.scroll"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["home.records.empty"].exists)
+        XCTAssertFalse(app.staticTexts["home.firstVisit.greeting"].exists)
+    }
+
     func testCreatureListEmptyPreviewShowsFigmaCopyAndRegistrationFlow() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-list-empty")
