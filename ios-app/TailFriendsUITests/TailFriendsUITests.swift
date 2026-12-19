@@ -1420,6 +1420,37 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["home.firstVisit.greeting"].exists)
     }
 
+    func testFirstVisitHomeLayoutMatchesFigma390PointFrame() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-home-first-visit")
+        app.launch()
+
+        let emptyCard = app.descendants(matching: .any)
+            .matching(identifier: "home.firstVisit.empty")
+            .firstMatch
+        let featuresCard = app.descendants(matching: .any)
+            .matching(identifier: "home.firstVisit.features")
+            .firstMatch
+        let bottomNavigation = app.descendants(matching: .any)
+            .matching(identifier: "home.bottomNavigation")
+            .firstMatch
+
+        XCTAssertTrue(emptyCard.waitForExistence(timeout: 5))
+        XCTAssertTrue(featuresCard.exists)
+        XCTAssertTrue(bottomNavigation.exists)
+        XCTAssertEqual(emptyCard.frame.minX, 24, accuracy: 3)
+        XCTAssertEqual(emptyCard.frame.width, 342, accuracy: 3)
+        XCTAssertEqual(emptyCard.frame.minY, 130, accuracy: 10)
+        XCTAssertEqual(featuresCard.frame.minY, 414, accuracy: 12)
+        XCTAssertEqual(bottomNavigation.frame.minY, 766, accuracy: 12)
+        XCTAssertLessThan(emptyCard.frame.maxY, featuresCard.frame.minY)
+        XCTAssertLessThan(featuresCard.frame.maxY, bottomNavigation.frame.minY)
+
+        XCTAssertEqual(app.staticTexts["home.firstVisit.feature.record.title"].label, "기록하면 캐릭터가 반응해요")
+        XCTAssertEqual(app.staticTexts["home.firstVisit.feature.bell.title"].label, "돌봄 주기를 알려드려요")
+        XCTAssertEqual(app.staticTexts["home.firstVisit.feature.weight.title"].label, "성장을 한눈에")
+    }
+
     func testCreatureListEmptyPreviewShowsFigmaCopyAndRegistrationFlow() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-list-empty")
