@@ -158,6 +158,10 @@ jobs:
           affected_tests = set()
           focused_tests_are_safe = bool(changed_ranges)
           for path, old_start, old_count, new_start, new_count in changed_ranges:
+              new_tests_in_file = {
+                  test_id for test_id in new_tests
+                  if head_blocks[test_id][0] == path
+              }
               if not is_within_tests(path, old_start, old_count, base_blocks, base_ref):
                   focused_tests_are_safe = False
                   break
@@ -175,8 +179,14 @@ jobs:
                   continue
 
               if not is_within_tests(path, new_start, new_count, head_blocks, "HEAD"):
-                  focused_tests_are_safe = False
-                  break
+                  # A new test file also adds class and helper declarations outside
+                  # individual test methods. Run each new test method from that file
+                  # rather than expanding a focused PR check to the legacy suite.
+                  if new_count == 0 or not new_tests_in_file:
+                      focused_tests_are_safe = False
+                      break
+                  affected_tests.update(new_tests_in_file)
+                  continue
               changed_head_tests = tests_intersecting(path, new_start, new_count, head_blocks)
               affected_tests.update(changed_head_tests)
 
