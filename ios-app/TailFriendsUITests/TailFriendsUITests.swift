@@ -1451,6 +1451,18 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["home.firstVisit.feature.weight.title"].label, "성장을 한눈에")
     }
 
+    func testFirstVisitHomePetsTabOpensCreatureListAndReturnsHome() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-home-first-visit")
+        app.launch()
+
+        app.buttons["home.bottomNavigation.pets"].tap()
+        XCTAssertTrue(app.staticTexts["creatureList.title"].waitForExistence(timeout: 5))
+
+        app.buttons["creatureList.bottomNavigation.habitat"].tap()
+        XCTAssertTrue(app.staticTexts["home.firstVisit.greeting"].waitForExistence(timeout: 5))
+    }
+
     func testCreatureListEmptyPreviewShowsFigmaCopyAndRegistrationFlow() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-list-empty")
