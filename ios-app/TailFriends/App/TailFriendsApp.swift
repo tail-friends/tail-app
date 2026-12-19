@@ -130,6 +130,8 @@ struct TailFriendsApp: App {
                 FeedingRecordView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-record") {
                 FeedingRecordView()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-home-first-visit") {
+                MainTabHostView(initialTab: .habitat, showsFirstVisitHome: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-home") {
                 HomeView()
             } else {
@@ -466,11 +468,13 @@ private struct MainTabHostView: View {
     @State private var isCareWeeklyVisible: Bool
     @State private var isCareCalendarVisible: Bool
     @State private var isRecordListVisible: Bool
+    @State private var isRegistrationPresented = false
     @State private var careCalendarOrigin: CareCalendarOrigin
     @State private var isUnavailableNoticePresented = false
     @State private var unavailableNoticeMessage = ""
     private let showsCreatureListLoadingPreview: Bool
     private let automaticallyAdvances: Bool
+    private let showsFirstVisitHome: Bool
 
     init(
         initialTab: MainTab,
@@ -479,7 +483,8 @@ private struct MainTabHostView: View {
         automaticallyAdvances: Bool = true,
         startsWithCareWeekly: Bool = false,
         startsWithCareCalendar: Bool = false,
-        startsWithRecordList: Bool = false
+        startsWithRecordList: Bool = false,
+        showsFirstVisitHome: Bool = false
     ) {
         _selectedTab = State(initialValue: initialTab)
         _showsCreatureListErrorPreview = State(initialValue: showsCreatureListErrorPreview)
@@ -489,6 +494,7 @@ private struct MainTabHostView: View {
         _careCalendarOrigin = State(initialValue: startsWithCareWeekly ? .weekly : .today)
         self.showsCreatureListLoadingPreview = showsCreatureListLoadingPreview
         self.automaticallyAdvances = automaticallyAdvances
+        self.showsFirstVisitHome = showsFirstVisitHome
     }
 
     private var navigationAccessibilityPrefix: String {
@@ -508,8 +514,10 @@ private struct MainTabHostView: View {
                         RecordListView(onBack: returnFromRecordList)
                     } else {
                         HomeView(
+                            firstVisit: showsFirstVisitHome,
                             showsBottomNavigation: false,
-                            onAllRecordsTap: showRecordList
+                            onAllRecordsTap: showRecordList,
+                            onRegisterTap: showsFirstVisitHome ? { isRegistrationPresented = true } : nil
                         )
                     }
                 }
@@ -567,6 +575,9 @@ private struct MainTabHostView: View {
                     .frame(maxWidth: .infinity)
                 }
             }
+        }
+        .fullScreenCover(isPresented: $isRegistrationPresented) {
+            RegistrationView()
         }
         .alert("준비 중", isPresented: $isUnavailableNoticePresented) {
             Button("확인", role: .cancel) { }
