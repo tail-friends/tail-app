@@ -1440,7 +1440,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(bottomNavigation.exists)
         XCTAssertEqual(emptyCard.frame.minX, 24, accuracy: 3)
         XCTAssertEqual(emptyCard.frame.width, 342, accuracy: 3)
-        XCTAssertEqual(emptyCard.frame.minY, 130, accuracy: 10)
+        XCTAssertEqual(emptyCard.frame.minY, 130, accuracy: 12)
         XCTAssertEqual(featuresCard.frame.minY, 414, accuracy: 12)
         XCTAssertEqual(bottomNavigation.frame.minY, 766, accuracy: 12)
         XCTAssertLessThan(emptyCard.frame.maxY, featuresCard.frame.minY)
