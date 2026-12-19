@@ -158,16 +158,36 @@ jobs:
           affected_tests = set()
           focused_tests_are_safe = bool(changed_ranges)
           for path, old_start, old_count, new_start, new_count in changed_ranges:
+              new_tests_in_file = {
+                  test_id for test_id in new_tests
+                  if head_blocks[test_id][0] == path
+              }
               if not is_within_tests(path, old_start, old_count, base_blocks, base_ref):
                   focused_tests_are_safe = False
                   break
+
+              if new_count == 0:
+                  # A deletion-only hunk has no new lines to intersect. Keep the
+                  # corresponding test focused when that test still exists in HEAD;
+                  # if the whole test was removed, fall back to the full suite.
+                  removed_tests = tests_intersecting(path, old_start, old_count, base_blocks)
+                  retained_tests = removed_tests.intersection(head_blocks)
+                  if not retained_tests:
+                      focused_tests_are_safe = False
+                      break
+                  affected_tests.update(retained_tests)
+                  continue
+
               if not is_within_tests(path, new_start, new_count, head_blocks, "HEAD"):
-                  focused_tests_are_safe = False
-                  break
+                  # A new test file also adds class and helper declarations outside
+                  # individual test methods. Run each new test method from that file
+                  # rather than expanding a focused PR check to the legacy suite.
+                  if new_count == 0 or not new_tests_in_file:
+                      focused_tests_are_safe = False
+                      break
+                  affected_tests.update(new_tests_in_file)
+                  continue
               changed_head_tests = tests_intersecting(path, new_start, new_count, head_blocks)
-              if new_count == 0 and not changed_head_tests.intersection(new_tests):
-                  focused_tests_are_safe = False
-                  break
               affected_tests.update(changed_head_tests)
 
           focused_tests_are_safe &= bool(affected_tests)

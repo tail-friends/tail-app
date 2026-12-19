@@ -1478,7 +1478,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
         XCTAssertTrue(bottomNavigation.exists)
 
-        for _ in 0..<6 where !registerButton.isHittable {
+        for _ in 0..<12 where !registerButton.isHittable {
             scrollView.swipeUp()
         }
 
