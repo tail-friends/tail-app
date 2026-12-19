@@ -1463,6 +1463,29 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["home.firstVisit.greeting"].waitForExistence(timeout: 5))
     }
 
+    func testFirstVisitHomeRemainsScrollableAtAccessibilityTextSize() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--preview-home-first-visit",
+            "-UIPreferredContentSizeCategoryName",
+            "UICTContentSizeCategoryAccessibilityXXXL"
+        ]
+        app.launch()
+
+        let scrollView = app.scrollViews["home.firstVisit.scroll"]
+        let registerButton = app.buttons["home.firstVisit.register"]
+        let bottomNavigation = app.buttons["home.bottomNavigation.habitat"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        XCTAssertTrue(bottomNavigation.exists)
+
+        for _ in 0..<6 where !registerButton.isHittable {
+            scrollView.swipeUp()
+        }
+
+        XCTAssertTrue(registerButton.isHittable)
+        XCTAssertTrue(bottomNavigation.exists)
+    }
+
     func testCreatureListEmptyPreviewShowsFigmaCopyAndRegistrationFlow() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-list-empty")
