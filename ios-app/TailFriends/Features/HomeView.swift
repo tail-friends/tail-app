@@ -93,6 +93,7 @@ struct HomeView: View {
                 Text("반가워요, 민준님")
                     .font(.custom("Jua", size: 16, relativeTo: .headline))
                     .foregroundStyle(HomePalette.primary)
+                    .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("home.firstVisit.greeting")
             }
             Spacer(minLength: 0)
@@ -153,6 +154,7 @@ struct HomeView: View {
                     .shadow(color: Color.black.opacity(0.18), radius: 10, x: 0, y: 8)
             }
             .buttonStyle(.plain)
+            .accessibilityHint("개체 등록 화면을 엽니다.")
             .accessibilityIdentifier("home.firstVisit.register")
         }
         .padding(.horizontal, 24)
