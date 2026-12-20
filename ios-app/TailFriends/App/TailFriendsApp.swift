@@ -5,7 +5,9 @@ struct TailFriendsApp: App {
     var body: some Scene {
         WindowGroup {
 #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("--preview-health-care-temperature-humidity") {
+            if ProcessInfo.processInfo.arguments.contains("--preview-character-result") {
+                CharacterCreationResultPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-health-care-temperature-humidity") {
                 HealthCareTemperatureHumidityPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-health-management") {
                 HealthManagementPreviewHost()
@@ -873,3 +875,34 @@ private struct PhotoHealthCheckPreviewHost: View {
     }
 }
 #endif
+
+
+private struct CharacterCreationResultPreviewHost: View {
+    private enum Destination {
+        case result
+        case registration
+        case photoAdd
+        case creatureDetail
+    }
+
+    @State private var destination: Destination = .result
+
+    var body: some View {
+        Group {
+            switch destination {
+            case .result:
+                CharacterCreationResultPreview(
+                    onClose: { destination = .registration },
+                    onSave: { destination = .creatureDetail },
+                    onOtherPhoto: { destination = .photoAdd }
+                )
+            case .registration:
+                RegistrationView()
+            case .photoAdd:
+                RegistrationView(photoSheetInitiallyPresented: true)
+            case .creatureDetail:
+                CreatureDetailRecordEmptyPreviewHost()
+            }
+        }
+    }
+}
