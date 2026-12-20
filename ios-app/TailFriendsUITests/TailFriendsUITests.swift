@@ -1433,6 +1433,110 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(finalNavigationFrame.maxY, initialNavigationFrame.maxY, accuracy: 1)
     }
 
+    func testFirstVisitHomePreviewShowsFigmaContentAndOpensRegistration() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-home-first-visit")
+        app.launch()
+
+        XCTAssertEqual(app.staticTexts["home.firstVisit.date"].label, "10월 20일 화요일")
+        XCTAssertEqual(app.staticTexts["home.firstVisit.greeting"].label, "반가워요, 민준님")
+        XCTAssertTrue(app.staticTexts["home.firstVisit.emptyTitle"].exists)
+        XCTAssertTrue(app.staticTexts["home.firstVisit.emptySubtitle"].exists)
+        XCTAssertTrue(app.staticTexts["home.firstVisit.feature.record.title"].exists)
+        XCTAssertTrue(app.buttons["home.bottomNavigation.habitat"].exists)
+
+        app.buttons["home.firstVisit.register"].tap()
+        XCTAssertTrue(app.scrollViews["registration.scroll"].waitForExistence(timeout: 5))
+    }
+
+    func testFirstVisitHomePreviewRecordsTabOpensCareDial() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-home-first-visit")
+        app.launch()
+
+        let recordsTab = app.buttons["home.bottomNavigation.records"]
+        XCTAssertTrue(recordsTab.waitForExistence(timeout: 5))
+        recordsTab.tap()
+
+        XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
+    }
+
+    func testBaseHomePreviewRemainsSeparateFromFirstVisitHome() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-home")
+        app.launch()
+
+        XCTAssertTrue(app.scrollViews["home.scroll"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["home.records.empty"].exists)
+        XCTAssertFalse(app.staticTexts["home.firstVisit.greeting"].exists)
+    }
+
+    func testFirstVisitHomeLayoutMatchesFigma390PointFrame() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-home-first-visit")
+        app.launch()
+
+        let emptyCard = app.descendants(matching: .any)
+            .matching(identifier: "home.firstVisit.empty")
+            .firstMatch
+        let featuresCard = app.descendants(matching: .any)
+            .matching(identifier: "home.firstVisit.features")
+            .firstMatch
+        let bottomNavigation = app.descendants(matching: .any)
+            .matching(identifier: "home.bottomNavigation")
+            .firstMatch
+
+        XCTAssertTrue(emptyCard.waitForExistence(timeout: 5))
+        XCTAssertTrue(featuresCard.exists)
+        XCTAssertTrue(bottomNavigation.exists)
+        XCTAssertEqual(emptyCard.frame.minX, 24, accuracy: 3)
+        XCTAssertEqual(emptyCard.frame.width, 342, accuracy: 3)
+        XCTAssertEqual(emptyCard.frame.minY, 130, accuracy: 12)
+        XCTAssertEqual(featuresCard.frame.minY, 414, accuracy: 12)
+        XCTAssertEqual(bottomNavigation.frame.minY, 766, accuracy: 12)
+        XCTAssertLessThan(emptyCard.frame.maxY, featuresCard.frame.minY)
+        XCTAssertLessThan(featuresCard.frame.maxY, bottomNavigation.frame.minY)
+
+        XCTAssertEqual(app.staticTexts["home.firstVisit.feature.record.title"].label, "기록하면 캐릭터가 반응해요")
+        XCTAssertEqual(app.staticTexts["home.firstVisit.feature.bell.title"].label, "돌봄 주기를 알려드려요")
+        XCTAssertEqual(app.staticTexts["home.firstVisit.feature.weight.title"].label, "성장을 한눈에")
+    }
+
+    func testFirstVisitHomePetsTabOpensCreatureListAndReturnsHome() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-home-first-visit")
+        app.launch()
+
+        app.buttons["home.bottomNavigation.pets"].tap()
+        XCTAssertTrue(app.staticTexts["creatureList.title"].waitForExistence(timeout: 5))
+
+        app.buttons["creatureList.bottomNavigation.habitat"].tap()
+        XCTAssertTrue(app.staticTexts["home.firstVisit.greeting"].waitForExistence(timeout: 5))
+    }
+
+    func testFirstVisitHomeRemainsScrollableAtAccessibilityTextSize() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--preview-home-first-visit",
+            "-UIPreferredContentSizeCategoryName",
+            "UICTContentSizeCategoryAccessibilityXXXL"
+        ]
+        app.launch()
+
+        let scrollView = app.scrollViews["home.firstVisit.scroll"]
+        let registerButton = app.buttons["home.firstVisit.register"]
+        let bottomNavigation = app.buttons["home.bottomNavigation.habitat"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        XCTAssertTrue(bottomNavigation.exists)
+
+        for _ in 0..<12 where !registerButton.isHittable {
+            scrollView.swipeUp()
+        }
+
+        XCTAssertTrue(registerButton.isHittable)
+        XCTAssertTrue(bottomNavigation.exists)
+    }
+
     func testCreatureListEmptyPreviewShowsFigmaCopyAndRegistrationFlow() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-list-empty")
