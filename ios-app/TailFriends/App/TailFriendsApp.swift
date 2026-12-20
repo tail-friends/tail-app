@@ -47,6 +47,8 @@ struct TailFriendsApp: App {
                 HealthWarningSettingsView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-notification-settings") {
                 NotificationSettingsView()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-notifications") {
+                NotificationsPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-notice-list") {
                 NoticeListView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-privacy-policy") {
