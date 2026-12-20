@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RegistrationView: View {
     var photoSheetInitiallyPresented = false
+    var characterGenerationInitiallyPresented = false
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focusedInput: RegistrationInput?
 
@@ -125,7 +126,9 @@ struct RegistrationView: View {
         }
         .preferredColorScheme(.light)
         .onAppear {
-            if photoSheetInitiallyPresented {
+            if characterGenerationInitiallyPresented {
+                photoPreviewDestination = .camera
+            } else if photoSheetInitiallyPresented {
                 isPhotoSheetPresented = true
             }
         }
