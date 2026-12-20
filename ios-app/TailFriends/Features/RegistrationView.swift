@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct RegistrationView: View {
+    var photoSheetInitiallyPresented = false
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focusedInput: RegistrationInput?
 
@@ -16,6 +17,8 @@ struct RegistrationView: View {
     @State private var hasEditedMemo = false
     @State private var isDatePickerPresented = false
     @State private var isSaveMessagePresented = false
+    @State private var isPhotoSheetPresented = false
+    @State private var photoPreviewDestination: PhotoPreviewDestination?
 
     private let contentWidth: CGFloat = 342
 
@@ -104,7 +107,35 @@ struct RegistrationView: View {
         } message: {
             Text("입력한 정보는 이 미리보기에서만 유지되며 실제로 저장되지 않습니다.")
         }
+        .fullScreenCover(item: $photoPreviewDestination) { destination in
+            PhotoSelectionDestinationPreview(
+                destination: destination,
+                onClose: { photoPreviewDestination = nil },
+                onCancel: {
+                    photoPreviewDestination = nil
+                    if destination == .camera {
+                        isPhotoSheetPresented = true
+                    }
+                },
+                onChooseAnother: {
+                    photoPreviewDestination = nil
+                    isPhotoSheetPresented = true
+                }
+            )
+        }
         .preferredColorScheme(.light)
+        .onAppear {
+            if photoSheetInitiallyPresented {
+                isPhotoSheetPresented = true
+            }
+        }
+        .overlay {
+            if isPhotoSheetPresented {
+                photoAddOverlay
+                    .transition(.identity)
+                    .zIndex(2)
+            }
+        }
     }
 
     private var navigationHeader: some View {
@@ -136,6 +167,35 @@ struct RegistrationView: View {
         .padding(.top, 2)
         .frame(maxWidth: .infinity, minHeight: 48)
         .accessibilityIdentifier("registration.header")
+    }
+
+    private var photoAddOverlay: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .bottom) {
+                Rectangle()
+                    .fill(Color(red: 0.19, green: 0.42, blue: 0.34).opacity(0.2))
+                    .ignoresSafeArea()
+                    .onTapGesture { isPhotoSheetPresented = false }
+                    .accessibilityHidden(true)
+
+                PhotoAddSheetView(
+                    onClose: { isPhotoSheetPresented = false },
+                    onCamera: {
+                        isPhotoSheetPresented = false
+                        photoPreviewDestination = .camera
+                    },
+                    onAlbum: {
+                        isPhotoSheetPresented = false
+                        photoPreviewDestination = .album
+                    }
+                )
+                .frame(height: min(450, geometry.size.height))
+                .clipShape(UITopRoundedShape(radius: 32))
+                .frame(maxWidth: .infinity)
+                .ignoresSafeArea(edges: .bottom)
+            }
+            .ignoresSafeArea()
+        }
     }
 
     private var nameSection: some View {

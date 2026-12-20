@@ -1728,6 +1728,66 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.alerts["저장 미리보기"].waitForExistence(timeout: 3))
     }
 
+    func testPhotoAddSheetCanOpenAndDismissWithoutLaunchingCameraOrAlbum() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-photo-add")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["사진 추가"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["캐릭터는 이 사진을 바탕으로 만들어져요"].exists)
+        XCTAssertTrue(app.buttons["photoAdd.camera"].exists)
+        XCTAssertTrue(app.buttons["photoAdd.album"].exists)
+        XCTAssertTrue(app.staticTexts["위에서 내려다본 전신이 보이게"].exists)
+        XCTAssertTrue(app.staticTexts["밝은 곳에서 그림자 없이"].exists)
+        XCTAssertTrue(app.staticTexts["배경은 단순할수록 좋아요"].exists)
+
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Figma 03-1 photo add sheet"
+        shot.lifetime = .keepAlways
+        add(shot)
+
+        app.buttons["photoAdd.cancel"].tap()
+        XCTAssertTrue(app.staticTexts["새 친구 등록"].waitForExistence(timeout: 3))
+    }
+
+    func testPhotoAddChoicesShowPreviewOnlyNotice() {
+        for (choice, expectedTitle) in [
+            ("photoAdd.camera", "사진을 읽는 중..."),
+            ("photoAdd.album", "사진을 찾지 못했어요")
+        ] {
+            let app = XCUIApplication()
+            app.launchArguments.append("--preview-photo-add")
+            app.launch()
+            let option = app.buttons[choice]
+            XCTAssertTrue(option.waitForExistence(timeout: 3))
+            option.tap()
+            XCTAssertEqual(app.staticTexts["photoPreview.title"].waitForExistence(timeout: 3), true)
+            XCTAssertEqual(app.staticTexts["photoPreview.title"].label, expectedTitle)
+            if choice == "photoAdd.camera" {
+                app.buttons["photoPreview.cancel"].tap()
+                XCTAssertTrue(app.staticTexts["사진 추가"].waitForExistence(timeout: 3))
+                app.buttons["photoAdd.close"].tap()
+                XCTAssertTrue(app.staticTexts["새 친구 등록"].waitForExistence(timeout: 3))
+            } else {
+                app.buttons["photoPreview.close"].tap()
+                XCTAssertTrue(app.staticTexts["새 친구 등록"].waitForExistence(timeout: 3))
+            }
+        }
+    }
+
+    func testAlbumPreviewCanChooseAnotherPhoto() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-photo-add")
+        app.launch()
+        app.buttons["photoAdd.album"].tap()
+        XCTAssertTrue(app.staticTexts["photoPreview.title"].waitForExistence(timeout: 3))
+        app.buttons["photoPreview.manualEdit"].tap()
+        XCTAssertTrue(app.alerts["직접 고치기 미리보기"].waitForExistence(timeout: 3))
+        app.alerts.buttons["확인"].tap()
+        app.buttons["photoPreview.chooseAnother"].tap()
+        XCTAssertTrue(app.staticTexts["사진 추가"].waitForExistence(timeout: 3))
+    }
+
     func testFeedingRecordPreviewSupportsSelectionAndEditing() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-record")

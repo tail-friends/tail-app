@@ -114,6 +114,8 @@ struct TailFriendsApp: App {
                 )
             } else if ProcessInfo.processInfo.arguments.contains("--preview-registration") {
                 RegistrationView()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-photo-add") {
+                RegistrationView(photoSheetInitiallyPresented: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-detail-record-empty") {
                 CreatureDetailRecordEmptyPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-detail-feeding") {
