@@ -3245,6 +3245,29 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["종 선택"].exists)
     }
 
+    func testRegistrationSpeciesCustomSearchAppliesEnteredLabel() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let species = app.buttons["registration.species"]
+        XCTAssertTrue(species.waitForExistence(timeout: 5))
+        species.tap()
+        XCTAssertTrue(app.staticTexts["종 선택"].waitForExistence(timeout: 3))
+
+        let customSpecies = "내가 키우는 도마뱀"
+        let search = app.textFields["speciesPicker.search"]
+        search.tap()
+        search.typeText(customSpecies)
+        app.keyboards.buttons["검색"].tap()
+
+        XCTAssertEqual(app.staticTexts["speciesPicker.customValue"].label, customSpecies)
+        app.buttons["speciesPicker.select"].tap()
+
+        XCTAssertEqual(species.value as? String, customSpecies)
+        XCTAssertFalse(app.staticTexts["종 선택"].exists)
+    }
+
     func testRegistrationSpeciesCategorySelectionAppliesOnlyAfterSelect() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
