@@ -25,6 +25,14 @@ struct PhotoSelectionDestinationPreview: View {
     }
 
     var body: some View {
+        if destination == .camera {
+            CharacterGenerationPreview(onClose: onClose, onCancel: onCancel)
+        } else {
+            albumPreview
+        }
+    }
+
+    private var albumPreview: some View {
         VStack(spacing: 18) {
             HStack {
                 Spacer()
