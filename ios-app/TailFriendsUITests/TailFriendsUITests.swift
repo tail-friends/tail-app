@@ -1915,6 +1915,40 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(hatchDate.label.contains("2024.07.12"))
     }
 
+    func testHatchDateTogglingMonthOnlyOffReenablesDaySelection() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let hatchDate = app.buttons["registration.hatchDate"]
+        XCTAssertTrue(hatchDate.waitForExistence(timeout: 5))
+        hatchDate.tap()
+
+        let monthOnly = app.buttons["registration.hatchDate.monthOnly"]
+        let day13 = app.buttons["registration.hatchDate.day.option.13"]
+        let confirm = app.buttons["registration.hatchDate.confirm"]
+        XCTAssertTrue(monthOnly.waitForExistence(timeout: 3))
+        XCTAssertTrue(day13.waitForExistence(timeout: 3))
+        XCTAssertTrue(day13.isEnabled)
+
+        monthOnly.tap()
+        XCTAssertFalse(day13.isEnabled)
+        XCTAssertEqual(monthOnly.value as? String, "선택됨")
+
+        monthOnly.tap()
+        XCTAssertTrue(day13.isEnabled)
+        XCTAssertEqual(monthOnly.value as? String, "선택 안 됨")
+        day13.tap()
+        XCTAssertEqual(day13.value as? String, "선택됨")
+        confirm.tap()
+
+        let exactDateApplied = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "2024.07.13"),
+            object: hatchDate
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [exactDateApplied], timeout: 3), .completed)
+    }
+
     func testHatchDateMonthOnlyConfirmDisplaysMonthAndExactSelectionRestoresDay() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
