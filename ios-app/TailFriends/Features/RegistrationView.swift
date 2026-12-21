@@ -19,6 +19,7 @@ struct RegistrationView: View {
     @State private var isDatePickerPresented = false
     @State private var isSaveMessagePresented = false
     @State private var isPhotoSheetPresented = false
+    @State private var isSpeciesSelectionPresented = false
     @State private var photoPreviewDestination: PhotoPreviewDestination?
 
     private let contentWidth: CGFloat = 342
@@ -139,6 +140,13 @@ struct RegistrationView: View {
                     .zIndex(2)
             }
         }
+        .overlay {
+            if isSpeciesSelectionPresented {
+                speciesSelectionOverlay
+                    .transition(.identity)
+                    .zIndex(3)
+            }
+        }
     }
 
     private var navigationHeader: some View {
@@ -223,15 +231,30 @@ struct RegistrationView: View {
         VStack(alignment: .leading, spacing: 8) {
             sectionLabel("종", required: true)
 
-            EditableFormField(
-                title: "종",
-                placeholder: "종을 입력해 주세요",
-                text: $species,
-                accessibilityIdentifier: "registration.species",
-                trailingSymbol: "chevron.right",
-                focusedInput: $focusedInput,
-                focusValue: .species
-            )
+            Button {
+                focusedInput = nil
+                isSpeciesSelectionPresented = true
+            } label: {
+                HStack(spacing: 6) {
+                    Text(species)
+                        .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .foregroundStyle(RegistrationPalette.primary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image("health_care_list_chevron_right")
+                        .resizable()
+                        .frame(width: 14, height: 14)
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, 16)
+                .frame(height: 44)
+                .background(.white.opacity(0.62), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white, lineWidth: 1))
+                .contentShape(RoundedRectangle(cornerRadius: 12))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("종")
+            .accessibilityValue(species)
+            .accessibilityIdentifier("registration.species")
 
             HStack(spacing: 6) {
                 Image(systemName: "sparkles")
@@ -249,6 +272,28 @@ struct RegistrationView: View {
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.top, 2)
         }
+    }
+
+    private var speciesSelectionOverlay: some View {
+        ZStack(alignment: .bottom) {
+            Rectangle()
+                .fill(Color(red: 47 / 255, green: 107 / 255, blue: 87 / 255).opacity(0.2))
+                .ignoresSafeArea()
+                .accessibilityHidden(true)
+
+            SpeciesSelectionSheet(
+                initialSelection: species,
+                onClose: { isSpeciesSelectionPresented = false },
+                onSelect: { value in
+                    species = value
+                    isSpeciesSelectionPresented = false
+                }
+            )
+            .frame(height: 583)
+            .frame(maxWidth: .infinity)
+            .ignoresSafeArea(edges: .bottom)
+        }
+        .ignoresSafeArea()
     }
 
     private var morphSection: some View {
