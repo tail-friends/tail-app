@@ -1667,7 +1667,7 @@ final class TailFriendsUITests: XCTestCase {
             scrollView.swipeUp()
         }
         hatchDate.tap()
-        let datePickerDone = app.buttons["registration.hatchDate.done"]
+        let datePickerDone = app.buttons["registration.hatchDate.confirm"]
         XCTAssertTrue(datePickerDone.waitForExistence(timeout: 3))
         datePickerDone.tap()
 
@@ -1724,6 +1724,104 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: 3))
         save.tap()
         XCTAssertTrue(app.alerts["저장 미리보기"].waitForExistence(timeout: 3))
+    }
+
+    func testHatchDateSheetStartsWithSampleAndConfirmsWheelSelection() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let hatchDate = app.buttons["registration.hatchDate"]
+        XCTAssertTrue(hatchDate.waitForExistence(timeout: 5))
+        XCTAssertTrue((hatchDate.label).contains("2024.07.12"))
+        hatchDate.tap()
+
+        let confirm = app.buttons["registration.hatchDate.confirm"]
+        let close = app.buttons["registration.hatchDate.close"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        XCTAssertTrue(close.exists)
+
+        let yearWheel = app.buttons["registration.hatchDate.year.option.2024"]
+        XCTAssertTrue(yearWheel.waitForExistence(timeout: 3))
+        XCTAssertEqual(app.buttons["registration.hatchDate.year.option.2024"].value as? String, "선택됨")
+        XCTAssertEqual(app.buttons["registration.hatchDate.month.option.7"].value as? String, "선택됨")
+        XCTAssertEqual(app.buttons["registration.hatchDate.day.option.12"].value as? String, "선택됨")
+
+        let sheetScreenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        sheetScreenshot.name = "Hatch date selection sheet"
+        sheetScreenshot.lifetime = .keepAlways
+        add(sheetScreenshot)
+
+        app.buttons["registration.hatchDate.year.option.2023"].tap()
+        XCTAssertEqual(app.buttons["registration.hatchDate.year.option.2023"].value as? String, "선택됨")
+        app.buttons["registration.hatchDate.month.option.8"].tap()
+        app.buttons["registration.hatchDate.day.option.13"].tap()
+        confirm.tap()
+        let exactDateApplied = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "2023.08.13"),
+            object: hatchDate
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [exactDateApplied], timeout: 3), .completed)
+    }
+
+    func testHatchDateMonthOnlyConfirmDisplaysMonthAndExactSelectionRestoresDay() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let hatchDate = app.buttons["registration.hatchDate"]
+        XCTAssertTrue(hatchDate.waitForExistence(timeout: 5))
+        hatchDate.tap()
+
+        let monthOnly = app.buttons["registration.hatchDate.monthOnly"]
+        XCTAssertTrue(monthOnly.waitForExistence(timeout: 5))
+        XCTAssertEqual(monthOnly.value as? String, "선택 안 됨")
+        app.buttons["registration.hatchDate.year.option.2023"].tap()
+        app.buttons["registration.hatchDate.month.option.6"].tap()
+        monthOnly.tap()
+        XCTAssertEqual(monthOnly.value as? String, "선택됨")
+        app.buttons["registration.hatchDate.confirm"].tap()
+
+        let monthDateApplied = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "2023.06"),
+            object: hatchDate
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [monthDateApplied], timeout: 3), .completed)
+        XCTAssertFalse(hatchDate.label.contains("2023.06.12"))
+
+        hatchDate.tap()
+        let exactDateToggle = app.buttons["registration.hatchDate.monthOnly"]
+        XCTAssertTrue(exactDateToggle.waitForExistence(timeout: 3))
+        XCTAssertEqual(exactDateToggle.value as? String, "선택됨")
+        exactDateToggle.tap()
+        app.buttons["registration.hatchDate.confirm"].tap()
+
+        let exactDateRestored = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "2023.06.12"),
+            object: hatchDate
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [exactDateRestored], timeout: 3), .completed)
+        XCTAssertTrue(hatchDate.label.contains("2023.06.12"))
+    }
+
+    func testHatchDateCloseDismissesWithoutApplyingWheelChanges() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let hatchDate = app.buttons["registration.hatchDate"]
+        XCTAssertTrue(hatchDate.waitForExistence(timeout: 5))
+        hatchDate.tap()
+
+        let yearOption = app.buttons["registration.hatchDate.year.option.2023"]
+        XCTAssertTrue(yearOption.waitForExistence(timeout: 3))
+        yearOption.tap()
+
+        let close = app.buttons["registration.hatchDate.close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 3))
+        close.tap()
+        XCTAssertFalse(app.buttons["registration.hatchDate.confirm"].waitForExistence(timeout: 2))
+        XCTAssertTrue(hatchDate.label.contains("2024.07.12"))
     }
 
     func testPhotoAddSheetCanOpenAndDismissWithoutLaunchingCameraOrAlbum() {
