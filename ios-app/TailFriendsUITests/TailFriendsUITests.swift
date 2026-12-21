@@ -1648,6 +1648,10 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(name.value as? String, "Sample")
         XCTAssertEqual(app.staticTexts["registration.name.count"].label, "6/30")
 
+        let nameKeyboardDone = app.buttons["registration.keyboard.done"]
+        XCTAssertTrue(nameKeyboardDone.waitForExistence(timeout: 3))
+        nameKeyboardDone.tap()
+
         let species = app.buttons["registration.species"]
         species.tap()
         XCTAssertTrue(app.staticTexts["종 선택"].waitForExistence(timeout: 3))
@@ -3264,7 +3268,9 @@ final class TailFriendsUITests: XCTestCase {
         let search = app.textFields["speciesPicker.search"]
         search.tap()
         search.typeText("크레스티드")
-        app.keyboards.buttons["검색"].tap()
+        let searchKey = app.keyboards.buttons.matching(identifier: "Search").firstMatch
+        XCTAssertTrue(searchKey.waitForExistence(timeout: 3))
+        searchKey.tap()
         let result = app.buttons["speciesPicker.item.크레스티드 게코"]
         XCTAssertTrue(result.waitForExistence(timeout: 3))
         XCTAssertFalse(app.buttons["speciesPicker.item.레오파드 게코"].exists)
@@ -3289,7 +3295,9 @@ final class TailFriendsUITests: XCTestCase {
         let search = app.textFields["speciesPicker.search"]
         search.tap()
         search.typeText(customSpecies)
-        app.keyboards.buttons["검색"].tap()
+        let searchKey = app.keyboards.buttons.matching(identifier: "Search").firstMatch
+        XCTAssertTrue(searchKey.waitForExistence(timeout: 3))
+        searchKey.tap()
 
         XCTAssertEqual(app.staticTexts["speciesPicker.customValue"].label, customSpecies)
         app.buttons["speciesPicker.select"].tap()
