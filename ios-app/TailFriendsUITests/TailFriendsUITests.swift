@@ -3469,4 +3469,25 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(species.value as? String, "레오파드 테일 게코")
         XCTAssertFalse(app.buttons["speciesPicker.close"].exists)
     }
+
+    func testRegistrationSpeciesFirstLeoResultAppliesSelection() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let species = app.buttons["registration.species"]
+        XCTAssertTrue(species.waitForExistence(timeout: 5))
+        species.tap()
+        let search = app.textFields["speciesPicker.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("레오")
+
+        let firstResult = app.buttons["speciesPicker.result.레오파드 게코"]
+        XCTAssertTrue(firstResult.waitForExistence(timeout: 3))
+        firstResult.tap()
+
+        XCTAssertEqual(species.value as? String, "레오파드 게코")
+        XCTAssertFalse(app.buttons["speciesPicker.close"].exists)
+    }
 }
