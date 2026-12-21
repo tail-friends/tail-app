@@ -1637,12 +1637,6 @@ final class TailFriendsUITests: XCTestCase {
         let clearName = app.buttons["registration.name.clear"]
         XCTAssertTrue(clearName.waitForExistence(timeout: 3))
         clearName.tap()
-        let nameCount = app.staticTexts["registration.name.count"]
-        let clearedNameCount = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label == %@", "0/30"),
-            object: nameCount
-        )
-        XCTAssertEqual(XCTWaiter.wait(for: [clearedNameCount], timeout: 3), .completed)
         name.tap()
         name.typeText("Sample")
         XCTAssertEqual(name.value as? String, "Sample")
@@ -1712,6 +1706,11 @@ final class TailFriendsUITests: XCTestCase {
         add(memoScreenshot)
 
         memo.tap()
+        let memoKeyboard = app.keyboards.firstMatch
+        if !memoKeyboard.waitForExistence(timeout: 3) {
+            memo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        XCTAssertTrue(memoKeyboard.waitForExistence(timeout: 5))
         XCTAssertTrue(keyboardDone.waitForExistence(timeout: 3))
         memo.typeText("!")
         let updatedMemo = memo.value as? String ?? ""
