@@ -1775,6 +1775,36 @@ final class TailFriendsUITests: XCTestCase {
         }
     }
 
+    func testCharacterGenerationPreviewShowsSampleProgressAndCancelReturnsToPhotoAdd() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-character-generation")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["사진을 읽는 중…"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["generation.progress"].exists)
+        XCTAssertTrue(app.staticTexts["기기에서 주요 색 추출"].exists)
+        XCTAssertTrue(app.staticTexts["AI 분석 (체형·무늬·색 4개)"].exists)
+        XCTAssertTrue(app.staticTexts["캐릭터 생성"].exists)
+
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Figma 03-2 character generation"
+        shot.lifetime = .keepAlways
+        add(shot)
+
+        app.buttons["generation.cancel"].tap()
+        XCTAssertTrue(app.staticTexts["사진 추가"].waitForExistence(timeout: 3))
+    }
+
+    func testCharacterGenerationCloseReturnsToRegistration() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-character-generation")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["사진을 읽는 중…"].waitForExistence(timeout: 3))
+        app.buttons["generation.close"].tap()
+        XCTAssertTrue(app.staticTexts["새 친구 등록"].waitForExistence(timeout: 3))
+    }
+
     func testAlbumPreviewCanChooseAnotherPhoto() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-photo-add")
