@@ -1764,6 +1764,45 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [exactDateApplied], timeout: 3), .completed)
     }
 
+    func testHatchDateYearWheelDragChangesAndConfirmsSelection() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let hatchDate = app.buttons["registration.hatchDate"]
+        XCTAssertTrue(hatchDate.waitForExistence(timeout: 5))
+        hatchDate.tap()
+
+        let yearWheel = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", "registration.hatchDate.year"))
+            .firstMatch
+        XCTAssertTrue(yearWheel.waitForExistence(timeout: 5))
+        XCTAssertEqual(yearWheel.value as? String, "2024년")
+
+        let dragStart = yearWheel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.82))
+        let dragEnd = yearWheel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18))
+        dragStart.press(forDuration: 0.05, thenDragTo: dragEnd)
+
+        let selectedYear = app.buttons.matching(
+            NSPredicate(
+                format: "identifier BEGINSWITH %@ AND value == %@",
+                "registration.hatchDate.year.option.",
+                "선택됨"
+            )
+        ).firstMatch
+        XCTAssertTrue(selectedYear.waitForExistence(timeout: 3))
+        let selectedYearLabel = selectedYear.label
+        XCTAssertNotEqual(selectedYearLabel, "2024년")
+
+        app.buttons["registration.hatchDate.confirm"].tap()
+        let confirmedYear = selectedYearLabel.replacingOccurrences(of: "년", with: "")
+        let draggedDateApplied = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "\(confirmedYear).07.12"),
+            object: hatchDate
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [draggedDateApplied], timeout: 3), .completed)
+    }
+
     func testHatchDateMonthOnlyConfirmDisplaysMonthAndExactSelectionRestoresDay() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")

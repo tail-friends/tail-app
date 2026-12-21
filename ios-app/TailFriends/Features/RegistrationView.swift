@@ -755,8 +755,8 @@ private struct HatchDateWheel<Value: Hashable>: View {
         }
         .frame(height: 275)
         .contentShape(Rectangle())
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 16)
+        .highPriorityGesture(
+            DragGesture(minimumDistance: 10)
                 .onEnded { value in
                     let steps = Int((-value.translation.height / 48).rounded())
                     moveSelection(by: steps)
