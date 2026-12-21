@@ -1876,6 +1876,45 @@ final class TailFriendsUITests: XCTestCase {
         app.buttons["registration.hatchDate.close"].tap()
     }
 
+    func testHatchDateMonthOnlyDisablesDayWheelButKeepsOtherControlsEnabled() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let hatchDate = app.buttons["registration.hatchDate"]
+        XCTAssertTrue(hatchDate.waitForExistence(timeout: 5))
+        XCTAssertTrue(hatchDate.label.contains("2024.07.12"))
+        hatchDate.tap()
+
+        let monthOnly = app.buttons["registration.hatchDate.monthOnly"]
+        let year = app.buttons["registration.hatchDate.year.option.2024"]
+        let month = app.buttons["registration.hatchDate.month.option.7"]
+        let day = app.buttons["registration.hatchDate.day.option.12"]
+        let confirm = app.buttons["registration.hatchDate.confirm"]
+        XCTAssertTrue(monthOnly.waitForExistence(timeout: 3))
+        XCTAssertTrue(year.exists)
+        XCTAssertTrue(month.exists)
+        XCTAssertTrue(day.exists)
+        XCTAssertTrue(confirm.exists)
+        XCTAssertTrue(year.isEnabled)
+        XCTAssertTrue(month.isEnabled)
+        XCTAssertTrue(day.isEnabled)
+        XCTAssertTrue(confirm.isEnabled)
+
+        monthOnly.tap()
+
+        XCTAssertFalse(day.isEnabled)
+        XCTAssertTrue(year.isEnabled)
+        XCTAssertTrue(month.isEnabled)
+        XCTAssertTrue(confirm.isEnabled)
+        XCTAssertEqual(day.value as? String, "선택됨")
+        XCTAssertTrue(hatchDate.label.contains("2024.07.12"))
+
+        confirm.tap()
+        XCTAssertTrue(hatchDate.label.contains("2024.07"))
+        XCTAssertFalse(hatchDate.label.contains("2024.07.12"))
+    }
+
     func testHatchDateMonthOnlyConfirmDisplaysMonthAndExactSelectionRestoresDay() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
