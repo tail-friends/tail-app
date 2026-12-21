@@ -18,7 +18,7 @@ struct RegistrationView: View {
     @State private var memo = "온순함, 손을 좋아함"
     @State private var hasEditedMemo = false
     @State private var isDatePickerPresented = false
-    @State private var isSaveMessagePresented = false
+    @State private var isCompletionPresented = false
     @State private var isPhotoSheetPresented = false
     @State private var isSpeciesSelectionPresented = false
     @State private var photoPreviewDestination: PhotoPreviewDestination?
@@ -27,70 +27,86 @@ struct RegistrationView: View {
 
     var body: some View {
         ZStack {
-            RegistrationPalette.background
-                .ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                navigationHeader
-
-                ScrollViewReader { scrollProxy in
-                    ScrollView(showsIndicators: false) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            nameSection
-                                .padding(.bottom, 22)
-
-                            speciesSection
-                                .padding(.bottom, 22)
-
-                            morphSection
-                                .padding(.bottom, 22)
-
-                            sexSection
-                                .padding(.bottom, 22)
-
-                            hatchDateSection
-                                .padding(.bottom, 22)
-
-                            feedingIntervalSection
-                                .padding(.bottom, 22)
-                                .id("registration.feedingInterval.section")
-
-                            memoSection
-                        }
-                        .frame(maxWidth: contentWidth)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 8)
-                        .padding(.bottom, 80)
-                        .frame(maxWidth: .infinity)
+            if isCompletionPresented {
+                RegistrationCompleteView(
+                    summary: completionSummary,
+                    onCreateCharacter: {
+                        isCompletionPresented = false
+                        isPhotoSheetPresented = true
+                    },
+                    onHome: {
+                        isCompletionPresented = false
+                        dismiss()
                     }
-                    .scrollDismissesKeyboard(.interactively)
-                    .accessibilityIdentifier("registration.scroll")
-                    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
-                        guard focusedInput == .feedingInterval else { return }
-                        withAnimation(.easeOut(duration: 0.2)) {
-                            scrollProxy.scrollTo("registration.feedingInterval.section", anchor: .center)
+                )
+            } else {
+                RegistrationPalette.background
+                    .ignoresSafeArea()
+
+                VStack(spacing: 0) {
+                    navigationHeader
+
+                    ScrollViewReader { scrollProxy in
+                        ScrollView(showsIndicators: false) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                nameSection
+                                    .padding(.bottom, 22)
+
+                                speciesSection
+                                    .padding(.bottom, 22)
+
+                                morphSection
+                                    .padding(.bottom, 22)
+
+                                sexSection
+                                    .padding(.bottom, 22)
+
+                                hatchDateSection
+                                    .padding(.bottom, 22)
+
+                                feedingIntervalSection
+                                    .padding(.bottom, 22)
+                                    .id("registration.feedingInterval.section")
+
+                                memoSection
+                            }
+                            .frame(maxWidth: contentWidth)
+                            .padding(.horizontal, 24)
+                            .padding(.top, 8)
+                            .padding(.bottom, 80)
+                            .frame(maxWidth: .infinity)
+                        }
+                        .scrollDismissesKeyboard(.interactively)
+                        .accessibilityIdentifier("registration.scroll")
+                        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                            guard focusedInput == .feedingInterval else { return }
+                            withAnimation(.easeOut(duration: 0.2)) {
+                                scrollProxy.scrollTo("registration.feedingInterval.section", anchor: .center)
+                            }
                         }
                     }
                 }
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            saveAction
-                .frame(maxWidth: contentWidth)
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
-                .padding(.bottom, 8)
-                .frame(maxWidth: .infinity)
-                .background {
-                    LinearGradient(
-                        colors: [
-                            RegistrationPalette.backgroundTop,
-                            RegistrationPalette.backgroundBottom
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .ignoresSafeArea(edges: .bottom)
+            if !isCompletionPresented {
+                saveAction
+                    .frame(maxWidth: contentWidth)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 8)
+                    .padding(.bottom, 8)
+                    .frame(maxWidth: .infinity)
+                    .background {
+                        LinearGradient(
+                            colors: [
+                                RegistrationPalette.backgroundTop,
+                                RegistrationPalette.backgroundBottom
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .ignoresSafeArea(edges: .bottom)
+                    }
                 }
         }
         .toolbar {
@@ -106,11 +122,6 @@ struct RegistrationView: View {
         }
         .sheet(isPresented: $isDatePickerPresented) {
             hatchDatePicker
-        }
-        .alert("저장 미리보기", isPresented: $isSaveMessagePresented) {
-            Button("확인", role: .cancel) { }
-        } message: {
-            Text("입력한 정보는 이 미리보기에서만 유지되며 실제로 저장되지 않습니다.")
         }
         .fullScreenCover(item: $photoPreviewDestination) { destination in
             PhotoSelectionDestinationPreview(
@@ -443,7 +454,7 @@ struct RegistrationView: View {
 
             Button {
                 focusedInput = nil
-                isSaveMessagePresented = true
+                isCompletionPresented = true
             } label: {
                 Text("저장")
                     .font(.custom("Jua", size: 14, relativeTo: .body))
@@ -455,6 +466,15 @@ struct RegistrationView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("registration.save")
         }
+    }
+
+    private var completionSummary: RegistrationCompleteSummary {
+        RegistrationCompleteSummary(
+            species: species,
+            sex: sex.title,
+            hatchDate: formattedHatchDate,
+            feedingInterval: feedingInterval.isEmpty ? "—" : "\(feedingInterval)일"
+        )
     }
 
     private var hatchDatePicker: some View {
