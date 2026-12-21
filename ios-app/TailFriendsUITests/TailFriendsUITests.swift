@@ -1803,6 +1803,79 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [draggedDateApplied], timeout: 3), .completed)
     }
 
+    func testHatchDateMonthAndYearChangesClampDayToMonthEnd() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let hatchDate = app.buttons["registration.hatchDate"]
+        XCTAssertTrue(hatchDate.waitForExistence(timeout: 5))
+        hatchDate.tap()
+
+        selectHatchDateWheelValue(31, component: "day", suffix: "일", in: app)
+        selectHatchDateWheelValue(2023, component: "year", suffix: "년", in: app)
+        selectHatchDateWheelValue(2, component: "month", suffix: "월", in: app)
+
+        let day28 = app.buttons["registration.hatchDate.day.option.28"]
+        XCTAssertTrue(day28.waitForExistence(timeout: 3))
+        XCTAssertEqual(day28.value as? String, "선택됨")
+        app.buttons["registration.hatchDate.confirm"].tap()
+
+        let clampedDateApplied = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "2023.02.28"),
+            object: hatchDate
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [clampedDateApplied], timeout: 3), .completed)
+    }
+
+    func testHatchDateLeapYearFebruaryIncludesDay29() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let hatchDate = app.buttons["registration.hatchDate"]
+        XCTAssertTrue(hatchDate.waitForExistence(timeout: 5))
+        hatchDate.tap()
+
+        selectHatchDateWheelValue(31, component: "day", suffix: "일", in: app)
+        selectHatchDateWheelValue(2, component: "month", suffix: "월", in: app)
+
+        let day29 = app.buttons["registration.hatchDate.day.option.29"]
+        XCTAssertTrue(day29.waitForExistence(timeout: 3))
+        XCTAssertEqual(day29.value as? String, "선택됨")
+        app.buttons["registration.hatchDate.confirm"].tap()
+
+        let leapDateApplied = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "2024.02.29"),
+            object: hatchDate
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [leapDateApplied], timeout: 3), .completed)
+    }
+
+    func testHatchDateCloseDiscardsMonthOnlyPrecisionDraft() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let hatchDate = app.buttons["registration.hatchDate"]
+        XCTAssertTrue(hatchDate.waitForExistence(timeout: 5))
+        hatchDate.tap()
+
+        let monthOnly = app.buttons["registration.hatchDate.monthOnly"]
+        XCTAssertTrue(monthOnly.waitForExistence(timeout: 3))
+        monthOnly.tap()
+        XCTAssertEqual(monthOnly.value as? String, "선택됨")
+        app.buttons["registration.hatchDate.close"].tap()
+        XCTAssertTrue(hatchDate.label.contains("2024.07.12"))
+
+        hatchDate.tap()
+        let reopenedMonthOnly = app.buttons["registration.hatchDate.monthOnly"]
+        XCTAssertTrue(reopenedMonthOnly.waitForExistence(timeout: 3))
+        XCTAssertEqual(reopenedMonthOnly.value as? String, "선택 안 됨")
+        XCTAssertTrue(hatchDate.label.contains("2024.07.12"))
+        app.buttons["registration.hatchDate.close"].tap()
+    }
+
     func testHatchDateMonthOnlyConfirmDisplaysMonthAndExactSelectionRestoresDay() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
@@ -1861,6 +1934,32 @@ final class TailFriendsUITests: XCTestCase {
         close.tap()
         XCTAssertFalse(app.buttons["registration.hatchDate.confirm"].waitForExistence(timeout: 2))
         XCTAssertTrue(hatchDate.label.contains("2024.07.12"))
+    }
+
+    private func selectHatchDateWheelValue(
+        _ target: Int,
+        component: String,
+        suffix: String,
+        in app: XCUIApplication
+    ) {
+        let identifierPrefix = "registration.hatchDate.\(component).option."
+        let selectedWheelValue = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND value == %@", identifierPrefix, "선택됨")
+        ).firstMatch
+
+        XCTAssertTrue(selectedWheelValue.waitForExistence(timeout: 3))
+        guard let currentValue = Int(selectedWheelValue.label.replacingOccurrences(of: suffix, with: "")) else {
+            XCTFail("Could not read the selected \(component) wheel value")
+            return
+        }
+
+        guard currentValue != target else { return }
+        let direction = target > currentValue ? 1 : -1
+        for nextValue in stride(from: currentValue + direction, through: target, by: direction) {
+            let option = app.buttons["\(identifierPrefix)\(nextValue)"]
+            XCTAssertTrue(option.waitForExistence(timeout: 3))
+            option.tap()
+        }
     }
 
     func testPhotoAddSheetCanOpenAndDismissWithoutLaunchingCameraOrAlbum() {
