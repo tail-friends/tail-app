@@ -1723,7 +1723,66 @@ final class TailFriendsUITests: XCTestCase {
 
         XCTAssertTrue(save.waitForExistence(timeout: 3))
         save.tap()
-        XCTAssertTrue(app.alerts["저장 미리보기"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["registration.complete.title"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["registration.complete.summary.species.value"].label, "레오파드 게코")
+        XCTAssertEqual(app.staticTexts["registration.complete.summary.sex.value"].label, "암컷")
+        XCTAssertEqual(app.staticTexts["registration.complete.summary.hatchDate.value"].label, "2024.07.12")
+        XCTAssertEqual(app.staticTexts["registration.complete.summary.feedingInterval.value"].label, "6일")
+    }
+
+    func testRegistrationCompletionCreateCharacterOpensPhotoAddPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let save = app.buttons["registration.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        save.tap()
+
+        XCTAssertTrue(app.staticTexts["registration.complete.title"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["registration.complete.createCharacter"].exists)
+        app.buttons["registration.complete.createCharacter"].tap()
+        XCTAssertTrue(app.staticTexts["사진 추가"].waitForExistence(timeout: 3))
+    }
+
+    func testRegistrationSaveShowsCurrentValuesInCompletionSummary() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let save = app.buttons["registration.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        save.tap()
+
+        XCTAssertTrue(app.staticTexts["registration.complete.title"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["registration.complete.summary.species.value"].label, "레오파드 게코")
+        XCTAssertEqual(app.staticTexts["registration.complete.summary.sex.value"].label, "수컷")
+        XCTAssertEqual(app.staticTexts["registration.complete.summary.hatchDate.value"].label, "2024.07.12")
+        XCTAssertEqual(app.staticTexts["registration.complete.summary.feedingInterval.value"].label, "4일")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 03-6 registration complete iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testRegistrationCompletionHomeReturnsToExistingHomePreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-home-first-visit")
+        app.launch()
+
+        let homeGreeting = app.staticTexts["home.firstVisit.greeting"]
+        XCTAssertTrue(homeGreeting.waitForExistence(timeout: 5))
+        app.buttons["home.firstVisit.register"].tap()
+
+        let save = app.buttons["registration.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        save.tap()
+        XCTAssertTrue(app.staticTexts["registration.complete.title"].waitForExistence(timeout: 3))
+        app.buttons["registration.complete.home"].tap()
+
+        XCTAssertTrue(homeGreeting.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["home.firstVisit.register"].exists)
     }
 
     func testHatchDateSheetStartsWithSampleAndConfirmsWheelSelection() {
