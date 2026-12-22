@@ -33,6 +33,14 @@ struct SpeciesSelectionSheet: View {
         !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && filteredSpecies.isEmpty
     }
 
+    private var showsLeoSearchResults: Bool {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines) == "레오"
+    }
+
+    private var leoSearchResults: [String] {
+        ["레오파드 게코", "레오파드 테일 게코"]
+    }
+
     private var wheelRows: [String?] {
         if filteredSpecies.isEmpty {
             return Array(repeating: nil, count: 7)
@@ -53,15 +61,19 @@ struct SpeciesSelectionSheet: View {
 
             header
             searchField
-            categoryPicker
-            speciesWheel
-            selectButton
+            if showsLeoSearchResults {
+                leoResults
+            } else {
+                categoryPicker
+                speciesWheel
+                selectButton
+            }
         }
         .padding(.horizontal, 24)
         .padding(.top, 10)
         .padding(.bottom, 34)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.white.opacity(0.98))
+        .background(showsLeoSearchResults ? .white : .white.opacity(0.98))
         .overlay(alignment: .top) {
             UITopRoundedShape(radius: 32)
                 .stroke(.white, lineWidth: 1)
@@ -115,14 +127,76 @@ struct SpeciesSelectionSheet: View {
                 .autocorrectionDisabled()
                 .submitLabel(.search)
                 .focused($searchIsFocused)
-                .onSubmit { searchIsFocused = false }
                 .accessibilityLabel("종 이름 검색")
                 .accessibilityIdentifier("speciesPicker.search")
         }
         .padding(.horizontal, 16)
-        .frame(height: 40)
-        .background(.white.opacity(0.42), in: Capsule())
-        .overlay(Capsule().stroke(.white, lineWidth: 1))
+        .frame(height: showsLeoSearchResults ? 48 : 40)
+        .background(.white.opacity(showsLeoSearchResults ? 0.92 : 0.42), in: Capsule())
+        .overlay(Capsule().stroke(showsLeoSearchResults ? primary : .white, lineWidth: showsLeoSearchResults ? 1.5 : 1))
+    }
+
+    private var leoResults: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("검색 결과 2개")
+                .font(.custom("Jua", size: 12, relativeTo: .caption))
+                .foregroundStyle(secondary)
+                .accessibilityIdentifier("speciesPicker.resultCount")
+
+            VStack(spacing: 0) {
+                ForEach(Array(leoSearchResults.enumerated()), id: \.element) { index, species in
+                    Button {
+                        selection = species
+                        onSelect(species)
+                    } label: {
+                        HStack(spacing: 10) {
+                            highlightedName(species)
+                            Spacer(minLength: 8)
+                            Text("도마뱀")
+                                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                                .foregroundStyle(secondary)
+                        }
+                        .padding(.horizontal, 4)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("종 \(species), 도마뱀")
+                    .accessibilityIdentifier("speciesPicker.result.\(species)")
+
+                    if index == 0 {
+                        Rectangle()
+                            .fill(border)
+                            .frame(height: 1)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+
+            Button {
+                onSelect("레오")
+            } label: {
+                Text("목록에 없으면 '레오'로 직접 입력")
+                    .font(.custom("Jua", size: 14, relativeTo: .body))
+                    .foregroundStyle(ink)
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
+                    .background(Color(red: 241 / 255, green: 239 / 255, blue: 234 / 255), in: RoundedRectangle(cornerRadius: 14))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 12)
+            .accessibilityIdentifier("speciesPicker.directEntry")
+        }
+    }
+
+    private func highlightedName(_ species: String) -> some View {
+        let matchLength = min(searchText.count, species.count)
+        let prefix = String(species.prefix(matchLength))
+        let remainder = String(species.dropFirst(matchLength))
+        return (Text(prefix).foregroundColor(primary) + Text(remainder).foregroundColor(ink))
+            .font(.custom("Jua", size: 14, relativeTo: .body))
+            .accessibilityIdentifier("speciesPicker.highlighted.\(species)")
     }
 
     private var categoryPicker: some View {

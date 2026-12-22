@@ -93,12 +93,14 @@ struct RegistrationView: View {
                 }
         }
         .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("완료") {
-                    focusedInput = nil
+            if !isSpeciesSelectionPresented {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("완료") {
+                        focusedInput = nil
+                    }
+                    .accessibilityIdentifier("registration.keyboard.done")
                 }
-                .accessibilityIdentifier("registration.keyboard.done")
             }
         }
         .sheet(isPresented: $isDatePickerPresented) {
@@ -275,24 +277,29 @@ struct RegistrationView: View {
     }
 
     private var speciesSelectionOverlay: some View {
-        ZStack(alignment: .bottom) {
-            Rectangle()
-                .fill(Color(red: 47 / 255, green: 107 / 255, blue: 87 / 255).opacity(0.2))
-                .ignoresSafeArea()
-                .accessibilityHidden(true)
+        GeometryReader { geometry in
+            ZStack(alignment: .top) {
+                Rectangle()
+                    .fill(Color(red: 47 / 255, green: 107 / 255, blue: 87 / 255).opacity(0.2))
+                    .ignoresSafeArea()
+                    .accessibilityHidden(true)
 
-            SpeciesSelectionSheet(
-                initialSelection: species,
-                onClose: { isSpeciesSelectionPresented = false },
-                onSelect: { value in
-                    species = value
-                    isSpeciesSelectionPresented = false
-                }
-            )
-            .frame(height: 583)
-            .frame(maxWidth: .infinity)
-            .ignoresSafeArea(edges: .bottom)
+                SpeciesSelectionSheet(
+                    initialSelection: species,
+                    onClose: { isSpeciesSelectionPresented = false },
+                    onSelect: { value in
+                        species = value
+                        isSpeciesSelectionPresented = false
+                    }
+                )
+                .frame(height: 493)
+                .frame(maxWidth: .infinity)
+                .offset(y: 60 - geometry.frame(in: .global).minY)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
+        .frame(height: 553)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
     }
 

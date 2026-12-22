@@ -3394,4 +3394,142 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(species.value as? String, "레오파드 게코")
         XCTAssertFalse(app.staticTexts["종 선택"].exists)
     }
+
+    func testRegistrationSpeciesLeoSearchShowsTwoHighlightedLocalResultsWithKeyboard() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let species = app.buttons["registration.species"]
+        XCTAssertTrue(species.waitForExistence(timeout: 5))
+        species.tap()
+        let search = app.textFields["speciesPicker.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("레오")
+
+        XCTAssertTrue(app.staticTexts["speciesPicker.resultCount"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["speciesPicker.resultCount"].label, "검색 결과 2개")
+        XCTAssertTrue(app.buttons["speciesPicker.result.레오파드 게코"].exists)
+        XCTAssertTrue(app.buttons["speciesPicker.result.레오파드 테일 게코"].exists)
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        XCTAssertTrue(app.keyboards.buttons.matching(identifier: "Search").firstMatch.exists)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma-03-4a-leo-search-results"
+        screenshot.lifetime = .keepAlways
+        XCTContext.runActivity(named: "Capture the Figma 03-4a search state") { activity in
+            activity.add(screenshot)
+        }
+    }
+
+    func testRegistrationSpeciesLeoDirectEntryReturnsToRegistration() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let species = app.buttons["registration.species"]
+        XCTAssertTrue(species.waitForExistence(timeout: 5))
+        species.tap()
+        let search = app.textFields["speciesPicker.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("레오")
+
+        let directEntry = app.buttons["speciesPicker.directEntry"]
+        XCTAssertTrue(directEntry.waitForExistence(timeout: 3))
+        directEntry.tap()
+        XCTAssertEqual(species.value as? String, "레오")
+        XCTAssertFalse(app.buttons["speciesPicker.close"].exists)
+    }
+
+    func testRegistrationSpeciesUnmatchedSearchDirectEntryAppliesQuery() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let species = app.buttons["registration.species"]
+        XCTAssertTrue(species.waitForExistence(timeout: 5))
+        species.tap()
+        let search = app.textFields["speciesPicker.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+
+        let unmatchedQuery = "내가 키우는 도마뱀"
+        search.typeText(unmatchedQuery)
+        XCTAssertEqual(app.staticTexts["speciesPicker.customValue"].label, unmatchedQuery)
+
+        let searchKey = app.keyboards.buttons.matching(identifier: "Search").firstMatch
+        XCTAssertTrue(searchKey.waitForExistence(timeout: 3))
+        searchKey.tap()
+        let directEntryAction = app.buttons["speciesPicker.select"]
+        XCTAssertTrue(directEntryAction.waitForExistence(timeout: 3))
+        directEntryAction.tap()
+
+        XCTAssertEqual(species.value as? String, unmatchedQuery)
+        XCTAssertFalse(app.buttons["speciesPicker.close"].exists)
+    }
+
+    func testRegistrationSpeciesCloseWithActiveSearchDoesNotApplyDraft() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let species = app.buttons["registration.species"]
+        XCTAssertTrue(species.waitForExistence(timeout: 5))
+        species.tap()
+        let search = app.textFields["speciesPicker.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("콘스네이크")
+
+        XCTAssertEqual(species.value as? String, "레오파드 게코")
+        XCTAssertTrue(app.buttons["speciesPicker.close"].exists)
+        app.buttons["speciesPicker.close"].tap()
+
+        XCTAssertEqual(species.value as? String, "레오파드 게코")
+        XCTAssertFalse(app.buttons["speciesPicker.close"].exists)
+    }
+
+    func testRegistrationSpeciesSecondLeoResultAppliesSelection() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let species = app.buttons["registration.species"]
+        XCTAssertTrue(species.waitForExistence(timeout: 5))
+        species.tap()
+        let search = app.textFields["speciesPicker.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("레오")
+
+        let secondResult = app.buttons["speciesPicker.result.레오파드 테일 게코"]
+        XCTAssertTrue(secondResult.waitForExistence(timeout: 3))
+        secondResult.tap()
+
+        XCTAssertEqual(species.value as? String, "레오파드 테일 게코")
+        XCTAssertFalse(app.buttons["speciesPicker.close"].exists)
+    }
+
+    func testRegistrationSpeciesFirstLeoResultAppliesSelection() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let species = app.buttons["registration.species"]
+        XCTAssertTrue(species.waitForExistence(timeout: 5))
+        species.tap()
+        let search = app.textFields["speciesPicker.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("레오")
+
+        let firstResult = app.buttons["speciesPicker.result.레오파드 게코"]
+        XCTAssertTrue(firstResult.waitForExistence(timeout: 3))
+        firstResult.tap()
+
+        XCTAssertEqual(species.value as? String, "레오파드 게코")
+        XCTAssertFalse(app.buttons["speciesPicker.close"].exists)
+    }
 }
