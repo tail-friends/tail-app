@@ -3259,7 +3259,9 @@ final class TailFriendsUITests: XCTestCase {
         app.launch()
 
         XCTAssertTrue(app.staticTexts["캐릭터 만들기"].waitForExistence(timeout: 3))
-        app.buttons["characterResult.close"].tap()
+        let closeButton = app.buttons["characterResult.close"]
+        XCTAssertTrue(closeButton.waitForExistence(timeout: 3))
+        closeButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.staticTexts["새 친구 등록"].waitForExistence(timeout: 3))
     }
 
