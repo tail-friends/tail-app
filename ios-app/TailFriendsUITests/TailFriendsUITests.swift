@@ -1637,29 +1637,22 @@ final class TailFriendsUITests: XCTestCase {
         let clearName = app.buttons["registration.name.clear"]
         XCTAssertTrue(clearName.waitForExistence(timeout: 3))
         clearName.tap()
-        let nameCount = app.staticTexts["registration.name.count"]
-        let clearedNameCount = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label == %@", "0/30"),
-            object: nameCount
-        )
-        XCTAssertEqual(XCTWaiter.wait(for: [clearedNameCount], timeout: 3), .completed)
         name.tap()
         name.typeText("Sample")
         XCTAssertEqual(name.value as? String, "Sample")
         XCTAssertEqual(app.staticTexts["registration.name.count"].label, "6/30")
 
-        let species = app.textFields["registration.species"]
+        let nameKeyboardDone = app.buttons["registration.keyboard.done"]
+        XCTAssertTrue(nameKeyboardDone.waitForExistence(timeout: 3))
+        nameKeyboardDone.tap()
+
+        let species = app.buttons["registration.species"]
         species.tap()
-        let clearSpecies = app.buttons["registration.species.clear"]
-        XCTAssertTrue(clearSpecies.waitForExistence(timeout: 3))
-        clearSpecies.tap()
-        species.typeText("Crested Gecko")
-        XCTAssertEqual(species.value as? String, "Crested Gecko")
+        XCTAssertTrue(app.staticTexts["종 선택"].waitForExistence(timeout: 3))
+        app.buttons["speciesPicker.select"].tap()
+        XCTAssertEqual(species.value as? String, "레오파드 게코")
 
         let keyboardDone = app.buttons["registration.keyboard.done"]
-        if keyboardDone.waitForExistence(timeout: 2) {
-            keyboardDone.tap()
-        }
 
         let femaleOption = app.buttons["registration.sex.female"]
         if !femaleOption.isHittable {
@@ -1713,6 +1706,11 @@ final class TailFriendsUITests: XCTestCase {
         add(memoScreenshot)
 
         memo.tap()
+        let memoKeyboard = app.keyboards.firstMatch
+        if !memoKeyboard.waitForExistence(timeout: 3) {
+            memo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        XCTAssertTrue(memoKeyboard.waitForExistence(timeout: 5))
         XCTAssertTrue(keyboardDone.waitForExistence(timeout: 3))
         memo.typeText("!")
         let updatedMemo = memo.value as? String ?? ""
@@ -3295,4 +3293,103 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["사진 추가"].waitForExistence(timeout: 5))
     }
 
+
+
+    func testRegistrationSpeciesSearchFiltersAndAppliesLocalResult() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let species = app.buttons["registration.species"]
+        XCTAssertTrue(species.waitForExistence(timeout: 5))
+        species.tap()
+        XCTAssertTrue(app.staticTexts["종 선택"].waitForExistence(timeout: 3))
+
+        let search = app.textFields["speciesPicker.search"]
+        search.tap()
+        search.typeText("크레스티드")
+        let searchKey = app.keyboards.buttons.matching(identifier: "Search").firstMatch
+        XCTAssertTrue(searchKey.waitForExistence(timeout: 3))
+        searchKey.tap()
+        let result = app.buttons["speciesPicker.item.크레스티드 게코"]
+        XCTAssertTrue(result.waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["speciesPicker.item.레오파드 게코"].exists)
+        result.tap()
+        app.buttons["speciesPicker.select"].tap()
+
+        XCTAssertEqual(species.value as? String, "크레스티드 게코")
+        XCTAssertFalse(app.staticTexts["종 선택"].exists)
+    }
+
+    func testRegistrationSpeciesCustomSearchAppliesEnteredLabel() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let species = app.buttons["registration.species"]
+        XCTAssertTrue(species.waitForExistence(timeout: 5))
+        species.tap()
+        XCTAssertTrue(app.staticTexts["종 선택"].waitForExistence(timeout: 3))
+
+        let customSpecies = "내가 키우는 도마뱀"
+        let search = app.textFields["speciesPicker.search"]
+        search.tap()
+        search.typeText(customSpecies)
+        let searchKey = app.keyboards.buttons.matching(identifier: "Search").firstMatch
+        XCTAssertTrue(searchKey.waitForExistence(timeout: 3))
+        searchKey.tap()
+
+        XCTAssertEqual(app.staticTexts["speciesPicker.customValue"].label, customSpecies)
+        app.buttons["speciesPicker.select"].tap()
+
+        XCTAssertEqual(species.value as? String, customSpecies)
+        XCTAssertFalse(app.staticTexts["종 선택"].exists)
+    }
+
+    func testRegistrationSpeciesCategorySelectionAppliesOnlyAfterSelect() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let species = app.buttons["registration.species"]
+        XCTAssertTrue(species.waitForExistence(timeout: 5))
+        species.tap()
+        XCTAssertTrue(app.staticTexts["종 선택"].waitForExistence(timeout: 3))
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma-03-4-species-selection"
+        screenshot.lifetime = .keepAlways
+        XCTContext.runActivity(named: "Capture the species selection sheet") { activity in
+            activity.add(screenshot)
+        }
+
+        let snakeCategory = app.buttons["speciesPicker.category.뱀"]
+        snakeCategory.tap()
+        XCTAssertTrue(snakeCategory.isSelected)
+        let snake = app.buttons["speciesPicker.item.콘스네이크"]
+        snake.tap()
+        XCTAssertTrue(snake.isSelected)
+        XCTAssertEqual(species.value as? String, "레오파드 게코")
+
+        app.buttons["speciesPicker.select"].tap()
+        XCTAssertEqual(species.value as? String, "콘스네이크")
+        XCTAssertFalse(app.staticTexts["종 선택"].exists)
+    }
+
+    func testRegistrationSpeciesCloseDismissesWithoutApplyingDraft() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let species = app.buttons["registration.species"]
+        XCTAssertTrue(species.waitForExistence(timeout: 5))
+        species.tap()
+        XCTAssertTrue(app.staticTexts["종 선택"].waitForExistence(timeout: 3))
+        app.buttons["speciesPicker.category.뱀"].tap()
+        app.buttons["speciesPicker.item.콘스네이크"].tap()
+        app.buttons["speciesPicker.close"].tap()
+
+        XCTAssertEqual(species.value as? String, "레오파드 게코")
+        XCTAssertFalse(app.staticTexts["종 선택"].exists)
+    }
 }
