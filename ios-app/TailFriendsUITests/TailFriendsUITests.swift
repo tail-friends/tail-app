@@ -3621,6 +3621,49 @@ final class TailFriendsUITests: XCTestCase {
         app.buttons["habitatDecorate.setDefault"].tap()
         XCTAssertTrue(app.buttons["creatureDetailRecordEmpty.back"].waitForExistence(timeout: 3))
     }
+    func testCharacterCreationResultCloseReturnsToRegistration() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-character-result")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["캐릭터 만들기"].waitForExistence(timeout: 3))
+        let closeButton = app.buttons["characterResult.close"]
+        XCTAssertTrue(closeButton.waitForExistence(timeout: 3))
+        closeButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["새 친구 등록"].waitForExistence(timeout: 3))
+    }
+
+    func testCharacterCreationResultSelectionsUpdateAndSaveOpensLocalDetailPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-character-result")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["캐릭터 만들기"].waitForExistence(timeout: 5))
+        let shape = app.buttons["characterResult.체형.도마뱀"]
+        let pattern = app.buttons["characterResult.무늬.가로 밴드"]
+        let color = app.buttons["characterResult.color.배"]
+        shape.tap()
+        pattern.tap()
+        color.tap()
+        XCTAssertTrue(shape.isSelected)
+        XCTAssertTrue(pattern.isSelected)
+        XCTAssertTrue(color.isSelected)
+
+        app.buttons["characterResult.save"].tap()
+        XCTAssertTrue(app.buttons["creatureDetailRecordEmpty.back"].waitForExistence(timeout: 5))
+    }
+
+    func testCharacterCreationResultOtherPhotoOpensPhotoAddPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-character-result")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["캐릭터 만들기"].waitForExistence(timeout: 5))
+        app.buttons["characterResult.otherPhoto"].tap()
+        XCTAssertTrue(app.staticTexts["사진 추가"].waitForExistence(timeout: 5))
+    }
+
+
 
     func testRegistrationSpeciesSearchFiltersAndAppliesLocalResult() {
         let app = XCUIApplication()
