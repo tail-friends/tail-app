@@ -3900,4 +3900,57 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(species.value as? String, "레오파드 게코")
         XCTAssertFalse(app.buttons["speciesPicker.close"].exists)
     }
+
+    func testCharacterNotFoundPreviewShowsFallbackContentAndStaticToast() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-character-not-found")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["characterNotFound.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["characterNotFound.title"].label, "사진에서 파충류를 찾지 못했어요")
+        XCTAssertTrue(app.otherElements["characterNotFound.preview"].exists)
+        XCTAssertTrue(app.staticTexts["characterNotFound.unsupportedFileToast"].exists)
+        XCTAssertTrue(app.buttons["characterNotFound.directEdit"].exists)
+        XCTAssertTrue(app.buttons["characterNotFound.directEdit"].isEnabled)
+        XCTAssertTrue(app.buttons["characterNotFound.chooseAnotherPhoto"].exists)
+    }
+
+    func testCharacterNotFoundCloseOpensRegistrationPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-character-not-found")
+        app.launch()
+
+        let close = app.buttons["characterNotFound.close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        close.tap()
+
+        XCTAssertTrue(app.buttons["registration.species"].waitForExistence(timeout: 5))
+    }
+
+    func testCharacterNotFoundChooseAnotherPhotoOpensPhotoAddPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-character-not-found")
+        app.launch()
+
+        let chooseAnother = app.buttons["characterNotFound.chooseAnotherPhoto"]
+        XCTAssertTrue(chooseAnother.waitForExistence(timeout: 5))
+        chooseAnother.tap()
+
+        XCTAssertTrue(app.staticTexts["사진 추가"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["photoAdd.camera"].exists)
+        XCTAssertTrue(app.buttons["photoAdd.album"].exists)
+    }
+
+    func testCharacterNotFoundDirectEditOpensCharacterResultPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-character-not-found")
+        app.launch()
+
+        let directEdit = app.buttons["characterNotFound.directEdit"]
+        XCTAssertTrue(directEdit.waitForExistence(timeout: 5))
+        XCTAssertTrue(directEdit.isEnabled)
+        directEdit.tap()
+
+        XCTAssertTrue(app.buttons["characterResult.save"].waitForExistence(timeout: 5))
+    }
 }
