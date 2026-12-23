@@ -1745,8 +1745,33 @@ final class TailFriendsUITests: XCTestCase {
             app.staticTexts["registration.feedingInterval.error"].label,
             "1~60일 사이로 입력해 주세요"
         )
+    }
 
+    func testRegistrationInputErrorKeepsSaveDisabledWhileFeedingIntervalIsInvalid() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration-input-error")
+        app.launch()
+
+        let save = app.buttons["registration.save"]
         let name = app.textFields["registration.name"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertTrue(name.waitForExistence(timeout: 3))
+        name.tap()
+        name.typeText("욱이")
+        XCTAssertFalse(save.isEnabled)
+        XCTAssertEqual(app.textFields["registration.feedingInterval"].value as? String, "75")
+        XCTAssertTrue(app.staticTexts["registration.feedingInterval.error"].exists)
+    }
+
+    func testRegistrationInputErrorValidFeedingIntervalEnablesSaveAndOpensCompletion() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration-input-error")
+        app.launch()
+
+        let save = app.buttons["registration.save"]
+        let name = app.textFields["registration.name"]
+        let feedingInterval = app.textFields["registration.feedingInterval"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
         XCTAssertTrue(name.waitForExistence(timeout: 3))
         name.tap()
         name.typeText("욱이")
