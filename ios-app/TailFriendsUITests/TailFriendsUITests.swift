@@ -1730,7 +1730,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["registration.complete.summary.feedingInterval.value"].label, "6일")
     }
 
-    func testRegistrationInputErrorDisablesSaveUntilRequiredValuesAreValid() {
+    func testRegistrationInputErrorShowsFigmaSampleAndDisablesSave() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration-input-error")
         app.launch()
