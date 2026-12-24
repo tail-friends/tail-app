@@ -1,6 +1,70 @@
 import XCTest
 
 final class TailFriendsUITests: XCTestCase {
+    func testCreatureEditPreviewEditsSampleFieldsAndKeepsSaveAvailable() {
+        let app = launchCreatureEditPreview()
+
+        let name = app.textFields["creatureEdit.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        XCTAssertEqual(name.value as? String, "욱이")
+        XCTAssertEqual(app.staticTexts["creatureEdit.morph.count"].label, "9/40")
+
+        let initialScreenshot = XCTAttachment(screenshot: app.screenshot())
+        initialScreenshot.name = "Figma 05-1 creature edit initial iPhone 17e"
+        initialScreenshot.lifetime = .keepAlways
+        add(initialScreenshot)
+
+        name.tap()
+        name.typeText("!\n")
+        XCTAssertEqual(name.value as? String, "욱이!")
+        XCTAssertEqual(app.staticTexts["creatureEdit.name.count"].label, "3/30")
+
+        let female = app.buttons["creatureEdit.sex.female"]
+        female.tap()
+        XCTAssertEqual(female.value as? String, "선택됨")
+        XCTAssertTrue(app.buttons["creatureEdit.save"].isEnabled)
+
+        app.buttons["creatureEdit.save"].tap()
+        XCTAssertTrue(app.staticTexts["creatureDetailRecordEmpty.description"].waitForExistence(timeout: 5))
+
+    }
+
+    func testCreatureEditCharacterButtonOpensExistingCharacterPreview() {
+        let app = launchCreatureEditPreview()
+        app.buttons["creatureEdit.characterEdit"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["characterResult.previewCard"].waitForExistence(timeout: 5))
+
+        app.buttons["characterResult.close"].tap()
+        XCTAssertTrue(app.staticTexts["creatureEdit.title"].waitForExistence(timeout: 5))
+    }
+
+    func testCreatureEditDeleteCancelReturnsToEditableForm() {
+        let app = launchCreatureEditPreview()
+        app.buttons["creatureEdit.delete"].tap()
+        XCTAssertTrue(app.staticTexts["creatureEdit.delete.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureEdit.delete.message"].label, "사진과 일정도 함께 지워지고 되돌릴 수 없어요")
+
+        app.buttons["creatureEdit.delete.cancel"].tap()
+        XCTAssertTrue(app.buttons["creatureEdit.delete"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["creatureEdit.delete.title"].exists)
+    }
+
+    func testCreatureEditDeleteConfirmationRoutesToCreatureListPreview() {
+        let app = launchCreatureEditPreview()
+        app.buttons["creatureEdit.delete"].tap()
+        app.buttons["creatureEdit.delete.confirm"].tap()
+
+        XCTAssertTrue(app.staticTexts["creatureList.title"].waitForExistence(timeout: 5))
+    }
+
+    private func launchCreatureEditPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-edit")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["creatureEdit.title"].waitForExistence(timeout: 5))
+        return app
+    }
+
     func testWidgetLockPreviewShowsSampleCopyAndDoesNotRecordFeeding() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-widget-lock-screen")
