@@ -1730,6 +1730,107 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["registration.complete.summary.feedingInterval.value"].label, "6일")
     }
 
+    func testRegistrationInputErrorShowsFigmaSampleAndDisablesSave() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration-input-error")
+        app.launch()
+
+        let save = app.buttons["registration.save"]
+        let feedingInterval = app.textFields["registration.feedingInterval"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertFalse(save.isEnabled)
+        XCTAssertEqual(feedingInterval.value as? String, "75")
+        XCTAssertEqual(app.staticTexts["registration.morph.count"].label, "9/40")
+        XCTAssertEqual(
+            app.staticTexts["registration.feedingInterval.error"].label,
+            "1~60일 사이로 입력해 주세요"
+        )
+    }
+
+    func testRegistrationInputErrorKeepsSaveDisabledWhileFeedingIntervalIsInvalid() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration-input-error")
+        app.launch()
+
+        let save = app.buttons["registration.save"]
+        let name = app.textFields["registration.name"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertTrue(name.waitForExistence(timeout: 3))
+        name.tap()
+        name.typeText("욱이")
+        XCTAssertFalse(save.isEnabled)
+        XCTAssertEqual(app.textFields["registration.feedingInterval"].value as? String, "75")
+        XCTAssertTrue(app.staticTexts["registration.feedingInterval.error"].exists)
+    }
+
+    func testRegistrationInputErrorValidFeedingIntervalEnablesSaveAndOpensCompletion() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration-input-error")
+        app.launch()
+
+        let save = app.buttons["registration.save"]
+        let name = app.textFields["registration.name"]
+        let feedingInterval = app.textFields["registration.feedingInterval"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertTrue(name.waitForExistence(timeout: 3))
+        name.tap()
+        name.typeText("욱이")
+
+        let scrollView = app.scrollViews["registration.scroll"]
+        for _ in 0..<3 where !feedingInterval.isHittable {
+            scrollView.swipeUp()
+        }
+        feedingInterval.tap()
+        feedingInterval.typeText(XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue + "60")
+        XCTAssertEqual(feedingInterval.value as? String, "60")
+        XCTAssertFalse(app.staticTexts["registration.feedingInterval.error"].exists)
+
+        app.buttons["registration.keyboard.done"].tap()
+        XCTAssertTrue(save.isEnabled)
+        save.tap()
+        XCTAssertTrue(app.staticTexts["registration.complete.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["registration.complete.summary.feedingInterval.value"].label, "60일")
+    }
+
+    func testRegistrationInputErrorAcceptsFeedingIntervalBoundsWhenNameIsFilled() {
+        for days in ["1", "60"] {
+            let app = XCUIApplication()
+            app.launchArguments.append("--preview-registration-input-error")
+            app.launch()
+
+            let save = app.buttons["registration.save"]
+            let name = app.textFields["registration.name"]
+            let feedingInterval = app.textFields["registration.feedingInterval"]
+            XCTAssertTrue(save.waitForExistence(timeout: 5))
+            XCTAssertFalse(save.isEnabled)
+
+            let scrollView = app.scrollViews["registration.scroll"]
+            for _ in 0..<3 where !feedingInterval.isHittable {
+                scrollView.swipeUp()
+            }
+            feedingInterval.tap()
+            feedingInterval.typeText(XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue + days)
+            XCTAssertEqual(feedingInterval.value as? String, days)
+            XCTAssertFalse(app.staticTexts["registration.feedingInterval.error"].exists)
+            XCTAssertFalse(save.isEnabled, "A valid interval alone must not enable Save without a name")
+
+            app.buttons["registration.keyboard.done"].tap()
+            for _ in 0..<3 where !name.isHittable {
+                scrollView.swipeDown()
+            }
+            name.tap()
+            name.typeText("욱이")
+            XCTAssertTrue(save.isEnabled)
+            save.tap()
+
+            XCTAssertTrue(app.staticTexts["registration.complete.title"].waitForExistence(timeout: 5))
+            XCTAssertEqual(
+                app.staticTexts["registration.complete.summary.feedingInterval.value"].label,
+                "\(days)일"
+            )
+        }
+    }
+
     func testRegistrationCompletionCreateCharacterOpensPhotoAddPreview() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")

@@ -114,6 +114,8 @@ struct TailFriendsApp: App {
                     automaticallyAdvances: !ProcessInfo.processInfo.arguments
                         .contains("--preview-creature-list-loading-static")
                 )
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-registration-input-error") {
+                RegistrationView(startsWithInputError: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-registration") {
                 RegistrationView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-character-generation") {

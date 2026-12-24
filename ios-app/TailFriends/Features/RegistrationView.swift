@@ -3,10 +3,11 @@ import SwiftUI
 struct RegistrationView: View {
     var photoSheetInitiallyPresented = false
     var characterGenerationInitiallyPresented = false
+    var startsWithInputError = false
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focusedInput: RegistrationInput?
 
-    @State private var name = "욱이"
+    @State private var name: String
     @State private var species = "레오파드 게코"
     @State private var morph = "탠저린 · 꼬리 재생"
     @State private var sex: RegistrationSex = .male
@@ -14,8 +15,8 @@ struct RegistrationView: View {
         from: DateComponents(year: 2024, month: 7, day: 12)
     ) ?? .now
     @State private var isHatchDateMonthOnly = false
-    @State private var feedingInterval = "4"
-    @State private var memo = "온순함, 손을 좋아함"
+    @State private var feedingInterval: String
+    @State private var memo: String
     @State private var hasEditedMemo = false
     @State private var isDatePickerPresented = false
     @State private var isCompletionPresented = false
@@ -24,6 +25,19 @@ struct RegistrationView: View {
     @State private var photoPreviewDestination: PhotoPreviewDestination?
 
     private let contentWidth: CGFloat = 342
+
+    init(
+        photoSheetInitiallyPresented: Bool = false,
+        characterGenerationInitiallyPresented: Bool = false,
+        startsWithInputError: Bool = false
+    ) {
+        self.photoSheetInitiallyPresented = photoSheetInitiallyPresented
+        self.characterGenerationInitiallyPresented = characterGenerationInitiallyPresented
+        self.startsWithInputError = startsWithInputError
+        _name = State(initialValue: startsWithInputError ? "" : "욱이")
+        _feedingInterval = State(initialValue: startsWithInputError ? "75" : "4")
+        _memo = State(initialValue: startsWithInputError ? "온순함, 손에 잘 올라옴" : "온순함, 손을 좋아함")
+    }
 
     var body: some View {
         ZStack {
@@ -270,21 +284,23 @@ struct RegistrationView: View {
             .accessibilityValue(species)
             .accessibilityIdentifier("registration.species")
 
-            HStack(spacing: 6) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 10, weight: .medium))
-                    .accessibilityHidden(true)
+            if !startsWithInputError {
+                HStack(spacing: 6) {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 10, weight: .medium))
+                        .accessibilityHidden(true)
 
-                Text("종별 사육 계획으로 급여 주기·체형·테마를 채웠어요")
-                    .font(.custom("Jua", size: 10, relativeTo: .caption))
-                    .fixedSize(horizontal: false, vertical: true)
+                    Text("종별 사육 계획으로 급여 주기·체형·테마를 채웠어요")
+                        .font(.custom("Jua", size: 10, relativeTo: .caption))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(RegistrationPalette.secondary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(RegistrationPalette.note, in: Capsule())
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top, 2)
             }
-            .foregroundStyle(RegistrationPalette.secondary)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .background(RegistrationPalette.note, in: Capsule())
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.top, 2)
         }
     }
 
@@ -329,7 +345,14 @@ struct RegistrationView: View {
                 focusValue: .morph
             )
 
-            characterCount(morph, limit: 40, identifier: "registration.morph.count")
+            characterCount(
+                morph,
+                limit: 40,
+                identifier: "registration.morph.count",
+                displayCount: startsWithInputError
+                    ? (morph == "탠저린 · 꼬리 재생" ? 9 : morph.filter { !$0.isWhitespace }.count)
+                    : nil
+            )
         }
     }
 
@@ -387,11 +410,18 @@ struct RegistrationView: View {
                 focusValue: .feedingInterval
             )
 
-            Text("성체 기준이에요. 해칭 개체나 번식기라면 바꿔 주세요")
-                .font(.custom("Jua", size: 10, relativeTo: .caption))
-                .foregroundStyle(RegistrationPalette.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 1)
+            if let feedingIntervalError {
+                Text(feedingIntervalError)
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(RegistrationPalette.required)
+                    .accessibilityIdentifier("registration.feedingInterval.error")
+            } else {
+                Text("성체 기준이에요. 해칭 개체나 번식기라면 바꿔 주세요")
+                    .font(.custom("Jua", size: 10, relativeTo: .caption))
+                    .foregroundStyle(RegistrationPalette.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 1)
+            }
         }
     }
 
@@ -445,7 +475,7 @@ struct RegistrationView: View {
 
     private var saveAction: some View {
         VStack(spacing: 6) {
-            Text("저장하면 사진으로 캐릭터를 만들 수 있어요")
+            Text(startsWithInputError ? "이름·종·급여 주기를 채우면 저장할 수 있어요" : "저장하면 사진으로 캐릭터를 만들 수 있어요")
                 .font(.custom("Jua", size: 10, relativeTo: .caption))
                 .foregroundStyle(RegistrationPalette.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -464,6 +494,8 @@ struct RegistrationView: View {
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
+            .disabled(!canSave)
+            .opacity(canSave ? 1 : 0.62)
             .accessibilityIdentifier("registration.save")
         }
     }
@@ -475,6 +507,20 @@ struct RegistrationView: View {
             hatchDate: formattedHatchDate,
             feedingInterval: feedingInterval.isEmpty ? "—" : "\(feedingInterval)일"
         )
+    }
+
+    private var feedingIntervalError: String? {
+        guard !feedingInterval.isEmpty else { return "급여 주기를 입력해 주세요" }
+        guard let days = Int(feedingInterval), (1...60).contains(days) else {
+            return "1~60일 사이로 입력해 주세요"
+        }
+        return nil
+    }
+
+    private var canSave: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !species.isEmpty
+            && feedingIntervalError == nil
     }
 
     private var hatchDatePicker: some View {
