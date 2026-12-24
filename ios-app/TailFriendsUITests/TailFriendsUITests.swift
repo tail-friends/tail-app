@@ -57,6 +57,22 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["creatureList.title"].waitForExistence(timeout: 5))
     }
 
+    func testCreatureEditSpeciesPickerUpdatesSelectedSpecies() {
+        let app = launchCreatureEditPreview()
+        app.buttons["creatureEdit.species"].tap()
+
+        let search = app.textFields["speciesPicker.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("레오")
+
+        let species = app.buttons["speciesPicker.result.레오파드 테일 게코"]
+        XCTAssertTrue(species.waitForExistence(timeout: 3))
+        species.tap()
+
+        XCTAssertTrue(app.buttons["creatureEdit.species"].label.contains("레오파드 테일 게코"))
+    }
+
     private func launchCreatureEditPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-edit")
