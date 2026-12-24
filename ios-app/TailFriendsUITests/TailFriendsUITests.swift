@@ -73,6 +73,17 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["creatureEdit.species"].label.contains("레오파드 테일 게코"))
     }
 
+    func testCreatureEditDatePickerCanBeOpenedAndDismissed() {
+        let app = launchCreatureEditPreview()
+        app.buttons["creatureEdit.hatchDate"].tap()
+
+        let done = app.buttons["creatureEdit.date.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        done.tap()
+
+        XCTAssertTrue(app.staticTexts["creatureEdit.title"].waitForExistence(timeout: 3))
+    }
+
     private func launchCreatureEditPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-edit")
