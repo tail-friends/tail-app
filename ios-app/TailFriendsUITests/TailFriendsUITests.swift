@@ -2705,6 +2705,17 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(molting.value as? String, "선택됨")
     }
 
+    func testFeedingCycleSettingsSelectionUpdatesNextFeedingSample() {
+        let app = launchFeedingCycleSettingsPreview()
+        XCTAssertTrue(app.staticTexts["cycleSettings.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["cycleSettings.nextFeeding"].label, "10월 24일 (토)")
+        let fiveDays = app.buttons["cycleSettings.day.5"]
+        XCTAssertTrue(fiveDays.waitForExistence(timeout: 3))
+        fiveDays.tap()
+        XCTAssertEqual(fiveDays.value as? String, "선택됨")
+        XCTAssertEqual(app.staticTexts["cycleSettings.nextFeeding"].label, "10월 25일 (일)")
+    }
+
     func testFeedingSavedPreviewShowsSampleStateAndPrototypeDestinations() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-saved")
@@ -4166,6 +4177,14 @@ final class TailFriendsUITests: XCTestCase {
         directEdit.tap()
 
         XCTAssertTrue(app.buttons["characterResult.save"].waitForExistence(timeout: 5))
+    }
+
+    private func launchFeedingCycleSettingsPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-cycle-settings")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["cycleSettings.title"].waitForExistence(timeout: 5))
+        return app
     }
 }
 
