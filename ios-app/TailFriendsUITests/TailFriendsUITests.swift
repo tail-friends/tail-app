@@ -2733,6 +2733,20 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["cycleSettings.timePicker.done"].exists)
     }
 
+    func testFeedingCycleSettingsSaveAndCloseReturnToDetailPreview() {
+        let app = launchFeedingCycleSettingsPreview()
+        app.buttons["cycleSettings.save"].tap()
+        XCTAssertFalse(app.staticTexts["cycleSettings.title"].exists)
+        XCTAssertTrue(app.staticTexts["creatureDetailRecordEmpty.description"].waitForExistence(timeout: 3))
+
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["cycleSettings.title"].waitForExistence(timeout: 5))
+        app.buttons["cycleSettings.close"].tap()
+        XCTAssertFalse(app.staticTexts["cycleSettings.title"].exists)
+        XCTAssertTrue(app.staticTexts["creatureDetailRecordEmpty.description"].waitForExistence(timeout: 3))
+    }
+
     func testFeedingSavedPreviewShowsSampleStateAndPrototypeDestinations() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-saved")
