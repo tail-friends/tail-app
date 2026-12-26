@@ -3282,6 +3282,24 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["weightTrend.title"].waitForExistence(timeout: 5))
     }
 
+    func testCreatureDetailSamplePreviewRoutesFeedingAndMoltingCategories() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-sample")
+        app.launch()
+
+        let feedingCategory = app.buttons["creatureDetailSample.category.급여"]
+        XCTAssertTrue(feedingCategory.waitForExistence(timeout: 5))
+        feedingCategory.tap()
+        XCTAssertTrue(app.scrollViews["creatureDetail.scroll"].waitForExistence(timeout: 5))
+        app.buttons["creatureDetail.back"].tap()
+
+        let moltingCategory = app.buttons["creatureDetailSample.category.탈피"]
+        XCTAssertTrue(moltingCategory.waitForExistence(timeout: 5))
+        moltingCategory.tap()
+        XCTAssertTrue(app.otherElements["feeding.sheet.handle"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["feeding.save"].exists)
+    }
+
     func testCreatureDetailHealthWarningPreviewShowsRecordBasedWarningAndActions() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-health-warning")
