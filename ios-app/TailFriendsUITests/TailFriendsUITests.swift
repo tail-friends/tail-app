@@ -1768,6 +1768,31 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.scrollViews["registration.scroll"].exists)
     }
 
+    func testCreatureListLoadedPreviewCardsRouteToExistingDetailPreviews() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-list-loaded")
+        app.launch()
+
+        app.buttons["creatureListLoaded.card.1"].tap()
+        XCTAssertTrue(app.alerts["욱이 개체 상세"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["욱이 개체 상세"].staticTexts["개체 상세 화면은 준비 중이에요."].exists)
+        app.alerts["욱이 개체 상세"].buttons["확인"].tap()
+
+        app.buttons["creatureListLoaded.card.2"].tap()
+        XCTAssertTrue(app.staticTexts["creatureDetailRecordDelete.healthWarning.title"].waitForExistence(timeout: 5))
+        app.buttons["creatureDetailRecordDelete.back"].tap()
+
+        for (id, name) in [(3, "레오"), (4, "세라"), (5, "토토"), (7, "하루")] {
+            app.buttons["creatureListLoaded.card.\(id)"].tap()
+            XCTAssertTrue(app.alerts["\(name) 개체 상세"].waitForExistence(timeout: 3))
+            app.alerts["\(name) 개체 상세"].buttons["확인"].tap()
+        }
+
+        app.buttons["creatureListLoaded.card.6"].tap()
+        XCTAssertTrue(app.scrollViews["creatureDetailRecordEmpty.scroll"].waitForExistence(timeout: 5))
+        app.buttons["creatureDetailRecordEmpty.back"].tap()
+    }
+
     func testRegistrationPreviewSupportsEditingAndSelections() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
