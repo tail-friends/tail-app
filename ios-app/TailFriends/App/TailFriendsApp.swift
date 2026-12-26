@@ -7,6 +7,8 @@ struct TailFriendsApp: App {
 #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("--preview-character-result") {
                 CharacterCreationResultPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-edit") {
+                CreatureEditPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-health-care-temperature-humidity") {
                 HealthCareTemperatureHumidityPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-health-management") {
@@ -910,5 +912,41 @@ private struct CharacterCreationResultPreviewHost: View {
                 CreatureDetailRecordEmptyPreviewHost()
             }
         }
+    }
+}
+
+private struct CreatureEditPreviewHost: View {
+    private enum Destination {
+        case edit
+        case character
+        case detail
+        case creatureList
+    }
+
+    @State private var destination: Destination = .edit
+
+    var body: some View {
+        Group {
+            switch destination {
+            case .edit:
+                CreatureEditPreviewView(
+                    onBack: { destination = .creatureList },
+                    onCharacterEdit: { destination = .character },
+                    onSave: { destination = .detail },
+                    onDeleteConfirmed: { destination = .creatureList }
+                )
+            case .character:
+                CharacterCreationResultPreview(
+                    onClose: { destination = .edit },
+                    onSave: { destination = .detail },
+                    onOtherPhoto: { destination = .character }
+                )
+            case .detail:
+                CreatureDetailRecordEmptyView(onBack: { destination = .edit })
+            case .creatureList:
+                MainTabHostView(initialTab: .pets)
+            }
+        }
+        .preferredColorScheme(.light)
     }
 }

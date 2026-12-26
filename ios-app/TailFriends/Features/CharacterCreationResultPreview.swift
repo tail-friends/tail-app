@@ -104,6 +104,8 @@ struct CharacterCreationResultPreview: View {
         .frame(height: 210)
         .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white, lineWidth: 1))
         .shadow(color: ink.opacity(0.08), radius: 16, y: 8)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("AI가 본 모습: 탠저린 레오파드 게코")
         .accessibilityIdentifier("characterResult.previewCard")
     }
 
