@@ -109,6 +109,8 @@ struct TailFriendsApp: App {
                 MainTabHostView(initialTab: .pets)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-error") {
                 MainTabHostView(initialTab: .pets, showsCreatureListErrorPreview: true)
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-loaded") {
+                MainTabHostView(initialTab: .pets, showsCreatureListLoadedPreview: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-loading") {
                 MainTabHostView(
                     initialTab: .pets,
@@ -497,6 +499,7 @@ private struct MainTabHostView: View {
     @State private var isUnavailableNoticePresented = false
     @State private var unavailableNoticeMessage = ""
     private let showsCreatureListLoadingPreview: Bool
+    private let showsCreatureListLoadedPreview: Bool
     private let automaticallyAdvances: Bool
     private let showsFirstVisitHome: Bool
 
@@ -504,6 +507,7 @@ private struct MainTabHostView: View {
         initialTab: MainTab,
         showsCreatureListErrorPreview: Bool = false,
         showsCreatureListLoadingPreview: Bool = false,
+        showsCreatureListLoadedPreview: Bool = false,
         automaticallyAdvances: Bool = true,
         startsWithCareWeekly: Bool = false,
         startsWithCareCalendar: Bool = false,
@@ -517,6 +521,7 @@ private struct MainTabHostView: View {
         _isRecordListVisible = State(initialValue: startsWithRecordList)
         _careCalendarOrigin = State(initialValue: startsWithCareWeekly ? .weekly : .today)
         self.showsCreatureListLoadingPreview = showsCreatureListLoadingPreview
+        self.showsCreatureListLoadedPreview = showsCreatureListLoadedPreview
         self.automaticallyAdvances = automaticallyAdvances
         self.showsFirstVisitHome = showsFirstVisitHome
     }
@@ -574,6 +579,8 @@ private struct MainTabHostView: View {
                 Group {
                     if showsCreatureListErrorPreview {
                         CreatureListErrorView()
+                    } else if showsCreatureListLoadedPreview {
+                        CreatureListLoadingView(automaticallyAdvances: false, startsLoaded: true)
                     } else if showsCreatureListLoadingPreview {
                         CreatureListLoadingView(automaticallyAdvances: automaticallyAdvances)
                     } else {
