@@ -144,6 +144,8 @@ struct TailFriendsApp: App {
                 CreatureDetailFeedingPreviewHost(startsWithEnvironmentRecord: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-weight-trend") {
                 WeightTrendPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-shedding-history") {
+                SheddingHistoryPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-weight-record") {
                 FeedingRecordView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-record") {
@@ -976,6 +978,34 @@ private struct WeightTrendPreviewHost: View {
         }
         .fullScreenCover(isPresented: $isWeightRecordPresented) {
             FeedingRecordView(initialRecordIsWeight: true)
+        }
+        .preferredColorScheme(.light)
+    }
+}
+
+private struct SheddingHistoryPreviewHost: View {
+    private enum Destination {
+        case history
+        case detail
+    }
+
+    @State private var destination: Destination = .history
+    @State private var isMoltRecordPresented = false
+
+    var body: some View {
+        Group {
+            switch destination {
+            case .history:
+                SheddingHistoryView(
+                    onBack: { destination = .detail },
+                    onRecordShedding: { isMoltRecordPresented = true }
+                )
+            case .detail:
+                CreatureDetailRecordEmptyView(onBack: { destination = .history })
+            }
+        }
+        .fullScreenCover(isPresented: $isMoltRecordPresented) {
+            FeedingRecordView(initialRecordIsMolting: true)
         }
         .preferredColorScheme(.light)
     }

@@ -34,8 +34,13 @@ struct FeedingRecordView: View {
     @State private var stableBottomInset: CGFloat?
     @State private var keyboardFrameInScreen: CGRect?
 
-    init(initialRecordIsWeight: Bool = ProcessInfo.processInfo.arguments.contains("--preview-weight-record")) {
-        _selectedRecordType = State(initialValue: initialRecordIsWeight ? .weight : .feeding)
+    init(
+        initialRecordIsWeight: Bool = ProcessInfo.processInfo.arguments.contains("--preview-weight-record"),
+        initialRecordIsMolting: Bool = false
+    ) {
+        _selectedRecordType = State(
+            initialValue: initialRecordIsMolting ? .molting : initialRecordIsWeight ? .weight : .feeding
+        )
     }
 
     var body: some View {
