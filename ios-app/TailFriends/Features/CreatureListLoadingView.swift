@@ -4,14 +4,39 @@ struct CreatureListLoadingView: View {
     @State private var hasLoaded = false
     @State private var isRegistrationPresented = false
     @State private var selectedViewMode: CreatureListViewMode = .list
+    @State private var selectedCreature: CreatureListSelectedEntry?
+    @State private var isNoticePresented = false
+    @State private var noticeTitle = ""
+    @State private var noticeMessage = ""
 
-    var automaticallyAdvances = true
+    var automaticallyAdvances: Bool
+    var startsLoaded: Bool
+
+    init(automaticallyAdvances: Bool = true, startsLoaded: Bool = false) {
+        self.automaticallyAdvances = automaticallyAdvances
+        self.startsLoaded = startsLoaded
+        _hasLoaded = State(initialValue: startsLoaded)
+    }
+
+    private var accessibilityPrefix: String {
+        startsLoaded ? "creatureListLoaded" : "creatureListLoading"
+    }
 
     var body: some View {
-        GeometryReader { _ in
+        GeometryReader { geometry in
             ZStack {
-                CreatureListLoadingPalette.canvas
-                    .ignoresSafeArea()
+                if startsLoaded {
+                    Image("home_background")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                        .clipped()
+                        .ignoresSafeArea()
+                        .accessibilityHidden(true)
+                } else {
+                    CreatureListLoadingPalette.canvas
+                        .ignoresSafeArea()
+                }
 
                 VStack(spacing: 0) {
                     header
@@ -35,7 +60,7 @@ struct CreatureListLoadingView: View {
             }
         }
         .task {
-            guard automaticallyAdvances else { return }
+            guard automaticallyAdvances, !startsLoaded else { return }
             try? await Task.sleep(for: .milliseconds(2_000))
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.2)) {
@@ -44,6 +69,24 @@ struct CreatureListLoadingView: View {
         }
         .fullScreenCover(isPresented: $isRegistrationPresented) {
             RegistrationView()
+        }
+        .fullScreenCover(item: $selectedCreature) { selection in
+            Group {
+                if selection.id == 2 {
+                    CreatureDetailRecordDeleteView(
+                        onBack: { selectedCreature = nil },
+                        showsHealthWarning: true
+                    )
+                } else {
+                    CreatureDetailRecordEmptyView(onBack: { selectedCreature = nil })
+                }
+            }
+            .preferredColorScheme(.light)
+        }
+        .alert(noticeTitle, isPresented: $isNoticePresented) {
+            Button("확인", role: .cancel) { }
+        } message: {
+            Text(noticeMessage)
         }
         .preferredColorScheme(.light)
     }
@@ -55,12 +98,12 @@ struct CreatureListLoadingView: View {
                     .font(.custom("Jua", size: 13, relativeTo: .title3))
                     .foregroundStyle(CreatureListLoadingPalette.primary)
                     .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("creatureListLoading.title")
+                    .accessibilityIdentifier("\(accessibilityPrefix).title")
 
                 Text("등록순 · 7마리")
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
                     .foregroundStyle(CreatureListLoadingPalette.secondary)
-                    .accessibilityIdentifier("creatureListLoading.sortCount")
+                    .accessibilityIdentifier("\(accessibilityPrefix).sortCount")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -69,9 +112,9 @@ struct CreatureListLoadingView: View {
             Button {
                 isRegistrationPresented = true
             } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(.white)
+                Image("creature_list_registration_plus")
+                    .resizable()
+                    .scaledToFit()
                     .frame(width: 16, height: 16)
                     .frame(width: 36, height: 36)
                     .background(CreatureListLoadingPalette.forest, in: Circle())
@@ -80,7 +123,7 @@ struct CreatureListLoadingView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("개체 등록")
-            .accessibilityIdentifier("creatureListLoading.registration.plus")
+            .accessibilityIdentifier("\(accessibilityPrefix).registration.plus")
         }
         .frame(maxWidth: .infinity, minHeight: 36, alignment: .center)
         .accessibilityElement(children: .contain)
@@ -111,10 +154,14 @@ struct CreatureListLoadingView: View {
         let isSelected = selectedViewMode == mode
 
         return Button {
-            selectedViewMode = mode
+            if startsLoaded {
+                showNotice(title: "보기 전환", message: "다른 보기 방식은 준비 중이에요.")
+            } else {
+                selectedViewMode = mode
+            }
         } label: {
             Text(title)
-                .font(.custom("Jua", size: 13, relativeTo: .subheadline))
+                .font(.custom("Jua", size: startsLoaded ? 11 : 13, relativeTo: .subheadline))
                 .foregroundStyle(isSelected ? CreatureListLoadingPalette.primary : CreatureListLoadingPalette.tertiary)
                 .frame(maxWidth: .infinity, minHeight: 28)
                 .background {
@@ -130,33 +177,54 @@ struct CreatureListLoadingView: View {
         .accessibilityLabel("\(title) 보기")
         .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier("creatureListLoading.mode.\(identifier)")
+        .accessibilityIdentifier("\(accessibilityPrefix).mode.\(identifier)")
     }
 
     private var skeletonList: some View {
         VStack(spacing: 8) {
             ForEach(0..<6, id: \.self) { index in
                 CreatureListSkeletonCard()
-                    .accessibilityIdentifier("creatureListLoading.skeleton.\(index)")
+                    .accessibilityIdentifier("\(accessibilityPrefix).skeleton.\(index)")
             }
         }
         .frame(width: 342, height: 508, alignment: .top)
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("creatureListLoading.skeletonList")
+        .accessibilityIdentifier("\(accessibilityPrefix).skeletonList")
     }
 
     private var loadedList: some View {
         ScrollView {
             VStack(spacing: 8) {
                 ForEach(CreatureListPreviewEntry.samples) { entry in
-                    CreatureListPreviewCard(entry: entry)
+                    Button {
+                        switch entry.id {
+                        case 2, 6:
+                            selectedCreature = CreatureListSelectedEntry(id: entry.id)
+                        default:
+                            showNotice(
+                                title: "\(entry.name) 개체 상세",
+                                message: "개체 상세 화면은 준비 중이에요."
+                            )
+                        }
+                    } label: {
+                        CreatureListPreviewCard(entry: entry, accessibilityPrefix: accessibilityPrefix)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(entry.name), \(entry.species), \(entry.weight)")
+                    .accessibilityIdentifier("\(accessibilityPrefix).card.\(entry.id)")
                 }
             }
             .frame(width: 342)
             .padding(.bottom, 112)
         }
         .scrollIndicators(.hidden)
-        .accessibilityIdentifier("creatureListLoading.loadedList")
+        .accessibilityIdentifier("\(accessibilityPrefix).loadedList")
+    }
+
+    private func showNotice(title: String, message: String) {
+        noticeTitle = title
+        noticeMessage = message
+        isNoticePresented = true
     }
 
 }
@@ -197,6 +265,7 @@ private struct CreatureListSkeletonCard: View {
 
 private struct CreatureListPreviewCard: View {
     let entry: CreatureListPreviewEntry
+    let accessibilityPrefix: String
 
     var body: some View {
         HStack(spacing: 12) {
@@ -225,19 +294,19 @@ private struct CreatureListPreviewCard: View {
                         .tracking(-0.1)
                         .foregroundStyle(CreatureListLoadingPalette.primary)
                         .frame(minHeight: 19, alignment: .center)
-                        .accessibilityIdentifier("creatureListLoading.card.\(entry.id).name")
+                        .accessibilityIdentifier("\(accessibilityPrefix).card.\(entry.id).name")
 
                     Text(entry.species)
                         .font(.custom("Jua", size: 11, relativeTo: .caption))
                         .foregroundStyle(CreatureListLoadingPalette.tertiary)
                         .lineLimit(1)
                         .frame(minHeight: 14, alignment: .center)
-                        .accessibilityIdentifier("creatureListLoading.card.\(entry.id).species")
+                        .accessibilityIdentifier("\(accessibilityPrefix).card.\(entry.id).species")
                 }
 
                 HStack(spacing: 4) {
                     ForEach(entry.statuses) { status in
-                        CreatureListStatusLabel(status: status)
+                        CreatureListStatusLabel(status: status, accessibilityPrefix: accessibilityPrefix)
                     }
                 }
             }
@@ -249,13 +318,13 @@ private struct CreatureListPreviewCard: View {
                     .tracking(-0.1)
                     .foregroundStyle(CreatureListLoadingPalette.primary)
                     .frame(minHeight: 19, alignment: .trailing)
-                    .accessibilityIdentifier("creatureListLoading.card.\(entry.id).weight")
+                    .accessibilityIdentifier("\(accessibilityPrefix).card.\(entry.id).weight")
 
                 Text("최근 체중")
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
                     .foregroundStyle(CreatureListLoadingPalette.tertiary)
                     .frame(minHeight: 14, alignment: .trailing)
-                    .accessibilityIdentifier("creatureListLoading.card.\(entry.id).weightLabel")
+                    .accessibilityIdentifier("\(accessibilityPrefix).card.\(entry.id).weightLabel")
             }
         }
         .padding(.horizontal, 16)
@@ -275,13 +344,20 @@ private struct CreatureListPreviewCard: View {
             RoundedRectangle(cornerRadius: 22)
                 .strokeBorder(.white.opacity(0.86), lineWidth: 1)
         }
+        .shadow(
+            color: Color(creatureListHex: 0x3D3329).opacity(20.0 / 255.0),
+            radius: 32,
+            x: 0,
+            y: 12
+        )
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("creatureListLoading.card.\(entry.id)")
+        .accessibilityIdentifier("\(accessibilityPrefix).cardContent.\(entry.id)")
     }
 }
 
 private struct CreatureListStatusLabel: View {
     let status: CreatureListStatus
+    let accessibilityPrefix: String
 
     var body: some View {
         if let style = status.style {
@@ -292,12 +368,12 @@ private struct CreatureListStatusLabel: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
                 .background(style.fill, in: Capsule())
-                .accessibilityIdentifier("creatureListLoading.status.\(status.id)")
+                .accessibilityIdentifier("\(accessibilityPrefix).status.\(status.id)")
         } else {
             Text(status.title)
                 .font(.custom("Jua", size: 11, relativeTo: .caption))
                 .frame(minHeight: 14, alignment: .center)
-                .accessibilityIdentifier("creatureListLoading.status.\(status.id)")
+                .accessibilityIdentifier("\(accessibilityPrefix).status.\(status.id)")
         }
     }
 }
@@ -424,9 +500,21 @@ private struct CreatureListStatus: Identifiable {
         title: "D-6",
         style: CreatureListStatusStyle(fill: Color(creatureListHex: 0xE4EEDF), foreground: Color(creatureListHex: 0x336B41))
     )
-    static let hibernating = CreatureListStatus(id: "hibernating", title: "휴면 중", style: nil)
-    static let noRecord = CreatureListStatus(id: "noRecord", title: "기록 없음", style: nil)
-    static let dueInTwoDays = CreatureListStatus(id: "dueInTwoDays", title: "D-2", style: nil)
+    static let hibernating = CreatureListStatus(
+        id: "hibernating",
+        title: "휴면 중",
+        style: CreatureListStatusStyle(fill: Color(creatureListHex: 0xF3EFE6), foreground: Color(creatureListHex: 0x6B675E))
+    )
+    static let noRecord = CreatureListStatus(
+        id: "noRecord",
+        title: "기록 없음",
+        style: CreatureListStatusStyle(fill: Color(creatureListHex: 0xF3EFE6), foreground: Color(creatureListHex: 0x6B675E))
+    )
+    static let dueInTwoDays = CreatureListStatus(
+        id: "dueInTwoDays",
+        title: "D-2",
+        style: CreatureListStatusStyle(fill: Color(creatureListHex: 0xE4EEDF), foreground: Color(creatureListHex: 0x336B41))
+    )
 }
 
 private struct CreatureListStatusStyle {
@@ -448,6 +536,10 @@ private enum CreatureListLoadingPalette {
 private enum CreatureListViewMode {
     case list
     case wheel
+}
+
+private struct CreatureListSelectedEntry: Identifiable {
+    let id: Int
 }
 
 private extension Color {
