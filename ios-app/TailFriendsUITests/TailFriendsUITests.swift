@@ -1811,6 +1811,112 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
     }
 
+    func testCreatureWheelViewToggleOpensLoadedListAndWheelReturnsToPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        app.buttons["creatureWheel.viewMode.list"].tap()
+        XCTAssertTrue(app.scrollViews["creatureListLoaded.loadedList"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureListLoaded.card.1.name"].label, "욱이")
+
+        app.buttons["creatureListLoaded.mode.wheel"].tap()
+        XCTAssertTrue(app.buttons["creatureWheel.selectedCard"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.name"].label, "욱이")
+    }
+
+    func testCreatureWheelPreviewMatchesFigmaNodesAndSelectedCard() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        XCTAssertEqual(app.staticTexts["creatureWheel.title"].label, "내 아이들")
+        XCTAssertEqual(app.staticTexts["creatureWheel.subtitle"].label, "함께하는 친구 7마리")
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.name"].label, "욱이")
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.summary"].label, "급여 오늘 · 탈피 12일 전 · 52g")
+
+        for id in 1...7 {
+            XCTAssertTrue(app.buttons["creatureWheel.item.\(id)"].exists)
+        }
+        XCTAssertTrue(app.buttons["creatureWheel.selectedCard"].exists)
+        XCTAssertTrue(app.buttons["creatureWheel.viewMode.list"].exists)
+        XCTAssertTrue(app.buttons["creatureWheel.registration.plus"].exists)
+        XCTAssertTrue(app.buttons["creatureWheel.bottomNavigation.pets"].isSelected)
+
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "06 wheel view on iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testCreatureWheelSelectionRotatesNodesAndUpdatesSelectedCard() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        let ruby = app.buttons["creatureWheel.item.6"]
+        XCTAssertTrue(ruby.waitForExistence(timeout: 5))
+        XCTAssertEqual(ruby.value as? String, "선택 안 됨")
+        ruby.tap()
+
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.name"].label, "루비")
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.summary"].label, "기록 없음")
+        XCTAssertEqual(app.buttons["creatureWheel.item.6"].value as? String, "선택됨")
+
+        app.buttons["creatureWheel.selectedCard"].tap()
+        XCTAssertTrue(app.alerts["개체 상세"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["개체 상세"].staticTexts["선택한 개체 상세 화면은 준비 중이에요."].exists)
+    }
+
+    func testCreatureWheelWookiNodeAndSelectedCardOpenMergedDetailPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        app.buttons["creatureWheel.item.1"].tap()
+        XCTAssertTrue(app.scrollViews["creatureDetailSample.scroll"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureDetailSample.name"].label, "욱이")
+
+        app.buttons["creatureDetailSample.back"].tap()
+        XCTAssertTrue(app.buttons["creatureWheel.selectedCard"].waitForExistence(timeout: 5))
+
+        app.buttons["creatureWheel.selectedCard"].tap()
+        XCTAssertTrue(app.scrollViews["creatureDetailSample.scroll"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureDetailSample.name"].label, "욱이")
+    }
+
+    func testCreatureWheelPlusOpensRegistrationPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        app.buttons["creatureWheel.registration.plus"].tap()
+        XCTAssertTrue(app.staticTexts["새 친구 등록"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.scrollViews["registration.scroll"].exists)
+    }
+
+    func testCreatureWheelBottomNavigationRoutesAvailableTabsAndShowsUnavailableNotices() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        app.buttons["creatureWheel.bottomNavigation.habitat"].tap()
+        XCTAssertTrue(app.staticTexts["오늘의 사육장"].waitForExistence(timeout: 5))
+
+        app.buttons["home.bottomNavigation.records"].tap()
+        XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
+
+        app.buttons["feeding.bottomNavigation.pets"].tap()
+        XCTAssertTrue(app.buttons["creatureWheel.selectedCard"].waitForExistence(timeout: 5))
+        app.buttons["creatureWheel.bottomNavigation.pets"].tap()
+        XCTAssertTrue(app.scrollViews["creatureListLoaded.loadedList"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureListLoaded.card.1.name"].label, "욱이")
+
+        app.buttons["creatureList.bottomNavigation.profile"].tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["준비 중"].staticTexts["마이 화면은 준비 중이에요."].exists)
+    }
+
     func testRegistrationPreviewSupportsEditingAndSelections() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
