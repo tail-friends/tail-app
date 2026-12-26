@@ -341,70 +341,77 @@ struct CreatureEditPreviewView: View {
     }
 
     private var deleteArea: some View {
-        Group {
+        ZStack {
+            Button {
+                showsDeleteConfirmation = true
+            } label: {
+                Text("이 친구 삭제")
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .tracking(-0.1)
+                    .foregroundStyle(clay)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("creatureEdit.delete")
+            .opacity(showsDeleteConfirmation ? 0 : 1)
+            .accessibilityHidden(showsDeleteConfirmation)
+            .allowsHitTesting(!showsDeleteConfirmation)
+
             if showsDeleteConfirmation {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("욱이와 기록 32개를 지울까요?")
-                        .font(.custom("Jua", size: 13, relativeTo: .body))
-                        .tracking(-0.1)
-                        .foregroundStyle(ink)
-                        .accessibilityIdentifier("creatureEdit.delete.title")
-                    Text("사진과 일정도 함께 지워지고 되돌릴 수 없어요")
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(secondary)
-                        .accessibilityIdentifier("creatureEdit.delete.message")
-
-                    HStack(spacing: 8) {
-                        Button { showsDeleteConfirmation = false } label: {
-                            Text("취소")
-                                .font(.custom("Jua", size: 13, relativeTo: .body))
-                                .foregroundStyle(ink)
-                                .frame(maxWidth: .infinity, minHeight: 36)
-                                .background(.ultraThinMaterial, in: Capsule())
-                                .overlay(Capsule().stroke(.white.opacity(0.92), lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("creatureEdit.delete.cancel")
-
-                        Button(action: onDeleteConfirmed) {
-                            Text("삭제")
-                                .font(.custom("Jua", size: 13, relativeTo: .body))
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity, minHeight: 36)
-                                .background(Color(creatureEditHex: 0xC0463A), in: Capsule())
-                                .overlay(Capsule().stroke(Color(creatureEditHex: 0xE6E1D6), lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("creatureEdit.delete.confirm")
-                    }
-                    .padding(.top, 10)
-                }
-                .padding(16)
-                .background(
-                    LinearGradient(
-                        colors: [.white.opacity(0.88), Color(creatureEditHex: 0xF3E2C2).opacity(0.75)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    in: RoundedRectangle(cornerRadius: 22, style: .continuous)
-                )
-                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white, lineWidth: 1))
-                .shadow(color: ink.opacity(0.06), radius: 12, y: 5)
-            } else {
-                Button {
-                    showsDeleteConfirmation = true
-                } label: {
-                    Text("이 친구 삭제")
-                        .font(.custom("Jua", size: 13, relativeTo: .body))
-                        .tracking(-0.1)
-                        .foregroundStyle(clay)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("creatureEdit.delete")
+                deleteConfirmationCard
             }
         }
+    }
+
+    private var deleteConfirmationCard: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("욱이와 기록 32개를 지울까요?")
+                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .tracking(-0.1)
+                .foregroundStyle(ink)
+                .accessibilityIdentifier("creatureEdit.delete.title")
+            Text("사진과 일정도 함께 지워지고 되돌릴 수 없어요")
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .foregroundStyle(secondary)
+                .accessibilityIdentifier("creatureEdit.delete.message")
+
+            HStack(spacing: 8) {
+                Button { showsDeleteConfirmation = false } label: {
+                    Text("취소")
+                        .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .foregroundStyle(ink)
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .overlay(Capsule().stroke(.white.opacity(0.92), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("creatureEdit.delete.cancel")
+
+                Button(action: onDeleteConfirmed) {
+                    Text("삭제")
+                        .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .background(Color(creatureEditHex: 0xC0463A), in: Capsule())
+                        .overlay(Capsule().stroke(Color(creatureEditHex: 0xE6E1D6), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("creatureEdit.delete.confirm")
+            }
+            .padding(.top, 10)
+        }
+        .padding(16)
+        .background(
+            LinearGradient(
+                colors: [.white.opacity(0.88), Color(creatureEditHex: 0xF3E2C2).opacity(0.75)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+        )
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white, lineWidth: 1))
+        .shadow(color: ink.opacity(0.06), radius: 12, y: 5)
     }
 
     private var saveButton: some View {
