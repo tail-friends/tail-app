@@ -3264,6 +3264,125 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["오늘의 사육장"].waitForExistence(timeout: 5))
     }
 
+    func testCreatureDetailSamplePreviewShowsFigmaMetricsChartAndRecentRecords() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-sample")
+        app.launch()
+
+        let scrollView = app.scrollViews["creatureDetailSample.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureDetailSample.name"].label, "욱이")
+        XCTAssertEqual(
+            app.staticTexts["creatureDetailSample.description"].label,
+            "레오파드 게코 · 탠저린 · 수컷 · 생후 2년 3개월"
+        )
+        XCTAssertTrue(app.buttons["creatureDetailSample.summary.feeding"].label.contains("오늘"))
+        XCTAssertTrue(app.buttons["creatureDetailSample.summary.molting"].label.contains("12일 전"))
+        XCTAssertTrue(app.buttons["creatureDetailSample.summary.weight"].label.contains("53.4g"))
+        XCTAssertTrue(app.staticTexts["체중 변화"].exists)
+
+        let topScreenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        topScreenshot.name = "05 creature detail upper layout on iPhone 17e"
+        topScreenshot.lifetime = .keepAlways
+        add(topScreenshot)
+
+        let firstRecord = app.buttons["creatureDetailSample.record.0"]
+        for _ in 0..<8 where !firstRecord.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(firstRecord.waitForExistence(timeout: 3))
+        XCTAssertTrue(firstRecord.label.contains("53.4g"))
+        XCTAssertTrue(app.buttons["creatureDetailSample.record.1"].exists)
+        XCTAssertTrue(app.buttons["creatureDetailSample.record.2"].exists)
+
+        let management = app.buttons["creatureDetailSample.management.성장 앨범"]
+        for _ in 0..<8 where !management.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(management.isHittable)
+
+        let lowerScreenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        lowerScreenshot.name = "05 creature detail lower layout on iPhone 17e"
+        lowerScreenshot.lifetime = .keepAlways
+        add(lowerScreenshot)
+    }
+
+    func testCreatureDetailSamplePreviewRoutesToSheddingAndWeightScreens() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-sample")
+        app.launch()
+
+        let sheddingSummary = app.buttons["creatureDetailSample.summary.molting"]
+        XCTAssertTrue(sheddingSummary.waitForExistence(timeout: 5))
+        sheddingSummary.tap()
+        XCTAssertTrue(app.staticTexts["sheddingHistory.title"].waitForExistence(timeout: 5))
+        app.buttons["sheddingHistory.back"].tap()
+
+        let weightSummary = app.buttons["creatureDetailSample.summary.weight"]
+        XCTAssertTrue(weightSummary.waitForExistence(timeout: 5))
+        weightSummary.tap()
+        XCTAssertTrue(app.staticTexts["weightTrend.title"].waitForExistence(timeout: 5))
+    }
+
+    func testCreatureDetailSamplePreviewRoutesFeedingAndMoltingCategories() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-sample")
+        app.launch()
+
+        let feedingCategory = app.buttons["creatureDetailSample.category.급여"]
+        XCTAssertTrue(feedingCategory.waitForExistence(timeout: 5))
+        feedingCategory.tap()
+        XCTAssertTrue(app.scrollViews["creatureDetail.scroll"].waitForExistence(timeout: 5))
+        app.buttons["creatureDetail.back"].tap()
+
+        let moltingCategory = app.buttons["creatureDetailSample.category.탈피"]
+        XCTAssertTrue(moltingCategory.waitForExistence(timeout: 5))
+        moltingCategory.tap()
+        XCTAssertTrue(app.otherElements["feeding.sheet.handle"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["feeding.save"].exists)
+    }
+
+    func testCreatureDetailSamplePreviewUsesNoticeForUnmergedFeedingCycle() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-sample")
+        app.launch()
+
+        let nextFeeding = app.buttons["creatureDetailSample.summary.feeding"]
+        XCTAssertTrue(nextFeeding.waitForExistence(timeout: 5))
+        nextFeeding.tap()
+        XCTAssertTrue(app.alerts["급여 주기 설정"].waitForExistence(timeout: 3))
+        app.alerts["급여 주기 설정"].buttons["확인"].tap()
+
+        let editButton = app.buttons["creatureDetailSample.edit"]
+        XCTAssertTrue(editButton.waitForExistence(timeout: 3))
+        editButton.tap()
+        XCTAssertTrue(app.staticTexts["creatureEdit.title"].waitForExistence(timeout: 5))
+    }
+
+    func testCreatureDetailSamplePreviewRoutesRecordsAndShowsUnavailableNotice() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-sample")
+        app.launch()
+
+        let allRecords = app.buttons["creatureDetailSample.records.all"]
+        for _ in 0..<8 where !allRecords.isHittable {
+            app.scrollViews["creatureDetailSample.scroll"].swipeUp()
+        }
+        XCTAssertTrue(allRecords.waitForExistence(timeout: 3))
+        allRecords.tap()
+        XCTAssertTrue(app.staticTexts["recordList.title"].waitForExistence(timeout: 5))
+        app.buttons["recordList.back"].tap()
+
+        let cleaningCategory = app.buttons["creatureDetailSample.category.청소"]
+        for _ in 0..<8 where !cleaningCategory.isHittable {
+            app.scrollViews["creatureDetailSample.scroll"].swipeDown()
+        }
+        XCTAssertTrue(cleaningCategory.waitForExistence(timeout: 3))
+        cleaningCategory.tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["준비 중"].staticTexts["청소 기록은 준비 중이에요."].exists)
+    }
+
     func testCreatureDetailHealthWarningPreviewShowsRecordBasedWarningAndActions() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-health-warning")
