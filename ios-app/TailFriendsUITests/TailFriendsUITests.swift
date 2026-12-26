@@ -2705,6 +2705,48 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(molting.value as? String, "선택됨")
     }
 
+    func testFeedingCycleSettingsSelectionUpdatesNextFeedingSample() {
+        let app = launchFeedingCycleSettingsPreview()
+        XCTAssertTrue(app.staticTexts["cycleSettings.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["cycleSettings.nextFeeding"].label, "10월 24일 (토)")
+        let fiveDays = app.buttons["cycleSettings.day.5"]
+        XCTAssertTrue(fiveDays.waitForExistence(timeout: 3))
+        fiveDays.tap()
+        XCTAssertEqual(fiveDays.value as? String, "선택됨")
+        XCTAssertEqual(app.staticTexts["cycleSettings.nextFeeding"].label, "10월 25일 (일)")
+    }
+
+    func testFeedingCycleSettingsReminderPickerUsesFullHitAreaAndDismisses() {
+        let app = launchFeedingCycleSettingsPreview()
+        let reminderTime = app.buttons["cycleSettings.reminderTime"]
+        XCTAssertTrue(reminderTime.isHittable)
+        XCTAssertGreaterThanOrEqual(reminderTime.frame.height, 48)
+        reminderTime.tap()
+        XCTAssertEqual(reminderTime.value as? String, "시간 선택 열림")
+        let pickerScreenshot = XCTAttachment(screenshot: app.screenshot())
+        pickerScreenshot.name = "Figma 05-5 local reminder picker iPhone 17e"
+        pickerScreenshot.lifetime = .keepAlways
+        add(pickerScreenshot)
+        XCTAssertTrue(app.buttons["cycleSettings.timePicker.done"].waitForExistence(timeout: 3))
+        app.buttons["cycleSettings.timePicker.done"].tap()
+        XCTAssertEqual(reminderTime.value as? String, "시간 선택 닫힘")
+        XCTAssertFalse(app.buttons["cycleSettings.timePicker.done"].exists)
+    }
+
+    func testFeedingCycleSettingsSaveAndCloseReturnToDetailPreview() {
+        let app = launchFeedingCycleSettingsPreview()
+        app.buttons["cycleSettings.save"].tap()
+        XCTAssertFalse(app.staticTexts["cycleSettings.title"].exists)
+        XCTAssertTrue(app.staticTexts["creatureDetailRecordEmpty.description"].waitForExistence(timeout: 3))
+
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["cycleSettings.title"].waitForExistence(timeout: 5))
+        app.buttons["cycleSettings.close"].tap()
+        XCTAssertFalse(app.staticTexts["cycleSettings.title"].exists)
+        XCTAssertTrue(app.staticTexts["creatureDetailRecordEmpty.description"].waitForExistence(timeout: 3))
+    }
+
     func testFeedingSavedPreviewShowsSampleStateAndPrototypeDestinations() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-saved")
@@ -4166,6 +4208,14 @@ final class TailFriendsUITests: XCTestCase {
         directEdit.tap()
 
         XCTAssertTrue(app.buttons["characterResult.save"].waitForExistence(timeout: 5))
+    }
+
+    private func launchFeedingCycleSettingsPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-cycle-settings")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["cycleSettings.title"].waitForExistence(timeout: 5))
+        return app
     }
 }
 

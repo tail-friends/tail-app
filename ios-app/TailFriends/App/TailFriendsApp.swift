@@ -146,6 +146,8 @@ struct TailFriendsApp: App {
                 WeightTrendPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-shedding-history") {
                 SheddingHistoryPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-cycle-settings") {
+                FeedingCycleSettingsPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-weight-record") {
                 FeedingRecordView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-record") {
@@ -1006,6 +1008,48 @@ private struct SheddingHistoryPreviewHost: View {
         }
         .fullScreenCover(isPresented: $isMoltRecordPresented) {
             FeedingRecordView(initialRecordIsMolting: true)
+        }
+        .preferredColorScheme(.light)
+    }
+}
+
+
+private struct FeedingCycleSettingsPreviewHost: View {
+    @State private var isSettingsPresented = true
+    @State private var showsTimePicker = false
+    @State private var reminderTime = Calendar(identifier: .gregorian).date(
+        from: DateComponents(year: 2026, month: 10, day: 20, hour: 20)
+    ) ?? .now
+
+    var body: some View {
+        ZStack {
+            CreatureDetailRecordEmptyView(onBack: {})
+            if isSettingsPresented {
+                FeedingCycleSettingsView(
+                    onClose: { isSettingsPresented = false },
+                    onSave: { isSettingsPresented = false },
+                    isTimePickerPresented: showsTimePicker,
+                    onReminderTimeTap: { showsTimePicker = true },
+                    reminderTime: $reminderTime
+                )
+            }
+        }
+        .sheet(isPresented: $showsTimePicker) {
+            VStack(spacing: 8) {
+                HStack {
+                    Text("알림 시간").font(.custom("Jua", size: 14, relativeTo: .headline))
+                    Spacer()
+                    Button("완료") { showsTimePicker = false }
+                        .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .accessibilityIdentifier("cycleSettings.timePicker.done")
+                }
+                DatePicker("알림 시간", selection: $reminderTime, displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.wheel)
+                    .labelsHidden()
+                    .accessibilityIdentifier("cycleSettings.timePicker")
+            }
+            .padding()
+            .presentationDetents([.height(300)])
         }
         .preferredColorScheme(.light)
     }
