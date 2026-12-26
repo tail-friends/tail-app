@@ -3300,6 +3300,23 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["feeding.save"].exists)
     }
 
+    func testCreatureDetailSamplePreviewUsesNoticeForUnmergedFeedingCycle() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-sample")
+        app.launch()
+
+        let nextFeeding = app.buttons["creatureDetailSample.summary.feeding"]
+        XCTAssertTrue(nextFeeding.waitForExistence(timeout: 5))
+        nextFeeding.tap()
+        XCTAssertTrue(app.alerts["급여 주기 설정"].waitForExistence(timeout: 3))
+        app.alerts["급여 주기 설정"].buttons["확인"].tap()
+
+        let editButton = app.buttons["creatureDetailSample.edit"]
+        XCTAssertTrue(editButton.waitForExistence(timeout: 3))
+        editButton.tap()
+        XCTAssertTrue(app.staticTexts["creatureEdit.title"].waitForExistence(timeout: 5))
+    }
+
     func testCreatureDetailHealthWarningPreviewShowsRecordBasedWarningAndActions() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-health-warning")
