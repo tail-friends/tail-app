@@ -1793,6 +1793,24 @@ final class TailFriendsUITests: XCTestCase {
         app.buttons["creatureDetailRecordEmpty.back"].tap()
     }
 
+    func testCreatureListLoadedPreviewBottomNavigationUsesExistingTabs() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-list-loaded")
+        app.launch()
+
+        app.buttons["creatureList.bottomNavigation.habitat"].tap()
+        XCTAssertTrue(app.staticTexts["오늘의 사육장"].waitForExistence(timeout: 5))
+
+        app.buttons["home.bottomNavigation.records"].tap()
+        XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
+
+        app.buttons["feeding.bottomNavigation.pets"].tap()
+        XCTAssertTrue(app.scrollViews["creatureListLoaded.loadedList"].waitForExistence(timeout: 5))
+
+        app.buttons["creatureList.bottomNavigation.profile"].tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+    }
+
     func testRegistrationPreviewSupportsEditingAndSelections() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
