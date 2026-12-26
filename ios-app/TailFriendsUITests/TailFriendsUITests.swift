@@ -3265,6 +3265,23 @@ final class TailFriendsUITests: XCTestCase {
         add(lowerScreenshot)
     }
 
+    func testCreatureDetailSamplePreviewRoutesToSheddingAndWeightScreens() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-sample")
+        app.launch()
+
+        let sheddingSummary = app.buttons["creatureDetailSample.summary.molting"]
+        XCTAssertTrue(sheddingSummary.waitForExistence(timeout: 5))
+        sheddingSummary.tap()
+        XCTAssertTrue(app.staticTexts["sheddingHistory.title"].waitForExistence(timeout: 5))
+        app.buttons["sheddingHistory.back"].tap()
+
+        let weightSummary = app.buttons["creatureDetailSample.summary.weight"]
+        XCTAssertTrue(weightSummary.waitForExistence(timeout: 5))
+        weightSummary.tap()
+        XCTAssertTrue(app.staticTexts["weightTrend.title"].waitForExistence(timeout: 5))
+    }
+
     func testCreatureDetailHealthWarningPreviewShowsRecordBasedWarningAndActions() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-health-warning")
