@@ -3317,6 +3317,30 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["creatureEdit.title"].waitForExistence(timeout: 5))
     }
 
+    func testCreatureDetailSamplePreviewRoutesRecordsAndShowsUnavailableNotice() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-sample")
+        app.launch()
+
+        let allRecords = app.buttons["creatureDetailSample.records.all"]
+        for _ in 0..<8 where !allRecords.isHittable {
+            app.scrollViews["creatureDetailSample.scroll"].swipeUp()
+        }
+        XCTAssertTrue(allRecords.waitForExistence(timeout: 3))
+        allRecords.tap()
+        XCTAssertTrue(app.staticTexts["recordList.title"].waitForExistence(timeout: 5))
+        app.buttons["recordList.back"].tap()
+
+        let cleaningCategory = app.buttons["creatureDetailSample.category.청소"]
+        for _ in 0..<8 where !cleaningCategory.isHittable {
+            app.scrollViews["creatureDetailSample.scroll"].swipeDown()
+        }
+        XCTAssertTrue(cleaningCategory.waitForExistence(timeout: 3))
+        cleaningCategory.tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["준비 중"].staticTexts["청소 기록은 준비 중이에요."].exists)
+    }
+
     func testCreatureDetailHealthWarningPreviewShowsRecordBasedWarningAndActions() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-health-warning")
