@@ -4146,3 +4146,52 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["characterResult.save"].waitForExistence(timeout: 5))
     }
 }
+
+final class WeightTrendUITests: XCTestCase {
+    func testPeriodSelectionFiltersSamplesAndSelectedPointUpdatesTooltip() {
+        let app = launchWeightTrendPreview()
+
+        XCTAssertEqual(app.staticTexts["weightTrend.currentValue"].label, "53.4")
+        XCTAssertEqual(app.staticTexts["weightTrend.summary"].label, "6개월 동안 +12.4g · 건강한 증가 범위예요")
+
+        app.buttons["weightTrend.period.oneMonth"].tap()
+        XCTAssertEqual(app.staticTexts["weightTrend.summary"].label, "1개월 동안 +3.3g 변화")
+
+        let recentPoint = app.buttons["weightTrend.chart.point.month-1013"]
+        XCTAssertTrue(recentPoint.waitForExistence(timeout: 5))
+        recentPoint.tap()
+        XCTAssertTrue(app.staticTexts["weightTrend.chart.selection"].label.contains("10월 13일"))
+
+        app.buttons["weightTrend.period.oneYear"].tap()
+        XCTAssertEqual(app.staticTexts["weightTrend.summary"].label, "기록된 6개월 · +12.4g 변화")
+        XCTAssertTrue(
+            app.descendants(matching: .any)["weightTrend.record.six-record-0929"].exists
+        )
+    }
+
+    func testRecordButtonOpensExistingWeightInputAndBackReturnsToDetail() {
+        let app = launchWeightTrendPreview()
+
+        let recordButton = app.buttons["weightTrend.recordWeight"]
+        XCTAssertTrue(recordButton.waitForExistence(timeout: 5))
+        recordButton.tap()
+
+        let weightType = app.buttons["feeding.type.weight"]
+        XCTAssertTrue(weightType.waitForExistence(timeout: 5))
+        XCTAssertEqual(weightType.value as? String, "선택됨")
+
+        app.buttons["feeding.close"].tap()
+        XCTAssertTrue(app.staticTexts["weightTrend.title"].waitForExistence(timeout: 5))
+
+        app.buttons["weightTrend.back"].tap()
+        XCTAssertTrue(app.scrollViews["creatureDetailRecordEmpty.scroll"].waitForExistence(timeout: 5))
+    }
+
+    private func launchWeightTrendPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-weight-trend")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["weightTrend.title"].waitForExistence(timeout: 5))
+        return app
+    }
+}
