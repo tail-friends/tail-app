@@ -1739,6 +1739,25 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testCreatureListLoadedPreviewViewModeShowsPrototypeNotice() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-list-loaded")
+        app.launch()
+
+        let wheel = app.buttons["creatureListLoaded.mode.wheel"]
+        let list = app.buttons["creatureListLoaded.mode.list"]
+        XCTAssertTrue(wheel.waitForExistence(timeout: 5))
+        XCTAssertEqual(list.value as? String, "선택됨")
+
+        wheel.tap()
+        XCTAssertTrue(app.alerts["보기 전환"].waitForExistence(timeout: 3))
+        XCTAssertEqual(list.value as? String, "선택됨")
+        app.alerts["보기 전환"].buttons["확인"].tap()
+
+        list.tap()
+        XCTAssertTrue(app.alerts["보기 전환"].waitForExistence(timeout: 3))
+    }
+
     func testRegistrationPreviewSupportsEditingAndSelections() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
