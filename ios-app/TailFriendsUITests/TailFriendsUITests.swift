@@ -1865,7 +1865,24 @@ final class TailFriendsUITests: XCTestCase {
 
         app.buttons["creatureWheel.selectedCard"].tap()
         XCTAssertTrue(app.alerts["개체 상세"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.alerts["개체 상세"].staticTexts["개체 상세 화면은 준비 중이에요."].exists)
+        XCTAssertTrue(app.alerts["개체 상세"].staticTexts["선택한 개체 상세 화면은 준비 중이에요."].exists)
+    }
+
+    func testCreatureWheelWookiNodeAndSelectedCardOpenMergedDetailPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        app.buttons["creatureWheel.item.1"].tap()
+        XCTAssertTrue(app.scrollViews["creatureDetailSample.scroll"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureDetailSample.name"].label, "욱이")
+
+        app.buttons["creatureDetailSample.back"].tap()
+        XCTAssertTrue(app.buttons["creatureWheel.selectedCard"].waitForExistence(timeout: 5))
+
+        app.buttons["creatureWheel.selectedCard"].tap()
+        XCTAssertTrue(app.scrollViews["creatureDetailSample.scroll"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureDetailSample.name"].label, "욱이")
     }
 
     func testCreatureWheelPlusOpensRegistrationPreview() {

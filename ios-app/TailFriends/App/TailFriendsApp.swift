@@ -497,6 +497,7 @@ private struct MainTabHostView: View {
     @State private var isCareCalendarVisible: Bool
     @State private var isRecordListVisible: Bool
     @State private var showsWheelListPreview = false
+    @State private var isCreatureDetailPresented = false
     @State private var isRegistrationPresented = false
     @State private var careCalendarOrigin: CareCalendarOrigin
     @State private var isUnavailableNoticePresented = false
@@ -604,11 +605,14 @@ private struct MainTabHostView: View {
                                 }
                             )
                         } else {
-                            CreatureWheelView {
-                                withAnimation(.easeInOut(duration: 0.18)) {
-                                    showsWheelListPreview = true
-                                }
-                            }
+                            CreatureWheelView(
+                                onShowList: {
+                                    withAnimation(.easeInOut(duration: 0.18)) {
+                                        showsWheelListPreview = true
+                                    }
+                                },
+                                onShowDetail: { isCreatureDetailPresented = true }
+                            )
                         }
                     } else if showsCreatureListLoadingPreview {
                         CreatureListLoadingView(automaticallyAdvances: automaticallyAdvances)
@@ -645,6 +649,9 @@ private struct MainTabHostView: View {
         }
         .fullScreenCover(isPresented: $isRegistrationPresented) {
             RegistrationView()
+        }
+        .fullScreenCover(isPresented: $isCreatureDetailPresented) {
+            CreatureDetailSamplePreviewHost(onClose: { isCreatureDetailPresented = false })
         }
         .alert("준비 중", isPresented: $isUnavailableNoticePresented) {
             Button("확인", role: .cancel) { }
@@ -825,6 +832,8 @@ private struct CreatureDetailRecordEmptyPreviewHost: View {
 }
 
 private struct CreatureDetailSamplePreviewHost: View {
+    var onClose: (() -> Void)? = nil
+
     private enum Destination {
         case detail
         case edit
@@ -848,7 +857,13 @@ private struct CreatureDetailSamplePreviewHost: View {
             switch destination {
             case .detail:
                 CreatureDetailRecordEmptyView(
-                    onBack: { destination = .home },
+                    onBack: {
+                        if let onClose {
+                            onClose()
+                        } else {
+                            destination = .home
+                        }
+                    },
                     showsSampleContent: true,
                     onNavigate: navigate
                 )

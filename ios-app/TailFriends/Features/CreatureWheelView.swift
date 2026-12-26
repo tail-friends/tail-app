@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CreatureWheelView: View {
     let onShowList: () -> Void
+    let onShowDetail: () -> Void
 
     @State private var selectedCreatureID = 1
     @State private var isRegistrationPresented = false
@@ -191,7 +192,11 @@ struct CreatureWheelView: View {
 
     private var selectedCard: some View {
         Button {
-            showNotice(title: "개체 상세", message: "개체 상세 화면은 준비 중이에요.")
+            if selectedCreature.id == 1 {
+                onShowDetail()
+            } else {
+                showNotice(title: "개체 상세", message: "선택한 개체 상세 화면은 준비 중이에요.")
+            }
         } label: {
             HStack(spacing: 14) {
                 Text(selectedCreature.initial)
@@ -238,7 +243,11 @@ struct CreatureWheelView: View {
 
     private func select(_ creature: CreatureWheelCreature) {
         guard creature.id != selectedCreatureID else {
-            showNotice(title: "개체 상세", message: "개체 상세 화면은 준비 중이에요.")
+            if creature.id == 1 {
+                onShowDetail()
+            } else {
+                showNotice(title: "개체 상세", message: "선택한 개체 상세 화면은 준비 중이에요.")
+            }
             return
         }
 
