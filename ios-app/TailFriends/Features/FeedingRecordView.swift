@@ -5,7 +5,7 @@ struct FeedingRecordView: View {
     @Environment(\.dismiss) private var dismiss
     @FocusState private var isMemoFocused: Bool
 
-    @State private var selectedRecordType: FeedingRecordType = ProcessInfo.processInfo.arguments.contains("--preview-weight-record") ? .weight : .feeding
+    @State private var selectedRecordType: FeedingRecordType
     @State private var selectedFood = FeedingFood.cricket
     @State private var quantity = ProcessInfo.processInfo.arguments.contains("--preview-feeding-refusal") ? 0 : 5
     @State private var quantityBeforeRefusal = 5
@@ -33,6 +33,10 @@ struct FeedingRecordView: View {
     @State private var stableTopInset: CGFloat?
     @State private var stableBottomInset: CGFloat?
     @State private var keyboardFrameInScreen: CGRect?
+
+    init(initialRecordIsWeight: Bool = ProcessInfo.processInfo.arguments.contains("--preview-weight-record")) {
+        _selectedRecordType = State(initialValue: initialRecordIsWeight ? .weight : .feeding)
+    }
 
     var body: some View {
         GeometryReader { geometry in
