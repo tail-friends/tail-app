@@ -1849,6 +1849,25 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testCreatureWheelSelectionRotatesNodesAndUpdatesSelectedCard() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        let ruby = app.buttons["creatureWheel.item.6"]
+        XCTAssertTrue(ruby.waitForExistence(timeout: 5))
+        XCTAssertEqual(ruby.value as? String, "선택 안 됨")
+        ruby.tap()
+
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.name"].label, "루비")
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.summary"].label, "기록 없음")
+        XCTAssertEqual(app.buttons["creatureWheel.item.6"].value as? String, "선택됨")
+
+        app.buttons["creatureWheel.selectedCard"].tap()
+        XCTAssertTrue(app.alerts["개체 상세"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["개체 상세"].staticTexts["개체 상세 화면은 준비 중이에요."].exists)
+    }
+
     func testRegistrationPreviewSupportsEditingAndSelections() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
