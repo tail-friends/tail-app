@@ -3222,6 +3222,49 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["오늘의 사육장"].waitForExistence(timeout: 5))
     }
 
+    func testCreatureDetailSamplePreviewShowsFigmaMetricsChartAndRecentRecords() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-sample")
+        app.launch()
+
+        let scrollView = app.scrollViews["creatureDetailSample.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureDetailSample.name"].label, "욱이")
+        XCTAssertEqual(
+            app.staticTexts["creatureDetailSample.description"].label,
+            "레오파드 게코 · 탠저린 · 수컷 · 생후 2년 3개월"
+        )
+        XCTAssertTrue(app.buttons["creatureDetailSample.summary.feeding"].label.contains("오늘"))
+        XCTAssertTrue(app.buttons["creatureDetailSample.summary.molting"].label.contains("12일 전"))
+        XCTAssertTrue(app.buttons["creatureDetailSample.summary.weight"].label.contains("53.4g"))
+        XCTAssertTrue(app.staticTexts["체중 변화"].exists)
+
+        let topScreenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        topScreenshot.name = "05 creature detail upper layout on iPhone 17e"
+        topScreenshot.lifetime = .keepAlways
+        add(topScreenshot)
+
+        let firstRecord = app.buttons["creatureDetailSample.record.0"]
+        for _ in 0..<8 where !firstRecord.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(firstRecord.waitForExistence(timeout: 3))
+        XCTAssertTrue(firstRecord.label.contains("53.4g"))
+        XCTAssertTrue(app.buttons["creatureDetailSample.record.1"].exists)
+        XCTAssertTrue(app.buttons["creatureDetailSample.record.2"].exists)
+
+        let management = app.buttons["creatureDetailSample.management.성장 앨범"]
+        for _ in 0..<8 where !management.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(management.isHittable)
+
+        let lowerScreenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        lowerScreenshot.name = "05 creature detail lower layout on iPhone 17e"
+        lowerScreenshot.lifetime = .keepAlways
+        add(lowerScreenshot)
+    }
+
     func testCreatureDetailHealthWarningPreviewShowsRecordBasedWarningAndActions() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-health-warning")
