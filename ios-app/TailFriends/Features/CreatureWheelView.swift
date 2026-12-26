@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct CreatureWheelView: View {
+    let onShowList: () -> Void
+
     @State private var selectedCreatureID = 1
     @State private var isRegistrationPresented = false
     @State private var isNoticePresented = false
@@ -143,7 +145,7 @@ struct CreatureWheelView: View {
 
     private var viewModeButton: some View {
         Button {
-            showNotice(title: "목록 보기", message: "개체 목록 화면은 준비 중이에요.")
+            onShowList()
         } label: {
             HStack(spacing: 0) {
                 Text("목록")

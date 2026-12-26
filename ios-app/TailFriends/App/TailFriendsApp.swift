@@ -496,6 +496,7 @@ private struct MainTabHostView: View {
     @State private var isCareWeeklyVisible: Bool
     @State private var isCareCalendarVisible: Bool
     @State private var isRecordListVisible: Bool
+    @State private var showsWheelListPreview = false
     @State private var isRegistrationPresented = false
     @State private var careCalendarOrigin: CareCalendarOrigin
     @State private var isUnavailableNoticePresented = false
@@ -535,7 +536,12 @@ private struct MainTabHostView: View {
         switch selectedTab {
         case .habitat: "home.bottomNavigation"
         case .records: "feeding.bottomNavigation"
-        case .pets: showsCreatureWheelPreview ? "creatureWheel.bottomNavigation" : "creatureList.bottomNavigation"
+        case .pets:
+            if showsCreatureWheelPreview && !showsWheelListPreview {
+                "creatureWheel.bottomNavigation"
+            } else {
+                "creatureList.bottomNavigation"
+            }
         case .profile: "main.bottomNavigation"
         }
     }
@@ -587,7 +593,23 @@ private struct MainTabHostView: View {
                     } else if showsCreatureListLoadedPreview {
                         CreatureListLoadingView(automaticallyAdvances: false, startsLoaded: true)
                     } else if showsCreatureWheelPreview {
-                        CreatureWheelView()
+                        if showsWheelListPreview {
+                            CreatureListLoadingView(
+                                automaticallyAdvances: false,
+                                startsLoaded: true,
+                                onWheelTap: {
+                                    withAnimation(.easeInOut(duration: 0.18)) {
+                                        showsWheelListPreview = false
+                                    }
+                                }
+                            )
+                        } else {
+                            CreatureWheelView {
+                                withAnimation(.easeInOut(duration: 0.18)) {
+                                    showsWheelListPreview = true
+                                }
+                            }
+                        }
                     } else if showsCreatureListLoadingPreview {
                         CreatureListLoadingView(automaticallyAdvances: automaticallyAdvances)
                     } else {
@@ -608,7 +630,11 @@ private struct MainTabHostView: View {
                         accessibilityPrefix: navigationAccessibilityPrefix,
                         onUnavailableTabTap: showUnavailableNotice(for:),
                         onSelectedPetsTap: showsCreatureWheelPreview
-                            ? { showUnavailableNotice(for: .pets) }
+                            ? {
+                                withAnimation(.easeInOut(duration: 0.18)) {
+                                    showsWheelListPreview = true
+                                }
+                            }
                             : nil
                     )
                     .padding(.horizontal, 24)

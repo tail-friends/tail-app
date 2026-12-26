@@ -1811,6 +1811,20 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
     }
 
+    func testCreatureWheelViewToggleOpensLoadedListAndWheelReturnsToPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        app.buttons["creatureWheel.viewMode.list"].tap()
+        XCTAssertTrue(app.scrollViews["creatureListLoaded.loadedList"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureListLoaded.card.1.name"].label, "욱이")
+
+        app.buttons["creatureListLoaded.mode.wheel"].tap()
+        XCTAssertTrue(app.buttons["creatureWheel.selectedCard"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.name"].label, "욱이")
+    }
+
     func testRegistrationPreviewSupportsEditingAndSelections() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
