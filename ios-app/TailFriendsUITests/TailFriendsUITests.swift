@@ -1825,6 +1825,30 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.name"].label, "욱이")
     }
 
+    func testCreatureWheelPreviewMatchesFigmaNodesAndSelectedCard() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        XCTAssertEqual(app.staticTexts["creatureWheel.title"].label, "내 아이들")
+        XCTAssertEqual(app.staticTexts["creatureWheel.subtitle"].label, "함께하는 친구 7마리")
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.name"].label, "욱이")
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.summary"].label, "급여 오늘 · 탈피 12일 전 · 52g")
+
+        for id in 1...7 {
+            XCTAssertTrue(app.buttons["creatureWheel.item.\(id)"].exists)
+        }
+        XCTAssertTrue(app.buttons["creatureWheel.selectedCard"].exists)
+        XCTAssertTrue(app.buttons["creatureWheel.viewMode.list"].exists)
+        XCTAssertTrue(app.buttons["creatureWheel.registration.plus"].exists)
+        XCTAssertTrue(app.buttons["creatureWheel.bottomNavigation.pets"].isSelected)
+
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "06 wheel view on iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testRegistrationPreviewSupportsEditingAndSelections() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
