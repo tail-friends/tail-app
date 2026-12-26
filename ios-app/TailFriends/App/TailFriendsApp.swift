@@ -126,6 +126,8 @@ struct TailFriendsApp: App {
                 RegistrationView(photoSheetInitiallyPresented: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-character-not-found") {
                 CharacterNotFoundPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-detail-sample") {
+                CreatureDetailSamplePreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-detail-record-empty") {
                 CreatureDetailRecordEmptyPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-detail-feeding") {
@@ -760,6 +762,107 @@ private struct CreatureDetailRecordEmptyPreviewHost: View {
                 HomeView()
             }
         }
+    }
+}
+
+private struct CreatureDetailSamplePreviewHost: View {
+    private enum Destination {
+        case detail
+        case edit
+        case feeding
+        case history
+        case weight
+        case recordList
+        case recordDelete
+        case home
+    }
+
+    @State private var destination: Destination = .detail
+    @State private var isMoltRecordPresented = false
+    @State private var isWeightRecordPresented = false
+    @State private var isNoticePresented = false
+    @State private var noticeTitle = ""
+    @State private var noticeMessage = ""
+
+    var body: some View {
+        Group {
+            switch destination {
+            case .detail:
+                CreatureDetailRecordEmptyView(
+                    onBack: { destination = .home },
+                    showsSampleContent: true,
+                    onNavigate: navigate
+                )
+            case .edit:
+                CreatureEditPreviewView(
+                    onBack: { destination = .detail },
+                    onCharacterEdit: { showNotice(title: "캐릭터 수정", message: "캐릭터 수정은 준비 중이에요.") },
+                    onSave: { destination = .detail },
+                    onDeleteConfirmed: { destination = .home }
+                )
+            case .feeding:
+                CreatureDetailFeedingFormView(onBack: { destination = .detail })
+            case .history:
+                SheddingHistoryView(
+                    onBack: { destination = .detail },
+                    onRecordShedding: { isMoltRecordPresented = true }
+                )
+            case .weight:
+                WeightTrendView(
+                    onBack: { destination = .detail },
+                    onRecordWeight: { isWeightRecordPresented = true }
+                )
+            case .recordList:
+                RecordListView(onBack: { destination = .detail })
+            case .recordDelete:
+                CreatureDetailRecordDeleteView(onBack: { destination = .detail })
+            case .home:
+                HomeView()
+            }
+        }
+        .fullScreenCover(isPresented: $isMoltRecordPresented) {
+            FeedingRecordView(initialRecordIsMolting: true)
+        }
+        .fullScreenCover(isPresented: $isWeightRecordPresented) {
+            FeedingRecordView(initialRecordIsWeight: true)
+        }
+        .alert(noticeTitle, isPresented: $isNoticePresented) {
+            Button("확인", role: .cancel) { }
+        } message: {
+            Text(noticeMessage)
+        }
+        .preferredColorScheme(.light)
+    }
+
+    private func navigate(_ route: CreatureDetailPreviewDestination) {
+        switch route {
+        case .edit:
+            destination = .edit
+        case .nextFeeding:
+            showNotice(title: "급여 주기 설정", message: "급여 주기 화면은 별도 미리보기에서 확인할 수 있어요.")
+        case .sheddingHistory:
+            destination = .history
+        case .weightTrend:
+            destination = .weight
+        case .feedingRecord:
+            destination = .feeding
+        case .moltingRecord:
+            isMoltRecordPresented = true
+        case .recordList:
+            destination = .recordList
+        case .recordDetail:
+            showNotice(title: "기록 상세", message: "선택한 기록 상세 화면은 준비 중이에요.")
+        case .deleteRecord:
+            destination = .recordDelete
+        case .unavailable(let title):
+            showNotice(title: "준비 중", message: "\(title)은 준비 중이에요.")
+        }
+    }
+
+    private func showNotice(title: String, message: String) {
+        noticeTitle = title
+        noticeMessage = message
+        isNoticePresented = true
     }
 }
 
