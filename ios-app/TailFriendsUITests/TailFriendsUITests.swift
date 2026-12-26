@@ -1868,6 +1868,16 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.alerts["개체 상세"].staticTexts["개체 상세 화면은 준비 중이에요."].exists)
     }
 
+    func testCreatureWheelPlusOpensRegistrationPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        app.buttons["creatureWheel.registration.plus"].tap()
+        XCTAssertTrue(app.staticTexts["새 친구 등록"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.scrollViews["registration.scroll"].exists)
+    }
+
     func testRegistrationPreviewSupportsEditingAndSelections() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
