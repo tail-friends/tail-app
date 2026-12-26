@@ -2683,6 +2683,28 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(toe.value as? String, "선택됨")
     }
 
+    func testSheddingHistoryPreviewShowsSampleAndOpensMoltRecord() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-shedding-history")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["sheddingHistory.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["sheddingHistory.summary.averageCycle"].label, "21일")
+        XCTAssertEqual(app.staticTexts["sheddingHistory.summary.nextEstimate"].label, "10월 29일")
+        XCTAssertEqual(app.staticTexts["sheddingHistory.summary.yearlyCount"].label, "9회")
+        XCTAssertTrue(app.staticTexts["10월 8일"].exists)
+        XCTAssertTrue(app.staticTexts["발가락 확인 완료"].exists)
+        XCTAssertTrue(app.staticTexts["꼬리 끝 허물 제거"].exists)
+
+        let recordButton = app.buttons["sheddingHistory.recordShedding"]
+        XCTAssertTrue(recordButton.waitForExistence(timeout: 3))
+        recordButton.tap()
+
+        let molting = app.buttons["feeding.type.molting"]
+        XCTAssertTrue(molting.waitForExistence(timeout: 5))
+        XCTAssertEqual(molting.value as? String, "선택됨")
+    }
+
     func testFeedingSavedPreviewShowsSampleStateAndPrototypeDestinations() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-saved")
