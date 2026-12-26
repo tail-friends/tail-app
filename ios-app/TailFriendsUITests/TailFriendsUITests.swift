@@ -2716,6 +2716,23 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["cycleSettings.nextFeeding"].label, "10월 25일 (일)")
     }
 
+    func testFeedingCycleSettingsReminderPickerUsesFullHitAreaAndDismisses() {
+        let app = launchFeedingCycleSettingsPreview()
+        let reminderTime = app.buttons["cycleSettings.reminderTime"]
+        XCTAssertTrue(reminderTime.isHittable)
+        XCTAssertGreaterThanOrEqual(reminderTime.frame.height, 48)
+        reminderTime.tap()
+        XCTAssertEqual(reminderTime.value as? String, "시간 선택 열림")
+        let pickerScreenshot = XCTAttachment(screenshot: app.screenshot())
+        pickerScreenshot.name = "Figma 05-5 local reminder picker iPhone 17e"
+        pickerScreenshot.lifetime = .keepAlways
+        add(pickerScreenshot)
+        XCTAssertTrue(app.buttons["cycleSettings.timePicker.done"].waitForExistence(timeout: 3))
+        app.buttons["cycleSettings.timePicker.done"].tap()
+        XCTAssertEqual(reminderTime.value as? String, "시간 선택 닫힘")
+        XCTAssertFalse(app.buttons["cycleSettings.timePicker.done"].exists)
+    }
+
     func testFeedingSavedPreviewShowsSampleStateAndPrototypeDestinations() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-saved")
