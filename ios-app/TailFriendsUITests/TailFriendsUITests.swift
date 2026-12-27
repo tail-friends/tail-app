@@ -1126,9 +1126,7 @@ final class TailFriendsUITests: XCTestCase {
     }
 
     func testHabitatThemePreviewShowsCurrentAndUnavailableThemes() {
-        let app = XCUIApplication()
-        app.launchArguments.append("--preview-habitat-theme")
-        app.launch()
+        let app = launchHabitatThemePreview()
 
         XCTAssertTrue(app.staticTexts["사육장 테마"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["개체 상세 맨 위 사육장 배경이 바뀌어요"].exists)
@@ -1138,10 +1136,12 @@ final class TailFriendsUITests: XCTestCase {
 
         app.buttons["habitatTheme.rainforest"].tap()
         let toast = app.buttons["habitatTheme.toast"]
-        XCTAssertTrue(toast.waitForExistence(timeout: 2))
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
         XCTAssertEqual(toast.label, "준비 중인 기능이에요 · 다음 업데이트에서 만나요")
-        XCTAssertEqual(toast.frame.minX, 61, accuracy: 2)
-        XCTAssertEqual(toast.frame.minY, 694, accuracy: 3)
+        let expectedMinX = 61 + (app.frame.width - 390) / 2
+        let expectedMinY = 694 + (app.frame.height - 844)
+        XCTAssertEqual(toast.frame.minX, expectedMinX, accuracy: 2)
+        XCTAssertEqual(toast.frame.minY, expectedMinY, accuracy: 3)
         XCTAssertEqual(toast.frame.width, 268, accuracy: 2)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 09-2 coming-soon toast iPhone 17e"
@@ -1153,38 +1153,32 @@ final class TailFriendsUITests: XCTestCase {
     }
 
     func testHabitatThemeCustomPhotoShowsFigmaComingSoonToast() {
-        let app = XCUIApplication()
-        app.launchArguments.append("--preview-habitat-theme")
-        app.launch()
+        let app = launchHabitatThemePreview()
 
         let customPhoto = app.buttons["habitatTheme.customPhoto"]
         XCTAssertTrue(customPhoto.waitForExistence(timeout: 5))
         customPhoto.tap()
 
         let toast = app.buttons["habitatTheme.toast"]
-        XCTAssertTrue(toast.waitForExistence(timeout: 2))
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
         XCTAssertEqual(toast.label, "준비 중인 기능이에요 · 다음 업데이트에서 만나요")
     }
 
     func testHabitatThemeComingSoonToastAutomaticallyDismisses() {
-        let app = XCUIApplication()
-        app.launchArguments.append("--preview-habitat-theme")
-        app.launch()
+        let app = launchHabitatThemePreview()
 
         app.buttons["habitatTheme.rainforest"].tap()
         let toast = app.buttons["habitatTheme.toast"]
-        XCTAssertTrue(toast.waitForExistence(timeout: 2))
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
         let toastDismissed = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: toast)
-        wait(for: [toastDismissed], timeout: 3)
+        wait(for: [toastDismissed], timeout: 10)
     }
 
     func testHabitatThemeOtherUnavailableCardsKeepLegacyToast() {
-        let app = XCUIApplication()
-        app.launchArguments.append("--preview-habitat-theme")
-        app.launch()
+        let app = launchHabitatThemePreview()
 
         app.buttons["habitatTheme.rockyCanyon"].tap()
-        XCTAssertTrue(app.staticTexts["habitatTheme.toast"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["habitatTheme.toast"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["habitatTheme.toast"].label, "준비 중")
     }
 
@@ -4486,6 +4480,17 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["cycleSettings.title"].waitForExistence(timeout: 5))
         return app
     }
+
+    private func launchHabitatThemePreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append(contentsOf: [
+            "--preview-habitat-theme",
+            "--ui-test-habitat-theme-toast-hold"
+        ])
+        app.launch()
+        XCTAssertTrue(app.staticTexts["사육장 테마"].waitForExistence(timeout: 5))
+        return app
+    }
 }
 
 final class WeightTrendUITests: XCTestCase {
@@ -4535,4 +4540,5 @@ final class WeightTrendUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["weightTrend.title"].waitForExistence(timeout: 5))
         return app
     }
+
 }

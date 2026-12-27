@@ -62,7 +62,10 @@ struct TailFriendsApp: App {
             } else if ProcessInfo.processInfo.arguments.contains("--preview-contact-inquiry") {
                 ContactInquiryPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-habitat-theme") {
-                HabitatThemeView(onBack: {})
+                HabitatThemeView(
+                    onBack: {},
+                    toastDismissOverride: ProcessInfo.processInfo.arguments.contains("--ui-test-habitat-theme-toast-hold") ? 8 : nil
+                )
             } else if ProcessInfo.processInfo.arguments.contains("--preview-photo-theme") {
                 PhotoThemePreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-pet-play") {

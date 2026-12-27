@@ -3,14 +3,16 @@ import SwiftUI
 struct HabitatThemeView: View {
     @Environment(\.dismiss) private var dismiss
     private let onBack: (() -> Void)?
+    private let toastDismissOverride: TimeInterval?
     @State private var toast: HabitatThemeToast?
     @State private var toastDismissWorkItem: DispatchWorkItem?
 
     private let themes = HabitatTheme.allCases
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
-    init(onBack: (() -> Void)? = nil) {
+    init(onBack: (() -> Void)? = nil, toastDismissOverride: TimeInterval? = nil) {
         self.onBack = onBack
+        self.toastDismissOverride = toastDismissOverride
     }
 
     var body: some View {
@@ -187,7 +189,7 @@ struct HabitatThemeView: View {
             }
         }
         toastDismissWorkItem = workItem
-        let duration = presentation == .figmaComingSoon ? 1.6 : 1.5
+        let duration = toastDismissOverride ?? presentation.dismissDuration
         DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: workItem)
     }
 
@@ -199,9 +201,16 @@ struct HabitatThemeView: View {
     }
 }
 
-private enum HabitatThemeToast {
+enum HabitatThemeToast {
     case legacyUnavailable
     case figmaComingSoon
+
+    var dismissDuration: TimeInterval {
+        switch self {
+        case .legacyUnavailable: 1.5
+        case .figmaComingSoon: 1.6
+        }
+    }
 }
 
 private enum HabitatTheme: String, CaseIterable, Identifiable {
