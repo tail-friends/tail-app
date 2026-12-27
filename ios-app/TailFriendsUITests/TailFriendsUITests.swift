@@ -1227,6 +1227,16 @@ final class TailFriendsUITests: XCTestCase {
         app.buttons["notification.time.done"].tap()
     }
 
+    func testNotificationFeedingTimePickerCloseReturnsToSettings() {
+        let app = launchNotificationSettingsPreview()
+        app.buttons["notification.feedingTime"].tap()
+
+        app.buttons["notification.time.feeding.close"].tap()
+
+        XCTAssertTrue(app.staticTexts["알림 설정"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["notification.time.feeding.title"].exists)
+    }
+
     func testNotificationPermissionOffPreviewShowsFigmaContentAndSampleRows() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-notification-permission-off")
