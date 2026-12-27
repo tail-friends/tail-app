@@ -175,6 +175,7 @@ struct ProfileEditView: View {
         Button {
             guard isNicknameValid else { return }
             onSave(nickname)
+            onBack()
         } label: {
             Text("저장")
                 .font(.custom("Jua", size: 14, relativeTo: .headline))
