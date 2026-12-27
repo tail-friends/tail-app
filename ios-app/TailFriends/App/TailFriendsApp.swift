@@ -105,6 +105,8 @@ struct TailFriendsApp: App {
                 MainTabHostView(initialTab: .habitat, startsWithRecordList: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-care-dial") {
                 MainTabHostView(initialTab: .records)
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-wheel") {
+                MainTabHostView(initialTab: .pets, showsCreatureWheelPreview: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-empty") {
                 MainTabHostView(initialTab: .pets)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-error") {
@@ -494,12 +496,15 @@ private struct MainTabHostView: View {
     @State private var isCareWeeklyVisible: Bool
     @State private var isCareCalendarVisible: Bool
     @State private var isRecordListVisible: Bool
+    @State private var showsWheelListPreview = false
+    @State private var isCreatureDetailPresented = false
     @State private var isRegistrationPresented = false
     @State private var careCalendarOrigin: CareCalendarOrigin
     @State private var isUnavailableNoticePresented = false
     @State private var unavailableNoticeMessage = ""
     private let showsCreatureListLoadingPreview: Bool
     private let showsCreatureListLoadedPreview: Bool
+    private let showsCreatureWheelPreview: Bool
     private let automaticallyAdvances: Bool
     private let showsFirstVisitHome: Bool
 
@@ -508,6 +513,7 @@ private struct MainTabHostView: View {
         showsCreatureListErrorPreview: Bool = false,
         showsCreatureListLoadingPreview: Bool = false,
         showsCreatureListLoadedPreview: Bool = false,
+        showsCreatureWheelPreview: Bool = false,
         automaticallyAdvances: Bool = true,
         startsWithCareWeekly: Bool = false,
         startsWithCareCalendar: Bool = false,
@@ -522,6 +528,7 @@ private struct MainTabHostView: View {
         _careCalendarOrigin = State(initialValue: startsWithCareWeekly ? .weekly : .today)
         self.showsCreatureListLoadingPreview = showsCreatureListLoadingPreview
         self.showsCreatureListLoadedPreview = showsCreatureListLoadedPreview
+        self.showsCreatureWheelPreview = showsCreatureWheelPreview
         self.automaticallyAdvances = automaticallyAdvances
         self.showsFirstVisitHome = showsFirstVisitHome
     }
@@ -530,7 +537,12 @@ private struct MainTabHostView: View {
         switch selectedTab {
         case .habitat: "home.bottomNavigation"
         case .records: "feeding.bottomNavigation"
-        case .pets: "creatureList.bottomNavigation"
+        case .pets:
+            if showsCreatureWheelPreview && !showsWheelListPreview {
+                "creatureWheel.bottomNavigation"
+            } else {
+                "creatureList.bottomNavigation"
+            }
         case .profile: "main.bottomNavigation"
         }
     }
@@ -581,6 +593,27 @@ private struct MainTabHostView: View {
                         CreatureListErrorView()
                     } else if showsCreatureListLoadedPreview {
                         CreatureListLoadingView(automaticallyAdvances: false, startsLoaded: true)
+                    } else if showsCreatureWheelPreview {
+                        if showsWheelListPreview {
+                            CreatureListLoadingView(
+                                automaticallyAdvances: false,
+                                startsLoaded: true,
+                                onWheelTap: {
+                                    withAnimation(.easeInOut(duration: 0.18)) {
+                                        showsWheelListPreview = false
+                                    }
+                                }
+                            )
+                        } else {
+                            CreatureWheelView(
+                                onShowList: {
+                                    withAnimation(.easeInOut(duration: 0.18)) {
+                                        showsWheelListPreview = true
+                                    }
+                                },
+                                onShowDetail: { isCreatureDetailPresented = true }
+                            )
+                        }
                     } else if showsCreatureListLoadingPreview {
                         CreatureListLoadingView(automaticallyAdvances: automaticallyAdvances)
                     } else {
@@ -599,7 +632,14 @@ private struct MainTabHostView: View {
                     MainTabBar(
                         selectedTab: $selectedTab,
                         accessibilityPrefix: navigationAccessibilityPrefix,
-                        onUnavailableTabTap: showUnavailableNotice(for:)
+                        onUnavailableTabTap: showUnavailableNotice(for:),
+                        onSelectedPetsTap: showsCreatureWheelPreview
+                            ? {
+                                withAnimation(.easeInOut(duration: 0.18)) {
+                                    showsWheelListPreview = true
+                                }
+                            }
+                            : nil
                     )
                     .padding(.horizontal, 24)
                     .offset(y: geometry.safeAreaInsets.bottom - 24)
@@ -610,6 +650,9 @@ private struct MainTabHostView: View {
         .fullScreenCover(isPresented: $isRegistrationPresented) {
             RegistrationView()
         }
+        .fullScreenCover(isPresented: $isCreatureDetailPresented) {
+            CreatureDetailSamplePreviewHost(onClose: { isCreatureDetailPresented = false })
+        }
         .alert("준비 중", isPresented: $isUnavailableNoticePresented) {
             Button("확인", role: .cancel) { }
         } message: {
@@ -619,7 +662,14 @@ private struct MainTabHostView: View {
     }
 
     private func showUnavailableNotice(for tab: MainTab) {
-        unavailableNoticeMessage = "마이 화면은 준비 중이에요."
+        switch tab {
+        case .pets:
+            unavailableNoticeMessage = "개체 목록 화면은 준비 중이에요."
+        case .profile:
+            unavailableNoticeMessage = "마이 화면은 준비 중이에요."
+        case .habitat, .records:
+            return
+        }
         isUnavailableNoticePresented = true
     }
 
@@ -678,6 +728,7 @@ private struct MainTabBar: View {
     @Binding var selectedTab: MainTab
     let accessibilityPrefix: String
     let onUnavailableTabTap: (MainTab) -> Void
+    let onSelectedPetsTap: (() -> Void)?
 
     private var minimumHeight: CGFloat {
         dynamicTypeSize.isAccessibilitySize ? 82 : 54
@@ -721,8 +772,14 @@ private struct MainTabBar: View {
 
         return Button {
             switch tab {
-            case .habitat, .records, .pets:
+            case .habitat, .records:
                 selectedTab = tab
+            case .pets:
+                if selectedTab == .pets, let onSelectedPetsTap {
+                    onSelectedPetsTap()
+                } else {
+                    selectedTab = .pets
+                }
             case .profile:
                 onUnavailableTabTap(tab)
             }
@@ -775,6 +832,8 @@ private struct CreatureDetailRecordEmptyPreviewHost: View {
 }
 
 private struct CreatureDetailSamplePreviewHost: View {
+    var onClose: (() -> Void)? = nil
+
     private enum Destination {
         case detail
         case edit
@@ -798,7 +857,13 @@ private struct CreatureDetailSamplePreviewHost: View {
             switch destination {
             case .detail:
                 CreatureDetailRecordEmptyView(
-                    onBack: { destination = .home },
+                    onBack: {
+                        if let onClose {
+                            onClose()
+                        } else {
+                            destination = .home
+                        }
+                    },
                     showsSampleContent: true,
                     onNavigate: navigate
                 )
