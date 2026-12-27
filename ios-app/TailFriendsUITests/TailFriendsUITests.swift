@@ -1106,7 +1106,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["logoutConfirmation.confirm"].exists)
     }
 
-    func testAccountManagementPreviewShowsAccountAndSafeActionAlerts() {
+    func testAccountManagementPreviewRoutesLogoutAndCancelReturnsToAccount() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-account-management")
         app.launch()
@@ -1117,12 +1117,56 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["연결됨 · 2025년 9월 6일 가입"].exists)
 
         app.buttons["account.logout"].tap()
-        XCTAssertTrue(app.alerts["로그아웃 확인"].waitForExistence(timeout: 2))
-        app.alerts.buttons["확인"].tap()
+        XCTAssertTrue(app.staticTexts["logoutConfirmation.title"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["logoutConfirmation.cancel"].exists)
+        XCTAssertTrue(app.buttons["logoutConfirmation.confirm"].exists)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-3 to 09-4 logout confirmation iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        app.buttons["logoutConfirmation.cancel"].tap()
+
+        XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["account.logout"].exists)
+    }
+
+    func testAccountManagementLogoutConfirmShowsSafePreviewNoticeWithoutLoggingOut() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-management")
+        app.launch()
+
+        app.buttons["account.logout"].tap()
+        let confirm = app.buttons["logoutConfirmation.confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3))
+        confirm.tap()
+
+        let notice = app.alerts["로그아웃 미리보기"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 2))
+        XCTAssertTrue(notice.staticTexts["미리보기에서는 실제 로그아웃을 실행하지 않아요."].exists)
+        notice.buttons["확인"].tap()
+
+        XCTAssertTrue(confirm.waitForExistence(timeout: 2))
+        app.buttons["logoutConfirmation.cancel"].tap()
+        XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["account.logout"].exists)
+    }
+
+    func testAccountManagementPreviewRoutesWithdrawalAndBackReturnsToAccount() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-management")
+        app.launch()
 
         app.buttons["account.withdrawal"].tap()
-        XCTAssertTrue(app.alerts["회원 탈퇴"].waitForExistence(timeout: 2))
-        XCTAssertTrue(app.alerts.staticTexts["미리보기에서는 계정 작업을 실행하지 않아요."].exists)
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["accountWithdrawal.submit"].exists)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-3 to 09-5 withdrawal iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        app.buttons["accountWithdrawal.back"].tap()
+        XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["account.withdrawal"].exists)
     }
 
     func testHabitatThemePreviewShowsCurrentAndUnavailableThemes() {
