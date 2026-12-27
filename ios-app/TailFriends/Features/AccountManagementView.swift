@@ -143,27 +143,53 @@ struct AccountManagementView: View {
 
 #if DEBUG
 struct AccountManagementPreviewHost: View {
-    @State private var activeConfirmation: Confirmation?
+    @State private var destination: Destination?
+    @State private var activeAlert: PreviewAlert?
 
     var body: some View {
-        AccountManagementView(
-            onLogoutTap: { activeConfirmation = .logout },
-            onWithdrawalTap: { activeConfirmation = .withdrawal }
-        )
-        .alert(item: $activeConfirmation) { confirmation in
+        ZStack {
+            AccountManagementView(
+                onLogoutTap: showLogoutConfirmation,
+                onWithdrawalTap: { activeAlert = .withdrawal }
+            )
+            .accessibilityHidden(destination != nil)
+
+            if destination == .logout {
+                LogoutConfirmationView(
+                    onCancel: returnToAccountManagement,
+                    onLogout: { activeAlert = .logout }
+                )
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: destination)
+        .alert(item: $activeAlert) { alert in
             Alert(
-                title: Text(confirmation.title),
-                message: Text("미리보기에서는 계정 작업을 실행하지 않아요."),
+                title: Text(alert.title),
+                message: Text(alert.message),
                 dismissButton: .default(Text("확인"))
             )
         }
     }
 
-    private enum Confirmation: String, Identifiable {
+    private func showLogoutConfirmation() {
+        destination = .logout
+    }
+
+    private func returnToAccountManagement() {
+        destination = nil
+    }
+
+    private enum Destination {
+        case logout
+    }
+
+    private enum PreviewAlert: String, Identifiable {
         case logout
         case withdrawal
         var id: String { rawValue }
         var title: String { self == .logout ? "로그아웃 확인" : "회원 탈퇴" }
+        var message: String { "미리보기에서는 계정 작업을 실행하지 않아요." }
     }
 }
 #endif
