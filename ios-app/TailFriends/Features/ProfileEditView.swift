@@ -7,7 +7,6 @@ struct ProfileEditView: View {
 
     @State private var nickname: String
     @State private var isPhotoNoticePresented = false
-    @State private var isSaveNoticePresented = false
 
     private let ink = Color(red: 0x2B / 255.0, green: 0x2A / 255.0, blue: 0x26 / 255.0)
     private let secondary = Color(red: 0x6B / 255.0, green: 0x67 / 255.0, blue: 0x5E / 255.0)
@@ -67,11 +66,6 @@ struct ProfileEditView: View {
             Button("확인", role: .cancel) { }
         } message: {
             Text("프로필 사진 변경은 아직 연결되지 않았어요.")
-        }
-        .alert("프로필 저장 안내", isPresented: $isSaveNoticePresented) {
-            Button("확인", role: .cancel) { }
-        } message: {
-            Text("미리보기에서는 프로필을 저장하지 않아요.")
         }
     }
 
@@ -181,7 +175,7 @@ struct ProfileEditView: View {
         Button {
             guard isNicknameValid else { return }
             onSave(nickname)
-            isSaveNoticePresented = true
+            onBack()
         } label: {
             Text("저장")
                 .font(.custom("Jua", size: 14, relativeTo: .headline))
@@ -217,8 +211,35 @@ enum ProfileNickname {
 }
 
 struct ProfileEditPreviewHost: View {
+    @State private var didReturnFromEditing = false
+    @State private var savedNicknameCallback: String?
+
     var body: some View {
-        ProfileEditView()
+        Group {
+            if didReturnFromEditing {
+                VStack(spacing: 8) {
+                    Text("프로필 편집 미리보기")
+                        .font(.custom("Jua", size: 16, relativeTo: .headline))
+                        .accessibilityIdentifier("profileEdit.return.title")
+                    Text("편집 화면에서 돌아왔어요")
+                        .font(.custom("Jua", size: 12, relativeTo: .body))
+                        .accessibilityIdentifier("profileEdit.return.message")
+                    if let savedNicknameCallback {
+                        Text("저장 콜백 확인: \(savedNicknameCallback)")
+                            .font(.custom("Jua", size: 12, relativeTo: .body))
+                            .accessibilityIdentifier("profileEdit.return.savedNickname")
+                    }
+                }
+                .foregroundStyle(Color(red: 0x2B / 255.0, green: 0x2A / 255.0, blue: 0x26 / 255.0))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(red: 0xFA / 255.0, green: 0xF7 / 255.0, blue: 0xF0 / 255.0))
+            } else {
+                ProfileEditView(
+                    onBack: { didReturnFromEditing = true },
+                    onSave: { savedNicknameCallback = $0 }
+                )
+            }
+        }
     }
 }
 

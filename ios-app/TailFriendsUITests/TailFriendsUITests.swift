@@ -4686,11 +4686,51 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["characterResult.save"].waitForExistence(timeout: 5))
     }
 
+    func testProfileEditValidSaveRunsLocalSaveCallbackThenReturns() {
+        let app = launchProfileEditPreview()
+        XCTAssertEqual(app.textFields["profileEdit.nickname"].value as? String, "민준")
+
+        app.buttons["profileEdit.save"].tap()
+
+        XCTAssertTrue(app.staticTexts["profileEdit.return.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["profileEdit.return.savedNickname"].label, "저장 콜백 확인: 민준")
+    }
+
+    func testProfileEditInvalidNicknameKeepsSaveDisabledAndDoesNotReturn() {
+        let app = launchProfileEditPreview()
+        let nickname = app.textFields["profileEdit.nickname"]
+        nickname.tap()
+        nickname.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 10))
+        nickname.typeText("A")
+
+        let save = app.buttons["profileEdit.save"]
+        XCTAssertFalse(save.isEnabled)
+        XCTAssertFalse(app.staticTexts["profileEdit.return.title"].exists)
+        XCTAssertTrue(app.staticTexts["profileEdit.nickname.hint"].label.contains("2–10자"))
+    }
+
+    func testProfileEditBackReturnsWithoutCallingSaveCallback() {
+        let app = launchProfileEditPreview()
+        app.buttons["profileEdit.back"].tap()
+
+        XCTAssertTrue(app.staticTexts["profileEdit.return.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["profileEdit.return.message"].exists)
+        XCTAssertFalse(app.staticTexts["profileEdit.return.savedNickname"].exists)
+    }
+
     private func launchFeedingCycleSettingsPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-cycle-settings")
         app.launch()
         XCTAssertTrue(app.staticTexts["cycleSettings.title"].waitForExistence(timeout: 5))
+        return app
+    }
+
+    private func launchProfileEditPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-profile-edit")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["profileEdit.title"].waitForExistence(timeout: 5))
         return app
     }
 }
