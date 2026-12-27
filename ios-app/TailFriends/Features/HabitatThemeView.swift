@@ -5,7 +5,7 @@ struct HabitatThemeView: View {
     private let onBack: (() -> Void)?
     private let toastDismissOverride: TimeInterval?
     @State private var toast: HabitatThemeToast?
-    @State private var toastDismissWorkItem: DispatchWorkItem?
+    @State private var toastTimerID = UUID()
 
     private let themes = HabitatTheme.allCases
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
@@ -43,6 +43,9 @@ struct HabitatThemeView: View {
         }
         .overlay {
             toastOverlay
+        }
+        .task(id: toastTimerID) {
+            await dismissToastAfterDelay(for: toastTimerID)
         }
         .preferredColorScheme(.light)
     }
@@ -178,30 +181,37 @@ struct HabitatThemeView: View {
     }
 
     private func showToast(_ presentation: HabitatThemeToast) {
-        toastDismissWorkItem?.cancel()
         withAnimation(.easeInOut(duration: 0.2)) {
             toast = presentation
         }
-
-        let workItem = DispatchWorkItem {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                toast = nil
-            }
-        }
-        toastDismissWorkItem = workItem
-        let duration = toastDismissOverride ?? presentation.dismissDuration
-        DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: workItem)
+        toastTimerID = UUID()
     }
 
     private func dismissToast() {
-        toastDismissWorkItem?.cancel()
+        withAnimation(.easeInOut(duration: 0.2)) {
+            toast = nil
+        }
+        toastTimerID = UUID()
+    }
+
+    private func dismissToastAfterDelay(for timerID: UUID) async {
+        guard let presentation = toast else { return }
+        let duration = toastDismissOverride ?? presentation.dismissDuration
+
+        do {
+            try await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
+        } catch {
+            return
+        }
+
+        guard !Task.isCancelled, toastTimerID == timerID else { return }
         withAnimation(.easeInOut(duration: 0.2)) {
             toast = nil
         }
     }
 }
 
-enum HabitatThemeToast {
+enum HabitatThemeToast: Equatable {
     case legacyUnavailable
     case figmaComingSoon
 
