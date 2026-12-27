@@ -1811,6 +1811,31 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
     }
 
+
+    func testMyProfilePreviewMatchesSampleIdentityStatsAndSections() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-my-profile")
+        app.launch()
+
+        XCTAssertEqual(app.staticTexts["myProfile.title"].label, "마이")
+        XCTAssertEqual(app.staticTexts["myProfile.name"].label, "민준")
+        XCTAssertEqual(app.staticTexts["myProfile.loginLabel"].label, "카카오 계정으로 로그인 중")
+        XCTAssertEqual(app.staticTexts["myProfile.stats.friends.value"].label, "7")
+        XCTAssertEqual(app.staticTexts["myProfile.stats.records.value"].label, "128")
+        XCTAssertEqual(app.staticTexts["myProfile.stats.days.value"].label, "410")
+        XCTAssertTrue(app.buttons["myProfile.notifications.settings"].exists)
+        XCTAssertTrue(app.buttons["myProfile.settings.theme"].exists)
+        XCTAssertTrue(app.buttons["myProfile.settings.notices"].exists)
+        XCTAssertTrue(app.buttons["myProfile.settings.terms"].exists)
+        XCTAssertTrue(app.staticTexts["myProfile.version.value"].exists)
+        XCTAssertTrue(app.buttons["myProfile.bottomNavigation.profile"].isSelected)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "09 my profile on iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testRegistrationPreviewSupportsEditingAndSelections() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
