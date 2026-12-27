@@ -1836,6 +1836,22 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testMyProfileScrollReachesLegalAndVersionRows() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-my-profile")
+        app.launch()
+
+        let scroll = app.scrollViews["myProfile.scroll"]
+        XCTAssertTrue(scroll.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !app.staticTexts["myProfile.version.value"].isHittable {
+            scroll.swipeUp()
+        }
+
+        XCTAssertTrue(app.buttons["myProfile.settings.privacy"].isHittable)
+        XCTAssertTrue(app.buttons["myProfile.settings.account"].isHittable)
+        XCTAssertTrue(app.staticTexts["myProfile.version.value"].isHittable)
+    }
+
     func testRegistrationPreviewSupportsEditingAndSelections() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
