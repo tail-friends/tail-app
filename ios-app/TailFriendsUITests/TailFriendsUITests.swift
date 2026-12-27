@@ -1863,6 +1863,26 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["myProfile.title"].waitForExistence(timeout: 5))
     }
 
+    func testMyProfileUnavailableSettingsRowsShowLocalNotices() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-my-profile")
+        app.launch()
+
+        app.buttons["myProfile.settings.warning"].tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["준비 중"].staticTexts["경고 기준과 온도 단위 화면은 준비 중이에요."].exists)
+        app.alerts["준비 중"].buttons["확인"].tap()
+
+        app.buttons["myProfile.settings.dataPhotos"].tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["준비 중"].staticTexts["데이터와 사진 설정 화면은 준비 중이에요."].exists)
+        app.alerts["준비 중"].buttons["확인"].tap()
+
+        app.buttons["myProfile.settings.scheduleInventory"].tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["준비 중"].staticTexts["일정과 재고 화면은 준비 중이에요."].exists)
+    }
+
     func testRegistrationPreviewSupportsEditingAndSelections() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
