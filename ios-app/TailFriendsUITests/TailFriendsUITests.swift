@@ -1044,6 +1044,7 @@ final class TailFriendsUITests: XCTestCase {
         let submit = app.buttons["accountWithdrawal.submit"]
         XCTAssertTrue(submit.waitForExistence(timeout: 5))
         submit.tap()
+
         let confirm = app.buttons["withdrawalFinalConfirmation.confirm"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 2))
         confirm.tap()
@@ -1051,7 +1052,13 @@ final class TailFriendsUITests: XCTestCase {
         let previewNotice = app.alerts["미리보기"]
         XCTAssertTrue(previewNotice.waitForExistence(timeout: 3))
         XCTAssertTrue(previewNotice.staticTexts["미리보기에서는 실제 회원 탈퇴를 실행하지 않아요."].exists)
+        previewNotice.buttons["확인"].tap()
+        XCTAssertTrue(app.staticTexts["withdrawalFinalConfirmation.title"].exists)
+        XCTAssertTrue(app.buttons["withdrawalFinalConfirmation.confirm"].exists)
+        app.buttons["withdrawalFinalConfirmation.cancel"].tap()
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 2))
     }
+
     func testAccountWithdrawalPreviewBackReturnsToAccountManagement() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-account-withdrawal")
