@@ -1219,6 +1219,59 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["notification.quietHours"].isEnabled)
     }
 
+    func testNotificationPermissionOffPreviewSwitchPathAndSettingsCTAStayLocal() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notification-permission-flow")
+        app.launch()
+
+        let feeding = app.switches["notification.feeding"]
+        XCTAssertTrue(feeding.waitForExistence(timeout: 5))
+        XCTAssertEqual(feeding.value as? String, "1")
+        feeding.tap()
+
+        XCTAssertTrue(app.staticTexts["notificationPermissionOff.banner.title"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.switches["notification.feeding"].isEnabled)
+        app.buttons["notificationPermissionOff.openSettings"].tap()
+
+        let normalTitle = app.staticTexts["notification.title"]
+        XCTAssertTrue(normalTitle.waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["notificationPermissionOff.banner.title"].exists)
+        XCTAssertTrue(app.switches["notification.feeding"].isEnabled)
+        XCTAssertEqual(app.switches["notification.feeding"].value as? String, "1")
+    }
+
+    func testNotificationPermissionOffPreviewBackReturnsToNormalSettings() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notification-permission-off")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["notificationPermissionOff.title"].waitForExistence(timeout: 5))
+        app.buttons["notificationPermissionOff.back"].tap()
+
+        XCTAssertTrue(app.staticTexts["notification.title"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["notificationPermissionOff.banner.title"].exists)
+        XCTAssertTrue(app.switches["notification.feeding"].isEnabled)
+    }
+
+    func testNotificationPermissionOffPreviewMatchesFigmaLayoutAndScrolls() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notification-permission-off")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["notificationPermissionOff.title"].waitForExistence(timeout: 5))
+        let banner = app.descendants(matching: .any)["notificationPermissionOff.banner"]
+        XCTAssertTrue(banner.waitForExistence(timeout: 3))
+        XCTAssertEqual(banner.frame.minX, 24, accuracy: 6)
+        XCTAssertEqual(banner.frame.width, 342, accuracy: 8)
+        XCTAssertEqual(banner.frame.minY, 122, accuracy: 12)
+
+        let scroll = app.scrollViews["notificationPermissionOff.scroll"]
+        XCTAssertTrue(scroll.exists)
+        scroll.swipeUp()
+        XCTAssertTrue(app.buttons["notification.quietHours"].exists)
+        XCTAssertTrue(app.staticTexts["이 시간에는 알림을 보내지 않아요"].exists)
+    }
+
     func testRecordListPreviewFiltersRecordsAndReturnsHome() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-record-list")
