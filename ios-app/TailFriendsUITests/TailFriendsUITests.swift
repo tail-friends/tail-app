@@ -1208,8 +1208,18 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(events.value as? String, "1")
 
         app.buttons["notification.feedingTime"].tap()
-        XCTAssertTrue(app.datePickers["notification.time.feedingPicker"].waitForExistence(timeout: 3))
-        app.buttons["notification.time.done"].tap()
+        XCTAssertTrue(app.staticTexts["notification.time.feeding.title"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["notification.time.feeding.subtitle"].label, "급여 알림을 받을 시간")
+        XCTAssertTrue(app.buttons["notification.time.feeding.period.value.pm"].exists)
+        XCTAssertTrue(app.buttons["notification.time.feeding.hour.value.8"].exists)
+        XCTAssertTrue(app.buttons["notification.time.feeding.minute.value.00"].exists)
+        XCTAssertTrue(app.buttons["notification.time.feeding.minute.value.05"].exists)
+        XCTAssertFalse(app.buttons["notification.time.feeding.minute.value.55"].exists)
+        let close = app.buttons["notification.time.feeding.close"]
+        XCTAssertEqual(close.frame.width, 36, accuracy: 1)
+        XCTAssertEqual(close.frame.height, 36, accuracy: 1)
+        close.tap()
+        XCTAssertTrue(app.staticTexts["notification.time.feeding.title"].waitForNonExistence(timeout: 2))
 
         app.buttons["notification.quietHours"].tap()
         XCTAssertTrue(app.datePickers["notification.time.quietStartPicker"].waitForExistence(timeout: 3))
@@ -4691,6 +4701,14 @@ final class TailFriendsUITests: XCTestCase {
         app.launchArguments.append("--preview-feeding-cycle-settings")
         app.launch()
         XCTAssertTrue(app.staticTexts["cycleSettings.title"].waitForExistence(timeout: 5))
+        return app
+    }
+
+    private func launchNotificationSettingsPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notification-settings")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["알림 설정"].waitForExistence(timeout: 5))
         return app
     }
 }
