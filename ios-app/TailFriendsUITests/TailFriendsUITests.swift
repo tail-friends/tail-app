@@ -4662,6 +4662,19 @@ final class TailFriendsUITests: XCTestCase {
 }
 
 final class WeightTrendUITests: XCTestCase {
+    func testProfileEditInvalidNicknameKeepsSaveDisabledAndDoesNotReturn() {
+        let app = launchProfileEditPreview()
+        let nickname = app.textFields["profileEdit.nickname"]
+        nickname.tap()
+        nickname.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 10))
+        nickname.typeText("A")
+
+        let save = app.buttons["profileEdit.save"]
+        XCTAssertFalse(save.isEnabled)
+        XCTAssertFalse(app.staticTexts["profileEdit.return.title"].exists)
+        XCTAssertTrue(app.staticTexts["profileEdit.nickname.hint"].label.contains("2–10자"))
+    }
+
     private func launchFeedingCycleSettingsPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-cycle-settings")
