@@ -7,7 +7,7 @@ struct AccountWithdrawalView: View {
     @State private var selectedReason: WithdrawalReason = .stoppedKeepingReptiles
     @State private var hasAcknowledgedGuidance = true
     @State private var isFinalConfirmationPresented = false
-    @State private var activeAlert: WithdrawalAlert?
+    @State private var isPreviewNoticePresented = false
 
     init(onBack: (() -> Void)? = nil) {
         self.onBack = onBack
@@ -71,31 +71,20 @@ struct AccountWithdrawalView: View {
                             isFinalConfirmationPresented = false
                         }
                     },
-                    onConfirmWithdrawal: showSafePreviewNotice
+                    onConfirmWithdrawal: {
+                        isPreviewNoticePresented = true
+                    }
                 )
                 .transition(.opacity)
                 .zIndex(1)
             }
         }
         .animation(.easeOut(duration: 0.2), value: isFinalConfirmationPresented)
-        .alert(item: $activeAlert) { alert in
-            switch alert {
-            case .finalConfirmation:
-                Alert(
-                    title: Text("탈퇴할까요?"),
-                    message: Text("모든 기록과 캐릭터가 즉시 삭제돼요."),
-                    primaryButton: .cancel(Text("취소")),
-                    secondaryButton: .destructive(Text("탈퇴"), action: showSafePreviewNotice)
-                )
-            case .safePreviewNotice:
-                Alert(
-                    title: Text("미리보기"),
-                    message: Text("미리보기에서는 실제 회원 탈퇴를 실행하지 않아요."),
-                    dismissButton: .default(Text("확인"))
-                )
-            }
+        .alert("미리보기", isPresented: $isPreviewNoticePresented) {
+            Button("확인", role: .cancel) {}
+        } message: {
+            Text("미리보기에서는 실제 회원 탈퇴를 실행하지 않아요.")
         }
-
     }
 
     private var navigationHeader: some View {
@@ -292,12 +281,6 @@ struct AccountWithdrawalView: View {
         .padding(.bottom, 2)
     }
 
-    private func showSafePreviewNotice() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-            activeAlert = .safePreviewNotice
-        }
-    }
-
 }
 
 private enum WithdrawalReason: String, CaseIterable, Identifiable {
@@ -316,12 +299,6 @@ private enum WithdrawalReason: String, CaseIterable, Identifiable {
         case .other: "기타"
         }
     }
-}
-
-private enum WithdrawalAlert: String, Identifiable {
-    case finalConfirmation
-    case safePreviewNotice
-    var id: String { rawValue }
 }
 
 private enum WithdrawalPalette {
