@@ -6,6 +6,7 @@ struct AccountWithdrawalView: View {
 
     @State private var selectedReason: WithdrawalReason = .stoppedKeepingReptiles
     @State private var hasAcknowledgedGuidance = true
+    @State private var isFinalConfirmationPresented = false
     @State private var activeAlert: WithdrawalAlert?
 
     init(onBack: (() -> Void)? = nil) {
@@ -61,6 +62,22 @@ struct AccountWithdrawalView: View {
             .ignoresSafeArea()
         }
         .preferredColorScheme(.light)
+        .accessibilityHidden(isFinalConfirmationPresented)
+        .overlay {
+            if isFinalConfirmationPresented {
+                WithdrawalFinalConfirmationView(
+                    onCancel: {
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            isFinalConfirmationPresented = false
+                        }
+                    },
+                    onConfirmWithdrawal: showSafePreviewNotice
+                )
+                .transition(.opacity)
+                .zIndex(1)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: isFinalConfirmationPresented)
         .alert(item: $activeAlert) { alert in
             switch alert {
             case .finalConfirmation:
@@ -78,6 +95,7 @@ struct AccountWithdrawalView: View {
                 )
             }
         }
+
     }
 
     private var navigationHeader: some View {
@@ -245,7 +263,9 @@ struct AccountWithdrawalView: View {
             .accessibilityIdentifier("accountWithdrawal.acknowledgement")
 
             Button {
-                activeAlert = .finalConfirmation
+                withAnimation(.easeOut(duration: 0.2)) {
+                    isFinalConfirmationPresented = true
+                }
             } label: {
                 Text("탈퇴하기")
                     .font(.custom("Jua", size: 13, relativeTo: .body))
@@ -277,6 +297,7 @@ struct AccountWithdrawalView: View {
             activeAlert = .safePreviewNotice
         }
     }
+
 }
 
 private enum WithdrawalReason: String, CaseIterable, Identifiable {
@@ -300,7 +321,6 @@ private enum WithdrawalReason: String, CaseIterable, Identifiable {
 private enum WithdrawalAlert: String, Identifiable {
     case finalConfirmation
     case safePreviewNotice
-
     var id: String { rawValue }
 }
 
