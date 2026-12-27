@@ -1227,14 +1227,26 @@ final class TailFriendsUITests: XCTestCase {
         app.buttons["notification.time.done"].tap()
     }
 
-    func testNotificationFeedingTimePickerCloseReturnsToSettings() {
+    func testNotificationFeedingTimePickerCloseDiscardsDraftAndReturnsToSettings() {
         let app = launchNotificationSettingsPreview()
-        app.buttons["notification.feedingTime"].tap()
+        let timeRow = app.buttons["notification.feedingTime"]
+        let originalTimeLabel = timeRow.label
 
+        timeRow.tap()
+        let hourNine = app.buttons["notification.time.feeding.hour.value.9"]
+        XCTAssertTrue(hourNine.waitForExistence(timeout: 3))
+        hourNine.tap()
+        XCTAssertEqual(hourNine.value as? String, "선택됨")
         app.buttons["notification.time.feeding.close"].tap()
 
         XCTAssertTrue(app.staticTexts["알림 설정"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.staticTexts["notification.time.feeding.title"].exists)
+        XCTAssertEqual(timeRow.label, originalTimeLabel)
+
+        timeRow.tap()
+        let originalHour = app.buttons["notification.time.feeding.hour.value.8"]
+        XCTAssertTrue(originalHour.waitForExistence(timeout: 3))
+        XCTAssertEqual(originalHour.value as? String, "선택됨")
     }
 
     func testNotificationPermissionOffPreviewShowsFigmaContentAndSampleRows() {
