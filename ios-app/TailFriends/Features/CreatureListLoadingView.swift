@@ -11,10 +11,16 @@ struct CreatureListLoadingView: View {
 
     var automaticallyAdvances: Bool
     var startsLoaded: Bool
+    var onWheelTap: (() -> Void)?
 
-    init(automaticallyAdvances: Bool = true, startsLoaded: Bool = false) {
+    init(
+        automaticallyAdvances: Bool = true,
+        startsLoaded: Bool = false,
+        onWheelTap: (() -> Void)? = nil
+    ) {
         self.automaticallyAdvances = automaticallyAdvances
         self.startsLoaded = startsLoaded
+        self.onWheelTap = onWheelTap
         _hasLoaded = State(initialValue: startsLoaded)
     }
 
@@ -154,7 +160,9 @@ struct CreatureListLoadingView: View {
         let isSelected = selectedViewMode == mode
 
         return Button {
-            if startsLoaded {
+            if mode == .wheel, let onWheelTap {
+                onWheelTap()
+            } else if startsLoaded {
                 showNotice(title: "보기 전환", message: "다른 보기 방식은 준비 중이에요.")
             } else {
                 selectedViewMode = mode

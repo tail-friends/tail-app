@@ -1106,7 +1106,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["logoutConfirmation.confirm"].exists)
     }
 
-    func testAccountManagementPreviewShowsAccountAndSafeActionAlerts() {
+    func testAccountManagementPreviewRoutesLogoutAndCancelReturnsToAccount() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-account-management")
         app.launch()
@@ -1117,12 +1117,56 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["연결됨 · 2025년 9월 6일 가입"].exists)
 
         app.buttons["account.logout"].tap()
-        XCTAssertTrue(app.alerts["로그아웃 확인"].waitForExistence(timeout: 2))
-        app.alerts.buttons["확인"].tap()
+        XCTAssertTrue(app.staticTexts["logoutConfirmation.title"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["logoutConfirmation.cancel"].exists)
+        XCTAssertTrue(app.buttons["logoutConfirmation.confirm"].exists)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-3 to 09-4 logout confirmation iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        app.buttons["logoutConfirmation.cancel"].tap()
+
+        XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["account.logout"].exists)
+    }
+
+    func testAccountManagementLogoutConfirmShowsSafePreviewNoticeWithoutLoggingOut() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-management")
+        app.launch()
+
+        app.buttons["account.logout"].tap()
+        let confirm = app.buttons["logoutConfirmation.confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3))
+        confirm.tap()
+
+        let notice = app.alerts["로그아웃 미리보기"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 2))
+        XCTAssertTrue(notice.staticTexts["미리보기에서는 실제 로그아웃을 실행하지 않아요."].exists)
+        notice.buttons["확인"].tap()
+
+        XCTAssertTrue(confirm.waitForExistence(timeout: 2))
+        app.buttons["logoutConfirmation.cancel"].tap()
+        XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["account.logout"].exists)
+    }
+
+    func testAccountManagementPreviewRoutesWithdrawalAndBackReturnsToAccount() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-management")
+        app.launch()
 
         app.buttons["account.withdrawal"].tap()
-        XCTAssertTrue(app.alerts["회원 탈퇴"].waitForExistence(timeout: 2))
-        XCTAssertTrue(app.alerts.staticTexts["미리보기에서는 계정 작업을 실행하지 않아요."].exists)
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["accountWithdrawal.submit"].exists)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-3 to 09-5 withdrawal iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        app.buttons["accountWithdrawal.back"].tap()
+        XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["account.withdrawal"].exists)
     }
 
     func testHabitatThemePreviewShowsCurrentAndUnavailableThemes() {
@@ -1213,6 +1257,105 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.datePickers["notification.time.quietStartPicker"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.datePickers["notification.time.quietEndPicker"].exists)
         app.buttons["notification.time.done"].tap()
+    }
+
+    func testNotificationPermissionOffPreviewShowsFigmaContentAndSampleRows() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notification-permission-off")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["notificationPermissionOff.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["notificationPermissionOff.banner.title"].label, "알림이 꺼져 있어요")
+        XCTAssertEqual(
+            app.staticTexts["notificationPermissionOff.banner.message"].label,
+            "기기 설정에서 알림을 켜야 급여일과 탈피 예정일을 알려드릴 수 있어요"
+        )
+        XCTAssertTrue(app.buttons["notificationPermissionOff.openSettings"].exists)
+        XCTAssertTrue(app.staticTexts["급여 알림"].exists)
+        XCTAssertTrue(app.staticTexts["오후 8:00"].exists)
+        XCTAssertTrue(app.staticTexts["방해 금지 시간"].exists)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-1a notification permission off iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testNotificationPermissionOffPreviewDisablesEverySettingControl() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notification-permission-off")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["notificationPermissionOff.title"].waitForExistence(timeout: 5))
+        let values: [(String, String)] = [
+            ("notification.feeding", "1"),
+            ("notification.shedding", "1"),
+            ("notification.weight", "0"),
+            ("notification.growthNews", "1"),
+            ("notification.events", "0")
+        ]
+        for (identifier, expectedValue) in values {
+            let toggle = app.switches[identifier]
+            XCTAssertTrue(toggle.exists, "Missing disabled setting \(identifier)")
+            XCTAssertFalse(toggle.isEnabled, "\(identifier) must be disabled when permission is off")
+            XCTAssertEqual(toggle.value as? String, expectedValue)
+        }
+
+        XCTAssertFalse(app.buttons["notification.feedingTime"].exists)
+        XCTAssertFalse(app.buttons["notification.quietHours"].isEnabled)
+    }
+
+    func testNotificationPermissionOffPreviewSwitchPathAndSettingsCTAStayLocal() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notification-permission-flow")
+        app.launch()
+
+        let feeding = app.switches["notification.feeding"]
+        XCTAssertTrue(feeding.waitForExistence(timeout: 5))
+        XCTAssertEqual(feeding.value as? String, "1")
+        feeding.tap()
+
+        XCTAssertTrue(app.staticTexts["notificationPermissionOff.banner.title"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.switches["notification.feeding"].isEnabled)
+        app.buttons["notificationPermissionOff.openSettings"].tap()
+
+        let normalTitle = app.staticTexts["notification.title"]
+        XCTAssertTrue(normalTitle.waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["notificationPermissionOff.banner.title"].exists)
+        XCTAssertTrue(app.switches["notification.feeding"].isEnabled)
+        XCTAssertEqual(app.switches["notification.feeding"].value as? String, "1")
+    }
+
+    func testNotificationPermissionOffPreviewBackReturnsToNormalSettings() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notification-permission-off")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["notificationPermissionOff.title"].waitForExistence(timeout: 5))
+        app.buttons["notificationPermissionOff.back"].tap()
+
+        XCTAssertTrue(app.staticTexts["notification.title"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["notificationPermissionOff.banner.title"].exists)
+        XCTAssertTrue(app.switches["notification.feeding"].isEnabled)
+    }
+
+    func testNotificationPermissionOffPreviewMatchesFigmaLayoutAndScrolls() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notification-permission-off")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["notificationPermissionOff.title"].waitForExistence(timeout: 5))
+        let banner = app.descendants(matching: .any)["notificationPermissionOff.banner"]
+        XCTAssertTrue(banner.waitForExistence(timeout: 3))
+        XCTAssertEqual(banner.frame.minX, 24, accuracy: 6)
+        XCTAssertEqual(banner.frame.width, 342, accuracy: 8)
+        XCTAssertEqual(banner.frame.minY, 122, accuracy: 12)
+
+        let scroll = app.scrollViews["notificationPermissionOff.scroll"]
+        XCTAssertTrue(scroll.exists)
+        scroll.swipeUp()
+        XCTAssertTrue(app.buttons["notification.quietHours"].exists)
+        XCTAssertTrue(app.staticTexts["이 시간에는 알림을 보내지 않아요"].exists)
     }
 
     func testRecordListPreviewFiltersRecordsAndReturnsHome() {
@@ -1851,6 +1994,118 @@ final class TailFriendsUITests: XCTestCase {
 
         app.buttons["creatureList.bottomNavigation.profile"].tap()
         XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+    }
+
+    func testCreatureWheelViewToggleOpensLoadedListAndWheelReturnsToPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        let listMode = app.buttons["creatureWheel.viewMode.list"]
+        XCTAssertTrue(listMode.waitForExistence(timeout: 5))
+        listMode.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.scrollViews["creatureListLoaded.loadedList"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureListLoaded.card.1.name"].label, "욱이")
+
+        let wheelMode = app.buttons["creatureListLoaded.mode.wheel"]
+        XCTAssertTrue(wheelMode.waitForExistence(timeout: 5))
+        wheelMode.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["creatureWheel.selectedCard"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.name"].label, "욱이")
+    }
+
+    func testCreatureWheelPreviewMatchesFigmaNodesAndSelectedCard() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        XCTAssertEqual(app.staticTexts["creatureWheel.title"].label, "내 아이들")
+        XCTAssertEqual(app.staticTexts["creatureWheel.subtitle"].label, "함께하는 친구 7마리")
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.name"].label, "욱이")
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.summary"].label, "급여 오늘 · 탈피 12일 전 · 52g")
+
+        for id in 1...7 {
+            XCTAssertTrue(app.buttons["creatureWheel.item.\(id)"].exists)
+        }
+        XCTAssertTrue(app.buttons["creatureWheel.selectedCard"].exists)
+        XCTAssertTrue(app.buttons["creatureWheel.viewMode.list"].exists)
+        XCTAssertTrue(app.buttons["creatureWheel.registration.plus"].exists)
+        XCTAssertTrue(app.buttons["creatureWheel.bottomNavigation.pets"].isSelected)
+
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "06 wheel view on iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testCreatureWheelSelectionRotatesNodesAndUpdatesSelectedCard() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        let ruby = app.buttons["creatureWheel.item.6"]
+        XCTAssertTrue(ruby.waitForExistence(timeout: 5))
+        XCTAssertEqual(ruby.value as? String, "선택 안 됨")
+        ruby.tap()
+
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.name"].label, "루비")
+        XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.summary"].label, "기록 없음")
+        XCTAssertEqual(app.buttons["creatureWheel.item.6"].value as? String, "선택됨")
+
+        app.buttons["creatureWheel.selectedCard"].tap()
+        XCTAssertTrue(app.alerts["개체 상세"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["개체 상세"].staticTexts["선택한 개체 상세 화면은 준비 중이에요."].exists)
+    }
+
+    func testCreatureWheelWookiNodeAndSelectedCardOpenMergedDetailPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        app.buttons["creatureWheel.item.1"].tap()
+        XCTAssertTrue(app.scrollViews["creatureDetailSample.scroll"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureDetailSample.name"].label, "욱이")
+
+        app.buttons["creatureDetailSample.back"].tap()
+        XCTAssertTrue(app.buttons["creatureWheel.selectedCard"].waitForExistence(timeout: 5))
+
+        app.buttons["creatureWheel.selectedCard"].tap()
+        XCTAssertTrue(app.scrollViews["creatureDetailSample.scroll"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureDetailSample.name"].label, "욱이")
+    }
+
+    func testCreatureWheelPlusOpensRegistrationPreview() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        let registrationButton = app.buttons["creatureWheel.registration.plus"]
+        XCTAssertTrue(registrationButton.waitForExistence(timeout: 5))
+        registrationButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["새 친구 등록"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.scrollViews["registration.scroll"].exists)
+    }
+
+    func testCreatureWheelBottomNavigationRoutesAvailableTabsAndShowsUnavailableNotices() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-wheel")
+        app.launch()
+
+        app.buttons["creatureWheel.bottomNavigation.habitat"].tap()
+        XCTAssertTrue(app.staticTexts["오늘의 사육장"].waitForExistence(timeout: 5))
+
+        app.buttons["home.bottomNavigation.records"].tap()
+        XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
+
+        app.buttons["feeding.bottomNavigation.pets"].tap()
+        XCTAssertTrue(app.buttons["creatureWheel.selectedCard"].waitForExistence(timeout: 5))
+        app.buttons["creatureWheel.bottomNavigation.pets"].tap()
+        XCTAssertTrue(app.scrollViews["creatureListLoaded.loadedList"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureListLoaded.card.1.name"].label, "욱이")
+
+        app.buttons["creatureList.bottomNavigation.profile"].tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["준비 중"].staticTexts["마이 화면은 준비 중이에요."].exists)
     }
 
     func testRegistrationPreviewSupportsEditingAndSelections() {
