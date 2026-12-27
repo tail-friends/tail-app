@@ -4642,6 +4642,26 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["characterResult.save"].waitForExistence(timeout: 5))
     }
 
+    func testProfileEditValidSaveRunsLocalSaveCallbackThenReturns() {
+        let app = launchProfileEditPreview()
+        XCTAssertEqual(app.textFields["profileEdit.nickname"].value as? String, "민준")
+
+        app.buttons["profileEdit.save"].tap()
+
+        XCTAssertTrue(app.staticTexts["profileEdit.return.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["profileEdit.return.savedNickname"].label, "저장 콜백 확인: 민준")
+    }
+
+    private func launchProfileEditPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-profile-edit")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["profileEdit.title"].waitForExistence(timeout: 5))
+        return app
+    }
+}
+
+final class WeightTrendUITests: XCTestCase {
     private func launchFeedingCycleSettingsPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-cycle-settings")
