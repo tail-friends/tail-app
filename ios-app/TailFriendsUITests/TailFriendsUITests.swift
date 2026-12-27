@@ -1203,8 +1203,18 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(events.value as? String, "0")
 
         weight.tap()
+        let weightEnabled = expectation(
+            for: NSPredicate(format: "value == %@", "1"),
+            evaluatedWith: weight
+        )
+        wait(for: [weightEnabled], timeout: 3)
         XCTAssertEqual(weight.value as? String, "1")
         events.tap()
+        let eventsEnabled = expectation(
+            for: NSPredicate(format: "value == %@", "1"),
+            evaluatedWith: events
+        )
+        wait(for: [eventsEnabled], timeout: 3)
         XCTAssertEqual(events.value as? String, "1")
 
         app.buttons["notification.feedingTime"].tap()
@@ -1265,7 +1275,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(hourNine.exists)
         XCTAssertTrue(minuteFifteen.exists)
         let confirm = app.buttons["notification.time.feeding.confirm"]
-        XCTAssertEqual(confirm.frame.width, 342, accuracy: 1)
+        XCTAssertEqual(confirm.frame.width, app.frame.width - 48, accuracy: 1)
         XCTAssertEqual(confirm.frame.height, 48, accuracy: 1)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 09-12 feeding notification time overlay iPhone 17e"
