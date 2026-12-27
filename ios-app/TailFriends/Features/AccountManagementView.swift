@@ -143,27 +143,65 @@ struct AccountManagementView: View {
 
 #if DEBUG
 struct AccountManagementPreviewHost: View {
-    @State private var activeConfirmation: Confirmation?
+    @State private var destination: Destination?
+    @State private var showsLogoutPreviewNotice = false
 
     var body: some View {
-        AccountManagementView(
-            onLogoutTap: { activeConfirmation = .logout },
-            onWithdrawalTap: { activeConfirmation = .withdrawal }
-        )
-        .alert(item: $activeConfirmation) { confirmation in
-            Alert(
-                title: Text(confirmation.title),
-                message: Text("미리보기에서는 계정 작업을 실행하지 않아요."),
-                dismissButton: .default(Text("확인"))
-            )
+        GeometryReader { geometry in
+            ZStack {
+                AccountManagementView(
+                    onLogoutTap: showLogoutConfirmation,
+                    onWithdrawalTap: showWithdrawal
+                )
+                .offset(x: destination == .withdrawal ? -geometry.size.width : 0)
+                .allowsHitTesting(destination == nil)
+                .accessibilityHidden(destination != nil)
+
+                if destination == .logout {
+                    LogoutConfirmationView(
+                        onCancel: returnToAccountManagement,
+                        onLogout: { showsLogoutPreviewNotice = true }
+                    )
+                    .transition(.opacity)
+                } else if destination == .withdrawal {
+                    AccountWithdrawalView(onBack: returnToAccountManagement)
+                        .transition(.asymmetric(
+                            insertion: .move(edge: .trailing),
+                            removal: .move(edge: .trailing)
+                        ))
+                }
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height)
+        }
+        .alert("로그아웃 미리보기", isPresented: $showsLogoutPreviewNotice) {
+            Button("확인", role: .cancel) { }
+        } message: {
+            Text("미리보기에서는 실제 로그아웃을 실행하지 않아요.")
         }
     }
 
-    private enum Confirmation: String, Identifiable {
+    private func showLogoutConfirmation() {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            destination = .logout
+        }
+    }
+
+    private func showWithdrawal() {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            destination = .withdrawal
+        }
+    }
+
+    private func returnToAccountManagement() {
+        let duration = destination == .withdrawal ? 0.3 : 0.2
+        withAnimation(.easeInOut(duration: duration)) {
+            destination = nil
+        }
+    }
+
+    private enum Destination: Equatable {
         case logout
         case withdrawal
-        var id: String { rawValue }
-        var title: String { self == .logout ? "로그아웃 확인" : "회원 탈퇴" }
     }
 }
 #endif
