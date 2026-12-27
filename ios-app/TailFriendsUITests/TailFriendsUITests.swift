@@ -1166,6 +1166,18 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(toast.label, "준비 중인 기능이에요 · 다음 업데이트에서 만나요")
     }
 
+    func testHabitatThemeComingSoonToastAutomaticallyDismisses() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-habitat-theme")
+        app.launch()
+
+        app.buttons["habitatTheme.rainforest"].tap()
+        let toast = app.buttons["habitatTheme.toast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 2))
+        let toastDismissed = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: toast)
+        wait(for: [toastDismissed], timeout: 3)
+    }
+
     func testNotificationSettingsPreviewUpdatesTogglesAndOpensTimePickers() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-notification-settings")
