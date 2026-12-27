@@ -1852,6 +1852,17 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["myProfile.version.value"].isHittable)
     }
 
+    func testMyProfileEditOpensExistingProfilePreviewAndReturns() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-my-profile")
+        app.launch()
+
+        app.buttons["myProfile.profileEdit"].tap()
+        XCTAssertTrue(app.staticTexts["profileEdit.title"].waitForExistence(timeout: 5))
+        app.buttons["profileEdit.back"].tap()
+        XCTAssertTrue(app.staticTexts["myProfile.title"].waitForExistence(timeout: 5))
+    }
+
     func testRegistrationPreviewSupportsEditingAndSelections() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
