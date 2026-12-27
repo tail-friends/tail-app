@@ -1173,6 +1173,52 @@ final class TailFriendsUITests: XCTestCase {
         app.buttons["notification.time.done"].tap()
     }
 
+    func testNotificationPermissionOffPreviewShowsFigmaContentAndSampleRows() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notification-permission-off")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["notificationPermissionOff.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["notificationPermissionOff.banner.title"].label, "알림이 꺼져 있어요")
+        XCTAssertEqual(
+            app.staticTexts["notificationPermissionOff.banner.message"].label,
+            "기기 설정에서 알림을 켜야 급여일과 탈피 예정일을 알려드릴 수 있어요"
+        )
+        XCTAssertTrue(app.buttons["notificationPermissionOff.openSettings"].exists)
+        XCTAssertTrue(app.staticTexts["급여 알림"].exists)
+        XCTAssertTrue(app.staticTexts["오후 8:00"].exists)
+        XCTAssertTrue(app.staticTexts["방해 금지 시간"].exists)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-1a notification permission off iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testNotificationPermissionOffPreviewDisablesEverySettingControl() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notification-permission-off")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["notificationPermissionOff.title"].waitForExistence(timeout: 5))
+        let values: [(String, String)] = [
+            ("notification.feeding", "1"),
+            ("notification.shedding", "1"),
+            ("notification.weight", "0"),
+            ("notification.growthNews", "1"),
+            ("notification.events", "0")
+        ]
+        for (identifier, expectedValue) in values {
+            let toggle = app.switches[identifier]
+            XCTAssertTrue(toggle.exists, "Missing disabled setting \(identifier)")
+            XCTAssertFalse(toggle.isEnabled, "\(identifier) must be disabled when permission is off")
+            XCTAssertEqual(toggle.value as? String, expectedValue)
+        }
+
+        XCTAssertFalse(app.buttons["notification.feedingTime"].exists)
+        XCTAssertFalse(app.buttons["notification.quietHours"].isEnabled)
+    }
+
     func testRecordListPreviewFiltersRecordsAndReturnsHome() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-record-list")
