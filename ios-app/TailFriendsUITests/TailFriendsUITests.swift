@@ -1149,6 +1149,27 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["account.logout"].exists)
     }
 
+    func testAccountManagementLogoutConfirmShowsSafePreviewNoticeWithoutLoggingOut() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-management")
+        app.launch()
+
+        app.buttons["account.logout"].tap()
+        let confirm = app.buttons["logoutConfirmation.confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3))
+        confirm.tap()
+
+        let notice = app.alerts["로그아웃 미리보기"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 2))
+        XCTAssertTrue(notice.staticTexts["미리보기에서는 실제 로그아웃을 실행하지 않아요."].exists)
+        notice.buttons["확인"].tap()
+
+        XCTAssertTrue(confirm.waitForExistence(timeout: 2))
+        app.buttons["logoutConfirmation.cancel"].tap()
+        XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["account.logout"].exists)
+    }
+
     func testHabitatThemePreviewShowsCurrentAndUnavailableThemes() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-habitat-theme")
