@@ -47,17 +47,55 @@ struct HabitatThemeView: View {
 
     @ViewBuilder
     private var toastOverlay: some View {
-        if toast != nil {
-            Text("준비 중")
-                .font(.custom("Jua", size: 13, relativeTo: .body))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 20)
-                .frame(height: 40)
-                .background(Color.black.opacity(0.76), in: Capsule())
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .padding(.bottom, 34)
-                .transition(.opacity)
-                .accessibilityIdentifier("habitatTheme.toast")
+        if let toast {
+            GeometryReader { geometry in
+                if toast == .figmaComingSoon {
+                    Button(action: dismissToast) {
+                        Text("준비 중인 기능이에요 · 다음 업데이트에서 만나요")
+                            .font(.custom("Jua", size: 13, relativeTo: .body))
+                            .tracking(-0.1)
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .frame(width: 268)
+                            .background(Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255), in: Capsule())
+                            .overlay {
+                                Capsule()
+                                    .strokeBorder(.white.opacity(0.14), lineWidth: 1)
+                                    .mask(
+                                        LinearGradient(
+                                            stops: [
+                                                .init(color: .white, location: 0),
+                                                .init(color: .clear, location: 0.55)
+                                            ],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        )
+                                    )
+                            }
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .frame(width: 268)
+                    .position(x: geometry.size.width / 2, y: geometry.size.height - 132)
+                    .transition(.opacity)
+                    .accessibilityIdentifier("habitatTheme.toast")
+                } else {
+                    Text("준비 중")
+                        .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 20)
+                        .frame(height: 40)
+                        .background(Color.black.opacity(0.76), in: Capsule())
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                        .padding(.bottom, 34)
+                        .transition(.opacity)
+                        .accessibilityIdentifier("habitatTheme.toast")
+                }
+            }
+            .ignoresSafeArea()
         }
     }
 
@@ -95,7 +133,9 @@ struct HabitatThemeView: View {
     private func themeCard(_ theme: HabitatTheme) -> some View {
         Button {
             guard theme != .desert else { return }
-            showToast(.legacyUnavailable)
+            let presentation: HabitatThemeToast =
+                theme == .rainforest || theme == .customPhoto ? .figmaComingSoon : .legacyUnavailable
+            showToast(presentation)
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 ZStack {
@@ -147,7 +187,7 @@ struct HabitatThemeView: View {
             }
         }
         toastDismissWorkItem = workItem
-        let duration = 1.5
+        let duration = presentation == .figmaComingSoon ? 1.6 : 1.5
         DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: workItem)
     }
 
@@ -161,6 +201,7 @@ struct HabitatThemeView: View {
 
 private enum HabitatThemeToast {
     case legacyUnavailable
+    case figmaComingSoon
 }
 
 private enum HabitatTheme: String, CaseIterable, Identifiable {
