@@ -4675,6 +4675,15 @@ final class WeightTrendUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["profileEdit.nickname.hint"].label.contains("2–10자"))
     }
 
+    func testProfileEditBackReturnsWithoutCallingSaveCallback() {
+        let app = launchProfileEditPreview()
+        app.buttons["profileEdit.back"].tap()
+
+        XCTAssertTrue(app.staticTexts["profileEdit.return.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["profileEdit.return.message"].exists)
+        XCTAssertFalse(app.staticTexts["profileEdit.return.savedNickname"].exists)
+    }
+
     private func launchFeedingCycleSettingsPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-cycle-settings")
