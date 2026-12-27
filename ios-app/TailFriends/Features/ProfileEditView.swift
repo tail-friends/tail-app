@@ -211,8 +211,35 @@ enum ProfileNickname {
 }
 
 struct ProfileEditPreviewHost: View {
+    @State private var didReturnFromEditing = false
+    @State private var savedNicknameCallback: String?
+
     var body: some View {
-        ProfileEditView()
+        Group {
+            if didReturnFromEditing {
+                VStack(spacing: 8) {
+                    Text("프로필 편집 미리보기")
+                        .font(.custom("Jua", size: 16, relativeTo: .headline))
+                        .accessibilityIdentifier("profileEdit.return.title")
+                    Text("편집 화면에서 돌아왔어요")
+                        .font(.custom("Jua", size: 12, relativeTo: .body))
+                        .accessibilityIdentifier("profileEdit.return.message")
+                    if let savedNicknameCallback {
+                        Text("저장 콜백 확인: \(savedNicknameCallback)")
+                            .font(.custom("Jua", size: 12, relativeTo: .body))
+                            .accessibilityIdentifier("profileEdit.return.savedNickname")
+                    }
+                }
+                .foregroundStyle(Color(red: 0x2B / 255.0, green: 0x2A / 255.0, blue: 0x26 / 255.0))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(red: 0xFA / 255.0, green: 0xF7 / 255.0, blue: 0xF0 / 255.0))
+            } else {
+                ProfileEditView(
+                    onBack: { didReturnFromEditing = true },
+                    onSave: { savedNicknameCallback = $0 }
+                )
+            }
+        }
     }
 }
 
