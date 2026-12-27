@@ -144,32 +144,34 @@ struct AccountManagementView: View {
 #if DEBUG
 struct AccountManagementPreviewHost: View {
     @State private var destination: Destination?
-    @State private var activeAlert: PreviewAlert?
     @State private var showsLogoutPreviewNotice = false
 
     var body: some View {
-        ZStack {
-            AccountManagementView(
-                onLogoutTap: showLogoutConfirmation,
-                onWithdrawalTap: { activeAlert = .withdrawal }
-            )
-            .accessibilityHidden(destination != nil)
-
-            if destination == .logout {
-                LogoutConfirmationView(
-                    onCancel: returnToAccountManagement,
-                    onLogout: { showsLogoutPreviewNotice = true }
+        GeometryReader { geometry in
+            ZStack {
+                AccountManagementView(
+                    onLogoutTap: showLogoutConfirmation,
+                    onWithdrawalTap: showWithdrawal
                 )
-                .transition(.opacity)
+                .offset(x: destination == .withdrawal ? -geometry.size.width : 0)
+                .allowsHitTesting(destination == nil)
+                .accessibilityHidden(destination != nil)
+
+                if destination == .logout {
+                    LogoutConfirmationView(
+                        onCancel: returnToAccountManagement,
+                        onLogout: { showsLogoutPreviewNotice = true }
+                    )
+                    .transition(.opacity)
+                } else if destination == .withdrawal {
+                    AccountWithdrawalView(onBack: returnToAccountManagement)
+                        .transition(.asymmetric(
+                            insertion: .move(edge: .trailing),
+                            removal: .move(edge: .trailing)
+                        ))
+                }
             }
-        }
-        .animation(.easeInOut(duration: 0.2), value: destination)
-        .alert(item: $activeAlert) { alert in
-            Alert(
-                title: Text(alert.title),
-                message: Text(alert.message),
-                dismissButton: .default(Text("확인"))
-            )
+            .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .alert("로그아웃 미리보기", isPresented: $showsLogoutPreviewNotice) {
             Button("확인", role: .cancel) { }
@@ -179,22 +181,27 @@ struct AccountManagementPreviewHost: View {
     }
 
     private func showLogoutConfirmation() {
-        destination = .logout
+        withAnimation(.easeInOut(duration: 0.2)) {
+            destination = .logout
+        }
+    }
+
+    private func showWithdrawal() {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            destination = .withdrawal
+        }
     }
 
     private func returnToAccountManagement() {
-        destination = nil
+        let duration = destination == .withdrawal ? 0.3 : 0.2
+        withAnimation(.easeInOut(duration: duration)) {
+            destination = nil
+        }
     }
 
-    private enum Destination {
+    private enum Destination: Equatable {
         case logout
-    }
-
-    private enum PreviewAlert: String, Identifiable {
         case withdrawal
-        var id: String { rawValue }
-        var title: String { "회원 탈퇴" }
-        var message: String { "미리보기에서는 계정 작업을 실행하지 않아요." }
     }
 }
 #endif
