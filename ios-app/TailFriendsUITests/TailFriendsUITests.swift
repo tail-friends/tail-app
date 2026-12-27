@@ -1816,11 +1816,15 @@ final class TailFriendsUITests: XCTestCase {
         app.launchArguments.append("--preview-creature-wheel")
         app.launch()
 
-        app.buttons["creatureWheel.viewMode.list"].tap()
+        let listMode = app.buttons["creatureWheel.viewMode.list"]
+        XCTAssertTrue(listMode.waitForExistence(timeout: 5))
+        listMode.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.scrollViews["creatureListLoaded.loadedList"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["creatureListLoaded.card.1.name"].label, "욱이")
 
-        app.buttons["creatureListLoaded.mode.wheel"].tap()
+        let wheelMode = app.buttons["creatureListLoaded.mode.wheel"]
+        XCTAssertTrue(wheelMode.waitForExistence(timeout: 5))
+        wheelMode.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.buttons["creatureWheel.selectedCard"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["creatureWheel.selectedCard.name"].label, "욱이")
     }
@@ -1890,7 +1894,9 @@ final class TailFriendsUITests: XCTestCase {
         app.launchArguments.append("--preview-creature-wheel")
         app.launch()
 
-        app.buttons["creatureWheel.registration.plus"].tap()
+        let registrationButton = app.buttons["creatureWheel.registration.plus"]
+        XCTAssertTrue(registrationButton.waitForExistence(timeout: 5))
+        registrationButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.staticTexts["새 친구 등록"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.scrollViews["registration.scroll"].exists)
     }
