@@ -145,6 +145,7 @@ struct AccountManagementView: View {
 struct AccountManagementPreviewHost: View {
     @State private var destination: Destination?
     @State private var activeAlert: PreviewAlert?
+    @State private var showsLogoutPreviewNotice = false
 
     var body: some View {
         ZStack {
@@ -157,7 +158,7 @@ struct AccountManagementPreviewHost: View {
             if destination == .logout {
                 LogoutConfirmationView(
                     onCancel: returnToAccountManagement,
-                    onLogout: { activeAlert = .logout }
+                    onLogout: { showsLogoutPreviewNotice = true }
                 )
                 .transition(.opacity)
             }
@@ -169,6 +170,11 @@ struct AccountManagementPreviewHost: View {
                 message: Text(alert.message),
                 dismissButton: .default(Text("확인"))
             )
+        }
+        .alert("로그아웃 미리보기", isPresented: $showsLogoutPreviewNotice) {
+            Button("확인", role: .cancel) { }
+        } message: {
+            Text("미리보기에서는 실제 로그아웃을 실행하지 않아요.")
         }
     }
 
@@ -185,10 +191,9 @@ struct AccountManagementPreviewHost: View {
     }
 
     private enum PreviewAlert: String, Identifiable {
-        case logout
         case withdrawal
         var id: String { rawValue }
-        var title: String { self == .logout ? "로그아웃 확인" : "회원 탈퇴" }
+        var title: String { "회원 탈퇴" }
         var message: String { "미리보기에서는 계정 작업을 실행하지 않아요." }
     }
 }
