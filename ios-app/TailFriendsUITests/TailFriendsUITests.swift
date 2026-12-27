@@ -4652,16 +4652,6 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["profileEdit.return.savedNickname"].label, "저장 콜백 확인: 민준")
     }
 
-    private func launchProfileEditPreview() -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments.append("--preview-profile-edit")
-        app.launch()
-        XCTAssertTrue(app.staticTexts["profileEdit.title"].waitForExistence(timeout: 5))
-        return app
-    }
-}
-
-final class WeightTrendUITests: XCTestCase {
     func testProfileEditInvalidNicknameKeepsSaveDisabledAndDoesNotReturn() {
         let app = launchProfileEditPreview()
         let nickname = app.textFields["profileEdit.nickname"]
@@ -4689,6 +4679,14 @@ final class WeightTrendUITests: XCTestCase {
         app.launchArguments.append("--preview-feeding-cycle-settings")
         app.launch()
         XCTAssertTrue(app.staticTexts["cycleSettings.title"].waitForExistence(timeout: 5))
+        return app
+    }
+
+    private func launchProfileEditPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-profile-edit")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["profileEdit.title"].waitForExistence(timeout: 5))
         return app
     }
 }
