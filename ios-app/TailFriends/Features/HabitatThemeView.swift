@@ -3,7 +3,8 @@ import SwiftUI
 struct HabitatThemeView: View {
     @Environment(\.dismiss) private var dismiss
     private let onBack: (() -> Void)?
-    @State private var showsUnavailableToast = false
+    @State private var toast: HabitatThemeToast?
+    @State private var toastDismissWorkItem: DispatchWorkItem?
 
     private let themes = HabitatTheme.allCases
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
@@ -37,20 +38,27 @@ struct HabitatThemeView: View {
             }
             .padding(.horizontal, 18)
 
-            if showsUnavailableToast {
-                Text("준비 중")
-                    .font(.custom("Jua", size: 13, relativeTo: .body))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 20)
-                    .frame(height: 40)
-                    .background(Color.black.opacity(0.76), in: Capsule())
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, 34)
-                    .transition(.opacity)
-                    .accessibilityIdentifier("habitatTheme.toast")
-            }
+        }
+        .overlay {
+            toastOverlay
         }
         .preferredColorScheme(.light)
+    }
+
+    @ViewBuilder
+    private var toastOverlay: some View {
+        if toast != nil {
+            Text("준비 중")
+                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 20)
+                .frame(height: 40)
+                .background(Color.black.opacity(0.76), in: Capsule())
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .padding(.bottom, 34)
+                .transition(.opacity)
+                .accessibilityIdentifier("habitatTheme.toast")
+        }
     }
 
     private var navigationHeader: some View {
@@ -87,10 +95,7 @@ struct HabitatThemeView: View {
     private func themeCard(_ theme: HabitatTheme) -> some View {
         Button {
             guard theme != .desert else { return }
-            withAnimation(.easeInOut(duration: 0.2)) { showsUnavailableToast = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                withAnimation(.easeInOut(duration: 0.2)) { showsUnavailableToast = false }
-            }
+            showToast(.legacyUnavailable)
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 ZStack {
@@ -129,6 +134,33 @@ struct HabitatThemeView: View {
         .accessibilityLabel("\(theme.title), \(theme.status)")
         .accessibilityIdentifier("habitatTheme.\(theme.rawValue)")
     }
+
+    private func showToast(_ presentation: HabitatThemeToast) {
+        toastDismissWorkItem?.cancel()
+        withAnimation(.easeInOut(duration: 0.2)) {
+            toast = presentation
+        }
+
+        let workItem = DispatchWorkItem {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                toast = nil
+            }
+        }
+        toastDismissWorkItem = workItem
+        let duration = 1.5
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: workItem)
+    }
+
+    private func dismissToast() {
+        toastDismissWorkItem?.cancel()
+        withAnimation(.easeInOut(duration: 0.2)) {
+            toast = nil
+        }
+    }
+}
+
+private enum HabitatThemeToast {
+    case legacyUnavailable
 }
 
 private enum HabitatTheme: String, CaseIterable, Identifiable {
