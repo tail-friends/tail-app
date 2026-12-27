@@ -1178,6 +1178,16 @@ final class TailFriendsUITests: XCTestCase {
         wait(for: [toastDismissed], timeout: 3)
     }
 
+    func testHabitatThemeOtherUnavailableCardsKeepLegacyToast() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-habitat-theme")
+        app.launch()
+
+        app.buttons["habitatTheme.rockyCanyon"].tap()
+        XCTAssertTrue(app.staticTexts["habitatTheme.toast"].waitForExistence(timeout: 2))
+        XCTAssertEqual(app.staticTexts["habitatTheme.toast"].label, "준비 중")
+    }
+
     func testNotificationSettingsPreviewUpdatesTogglesAndOpensTimePickers() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-notification-settings")
