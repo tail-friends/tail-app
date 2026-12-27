@@ -1170,6 +1170,24 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["account.logout"].exists)
     }
 
+    func testAccountManagementPreviewRoutesWithdrawalAndBackReturnsToAccount() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-management")
+        app.launch()
+
+        app.buttons["account.withdrawal"].tap()
+        XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["accountWithdrawal.submit"].exists)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-3 to 09-5 withdrawal iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        app.buttons["accountWithdrawal.back"].tap()
+        XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["account.withdrawal"].exists)
+    }
+
     func testHabitatThemePreviewShowsCurrentAndUnavailableThemes() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-habitat-theme")
