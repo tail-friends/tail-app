@@ -1137,7 +1137,19 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.buttons["habitatTheme.desert"].label, "사막, 사용 중")
 
         app.buttons["habitatTheme.rainforest"].tap()
-        XCTAssertTrue(app.staticTexts["habitatTheme.toast"].waitForExistence(timeout: 2))
+        let toast = app.buttons["habitatTheme.toast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 2))
+        XCTAssertEqual(toast.label, "준비 중인 기능이에요 · 다음 업데이트에서 만나요")
+        XCTAssertEqual(toast.frame.minX, 61, accuracy: 2)
+        XCTAssertEqual(toast.frame.minY, 694, accuracy: 3)
+        XCTAssertEqual(toast.frame.width, 268, accuracy: 2)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-2 coming-soon toast iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        toast.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertFalse(toast.waitForExistence(timeout: 0.3))
     }
 
     func testNotificationSettingsPreviewUpdatesTogglesAndOpensTimePickers() {
