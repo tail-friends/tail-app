@@ -49,6 +49,13 @@ struct TailFriendsApp: App {
                 DataPhotosSettingsView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-health-warning-settings") {
                 HealthWarningSettingsView()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-notification-permission-off") {
+                NotificationSettingsView(
+                    startsWithPermissionOffPreview: true,
+                    permissionOffPreviewEnabled: true
+                )
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-notification-permission-flow") {
+                NotificationSettingsView(permissionOffPreviewEnabled: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-notification-settings") {
                 NotificationSettingsView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-notifications") {
