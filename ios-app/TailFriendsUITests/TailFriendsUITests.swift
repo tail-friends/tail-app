@@ -1249,6 +1249,51 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(originalHour.value as? String, "선택됨")
     }
 
+    func testNotificationFeedingTimePickerConfirmAppliesWheelChangesAndReturnsToSettings() {
+        let app = launchNotificationSettingsPreview()
+        app.buttons["notification.feedingTime"].tap()
+
+        let periodAm = app.buttons["notification.time.feeding.period.value.am"]
+        let periodPm = app.buttons["notification.time.feeding.period.value.pm"]
+        let periodColumn = app.descendants(matching: .any)
+            .matching(identifier: "notification.time.feeding.period")
+            .firstMatch
+        let hourNine = app.buttons["notification.time.feeding.hour.value.9"]
+        let minuteFifteen = app.buttons["notification.time.feeding.minute.value.15"]
+        XCTAssertTrue(periodAm.waitForExistence(timeout: 3))
+        XCTAssertTrue(periodPm.exists)
+        XCTAssertTrue(hourNine.exists)
+        XCTAssertTrue(minuteFifteen.exists)
+        let confirm = app.buttons["notification.time.feeding.confirm"]
+
+        periodColumn.swipeUp()
+        XCTAssertEqual(periodAm.value as? String, "선택됨")
+        XCTAssertEqual(confirm.value as? String, "오전, 8:00")
+        periodPm.tap()
+        XCTAssertEqual(periodPm.value as? String, "선택됨")
+        XCTAssertEqual(confirm.value as? String, "오후, 8:00")
+        periodAm.tap()
+        XCTAssertEqual(periodAm.value as? String, "선택됨")
+        XCTAssertEqual(confirm.value as? String, "오전, 8:00")
+        hourNine.tap()
+        minuteFifteen.tap()
+        XCTAssertEqual(hourNine.value as? String, "선택됨")
+        XCTAssertEqual(minuteFifteen.value as? String, "선택됨")
+        XCTAssertEqual(confirm.value as? String, "오전, 9:15")
+
+        confirm.tap()
+
+        XCTAssertTrue(app.staticTexts["알림 설정"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["notification.time.feeding.title"].exists)
+        let updatedTime = app.buttons.matching(identifier: "notification.feedingTime")
+            .matching(NSPredicate(format: "label CONTAINS %@", "9:15"))
+            .firstMatch
+        XCTAssertTrue(
+            updatedTime.waitForExistence(timeout: 3),
+            "Applied feeding time row label was: \(app.buttons["notification.feedingTime"].label)"
+        )
+    }
+
     func testNotificationPermissionOffPreviewShowsFigmaContentAndSampleRows() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-notification-permission-off")
