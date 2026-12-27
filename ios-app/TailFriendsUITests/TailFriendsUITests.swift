@@ -1125,6 +1125,30 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.alerts.staticTexts["미리보기에서는 계정 작업을 실행하지 않아요."].exists)
     }
 
+    func testAccountManagementPreviewRoutesLogoutAndCancelReturnsToAccount() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-account-management")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["계정 관리"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["로그인 정보"].exists)
+        XCTAssertTrue(app.staticTexts["카카오"].exists)
+        XCTAssertTrue(app.staticTexts["연결됨 · 2025년 9월 6일 가입"].exists)
+
+        app.buttons["account.logout"].tap()
+        XCTAssertTrue(app.staticTexts["logoutConfirmation.title"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["logoutConfirmation.cancel"].exists)
+        XCTAssertTrue(app.buttons["logoutConfirmation.confirm"].exists)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-3 to 09-4 logout confirmation iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        app.buttons["logoutConfirmation.cancel"].tap()
+
+        XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons["account.logout"].exists)
+    }
+
     func testHabitatThemePreviewShowsCurrentAndUnavailableThemes() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-habitat-theme")
