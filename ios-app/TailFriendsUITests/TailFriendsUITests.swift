@@ -1152,6 +1152,20 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(toast.waitForExistence(timeout: 0.3))
     }
 
+    func testHabitatThemeCustomPhotoShowsFigmaComingSoonToast() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-habitat-theme")
+        app.launch()
+
+        let customPhoto = app.buttons["habitatTheme.customPhoto"]
+        XCTAssertTrue(customPhoto.waitForExistence(timeout: 5))
+        customPhoto.tap()
+
+        let toast = app.buttons["habitatTheme.toast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 2))
+        XCTAssertEqual(toast.label, "준비 중인 기능이에요 · 다음 업데이트에서 만나요")
+    }
+
     func testNotificationSettingsPreviewUpdatesTogglesAndOpensTimePickers() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-notification-settings")
