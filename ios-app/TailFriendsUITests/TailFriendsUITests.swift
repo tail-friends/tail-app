@@ -1265,6 +1265,12 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(hourNine.exists)
         XCTAssertTrue(minuteFifteen.exists)
         let confirm = app.buttons["notification.time.feeding.confirm"]
+        XCTAssertEqual(confirm.frame.width, 342, accuracy: 1)
+        XCTAssertEqual(confirm.frame.height, 48, accuracy: 1)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-12 feeding notification time overlay iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
 
         periodColumn.swipeUp()
         XCTAssertEqual(periodAm.value as? String, "선택됨")
