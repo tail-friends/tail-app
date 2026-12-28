@@ -1209,7 +1209,7 @@ final class TailFriendsUITests: XCTestCase {
     }
 
     func testHabitatThemeComingSoonToastAutomaticallyDismisses() {
-        let app = launchHabitatThemePreview()
+        let app = launchHabitatThemePreview(holdToast: false)
 
         app.buttons["habitatTheme.rainforest"].tap()
         let toast = app.buttons["habitatTheme.toast"]
@@ -4736,12 +4736,12 @@ final class TailFriendsUITests: XCTestCase {
         return app
     }
 
-    private func launchHabitatThemePreview() -> XCUIApplication {
+    private func launchHabitatThemePreview(holdToast: Bool = true) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments.append(contentsOf: [
-            "--preview-habitat-theme",
-            "--ui-test-habitat-theme-toast-hold"
-        ])
+        app.launchArguments.append("--preview-habitat-theme")
+        if holdToast {
+            app.launchArguments.append("--ui-test-habitat-theme-toast-hold")
+        }
         app.launch()
         XCTAssertTrue(app.staticTexts["사육장 테마"].waitForExistence(timeout: 5))
         return app

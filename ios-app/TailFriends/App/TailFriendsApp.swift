@@ -71,7 +71,7 @@ struct TailFriendsApp: App {
             } else if ProcessInfo.processInfo.arguments.contains("--preview-habitat-theme") {
                 HabitatThemeView(
                     onBack: {},
-                    toastDismissOverride: ProcessInfo.processInfo.arguments.contains("--ui-test-habitat-theme-toast-hold") ? 8 : nil
+                    toastDismissOverride: ProcessInfo.processInfo.arguments.contains("--ui-test-habitat-theme-toast-hold") ? 60 : nil
                 )
             } else if ProcessInfo.processInfo.arguments.contains("--preview-photo-theme") {
                 PhotoThemePreviewHost()
