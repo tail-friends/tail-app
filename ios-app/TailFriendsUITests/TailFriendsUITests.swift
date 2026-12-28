@@ -1211,18 +1211,111 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(events.value as? String, "0")
 
         weight.tap()
+        let weightEnabled = expectation(
+            for: NSPredicate(format: "value == %@", "1"),
+            evaluatedWith: weight
+        )
+        wait(for: [weightEnabled], timeout: 3)
         XCTAssertEqual(weight.value as? String, "1")
         events.tap()
+        let eventsEnabled = expectation(
+            for: NSPredicate(format: "value == %@", "1"),
+            evaluatedWith: events
+        )
+        wait(for: [eventsEnabled], timeout: 3)
         XCTAssertEqual(events.value as? String, "1")
 
         app.buttons["notification.feedingTime"].tap()
-        XCTAssertTrue(app.datePickers["notification.time.feedingPicker"].waitForExistence(timeout: 3))
-        app.buttons["notification.time.done"].tap()
+        XCTAssertTrue(app.staticTexts["notification.time.feeding.title"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["notification.time.feeding.subtitle"].label, "급여 알림을 받을 시간")
+        XCTAssertTrue(app.buttons["notification.time.feeding.period.value.pm"].exists)
+        XCTAssertTrue(app.buttons["notification.time.feeding.hour.value.8"].exists)
+        XCTAssertTrue(app.buttons["notification.time.feeding.minute.value.00"].exists)
+        XCTAssertTrue(app.buttons["notification.time.feeding.minute.value.05"].exists)
+        XCTAssertFalse(app.buttons["notification.time.feeding.minute.value.55"].exists)
+        let close = app.buttons["notification.time.feeding.close"]
+        XCTAssertEqual(close.frame.width, 36, accuracy: 1)
+        XCTAssertEqual(close.frame.height, 36, accuracy: 1)
+        close.tap()
+        XCTAssertTrue(app.staticTexts["notification.time.feeding.title"].waitForNonExistence(timeout: 2))
 
         app.buttons["notification.quietHours"].tap()
         XCTAssertTrue(app.datePickers["notification.time.quietStartPicker"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.datePickers["notification.time.quietEndPicker"].exists)
         app.buttons["notification.time.done"].tap()
+    }
+
+    func testNotificationFeedingTimePickerCloseDiscardsDraftAndReturnsToSettings() {
+        let app = launchNotificationSettingsPreview()
+        let timeRow = app.buttons["notification.feedingTime"]
+        let originalTimeLabel = timeRow.label
+
+        timeRow.tap()
+        let hourNine = app.buttons["notification.time.feeding.hour.value.9"]
+        XCTAssertTrue(hourNine.waitForExistence(timeout: 3))
+        hourNine.tap()
+        XCTAssertEqual(hourNine.value as? String, "선택됨")
+        app.buttons["notification.time.feeding.close"].tap()
+
+        XCTAssertTrue(app.staticTexts["알림 설정"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["notification.time.feeding.title"].exists)
+        XCTAssertEqual(timeRow.label, originalTimeLabel)
+
+        timeRow.tap()
+        let originalHour = app.buttons["notification.time.feeding.hour.value.8"]
+        XCTAssertTrue(originalHour.waitForExistence(timeout: 3))
+        XCTAssertEqual(originalHour.value as? String, "선택됨")
+    }
+
+    func testNotificationFeedingTimePickerConfirmAppliesWheelChangesAndReturnsToSettings() {
+        let app = launchNotificationSettingsPreview()
+        app.buttons["notification.feedingTime"].tap()
+
+        let periodAm = app.buttons["notification.time.feeding.period.value.am"]
+        let periodPm = app.buttons["notification.time.feeding.period.value.pm"]
+        let periodColumn = app.descendants(matching: .any)
+            .matching(identifier: "notification.time.feeding.period")
+            .firstMatch
+        let hourNine = app.buttons["notification.time.feeding.hour.value.9"]
+        let minuteFifteen = app.buttons["notification.time.feeding.minute.value.15"]
+        XCTAssertTrue(periodAm.waitForExistence(timeout: 3))
+        XCTAssertTrue(periodPm.exists)
+        XCTAssertTrue(hourNine.exists)
+        XCTAssertTrue(minuteFifteen.exists)
+        let confirm = app.buttons["notification.time.feeding.confirm"]
+        XCTAssertEqual(confirm.frame.width, app.frame.width - 48, accuracy: 1)
+        XCTAssertEqual(confirm.frame.height, 48, accuracy: 1)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-12 feeding notification time overlay iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        periodColumn.swipeUp()
+        XCTAssertEqual(periodAm.value as? String, "선택됨")
+        XCTAssertEqual(confirm.value as? String, "오전, 8:00")
+        periodPm.tap()
+        XCTAssertEqual(periodPm.value as? String, "선택됨")
+        XCTAssertEqual(confirm.value as? String, "오후, 8:00")
+        periodAm.tap()
+        XCTAssertEqual(periodAm.value as? String, "선택됨")
+        XCTAssertEqual(confirm.value as? String, "오전, 8:00")
+        hourNine.tap()
+        minuteFifteen.tap()
+        XCTAssertEqual(hourNine.value as? String, "선택됨")
+        XCTAssertEqual(minuteFifteen.value as? String, "선택됨")
+        XCTAssertEqual(confirm.value as? String, "오전, 9:15")
+
+        confirm.tap()
+
+        XCTAssertTrue(app.staticTexts["알림 설정"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["notification.time.feeding.title"].exists)
+        let updatedTime = app.buttons.matching(identifier: "notification.feedingTime")
+            .matching(NSPredicate(format: "label CONTAINS %@", "9:15"))
+            .firstMatch
+        XCTAssertTrue(
+            updatedTime.waitForExistence(timeout: 3),
+            "Applied feeding time row label was: \(app.buttons["notification.feedingTime"].label)"
+        )
     }
 
     func testNotificationPermissionOffPreviewShowsFigmaContentAndSampleRows() {
@@ -4821,6 +4914,14 @@ final class TailFriendsUITests: XCTestCase {
         app.launchArguments.append("--preview-feeding-cycle-settings")
         app.launch()
         XCTAssertTrue(app.staticTexts["cycleSettings.title"].waitForExistence(timeout: 5))
+        return app
+    }
+
+    private func launchNotificationSettingsPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-notification-settings")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["알림 설정"].waitForExistence(timeout: 5))
         return app
     }
 
