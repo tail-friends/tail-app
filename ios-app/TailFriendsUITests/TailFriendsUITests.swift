@@ -1014,21 +1014,26 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(submit.isEnabled)
     }
 
-    func testAccountWithdrawalPreviewCanCancelFinalConfirmation() {
+    func testAccountWithdrawalPreviewCanCancelFinalConfirmationAndPreserveFormState() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-account-withdrawal")
         app.launch()
 
+        let alternateReason = app.buttons["accountWithdrawal.reason.missingFeatures"]
+        XCTAssertTrue(alternateReason.waitForExistence(timeout: 5))
+        alternateReason.tap()
+        XCTAssertEqual(alternateReason.value as? String, "선택됨")
+
         let submit = app.buttons["accountWithdrawal.submit"]
-        XCTAssertTrue(submit.waitForExistence(timeout: 5))
+        XCTAssertTrue(submit.exists)
         submit.tap()
 
-        let confirmation = app.alerts["탈퇴할까요?"]
-        XCTAssertTrue(confirmation.waitForExistence(timeout: 2))
-        XCTAssertTrue(confirmation.staticTexts["모든 기록과 캐릭터가 즉시 삭제돼요."].exists)
-        confirmation.buttons["취소"].tap()
+        XCTAssertTrue(app.staticTexts["withdrawalFinalConfirmation.title"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["withdrawalFinalConfirmation.message"].exists)
+        app.buttons["withdrawalFinalConfirmation.cancel"].tap()
 
         XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 2))
+        XCTAssertEqual(app.buttons["accountWithdrawal.reason.missingFeatures"].value as? String, "선택됨")
     }
 
     func testAccountWithdrawalPreviewDoesNotDeleteAccount() {
@@ -1040,14 +1045,17 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(submit.waitForExistence(timeout: 5))
         submit.tap()
 
-        let confirmation = app.alerts["탈퇴할까요?"]
-        XCTAssertTrue(confirmation.waitForExistence(timeout: 2))
-        confirmation.buttons["탈퇴"].tap()
+        let confirm = app.buttons["withdrawalFinalConfirmation.confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 2))
+        confirm.tap()
 
         let previewNotice = app.alerts["미리보기"]
         XCTAssertTrue(previewNotice.waitForExistence(timeout: 3))
         XCTAssertTrue(previewNotice.staticTexts["미리보기에서는 실제 회원 탈퇴를 실행하지 않아요."].exists)
         previewNotice.buttons["확인"].tap()
+        XCTAssertTrue(app.staticTexts["withdrawalFinalConfirmation.title"].exists)
+        XCTAssertTrue(app.buttons["withdrawalFinalConfirmation.confirm"].exists)
+        app.buttons["withdrawalFinalConfirmation.cancel"].tap()
         XCTAssertTrue(app.staticTexts["accountWithdrawal.title"].waitForExistence(timeout: 2))
     }
 
@@ -2107,6 +2115,96 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.alerts["준비 중"].staticTexts["마이 화면은 준비 중이에요."].exists)
     }
+
+    func testMyProfilePreviewMatchesSampleIdentityStatsAndSections() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-my-profile")
+        app.launch()
+
+        XCTAssertEqual(app.staticTexts["myProfile.title"].label, "마이")
+        XCTAssertEqual(app.staticTexts["myProfile.name"].label, "민준")
+        XCTAssertEqual(app.staticTexts["myProfile.loginLabel"].label, "카카오 계정으로 로그인 중")
+        XCTAssertEqual(app.staticTexts["myProfile.stats.friends.value"].label, "7")
+        XCTAssertEqual(app.staticTexts["myProfile.stats.records.value"].label, "128")
+        XCTAssertEqual(app.staticTexts["myProfile.stats.days.value"].label, "410")
+        XCTAssertTrue(app.buttons["myProfile.notifications.settings"].exists)
+        XCTAssertTrue(app.buttons["myProfile.settings.theme"].exists)
+        XCTAssertTrue(app.buttons["myProfile.settings.notices"].exists)
+        XCTAssertTrue(app.buttons["myProfile.settings.terms"].exists)
+        XCTAssertTrue(app.staticTexts["myProfile.version.value"].exists)
+        XCTAssertTrue(app.buttons["myProfile.bottomNavigation.profile"].isSelected)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "09 my profile on iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testMyProfileScrollReachesLegalAndVersionRows() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-my-profile")
+        app.launch()
+
+        let scroll = app.scrollViews["myProfile.scroll"]
+        XCTAssertTrue(scroll.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !app.staticTexts["myProfile.version.value"].isHittable {
+            scroll.swipeUp()
+        }
+
+        XCTAssertTrue(app.buttons["myProfile.settings.privacy"].isHittable)
+        XCTAssertTrue(app.buttons["myProfile.settings.account"].isHittable)
+        XCTAssertTrue(app.staticTexts["myProfile.version.value"].isHittable)
+    }
+
+    func testMyProfileEditOpensExistingProfilePreviewAndReturns() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-my-profile")
+        app.launch()
+
+        app.buttons["myProfile.profileEdit"].tap()
+        XCTAssertTrue(app.staticTexts["profileEdit.title"].waitForExistence(timeout: 5))
+        app.buttons["profileEdit.back"].tap()
+        XCTAssertTrue(app.staticTexts["myProfile.title"].waitForExistence(timeout: 5))
+    }
+
+    func testMyProfileUnavailableSettingsRowsShowLocalNotices() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-my-profile")
+        app.launch()
+
+        app.buttons["myProfile.settings.warning"].tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["준비 중"].staticTexts["경고 기준과 온도 단위 화면은 준비 중이에요."].exists)
+        app.alerts["준비 중"].buttons["확인"].tap()
+
+        app.buttons["myProfile.settings.dataPhotos"].tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["준비 중"].staticTexts["데이터와 사진 설정 화면은 준비 중이에요."].exists)
+        app.alerts["준비 중"].buttons["확인"].tap()
+
+        app.buttons["myProfile.settings.scheduleInventory"].tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["준비 중"].staticTexts["일정과 재고 화면은 준비 중이에요."].exists)
+    }
+
+    func testMyProfileBottomNavigationRoutesExistingTabs() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-my-profile")
+        app.launch()
+
+        app.buttons["myProfile.bottomNavigation.habitat"].tap()
+        XCTAssertTrue(app.scrollViews["home.scroll"].waitForExistence(timeout: 5))
+
+        app.buttons["home.bottomNavigation.records"].tap()
+        XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
+
+        app.buttons["feeding.bottomNavigation.pets"].tap()
+        XCTAssertTrue(app.scrollViews["creatureListLoaded.loadedList"].waitForExistence(timeout: 5))
+
+        app.buttons["creatureList.bottomNavigation.profile"].tap()
+        XCTAssertTrue(app.staticTexts["myProfile.title"].waitForExistence(timeout: 5))
+    }
+
 
     func testRegistrationPreviewSupportsEditingAndSelections() {
         let app = XCUIApplication()
@@ -4728,6 +4826,38 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["characterResult.save"].waitForExistence(timeout: 5))
     }
 
+    func testProfileEditValidSaveRunsLocalSaveCallbackThenReturns() {
+        let app = launchProfileEditPreview()
+        XCTAssertEqual(app.textFields["profileEdit.nickname"].value as? String, "민준")
+
+        app.buttons["profileEdit.save"].tap()
+
+        XCTAssertTrue(app.staticTexts["profileEdit.return.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["profileEdit.return.savedNickname"].label, "저장 콜백 확인: 민준")
+    }
+
+    func testProfileEditInvalidNicknameKeepsSaveDisabledAndDoesNotReturn() {
+        let app = launchProfileEditPreview()
+        let nickname = app.textFields["profileEdit.nickname"]
+        nickname.tap()
+        nickname.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 10))
+        nickname.typeText("A")
+
+        let save = app.buttons["profileEdit.save"]
+        XCTAssertFalse(save.isEnabled)
+        XCTAssertFalse(app.staticTexts["profileEdit.return.title"].exists)
+        XCTAssertTrue(app.staticTexts["profileEdit.nickname.hint"].label.contains("2–10자"))
+    }
+
+    func testProfileEditBackReturnsWithoutCallingSaveCallback() {
+        let app = launchProfileEditPreview()
+        app.buttons["profileEdit.back"].tap()
+
+        XCTAssertTrue(app.staticTexts["profileEdit.return.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["profileEdit.return.message"].exists)
+        XCTAssertFalse(app.staticTexts["profileEdit.return.savedNickname"].exists)
+    }
+
     private func launchFeedingCycleSettingsPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-cycle-settings")
@@ -4744,6 +4874,14 @@ final class TailFriendsUITests: XCTestCase {
         }
         app.launch()
         XCTAssertTrue(app.staticTexts["사육장 테마"].waitForExistence(timeout: 5))
+        return app
+    }
+
+    private func launchProfileEditPreview() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-profile-edit")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["profileEdit.title"].waitForExistence(timeout: 5))
         return app
     }
 }
