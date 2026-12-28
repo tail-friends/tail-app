@@ -695,6 +695,7 @@ private struct NotificationTimeWheelColumn<Value: Hashable>: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .id(value)
                     .accessibilityIdentifier("\(accessibilityIdentifier).value.\(valueIdentifier(value))")
                     .accessibilityLabel(label(value))
                     .accessibilityValue(value == selection ? "선택됨" : "선택 안 됨")
