@@ -2074,6 +2074,96 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.alerts["준비 중"].staticTexts["마이 화면은 준비 중이에요."].exists)
     }
 
+    func testMyProfilePreviewMatchesSampleIdentityStatsAndSections() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-my-profile")
+        app.launch()
+
+        XCTAssertEqual(app.staticTexts["myProfile.title"].label, "마이")
+        XCTAssertEqual(app.staticTexts["myProfile.name"].label, "민준")
+        XCTAssertEqual(app.staticTexts["myProfile.loginLabel"].label, "카카오 계정으로 로그인 중")
+        XCTAssertEqual(app.staticTexts["myProfile.stats.friends.value"].label, "7")
+        XCTAssertEqual(app.staticTexts["myProfile.stats.records.value"].label, "128")
+        XCTAssertEqual(app.staticTexts["myProfile.stats.days.value"].label, "410")
+        XCTAssertTrue(app.buttons["myProfile.notifications.settings"].exists)
+        XCTAssertTrue(app.buttons["myProfile.settings.theme"].exists)
+        XCTAssertTrue(app.buttons["myProfile.settings.notices"].exists)
+        XCTAssertTrue(app.buttons["myProfile.settings.terms"].exists)
+        XCTAssertTrue(app.staticTexts["myProfile.version.value"].exists)
+        XCTAssertTrue(app.buttons["myProfile.bottomNavigation.profile"].isSelected)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "09 my profile on iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testMyProfileScrollReachesLegalAndVersionRows() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-my-profile")
+        app.launch()
+
+        let scroll = app.scrollViews["myProfile.scroll"]
+        XCTAssertTrue(scroll.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !app.staticTexts["myProfile.version.value"].isHittable {
+            scroll.swipeUp()
+        }
+
+        XCTAssertTrue(app.buttons["myProfile.settings.privacy"].isHittable)
+        XCTAssertTrue(app.buttons["myProfile.settings.account"].isHittable)
+        XCTAssertTrue(app.staticTexts["myProfile.version.value"].isHittable)
+    }
+
+    func testMyProfileEditOpensExistingProfilePreviewAndReturns() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-my-profile")
+        app.launch()
+
+        app.buttons["myProfile.profileEdit"].tap()
+        XCTAssertTrue(app.staticTexts["profileEdit.title"].waitForExistence(timeout: 5))
+        app.buttons["profileEdit.back"].tap()
+        XCTAssertTrue(app.staticTexts["myProfile.title"].waitForExistence(timeout: 5))
+    }
+
+    func testMyProfileUnavailableSettingsRowsShowLocalNotices() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-my-profile")
+        app.launch()
+
+        app.buttons["myProfile.settings.warning"].tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["준비 중"].staticTexts["경고 기준과 온도 단위 화면은 준비 중이에요."].exists)
+        app.alerts["준비 중"].buttons["확인"].tap()
+
+        app.buttons["myProfile.settings.dataPhotos"].tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["준비 중"].staticTexts["데이터와 사진 설정 화면은 준비 중이에요."].exists)
+        app.alerts["준비 중"].buttons["확인"].tap()
+
+        app.buttons["myProfile.settings.scheduleInventory"].tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts["준비 중"].staticTexts["일정과 재고 화면은 준비 중이에요."].exists)
+    }
+
+    func testMyProfileBottomNavigationRoutesExistingTabs() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-my-profile")
+        app.launch()
+
+        app.buttons["myProfile.bottomNavigation.habitat"].tap()
+        XCTAssertTrue(app.scrollViews["home.scroll"].waitForExistence(timeout: 5))
+
+        app.buttons["home.bottomNavigation.records"].tap()
+        XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
+
+        app.buttons["feeding.bottomNavigation.pets"].tap()
+        XCTAssertTrue(app.scrollViews["creatureListLoaded.loadedList"].waitForExistence(timeout: 5))
+
+        app.buttons["creatureList.bottomNavigation.profile"].tap()
+        XCTAssertTrue(app.staticTexts["myProfile.title"].waitForExistence(timeout: 5))
+    }
+
+
     func testRegistrationPreviewSupportsEditingAndSelections() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")

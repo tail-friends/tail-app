@@ -37,6 +37,8 @@ struct TailFriendsApp: App {
                 BatchRecordSelectionPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-profile-edit") {
                 ProfileEditPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-my-profile") {
+                MainTabHostView(initialTab: .profile, showsMyProfilePreview: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-vet-pdf-report") {
                 VeterinarianPDFReportPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-today-tasks-all-done") {
@@ -511,6 +513,7 @@ private struct MainTabHostView: View {
     @State private var unavailableNoticeMessage = ""
     private let showsCreatureListLoadingPreview: Bool
     private let showsCreatureListLoadedPreview: Bool
+    private let showsMyProfilePreview: Bool
     private let showsCreatureWheelPreview: Bool
     private let automaticallyAdvances: Bool
     private let showsFirstVisitHome: Bool
@@ -520,6 +523,7 @@ private struct MainTabHostView: View {
         showsCreatureListErrorPreview: Bool = false,
         showsCreatureListLoadingPreview: Bool = false,
         showsCreatureListLoadedPreview: Bool = false,
+        showsMyProfilePreview: Bool = false,
         showsCreatureWheelPreview: Bool = false,
         automaticallyAdvances: Bool = true,
         startsWithCareWeekly: Bool = false,
@@ -534,7 +538,8 @@ private struct MainTabHostView: View {
         _isRecordListVisible = State(initialValue: startsWithRecordList)
         _careCalendarOrigin = State(initialValue: startsWithCareWeekly ? .weekly : .today)
         self.showsCreatureListLoadingPreview = showsCreatureListLoadingPreview
-        self.showsCreatureListLoadedPreview = showsCreatureListLoadedPreview
+        self.showsCreatureListLoadedPreview = showsCreatureListLoadedPreview || showsMyProfilePreview
+        self.showsMyProfilePreview = showsMyProfilePreview
         self.showsCreatureWheelPreview = showsCreatureWheelPreview
         self.automaticallyAdvances = automaticallyAdvances
         self.showsFirstVisitHome = showsFirstVisitHome
@@ -550,7 +555,7 @@ private struct MainTabHostView: View {
             } else {
                 "creatureList.bottomNavigation"
             }
-        case .profile: "main.bottomNavigation"
+        case .profile: showsMyProfilePreview ? "myProfile.bottomNavigation" : "main.bottomNavigation"
         }
     }
 
@@ -630,6 +635,13 @@ private struct MainTabHostView: View {
                     .opacity(selectedTab == .pets ? 1 : 0)
                     .allowsHitTesting(selectedTab == .pets)
                     .accessibilityHidden(selectedTab != .pets)
+
+                if showsMyProfilePreview {
+                    MyProfileView()
+                        .opacity(selectedTab == .profile ? 1 : 0)
+                        .allowsHitTesting(selectedTab == .profile)
+                        .accessibilityHidden(selectedTab != .profile)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .animation(.easeInOut(duration: 0.18), value: selectedTab)
@@ -639,7 +651,13 @@ private struct MainTabHostView: View {
                     MainTabBar(
                         selectedTab: $selectedTab,
                         accessibilityPrefix: navigationAccessibilityPrefix,
-                        onUnavailableTabTap: showUnavailableNotice(for:),
+                        onUnavailableTabTap: { tab in
+                            if showsMyProfilePreview && tab == .profile {
+                                selectedTab = .profile
+                            } else {
+                                showUnavailableNotice(for: tab)
+                            }
+                        },
                         onSelectedPetsTap: showsCreatureWheelPreview
                             ? {
                                 withAnimation(.easeInOut(duration: 0.18)) {
