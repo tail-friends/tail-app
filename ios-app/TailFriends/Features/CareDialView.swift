@@ -242,11 +242,7 @@ struct FeedingDialView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
-                Image("feeding_dial_background")
-                    .resizable()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .ignoresSafeArea()
-                    .accessibilityHidden(true)
+                FigmaBackground()
 
                 content
                     .frame(width: min(342, geometry.size.width - 48), alignment: .leading)
@@ -266,7 +262,7 @@ struct FeedingDialView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 24)
-                .padding(.bottom, 42)
+                .padding(.bottom, 34)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 .accessibilityIdentifier("feedingDial.save")
             }
@@ -297,8 +293,10 @@ struct FeedingDialView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("욱이 · 10월 20일 화요일")
+                    .frame(height: 26)
                     .font(.custom("Jua", size: 11))
-                    .foregroundStyle(FeedingDialPalette.secondary)
+                    .foregroundStyle(FeedingDialPalette.tertiary)
+                    .frame(height: 16)
                     .accessibilityIdentifier("feedingDial.date")
 
                 Text("몇 마리 먹였나요?")
@@ -315,7 +313,7 @@ struct FeedingDialView: View {
                         .font(.custom("Jua", size: 12))
                         .foregroundStyle(food == "귀뚜라미" ? .white : FeedingDialPalette.secondary)
                         .padding(.horizontal, 14)
-                        .frame(height: 33)
+                        .frame(height: 35)
                         .background {
                             Capsule()
                                 .fill(food == "귀뚜라미" ? FeedingDialPalette.forest : .white.opacity(0.82))
@@ -420,6 +418,7 @@ struct FeedingDialView: View {
         identifier: String,
         action: (() -> Void)?
     ) -> some View {
+                    .frame(height: 18)
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
@@ -429,7 +428,8 @@ struct FeedingDialView: View {
 
                 Text(subtitle)
                     .font(.custom("Jua", size: 11))
-                    .foregroundStyle(FeedingDialPalette.secondary)
+                    .foregroundStyle(FeedingDialPalette.tertiary)
+                    .frame(height: 16)
                     .accessibilityIdentifier("feedingDial.\(identifier).subtitle")
             }
 
