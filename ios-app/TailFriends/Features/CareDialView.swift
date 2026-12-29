@@ -234,6 +234,7 @@ struct FeedingDialView: View {
     let onBack: () -> Void
 
     @State private var destinationNotice: String?
+    @State private var isDestinationNoticePresented = false
 
     private let foods = ["귀뚜라미", "밀웜", "듀비아", "슈퍼웜"]
 
@@ -251,7 +252,7 @@ struct FeedingDialView: View {
                     .padding(.top, 58)
 
                 Button {
-                    destinationNotice = "07-5 급여 기록 완료 화면은 준비 중이에요."
+                    showDestinationNotice("07-5 급여 기록 완료 화면은 준비 중이에요.")
                 } label: {
                     Text("저장")
                         .font(.custom("Jua", size: 14))
@@ -274,18 +275,20 @@ struct FeedingDialView: View {
             .background(FeedingDialPalette.canvas)
         }
         .ignoresSafeArea()
-        .alert(
-            "준비 중",
-            isPresented: Binding(
-                get: { destinationNotice != nil },
-                set: { if !$0 { destinationNotice = nil } }
-            )
-        ) {
-            Button("확인", role: .cancel) { destinationNotice = nil }
+        .alert("준비 중", isPresented: $isDestinationNoticePresented) {
+            Button("확인", role: .cancel) {
+                isDestinationNoticePresented = false
+                destinationNotice = nil
+            }
         } message: {
             Text(destinationNotice ?? "")
         }
         .preferredColorScheme(.light)
+    }
+
+    private func showDestinationNotice(_ message: String) {
+        destinationNotice = message
+        isDestinationNoticePresented = true
     }
 
     private var content: some View {
@@ -379,7 +382,7 @@ struct FeedingDialView: View {
                 subtitle: "체크하면 다음 급여일 계산에서 빠져요",
                 switchAsset: "feeding_dial_switch_off",
                 identifier: "notEaten",
-                action: { destinationNotice = "07-3a 안 먹음 화면은 준비 중이에요." }
+                action: { showDestinationNotice("07-3a 안 먹음 화면은 준비 중이에요.") }
             )
 
             Rectangle()
