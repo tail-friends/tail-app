@@ -1070,6 +1070,23 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 2))
     }
 
+    func testSessionExpiredErrorShowsFigmaCopy() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-session-expired")
+        app.launch()
+
+        let title = app.staticTexts["serviceError.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "로그인이 만료됐어요")
+        XCTAssertEqual(app.staticTexts["serviceError.message"].label, "안전을 위해 로그인 시간이 끝났어요.\n다시 로그인해 주세요.")
+        XCTAssertEqual(app.buttons["serviceError.action"].label, "다시 로그인")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma E-4 session expired"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testLogoutConfirmationPreviewCanCancelAndReturnToAccountManagement() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-logout-confirmation")
