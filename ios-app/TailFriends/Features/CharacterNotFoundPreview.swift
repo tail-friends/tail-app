@@ -177,17 +177,18 @@ struct CharacterNotFoundPreview: View {
 
     private var actions: some View {
         VStack(spacing: 8) {
-            Button(action: { onDirectEdit?() }) {
-                Text("직접 고치기")
-                    .font(.custom("Jua", size: 14, relativeTo: .body))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(forest, in: Capsule())
-                    .shadow(color: Color(red: 20 / 255, green: 18 / 255, blue: 15 / 255).opacity(0.18), radius: 5, y: 4)
+            if reason == .creationFailed {
+                // Figma E-7에 연결된 동작이 없어 모양만 표시한다.
+                primaryLabel("다시 시도")
+                    .accessibilityIdentifier("characterCreationFailed.retry")
+            } else {
+                Button(action: { onDirectEdit?() }) {
+                    primaryLabel("직접 고치기")
+                }
+                .buttonStyle(.plain)
+                .disabled(onDirectEdit == nil)
+                .accessibilityIdentifier("characterNotFound.directEdit")
             }
-            .buttonStyle(.plain)
-            .disabled(onDirectEdit == nil)
-            .accessibilityIdentifier("characterNotFound.directEdit")
 
             Button(action: onChooseAnotherPhoto) {
                 Text("다른 사진 고르기")
@@ -209,6 +210,15 @@ struct CharacterNotFoundPreview: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("characterNotFound.chooseAnotherPhoto")
         }
+    }
+
+    private func primaryLabel(_ title: String) -> some View {
+        Text(title)
+            .font(.custom("Jua", size: 14, relativeTo: .body))
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(forest, in: Capsule())
+            .shadow(color: Color(red: 20 / 255, green: 18 / 255, blue: 15 / 255).opacity(0.18), radius: 5, y: 4)
     }
 
     private var unsupportedFileToast: some View {
