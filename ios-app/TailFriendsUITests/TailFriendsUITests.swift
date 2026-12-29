@@ -1087,6 +1087,18 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testSessionExpiredErrorActionOpensLogin() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-session-expired")
+        app.launch()
+
+        let action = app.buttons["serviceError.action"]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        action.tap()
+        XCTAssertTrue(app.buttons["login.apple.button"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["serviceError.title"].exists)
+    }
+
     func testLogoutConfirmationPreviewCanCancelAndReturnToAccountManagement() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-logout-confirmation")
