@@ -117,6 +117,8 @@ struct TailFriendsApp: App {
                 MainTabHostView(initialTab: .habitat, startsWithRecordList: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-care-dial") {
                 MainTabHostView(initialTab: .records)
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-dial") {
+                MainTabHostView(initialTab: .records, startsWithFeedingDial: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-wheel") {
                 MainTabHostView(initialTab: .pets, showsCreatureWheelPreview: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-empty") {
@@ -507,6 +509,7 @@ private struct MainTabHostView: View {
     @State private var showsCreatureListErrorPreview: Bool
     @State private var isCareWeeklyVisible: Bool
     @State private var isCareCalendarVisible: Bool
+    @State private var isFeedingDialVisible: Bool
     @State private var isRecordListVisible: Bool
     @State private var showsWheelListPreview = false
     @State private var isCreatureDetailPresented = false
@@ -531,6 +534,7 @@ private struct MainTabHostView: View {
         automaticallyAdvances: Bool = true,
         startsWithCareWeekly: Bool = false,
         startsWithCareCalendar: Bool = false,
+        startsWithFeedingDial: Bool = false,
         startsWithRecordList: Bool = false,
         showsFirstVisitHome: Bool = false
     ) {
@@ -538,6 +542,7 @@ private struct MainTabHostView: View {
         _showsCreatureListErrorPreview = State(initialValue: showsCreatureListErrorPreview)
         _isCareWeeklyVisible = State(initialValue: startsWithCareWeekly)
         _isCareCalendarVisible = State(initialValue: startsWithCareCalendar)
+        _isFeedingDialVisible = State(initialValue: startsWithFeedingDial)
         _isRecordListVisible = State(initialValue: startsWithRecordList)
         _careCalendarOrigin = State(initialValue: startsWithCareWeekly ? .weekly : .today)
         self.showsCreatureListLoadingPreview = showsCreatureListLoadingPreview
@@ -582,7 +587,15 @@ private struct MainTabHostView: View {
                     .accessibilityHidden(selectedTab != .habitat)
 
                 Group {
-                    if isCareCalendarVisible {
+                    if isFeedingDialVisible {
+                        FeedingDialView(
+                            onBack: {
+                                withAnimation(.easeInOut(duration: 0.18)) {
+                                    isFeedingDialVisible = false
+                                }
+                            }
+                        )
+                    } else if isCareCalendarVisible {
                         CareCalendarView(onBack: returnFromCareCalendar)
                     } else if isCareWeeklyVisible {
                         CareWeeklyView(
@@ -650,7 +663,7 @@ private struct MainTabHostView: View {
             .animation(.easeInOut(duration: 0.18), value: selectedTab)
             .animation(.easeInOut(duration: 0.18), value: isRecordListVisible)
             .overlay(alignment: .bottom) {
-                if !isCareCalendarVisible && !isRecordListVisible {
+                if !isCareCalendarVisible && !isRecordListVisible && !isFeedingDialVisible {
                     MainTabBar(
                         selectedTab: $selectedTab,
                         accessibilityPrefix: navigationAccessibilityPrefix,
@@ -741,7 +754,9 @@ private struct MainTabHostView: View {
         case .calendar:
             showCareCalendar(from: .today)
         case .feeding:
-            showCareDialDestinationNotice(destination)
+            withAnimation(.easeInOut(duration: 0.18)) {
+                isFeedingDialVisible = true
+            }
         }
     }
 
