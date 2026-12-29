@@ -3881,6 +3881,20 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testWeightDialButtonsChangeByTenthGram() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-weight-dial")
+        app.launch()
+
+        let dial = app.descendants(matching: .any)["weightDial.dial"]
+        XCTAssertTrue(dial.waitForExistence(timeout: 5))
+        app.buttons["weightDial.increase"].tap()
+        XCTAssertEqual(dial.value as? String, "53.5g, 지난 측정보다 +1.5g")
+        app.buttons["weightDial.decrease"].tap()
+        app.buttons["weightDial.decrease"].tap()
+        XCTAssertEqual(dial.value as? String, "53.3g, 지난 측정보다 +1.3g")
+    }
+
     func testCreatureDetailPreviewBackReturnsToHome() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-feeding")
