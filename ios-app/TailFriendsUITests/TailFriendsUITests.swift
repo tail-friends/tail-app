@@ -2631,6 +2631,15 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(toast.waitForNonExistence(timeout: 3))
     }
 
+    func testPhotoAddWithoutPermissionProblemHidesToast() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-photo-add")
+        app.launch()
+
+        XCTAssertTrue(app.buttons["photoAdd.camera"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["photoAdd.permissionToast"].exists)
+    }
+
     func testHatchDateSheetStartsWithSampleAndConfirmsWheelSelection() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
