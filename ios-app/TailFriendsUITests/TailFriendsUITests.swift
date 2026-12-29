@@ -3009,6 +3009,17 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["characterNotFound.unsupportedFileToast"].exists)
     }
 
+    func testCharacterCreationFailureOpensPhotoSheet() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-character-creation-failed")
+        app.launch()
+
+        let title = app.staticTexts["characterNotFound.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        app.buttons["characterNotFound.chooseAnotherPhoto"].tap()
+        XCTAssertTrue(app.buttons["photoAdd.camera"].waitForExistence(timeout: 5))
+    }
+
     func testCharacterGenerationCloseReturnsToRegistration() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-character-generation")
