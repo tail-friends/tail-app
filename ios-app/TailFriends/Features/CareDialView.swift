@@ -540,11 +540,13 @@ private struct FeedingDialArtwork: View {
     }
 }
 
-private enum FeedingDialPalette {
+enum FeedingDialPalette {
     static let canvas = Color(.sRGB, red: 250 / 255, green: 247 / 255, blue: 240 / 255, opacity: 1)
     static let forest = Color(.sRGB, red: 47 / 255, green: 107 / 255, blue: 87 / 255, opacity: 1)
     static let primary = Color(.sRGB, red: 43 / 255, green: 42 / 255, blue: 38 / 255, opacity: 1)
     static let secondary = Color(.sRGB, red: 107 / 255, green: 103 / 255, blue: 94 / 255, opacity: 1)
+    static let tertiary = Color(.sRGB, red: 115 / 255, green: 110 / 255, blue: 101 / 255, opacity: 1)
+    static let positive = Color(.sRGB, red: 228 / 255, green: 238 / 255, blue: 223 / 255, opacity: 1)
     static let separator = Color(.sRGB, red: 230 / 255, green: 225 / 255, blue: 214 / 255, opacity: 1)
     static let shadow = Color(.sRGB, red: 61 / 255, green: 51 / 255, blue: 41 / 255, opacity: 0.16)
 }
