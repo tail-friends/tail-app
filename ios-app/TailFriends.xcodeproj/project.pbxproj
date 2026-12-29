@@ -61,6 +61,7 @@
 		A10000000000000000000057 /* BatchCleaningConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000057 /* BatchCleaningConfirmationView.swift */; };
 		A10000000000000000000058 /* PhotoHealthCheckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000058 /* PhotoHealthCheckView.swift */; };
 		A10000000000000000000059 /* VetVisitRecordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000059 /* VetVisitRecordView.swift */; };
+		A10000000000000000000444 /* HealthPhotoCheckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000444 /* HealthPhotoCheckView.swift */; };
 		A10000000000000000000060 /* HealthCareVisitListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000060 /* HealthCareVisitListView.swift */; };
 		A10000000000000000000360 /* HealthManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000360 /* HealthManagementView.swift */; };
 		A10000000000000000000061 /* PhotoThemePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000061 /* PhotoThemePreviewView.swift */; };
@@ -195,6 +196,7 @@
 		A20000000000000000000057 /* BatchCleaningConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCleaningConfirmationView.swift; sourceTree = "<group>"; };
 		A20000000000000000000058 /* PhotoHealthCheckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoHealthCheckView.swift; sourceTree = "<group>"; };
 		A20000000000000000000059 /* VetVisitRecordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VetVisitRecordView.swift; sourceTree = "<group>"; };
+		A20000000000000000000444 /* HealthPhotoCheckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthPhotoCheckView.swift; sourceTree = "<group>"; };
 		A20000000000000000000060 /* HealthCareVisitListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCareVisitListView.swift; sourceTree = "<group>"; };
 		A20000000000000000000360 /* HealthManagementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthManagementView.swift; sourceTree = "<group>"; };
 		A20000000000000000000061 /* PhotoThemePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoThemePreviewView.swift; sourceTree = "<group>"; };
@@ -332,6 +334,7 @@
 				A20000000000000000000057 /* BatchCleaningConfirmationView.swift */,
 				A20000000000000000000058 /* PhotoHealthCheckView.swift */,
 				A20000000000000000000059 /* VetVisitRecordView.swift */,
+				A20000000000000000000444 /* HealthPhotoCheckView.swift */,
 				A20000000000000000000060 /* HealthCareVisitListView.swift */,
 				A20000000000000000000360 /* HealthManagementView.swift */,
 				A20000000000000000000061 /* PhotoThemePreviewView.swift */,
@@ -466,6 +469,7 @@
 				A10000000000000000000057 /* BatchCleaningConfirmationView.swift in Sources */,
 				A10000000000000000000058 /* PhotoHealthCheckView.swift in Sources */,
 				A10000000000000000000059 /* VetVisitRecordView.swift in Sources */,
+				A10000000000000000000444 /* HealthPhotoCheckView.swift in Sources */,
 				A10000000000000000000060 /* HealthCareVisitListView.swift in Sources */,
 				A10000000000000000000360 /* HealthManagementView.swift in Sources */,
 				A10000000000000000000061 /* PhotoThemePreviewView.swift in Sources */,
