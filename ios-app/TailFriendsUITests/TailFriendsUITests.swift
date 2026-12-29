@@ -883,6 +883,23 @@ final class TailFriendsUITests: XCTestCase {
         app.alerts.buttons["확인"].tap()
     }
 
+    func testNetworkErrorShowsFigmaCopy() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-network")
+        app.launch()
+
+        let title = app.staticTexts["serviceError.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "인터넷에 연결할 수 없어요")
+        XCTAssertEqual(app.staticTexts["serviceError.message"].label, "연결 상태를 확인한 뒤\n다시 시도해 주세요.")
+        XCTAssertEqual(app.buttons["serviceError.action"].label, "다시 시도")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma E-3 network error"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testNoticeListPreviewShowsFigmaRowsAndUnreadStates() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-notice-list")
