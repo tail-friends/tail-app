@@ -27,6 +27,8 @@ struct TailFriendsApp: App {
                 HealthCareVisitListPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-vet-visit-record") {
                 VetVisitRecordPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-login-failure") {
+                LoginView(showsLoginFailure: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-photo-health-check") {
                 PhotoHealthCheckPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-batch-cleaning-confirmation") {
