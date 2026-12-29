@@ -288,6 +288,15 @@ struct FeedingRecordView: View {
             }
 
             saveAction
+                .overlay(alignment: .top) {
+                    if showsSaveFailure {
+                        FailureToast(
+                            message: "저장하지 못했어요 · 연결을 확인하고 다시 눌러 주세요",
+                            identifier: "feeding.saveFailureToast"
+                        )
+                        .offset(y: -46)
+                    }
+                }
                 .padding(.horizontal, 24)
                 .padding(.top, 10)
                 .padding(.bottom, max(12, bottomInset + 8))
