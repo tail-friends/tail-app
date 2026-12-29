@@ -1,0 +1,203 @@
+import SwiftUI
+
+struct WeightDialView: View {
+    let onBack: () -> Void
+    let onSave: () -> Void
+
+    /// 0.1g 단위 정수. Figma 예시는 53.4g이고 눈금은 50~55g이다.
+    @State private var tenths = 534
+
+    private static let range = 500...550
+    private static let previousTenths = 520
+
+    private var angle: Double {
+        DialRing.startAngle + DialRing.sweep * Double(tenths - Self.range.lowerBound) / Double(Self.range.count - 1)
+    }
+
+    private var valueText: String { String(format: "%.1f", Double(tenths) / 10) }
+
+    private var changeText: String {
+        let change = tenths - Self.previousTenths
+        return (change < 0 ? "−" : "+") + String(format: "%.1fg", Double(abs(change)) / 10)
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .bottom) {
+                FigmaBackground()
+
+                ScrollView(showsIndicators: false) {
+                    content
+                        .frame(width: 342)
+                        .padding(.top, 58)
+                        .padding(.bottom, 110)
+                        .frame(maxWidth: .infinity)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+
+                saveButton
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 34)
+            }
+        }
+        .background(FeedingDialPalette.canvas)
+        .ignoresSafeArea()
+        .preferredColorScheme(.light)
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            navigationBar
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("욱이 · 지난 측정 52.0g (10월 13일)")
+                    .font(.custom("Jua", size: 11))
+                    .foregroundStyle(FeedingDialPalette.tertiary)
+                    .frame(height: 16)
+                    .accessibilityIdentifier("weightDial.previous")
+
+                Text("다이얼을 돌려 0.1g씩")
+                    .font(.custom("Jua", size: 19))
+                    .tracking(-0.3)
+                    .foregroundStyle(FeedingDialPalette.primary)
+                    .frame(height: 26)
+                    .accessibilityIdentifier("weightDial.title")
+            }
+
+            dial
+                .frame(maxWidth: .infinity)
+
+            HStack(spacing: 13) {
+                stepButton("−0.1", by: -1, identifier: "weightDial.decrease")
+                stepButton("+0.1", by: 1, identifier: "weightDial.increase")
+            }
+            .frame(maxWidth: .infinity)
+
+            HStack {
+                Text("측정 시각")
+                    .foregroundStyle(FeedingDialPalette.primary)
+                Spacer()
+                Text("오늘 오전 9:12")
+                    .foregroundStyle(FeedingDialPalette.secondary)
+                    .accessibilityIdentifier("weightDial.measuredAt")
+            }
+            .font(.custom("Jua", size: 13))
+            .padding(.horizontal, 17)
+            .frame(height: 56)
+            .figmaGlass(in: RoundedRectangle(cornerRadius: 22), isElevated: true)
+        }
+    }
+
+    private var navigationBar: some View {
+        HStack {
+            Button(action: onBack) {
+                Image("feeding_dial_back")
+                    .resizable()
+                    .frame(width: 16, height: 16)
+                    .frame(width: 36, height: 36)
+                    .figmaGlass(in: Circle(), from: 0.94, to: 0.64)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("뒤로가기")
+            .accessibilityIdentifier("weightDial.back")
+
+            Spacer()
+            Text("체중 기록")
+                .font(.custom("Jua", size: 14))
+                .foregroundStyle(FeedingDialPalette.primary)
+            Spacer()
+            Color.clear.frame(width: 36, height: 36).accessibilityHidden(true)
+        }
+        .frame(height: 44)
+    }
+
+    private var dial: some View {
+        let radians = angle * .pi / 180
+        let knob = CGPoint(
+            x: 170 + DialRing.radius * CGFloat(sin(radians)),
+            y: 170 - DialRing.radius * CGFloat(cos(radians))
+        )
+
+        return ZStack {
+            DialDisc(style: .glass, diameter: 300)
+                .position(x: 170, y: 170)
+            DialRing(tickCount: 51, majorEvery: 10, activeTickCount: tenths - Self.range.lowerBound + 1, progressEnd: angle)
+                .position(x: 170, y: 170)
+            DialDisc(style: .core, diameter: 168)
+                .position(x: 170, y: 170)
+            DialKnob()
+                .position(knob)
+
+            ForEach(0..<6, id: \.self) { index in
+                let labelRadians = (DialRing.startAngle + 60 * Double(index)) * .pi / 180
+                Text("\(50 + index)")
+                    .font(.custom("Jua", size: 11))
+                    .foregroundStyle(FeedingDialPalette.tertiary)
+                    .position(
+                        x: 170 + 160 * CGFloat(sin(labelRadians)),
+                        y: 170 - 160 * CGFloat(cos(labelRadians))
+                    )
+            }
+
+            VStack(spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(valueText)
+                        .font(.custom("Jua", size: 42))
+                        .tracking(-0.3)
+                        .foregroundStyle(FeedingDialPalette.primary)
+                    Text("g")
+                        .font(.custom("Jua", size: 13))
+                        .foregroundStyle(FeedingDialPalette.secondary)
+                }
+                .frame(height: 48)
+
+                Text(changeText)
+                    .font(.custom("Jua", size: 11))
+                    .foregroundStyle(FeedingDialPalette.forest)
+                    .padding(.horizontal, 8)
+                    .frame(height: 22)
+                    .background(FeedingDialPalette.positive, in: Capsule())
+            }
+            .position(x: 170, y: 170)
+        }
+        .frame(width: 340, height: 340)
+        .contentShape(Circle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("체중 다이얼")
+        .accessibilityValue("\(valueText)g, 지난 측정보다 \(changeText)")
+        .accessibilityIdentifier("weightDial.dial")
+    }
+
+    private func stepButton(_ title: String, by amount: Int, identifier: String) -> some View {
+        Button { step(by: amount) } label: {
+            Text(title)
+                .font(.custom("Jua", size: 12))
+                .foregroundStyle(FeedingDialPalette.secondary)
+                .padding(.horizontal, 15)
+                .frame(height: 35)
+                .figmaGlass(in: Capsule(), from: 0.94, to: 0.64)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+    }
+
+    private var saveButton: some View {
+        Button(action: onSave) {
+            Text("저장")
+                .font(.custom("Jua", size: 14))
+                .tracking(-0.2)
+                .foregroundStyle(.white)
+                .frame(maxWidth: 342)
+                .frame(height: 50)
+                .background(FeedingDialPalette.forest, in: Capsule())
+                .overlay { Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 1) }
+                .shadow(color: FeedingDialPalette.shadow, radius: 10, x: 0, y: 8)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("weightDial.save")
+    }
+
+    private func step(by amount: Int) {
+        tenths = min(max(tenths + amount, Self.range.lowerBound), Self.range.upperBound)
+    }
+}
