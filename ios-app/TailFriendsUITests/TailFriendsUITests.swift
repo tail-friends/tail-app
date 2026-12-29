@@ -1782,6 +1782,19 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["login.apple.button"].isHittable)
     }
 
+    func testLoginFailureToastSitsAtFigmaPosition() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-login-failure")
+        app.launch()
+
+        let toast = app.staticTexts["login.failureToast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        let window = app.windows.firstMatch.frame
+        XCTAssertEqual(toast.frame.midX, window.midX, accuracy: 1)
+        XCTAssertLessThan(toast.frame.maxY, window.maxY)
+        XCTAssertGreaterThan(toast.frame.minY, window.maxY - 90)
+    }
+
     func testLoginConsentPreviewUsesFigmaDefaultsAndRequiredGating() {
         let app = XCUIApplication()
         app.launch()
