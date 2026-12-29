@@ -1772,6 +1772,16 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testLoginFailureKeepsProviderButtonUsable() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-login-failure")
+        app.launch()
+
+        let toast = app.staticTexts["login.failureToast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["login.apple.button"].isHittable)
+    }
+
     func testLoginConsentPreviewUsesFigmaDefaultsAndRequiredGating() {
         let app = XCUIApplication()
         app.launch()
