@@ -1,7 +1,27 @@
 import SwiftUI
 
-/// Local preview for the photo flow when no reptile is detected.
+/// Local preview for the photo flow when no reptile is detected or creation fails.
 struct CharacterNotFoundPreview: View {
+    enum Reason {
+        case reptileNotFound
+        case creationFailed
+
+        var title: String {
+            switch self {
+            case .reptileNotFound: "사진에서 파충류를 찾지 못했어요"
+            case .creationFailed: "캐릭터를 만들지 못했어요"
+            }
+        }
+
+        var message: String {
+            switch self {
+            case .reptileNotFound: "사진 색으로 만든 캐릭터예요. 아래에서 직접 고쳐 주세요"
+            case .creationFailed: "서버가 잠시 바빠요. 잠시 후 다시 시도해 주세요"
+            }
+        }
+    }
+
+    var reason: Reason = .reptileNotFound
     let onClose: () -> Void
     let onChooseAnotherPhoto: () -> Void
     let onDirectEdit: (() -> Void)?
@@ -100,12 +120,12 @@ struct CharacterNotFoundPreview: View {
 
     private var warningCard: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("사진에서 파충류를 찾지 못했어요")
+            Text(reason.title)
                 .font(.custom("Jua", size: 13, relativeTo: .headline))
                 .foregroundStyle(Color(red: 150 / 255, green: 87 / 255, blue: 12 / 255))
                 .frame(height: 19, alignment: .center)
                 .accessibilityIdentifier("characterNotFound.title")
-            Text("사진 색으로 만든 캐릭터예요. 아래에서 직접 고쳐 주세요")
+            Text(reason.message)
                 .font(.custom("Jua", size: 11, relativeTo: .subheadline))
                 .foregroundStyle(secondary)
                 .fixedSize(horizontal: false, vertical: true)
