@@ -234,6 +234,8 @@ struct CharacterNotFoundPreview: View {
 }
 
 struct CharacterNotFoundPreviewHost: View {
+    var reason: CharacterNotFoundPreview.Reason = .reptileNotFound
+
     private enum Destination {
         case fallback
         case result
@@ -271,6 +273,7 @@ struct CharacterNotFoundPreviewHost: View {
             switch destination {
             case .fallback:
                 CharacterNotFoundPreview(
+                    reason: reason,
                     onClose: { navigate(to: .registration, using: .pushLeft) },
                     onChooseAnotherPhoto: { navigate(to: .photoAdd, using: .fade) },
                     onDirectEdit: { navigate(to: .result, using: .fade) }
