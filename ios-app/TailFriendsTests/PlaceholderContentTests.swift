@@ -65,3 +65,10 @@ final class WeightTrendSamplesTests: XCTestCase {
         }
     }
 }
+
+final class HabitatThemeToastTimingTests: XCTestCase {
+    func testFigmaComingSoonToastKeepsItsDesignDismissDelay() {
+        XCTAssertEqual(HabitatThemeToast.figmaComingSoon.dismissDuration, 1.6)
+        XCTAssertEqual(HabitatThemeToast.legacyUnavailable.dismissDuration, 1.5)
+    }
+}

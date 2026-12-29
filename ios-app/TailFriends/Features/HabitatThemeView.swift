@@ -3,13 +3,16 @@ import SwiftUI
 struct HabitatThemeView: View {
     @Environment(\.dismiss) private var dismiss
     private let onBack: (() -> Void)?
-    @State private var showsUnavailableToast = false
+    private let toastDismissOverride: TimeInterval?
+    @State private var toast: HabitatThemeToast?
+    @State private var toastTimerID = UUID()
 
     private let themes = HabitatTheme.allCases
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
-    init(onBack: (() -> Void)? = nil) {
+    init(onBack: (() -> Void)? = nil, toastDismissOverride: TimeInterval? = nil) {
         self.onBack = onBack
+        self.toastDismissOverride = toastDismissOverride
     }
 
     var body: some View {
@@ -37,20 +40,68 @@ struct HabitatThemeView: View {
             }
             .padding(.horizontal, 18)
 
-            if showsUnavailableToast {
-                Text("준비 중")
-                    .font(.custom("Jua", size: 13, relativeTo: .body))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 20)
-                    .frame(height: 40)
-                    .background(Color.black.opacity(0.76), in: Capsule())
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, 34)
-                    .transition(.opacity)
-                    .accessibilityIdentifier("habitatTheme.toast")
-            }
+        }
+        .overlay {
+            toastOverlay
+        }
+        .task(id: toastTimerID) {
+            await dismissToastAfterDelay(for: toastTimerID)
         }
         .preferredColorScheme(.light)
+    }
+
+    @ViewBuilder
+    private var toastOverlay: some View {
+        if let toast {
+            GeometryReader { geometry in
+                if toast == .figmaComingSoon {
+                    Button(action: dismissToast) {
+                        Text("준비 중인 기능이에요 · 다음 업데이트에서 만나요")
+                            .font(.custom("Jua", size: 13, relativeTo: .body))
+                            .tracking(-0.1)
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .frame(width: 268)
+                            .background(Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255), in: Capsule())
+                            .overlay {
+                                Capsule()
+                                    .strokeBorder(.white.opacity(0.14), lineWidth: 1)
+                                    .mask(
+                                        LinearGradient(
+                                            stops: [
+                                                .init(color: .white, location: 0),
+                                                .init(color: .clear, location: 0.55)
+                                            ],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        )
+                                    )
+                            }
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .frame(width: 268)
+                    .position(x: geometry.size.width / 2, y: geometry.size.height - 132)
+                    .transition(.opacity)
+                    .accessibilityIdentifier("habitatTheme.toast")
+                } else {
+                    Text("준비 중")
+                        .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 20)
+                        .frame(height: 40)
+                        .background(Color.black.opacity(0.76), in: Capsule())
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                        .padding(.bottom, 34)
+                        .transition(.opacity)
+                        .accessibilityIdentifier("habitatTheme.toast")
+                }
+            }
+            .ignoresSafeArea()
+        }
     }
 
     private var navigationHeader: some View {
@@ -87,10 +138,9 @@ struct HabitatThemeView: View {
     private func themeCard(_ theme: HabitatTheme) -> some View {
         Button {
             guard theme != .desert else { return }
-            withAnimation(.easeInOut(duration: 0.2)) { showsUnavailableToast = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                withAnimation(.easeInOut(duration: 0.2)) { showsUnavailableToast = false }
-            }
+            let presentation: HabitatThemeToast =
+                theme == .rainforest || theme == .customPhoto ? .figmaComingSoon : .legacyUnavailable
+            showToast(presentation)
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 ZStack {
@@ -128,6 +178,48 @@ struct HabitatThemeView: View {
         .buttonStyle(.plain)
         .accessibilityLabel("\(theme.title), \(theme.status)")
         .accessibilityIdentifier("habitatTheme.\(theme.rawValue)")
+    }
+
+    private func showToast(_ presentation: HabitatThemeToast) {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            toast = presentation
+        }
+        toastTimerID = UUID()
+    }
+
+    private func dismissToast() {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            toast = nil
+        }
+        toastTimerID = UUID()
+    }
+
+    private func dismissToastAfterDelay(for timerID: UUID) async {
+        guard let presentation = toast else { return }
+        let duration = toastDismissOverride ?? presentation.dismissDuration
+
+        do {
+            try await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
+        } catch {
+            return
+        }
+
+        guard !Task.isCancelled, toastTimerID == timerID else { return }
+        withAnimation(.easeInOut(duration: 0.2)) {
+            toast = nil
+        }
+    }
+}
+
+enum HabitatThemeToast: Equatable {
+    case legacyUnavailable
+    case figmaComingSoon
+
+    var dismissDuration: TimeInterval {
+        switch self {
+        case .legacyUnavailable: 1.5
+        case .figmaComingSoon: 1.6
+        }
     }
 }
 

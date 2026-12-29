@@ -1178,9 +1178,7 @@ final class TailFriendsUITests: XCTestCase {
     }
 
     func testHabitatThemePreviewShowsCurrentAndUnavailableThemes() {
-        let app = XCUIApplication()
-        app.launchArguments.append("--preview-habitat-theme")
-        app.launch()
+        let app = launchHabitatThemePreview()
 
         XCTAssertTrue(app.staticTexts["사육장 테마"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["개체 상세 맨 위 사육장 배경이 바뀌어요"].exists)
@@ -1189,7 +1187,51 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.buttons["habitatTheme.desert"].label, "사막, 사용 중")
 
         app.buttons["habitatTheme.rainforest"].tap()
-        XCTAssertTrue(app.staticTexts["habitatTheme.toast"].waitForExistence(timeout: 2))
+        let toast = app.buttons["habitatTheme.toast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        XCTAssertEqual(toast.label, "준비 중인 기능이에요 · 다음 업데이트에서 만나요")
+        let expectedMinX = 61 + (app.frame.width - 390) / 2
+        let expectedMinY = 694 + (app.frame.height - 844)
+        XCTAssertEqual(toast.frame.minX, expectedMinX, accuracy: 2)
+        XCTAssertEqual(toast.frame.minY, expectedMinY, accuracy: 3)
+        XCTAssertEqual(toast.frame.width, 268, accuracy: 2)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 09-2 coming-soon toast iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        toast.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertFalse(toast.waitForExistence(timeout: 0.3))
+    }
+
+    func testHabitatThemeCustomPhotoShowsFigmaComingSoonToast() {
+        let app = launchHabitatThemePreview()
+
+        let customPhoto = app.buttons["habitatTheme.customPhoto"]
+        XCTAssertTrue(customPhoto.waitForExistence(timeout: 5))
+        customPhoto.tap()
+
+        let toast = app.buttons["habitatTheme.toast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        XCTAssertEqual(toast.label, "준비 중인 기능이에요 · 다음 업데이트에서 만나요")
+    }
+
+    func testHabitatThemeComingSoonToastAutomaticallyDismisses() {
+        let app = launchHabitatThemePreview(holdToast: false)
+
+        app.buttons["habitatTheme.rainforest"].tap()
+        let toast = app.buttons["habitatTheme.toast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        let toastDismissed = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: toast)
+        wait(for: [toastDismissed], timeout: 10)
+    }
+
+    func testHabitatThemeOtherUnavailableCardsKeepLegacyToast() {
+        let app = launchHabitatThemePreview()
+
+        app.buttons["habitatTheme.rockyCanyon"].tap()
+        XCTAssertTrue(app.staticTexts["habitatTheme.toast"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["habitatTheme.toast"].label, "준비 중")
     }
 
     func testNotificationSettingsPreviewUpdatesTogglesAndOpensTimePickers() {
@@ -4917,6 +4959,17 @@ final class TailFriendsUITests: XCTestCase {
         return app
     }
 
+    private func launchHabitatThemePreview(holdToast: Bool = true) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-habitat-theme")
+        if holdToast {
+            app.launchArguments.append("--ui-test-habitat-theme-toast-hold")
+        }
+        app.launch()
+        XCTAssertTrue(app.staticTexts["사육장 테마"].waitForExistence(timeout: 5))
+        return app
+    }
+
     private func launchNotificationSettingsPreview() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-notification-settings")
@@ -4981,4 +5034,5 @@ final class WeightTrendUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["weightTrend.title"].waitForExistence(timeout: 5))
         return app
     }
+
 }
