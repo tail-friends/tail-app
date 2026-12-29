@@ -660,6 +660,24 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["serviceError.title"].exists)
     }
 
+    func testNotFoundErrorCardMatchesFigmaLayout() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-not-found")
+        app.launch()
+
+        let action = app.buttons["serviceError.action"]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        let window = app.windows.firstMatch.frame
+        let title = app.staticTexts["serviceError.title"].frame
+        let message = app.staticTexts["serviceError.message"].frame
+        XCTAssertEqual(action.frame.width, 280, accuracy: 2)
+        XCTAssertEqual(action.frame.height, 50, accuracy: 1)
+        XCTAssertEqual(action.frame.midX, window.midX, accuracy: 1)
+        XCTAssertEqual(title.midX, window.midX, accuracy: 1)
+        XCTAssertLessThan(title.maxY, message.minY)
+        XCTAssertLessThan(message.maxY, action.frame.minY)
+    }
+
     func testCSVExportPreviewSelectionsRemainLocalAndKeepSampleCount() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-csv-export")
