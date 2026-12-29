@@ -45,6 +45,7 @@
 		A10000000000000000000030 /* AccountWithdrawalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000034 /* AccountWithdrawalView.swift */; };
 		A10000000000000000000031 /* WithdrawalFinalConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000035 /* WithdrawalFinalConfirmationView.swift */; };
 		A10000000000000000000032 /* NoticeListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000036 /* NoticeListView.swift */; };
+		A10000000000000000000447 /* NetworkErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000447 /* NetworkErrorView.swift */; };
 		A10000000000000000000033 /* ContactInquiryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000037 /* ContactInquiryView.swift */; };
 		A10000000000000000000034 /* ContactInquiryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000038 /* ContactInquiryTests.swift */; };
 		A10000000000000000000036 /* PrivacyPolicyContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000040 /* PrivacyPolicyContent.swift */; };
@@ -180,6 +181,7 @@
 		A20000000000000000000034 /* AccountWithdrawalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountWithdrawalView.swift; sourceTree = "<group>"; };
 		A20000000000000000000035 /* WithdrawalFinalConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawalFinalConfirmationView.swift; sourceTree = "<group>"; };
 		A20000000000000000000036 /* NoticeListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoticeListView.swift; sourceTree = "<group>"; };
+		A20000000000000000000447 /* NetworkErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkErrorView.swift; sourceTree = "<group>"; };
 		A20000000000000000000037 /* ContactInquiryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactInquiryView.swift; sourceTree = "<group>"; };
 		A20000000000000000000038 /* ContactInquiryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactInquiryTests.swift; sourceTree = "<group>"; };
 		A20000000000000000000040 /* PrivacyPolicyContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyPolicyContent.swift; sourceTree = "<group>"; };
@@ -319,6 +321,7 @@
 				A20000000000000000000034 /* AccountWithdrawalView.swift */,
 				A20000000000000000000035 /* WithdrawalFinalConfirmationView.swift */,
 				A20000000000000000000036 /* NoticeListView.swift */,
+				A20000000000000000000447 /* NetworkErrorView.swift */,
 				A20000000000000000000037 /* ContactInquiryView.swift */,
 				A20000000000000000000040 /* PrivacyPolicyContent.swift */,
 				A20000000000000000000041 /* PrivacyPolicyView.swift */,
@@ -456,6 +459,7 @@
 				A10000000000000000000030 /* AccountWithdrawalView.swift in Sources */,
 				A10000000000000000000031 /* WithdrawalFinalConfirmationView.swift in Sources */,
 				A10000000000000000000032 /* NoticeListView.swift in Sources */,
+				A10000000000000000000447 /* NetworkErrorView.swift in Sources */,
 				A10000000000000000000033 /* ContactInquiryView.swift in Sources */,
 				A10000000000000000000036 /* PrivacyPolicyContent.swift in Sources */,
 				A10000000000000000000037 /* PrivacyPolicyView.swift in Sources */,
