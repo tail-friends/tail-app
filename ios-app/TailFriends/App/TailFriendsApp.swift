@@ -125,6 +125,8 @@ struct TailFriendsApp: App {
                 MainTabHostView(initialTab: .pets, showsCreatureWheelPreview: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-empty") {
                 MainTabHostView(initialTab: .pets)
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-weight-dial") {
+                MainTabHostView(initialTab: .records, showsMyProfilePreview: true, initialDialRoute: .weight)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-error") {
                 MainTabHostView(initialTab: .pets, showsCreatureListErrorPreview: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-loaded") {
@@ -510,6 +512,7 @@ private enum CareDialRoute {
     case feeding
     case saved
     case savedRecords
+    case weight
 }
 
 private struct MainTabHostView: View {
@@ -779,6 +782,8 @@ private struct MainTabHostView: View {
             )
         case .savedRecords:
             RecordListView(onBack: { showDialRoute(.saved) })
+        case .weight:
+            WeightDialView(onBack: { showDialRoute(nil) }, onSave: { showDialRoute(.saved) })
         }
     }
 
