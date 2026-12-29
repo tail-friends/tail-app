@@ -1757,6 +1757,21 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(homeHeader.exists)
     }
 
+    func testLoginFailureShowsFigmaToast() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-login-failure")
+        app.launch()
+
+        let toast = app.staticTexts["login.failureToast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        XCTAssertEqual(toast.label, "로그인하지 못했어요 · 다시 시도해 주세요")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma E-5 login failure"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testLoginConsentPreviewUsesFigmaDefaultsAndRequiredGating() {
         let app = XCUIApplication()
         app.launch()
