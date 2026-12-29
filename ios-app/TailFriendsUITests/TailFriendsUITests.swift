@@ -3402,6 +3402,15 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertLessThanOrEqual(toast.frame.maxY, save.frame.minY)
     }
 
+    func testFeedingRecordWithoutFailureHidesToast() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-record")
+        app.launch()
+
+        XCTAssertTrue(app.buttons["feeding.save"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["feeding.saveFailureToast"].exists)
+    }
+
     func testFeedingSavedPreviewShowsSampleStateAndPrototypeDestinations() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-saved")
