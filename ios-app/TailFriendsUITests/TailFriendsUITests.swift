@@ -1665,6 +1665,44 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
     }
 
+    func testFeedingDialPreviewShowsFixedSampleAndPrototypeDestinations() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-dial")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["feedingDial.title"].waitForExistence(timeout: 5))
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 07-3 feeding dial iPhone 17e"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        XCTAssertEqual(app.staticTexts["feedingDial.quantity"].label, "5")
+        XCTAssertEqual(app.staticTexts["feedingDial.date"].label, "욱이 · 10월 20일 화요일")
+        XCTAssertEqual(app.staticTexts["feedingDial.food.귀뚜라미"].value as? String, "선택됨")
+        XCTAssertTrue(app.staticTexts["feedingDial.food.밀웜"].exists)
+        XCTAssertTrue(app.staticTexts["feedingDial.food.듀비아"].exists)
+        XCTAssertTrue(app.staticTexts["feedingDial.food.슈퍼웜"].exists)
+        XCTAssertEqual(app.buttons["feedingDial.notEaten"].value as? String, "끔")
+        XCTAssertTrue(app.staticTexts["feedingDial.calcium.title"].exists)
+        XCTAssertTrue(app.staticTexts["feedingDial.calcium.subtitle"].exists)
+
+        app.buttons["feedingDial.notEaten"].tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts.staticTexts["07-3a 안 먹음 화면은 준비 중이에요."].exists)
+        app.alerts.buttons["확인"].tap()
+
+        app.buttons["feedingDial.save"].tap()
+        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.alerts.staticTexts["07-5 급여 기록 완료 화면은 준비 중이에요."].exists)
+        app.alerts.buttons["확인"].tap()
+
+        app.buttons["feedingDial.back"].tap()
+        XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 3))
+        app.buttons["careDial.feedingButton"].tap()
+        XCTAssertTrue(app.staticTexts["feedingDial.title"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["feedingDial.quantity"].label, "5")
+    }
+
     func testCareCalendarPreviewSelectsDaysAndNavigatesMonths() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-care-calendar")
