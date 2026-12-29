@@ -4,6 +4,7 @@ struct RegistrationView: View {
     var photoSheetInitiallyPresented = false
     var characterGenerationInitiallyPresented = false
     var startsWithInputError = false
+    var showsPhotoPermissionDenied = false
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focusedInput: RegistrationInput?
 
@@ -29,11 +30,13 @@ struct RegistrationView: View {
     init(
         photoSheetInitiallyPresented: Bool = false,
         characterGenerationInitiallyPresented: Bool = false,
-        startsWithInputError: Bool = false
+        startsWithInputError: Bool = false,
+        showsPhotoPermissionDenied: Bool = false
     ) {
         self.photoSheetInitiallyPresented = photoSheetInitiallyPresented
         self.characterGenerationInitiallyPresented = characterGenerationInitiallyPresented
         self.startsWithInputError = startsWithInputError
+        self.showsPhotoPermissionDenied = showsPhotoPermissionDenied
         _name = State(initialValue: startsWithInputError ? "" : "욱이")
         _feedingInterval = State(initialValue: startsWithInputError ? "75" : "4")
         _memo = State(initialValue: startsWithInputError ? "온순함, 손에 잘 올라옴" : "온순함, 손을 좋아함")
@@ -157,7 +160,7 @@ struct RegistrationView: View {
         .onAppear {
             if characterGenerationInitiallyPresented {
                 photoPreviewDestination = .camera
-            } else if photoSheetInitiallyPresented {
+            } else if photoSheetInitiallyPresented || showsPhotoPermissionDenied {
                 isPhotoSheetPresented = true
             }
         }
@@ -226,7 +229,8 @@ struct RegistrationView: View {
                     onAlbum: {
                         isPhotoSheetPresented = false
                         photoPreviewDestination = .album
-                    }
+                    },
+                    showsPermissionDenied: showsPhotoPermissionDenied
                 )
                 .frame(height: min(450, geometry.size.height))
                 .clipShape(UITopRoundedShape(radius: 32))
