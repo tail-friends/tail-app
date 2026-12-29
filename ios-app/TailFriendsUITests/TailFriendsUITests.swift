@@ -631,6 +631,23 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testNotFoundErrorShowsFigmaCopy() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-not-found")
+        app.launch()
+
+        let title = app.staticTexts["serviceError.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "화면을 찾을 수 없어요")
+        XCTAssertEqual(app.staticTexts["serviceError.message"].label, "주소가 바뀌었거나 삭제된 화면이에요.\n홈에서 다시 찾아 주세요.")
+        XCTAssertEqual(app.buttons["serviceError.action"].label, "홈으로 가기")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma E-2 not found"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testCSVExportPreviewSelectionsRemainLocalAndKeepSampleCount() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-csv-export")
