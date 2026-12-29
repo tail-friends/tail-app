@@ -162,6 +162,7 @@ struct WeightDialView: View {
         }
         .frame(width: 340, height: 340)
         .contentShape(Circle())
+        .highPriorityGesture(DragGesture(minimumDistance: 4).onChanged { rotate(to: $0.location) })
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("체중 다이얼")
         .accessibilityValue("\(valueText)g, 지난 측정보다 \(changeText)")
@@ -199,5 +200,14 @@ struct WeightDialView: View {
 
     private func step(by amount: Int) {
         tenths = min(max(tenths + amount, Self.range.lowerBound), Self.range.upperBound)
+    }
+
+    private func rotate(to location: CGPoint) {
+        let degrees = atan2(location.x - 170, 170 - location.y) * 180 / .pi
+        // 아래쪽 빈 구간을 가로질러 50g과 55g 사이를 건너뛰지 않게 한다.
+        guard abs(degrees - angle) < 180 else { return }
+        let ratio = (degrees - DialRing.startAngle) / DialRing.sweep
+        let value = Self.range.lowerBound + Int((ratio * Double(Self.range.count - 1)).rounded())
+        tenths = min(max(value, Self.range.lowerBound), Self.range.upperBound)
     }
 }
