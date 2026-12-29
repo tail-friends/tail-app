@@ -2324,6 +2324,23 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testFeedingDialNotEatenShowsFigmaState() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-dial-not-eaten")
+        app.launch()
+
+        let quantity = app.staticTexts["feedingDial.quantity"]
+        XCTAssertTrue(quantity.waitForExistence(timeout: 5))
+        XCTAssertEqual(quantity.label, "0")
+        XCTAssertEqual(app.buttons["feedingDial.notEaten"].value as? String, "켬")
+        XCTAssertEqual(app.staticTexts["feedingDial.notEaten.subtitle"].label, "안 먹음으로 저장하면 개수는 0이 돼요")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 07-3a feeding dial not eaten"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testMyProfileScrollReachesLegalAndVersionRows() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-my-profile")
