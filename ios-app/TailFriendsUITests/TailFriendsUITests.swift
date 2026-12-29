@@ -3895,6 +3895,20 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(dial.value as? String, "53.3g, 지난 측정보다 +1.3g")
     }
 
+    func testWeightDialDragSelectsWeight() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-weight-dial")
+        app.launch()
+
+        let dial = app.descendants(matching: .any)["weightDial.dial"]
+        XCTAssertTrue(dial.waitForExistence(timeout: 5))
+        // 다이얼 위쪽(0°)은 눈금의 한가운데인 52.5g이다.
+        let knob = dial.coordinate(withNormalizedOffset: CGVector(dx: 0.76, dy: 0.31))
+        let top = dial.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.17))
+        knob.press(forDuration: 0.1, thenDragTo: top, withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertEqual(dial.value as? String, "52.5g, 지난 측정보다 +0.5g")
+    }
+
     func testCreatureDetailPreviewBackReturnsToHome() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-feeding")
