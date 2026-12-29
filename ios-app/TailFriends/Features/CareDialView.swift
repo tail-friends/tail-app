@@ -233,9 +233,13 @@ struct CareDialView: View {
 struct FeedingDialView: View {
     let onBack: () -> Void
     let onSave: () -> Void
+    @State private var didNotEat: Bool
 
-    @State private var destinationNotice: String?
-    @State private var isDestinationNoticePresented = false
+    init(startsNotEaten: Bool = false, onBack: @escaping () -> Void, onSave: @escaping () -> Void) {
+        _didNotEat = State(initialValue: startsNotEaten)
+        self.onBack = onBack
+        self.onSave = onSave
+    }
 
     private let foods = ["귀뚜라미", "밀웜", "듀비아", "슈퍼웜"]
 
@@ -270,20 +274,7 @@ struct FeedingDialView: View {
             .background(FeedingDialPalette.canvas)
         }
         .ignoresSafeArea()
-        .alert("준비 중", isPresented: $isDestinationNoticePresented) {
-            Button("확인", role: .cancel) {
-                isDestinationNoticePresented = false
-                destinationNotice = nil
-            }
-        } message: {
-            Text(destinationNotice ?? "")
-        }
         .preferredColorScheme(.light)
-    }
-
-    private func showDestinationNotice(_ message: String) {
-        destinationNotice = message
-        isDestinationNoticePresented = true
     }
 
     private var content: some View {
@@ -293,7 +284,6 @@ struct FeedingDialView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("욱이 · 10월 20일 화요일")
-                    .frame(height: 26)
                     .font(.custom("Jua", size: 11))
                     .foregroundStyle(FeedingDialPalette.tertiary)
                     .frame(height: 16)
@@ -303,6 +293,7 @@ struct FeedingDialView: View {
                     .font(.custom("Jua", size: 19))
                     .tracking(-0.3)
                     .foregroundStyle(FeedingDialPalette.primary)
+                    .frame(height: 26)
                     .accessibilityIdentifier("feedingDial.title")
             }
             .frame(height: 46, alignment: .leading)
@@ -332,10 +323,14 @@ struct FeedingDialView: View {
                         .accessibilityIdentifier("feedingDial.food.\(food)")
                 }
             }
-            .frame(height: 33)
+            .frame(height: 35)
+            .compositingGroup()
+            .opacity(didNotEat ? 0.4 : 1)
 
-            FeedingDialArtwork(didNotEat: false)
+            FeedingDialArtwork(didNotEat: didNotEat)
                 .frame(height: 340)
+                .compositingGroup()
+                .opacity(didNotEat ? 0.4 : 1)
 
             optionsCard
         }
@@ -376,10 +371,10 @@ struct FeedingDialView: View {
         VStack(spacing: 0) {
             optionRow(
                 title: "안 먹음",
-                subtitle: "체크하면 다음 급여일 계산에서 빠져요",
-                switchAsset: "feeding_dial_switch_off",
+                subtitle: didNotEat ? "안 먹음으로 저장하면 개수는 0이 돼요" : "체크하면 다음 급여일 계산에서 빠져요",
+                switchAsset: didNotEat ? "feeding_dial_switch_on_compact" : "feeding_dial_switch_off",
                 identifier: "notEaten",
-                action: { showDestinationNotice("07-3a 안 먹음 화면은 준비 중이에요.") }
+                action: { didNotEat.toggle() }
             )
 
             Rectangle()
@@ -418,12 +413,12 @@ struct FeedingDialView: View {
         identifier: String,
         action: (() -> Void)?
     ) -> some View {
-                    .frame(height: 18)
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.custom("Jua", size: 13))
                     .foregroundStyle(FeedingDialPalette.primary)
+                    .frame(height: 18)
                     .accessibilityIdentifier("feedingDial.\(identifier).title")
 
                 Text(subtitle)
@@ -439,11 +434,11 @@ struct FeedingDialView: View {
                 Button(action: action) {
                     Image(switchAsset)
                         .resizable()
-                        .frame(width: 40, height: 25)
+                        .frame(width: 40, height: didNotEat ? 24 : 25)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(title)
-                .accessibilityValue("끔")
+                .accessibilityValue(didNotEat ? "켬" : "끔")
                 .accessibilityIdentifier("feedingDial.\(identifier)")
             } else {
                 Image(switchAsset)

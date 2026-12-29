@@ -1687,9 +1687,10 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["feedingDial.calcium.subtitle"].exists)
 
         app.buttons["feedingDial.notEaten"].tap()
-        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.alerts.staticTexts["07-3a 안 먹음 화면은 준비 중이에요."].exists)
-        app.alerts.buttons["확인"].tap()
+        XCTAssertEqual(app.buttons["feedingDial.notEaten"].value as? String, "켬")
+        XCTAssertEqual(app.staticTexts["feedingDial.quantity"].label, "0")
+        app.buttons["feedingDial.notEaten"].tap()
+        XCTAssertEqual(app.buttons["feedingDial.notEaten"].value as? String, "끔")
 
         app.buttons["feedingDial.back"].tap()
         XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 3))
