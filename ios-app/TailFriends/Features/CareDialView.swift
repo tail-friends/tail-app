@@ -39,7 +39,7 @@ struct CareDialView: View {
                         .frame(height: 36)
                         .padding(.bottom, 26)
 
-                    Text("오늘 육이를\n돌봐줄 시간이에요")
+                    Text("오늘 욱이를\n돌봐줄 시간이에요")
                         .font(.custom("Jua", size: 20, relativeTo: .title2))
                         .foregroundStyle(CareDialPalette.primary)
                         .frame(maxWidth: .infinity, alignment: .leading)
