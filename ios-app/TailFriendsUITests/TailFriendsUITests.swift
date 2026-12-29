@@ -2620,6 +2620,17 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testPhotoPermissionDeniedCancelClosesSheet() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-photo-permission-denied")
+        app.launch()
+
+        let toast = app.staticTexts["photoAdd.permissionToast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        app.buttons["photoAdd.cancel"].tap()
+        XCTAssertTrue(toast.waitForNonExistence(timeout: 3))
+    }
+
     func testHatchDateSheetStartsWithSampleAndConfirmsWheelSelection() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
