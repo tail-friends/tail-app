@@ -648,6 +648,18 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testNotFoundErrorActionOpensHome() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-not-found")
+        app.launch()
+
+        let action = app.buttons["serviceError.action"]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        action.tap()
+        XCTAssertTrue(app.buttons["home.bottomNavigation.habitat"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["serviceError.title"].exists)
+    }
+
     func testCSVExportPreviewSelectionsRemainLocalAndKeepSampleCount() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-csv-export")
