@@ -166,6 +166,13 @@ struct WeightDialView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("체중 다이얼")
         .accessibilityValue("\(valueText)g, 지난 측정보다 \(changeText)")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: step(by: 1)
+            case .decrement: step(by: -1)
+            @unknown default: break
+            }
+        }
         .accessibilityIdentifier("weightDial.dial")
     }
 
