@@ -33,13 +33,17 @@ struct CharacterNotFoundPreview: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                Image("character_not_found_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-                    .ignoresSafeArea()
-                    .accessibilityHidden(true)
+                if reason == .creationFailed {
+                    FigmaBackground()
+                } else {
+                    Image("character_not_found_background")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                        .clipped()
+                        .ignoresSafeArea()
+                        .accessibilityHidden(true)
+                }
 
                 statusBar
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -61,10 +65,12 @@ struct CharacterNotFoundPreview: View {
                     Spacer(minLength: 0)
                 }
 
-                unsupportedFileToast
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                    .padding(.leading, 52)
-                    .padding(.bottom, 34)
+                if reason == .reptileNotFound {
+                    unsupportedFileToast
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                        .padding(.leading, 52)
+                        .padding(.bottom, 34)
+                }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
