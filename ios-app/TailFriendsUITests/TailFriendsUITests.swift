@@ -3390,6 +3390,18 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testFeedingSaveFailureToastStaysAboveSave() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-save-failure")
+        app.launch()
+
+        let toast = app.staticTexts["feeding.saveFailureToast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        let save = app.buttons["feeding.save"]
+        XCTAssertTrue(save.isHittable)
+        XCTAssertLessThanOrEqual(toast.frame.maxY, save.frame.minY)
+    }
+
     func testFeedingSavedPreviewShowsSampleStateAndPrototypeDestinations() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-saved")
