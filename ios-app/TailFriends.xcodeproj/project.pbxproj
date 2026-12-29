@@ -53,6 +53,7 @@
 		A10000000000000000000040 /* ProfileEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000044 /* ProfileEditView.swift */; };
 		A10000000000000000000050 /* HealthWarningSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000050 /* HealthWarningSettingsView.swift */; };
 		A10000000000000000000051 /* DataPhotosSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000051 /* DataPhotosSettingsView.swift */; };
+		A10000000000000000000449 /* DialSurfaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000449 /* DialSurfaces.swift */; };
 		A10000000000000000000052 /* CSVExportSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000052 /* CSVExportSheetView.swift */; };
 		A10000000000000000000053 /* VeterinarianPDFReportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000053 /* VeterinarianPDFReportView.swift */; };
 		A10000000000000000000054 /* TodayTasksAllDoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000054 /* TodayTasksAllDoneView.swift */; };
@@ -187,6 +188,7 @@
 		A20000000000000000000044 /* ProfileEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileEditView.swift; sourceTree = "<group>"; };
 		A20000000000000000000050 /* HealthWarningSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthWarningSettingsView.swift; sourceTree = "<group>"; };
 		A20000000000000000000051 /* DataPhotosSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataPhotosSettingsView.swift; sourceTree = "<group>"; };
+		A20000000000000000000449 /* DialSurfaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialSurfaces.swift; sourceTree = "<group>"; };
 		A20000000000000000000052 /* CSVExportSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVExportSheetView.swift; sourceTree = "<group>"; };
 		A20000000000000000000053 /* VeterinarianPDFReportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VeterinarianPDFReportView.swift; sourceTree = "<group>"; };
 		A20000000000000000000054 /* TodayTasksAllDoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayTasksAllDoneView.swift; sourceTree = "<group>"; };
@@ -324,6 +326,7 @@
 				A20000000000000000000044 /* ProfileEditView.swift */,
 				A20000000000000000000050 /* HealthWarningSettingsView.swift */,
 				A20000000000000000000051 /* DataPhotosSettingsView.swift */,
+				A20000000000000000000449 /* DialSurfaces.swift */,
 				A20000000000000000000052 /* CSVExportSheetView.swift */,
 				A20000000000000000000053 /* VeterinarianPDFReportView.swift */,
 				A20000000000000000000054 /* TodayTasksAllDoneView.swift */,
@@ -458,6 +461,7 @@
 				A10000000000000000000040 /* ProfileEditView.swift in Sources */,
 				A10000000000000000000050 /* HealthWarningSettingsView.swift in Sources */,
 				A10000000000000000000051 /* DataPhotosSettingsView.swift in Sources */,
+				A10000000000000000000449 /* DialSurfaces.swift in Sources */,
 				A10000000000000000000052 /* CSVExportSheetView.swift in Sources */,
 				A10000000000000000000053 /* VeterinarianPDFReportView.swift in Sources */,
 				A10000000000000000000054 /* TodayTasksAllDoneView.swift in Sources */,
