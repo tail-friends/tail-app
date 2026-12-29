@@ -19,6 +19,8 @@ struct TailFriendsApp: App {
                 CareGuidePreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-breeding-record") {
                 BreedingRecordPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-error-network") {
+                NetworkErrorPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-growth-album") {
                 GrowthAlbumPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-schedule-inventory") {
@@ -306,6 +308,21 @@ private struct TodayTasksPreviewHost: View {
             case .completed: "completed"
             case .tab(let tab): "tab-\(tab.rawValue)"
             }
+        }
+    }
+}
+
+private struct NetworkErrorPreviewHost: View {
+    @State private var isErrorPresented = true
+
+    var body: some View {
+        if isErrorPresented {
+            NetworkErrorView(onRetry: { isErrorPresented = false })
+        } else {
+            // Figma의 "이전 화면으로" 연결. 미리보기에는 이전 화면이 없어 다시 여는 버튼만 둔다.
+            Button("다시 열기") { isErrorPresented = true }
+                .font(.custom("Jua", size: 16))
+                .accessibilityIdentifier("serviceError.preview.reopen")
         }
     }
 }
