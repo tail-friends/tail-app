@@ -30,6 +30,7 @@
 		A10000000000000000000018 /* CreatureListEmptyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* CreatureListEmptyView.swift */; };
 		A10000000000000000000019 /* CreatureListLoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000023 /* CreatureListLoadingView.swift */; };
 		A10000000000000000000045 /* CreatureListErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000045 /* CreatureListErrorView.swift */; };
+		A10000000000000000000440 /* FailureToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000440 /* FailureToast.swift */; };
 		A10000000000000000000020 /* CareDialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000024 /* CareDialView.swift */; };
 		A10000000000000000000021 /* CareWeeklyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000025 /* CareWeeklyView.swift */; };
 		A10000000000000000000022 /* CareCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000026 /* CareCalendarView.swift */; };
@@ -163,6 +164,7 @@
 		A20000000000000000000022 /* CreatureListEmptyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureListEmptyView.swift; sourceTree = "<group>"; };
 		A20000000000000000000023 /* CreatureListLoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureListLoadingView.swift; sourceTree = "<group>"; };
 		A20000000000000000000045 /* CreatureListErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureListErrorView.swift; sourceTree = "<group>"; };
+		A20000000000000000000440 /* FailureToast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FailureToast.swift; sourceTree = "<group>"; };
 		A20000000000000000000024 /* CareDialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareDialView.swift; sourceTree = "<group>"; };
 		A20000000000000000000025 /* CareWeeklyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareWeeklyView.swift; sourceTree = "<group>"; };
 		A20000000000000000000026 /* CareCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareCalendarView.swift; sourceTree = "<group>"; };
@@ -296,6 +298,7 @@
 				A20000000000000000000022 /* CreatureListEmptyView.swift */,
 				A20000000000000000000023 /* CreatureListLoadingView.swift */,
 				A20000000000000000000045 /* CreatureListErrorView.swift */,
+				A20000000000000000000440 /* FailureToast.swift */,
 				A20000000000000000000024 /* CareDialView.swift */,
 				A20000000000000000000025 /* CareWeeklyView.swift */,
 				A20000000000000000000026 /* CareCalendarView.swift */,
@@ -435,6 +438,7 @@
 				A10000000000000000000018 /* CreatureListEmptyView.swift in Sources */,
 				A10000000000000000000019 /* CreatureListLoadingView.swift in Sources */,
 				A10000000000000000000045 /* CreatureListErrorView.swift in Sources */,
+				A10000000000000000000440 /* FailureToast.swift in Sources */,
 				A10000000000000000000020 /* CareDialView.swift in Sources */,
 				A10000000000000000000021 /* CareWeeklyView.swift in Sources */,
 				A10000000000000000000022 /* CareCalendarView.swift in Sources */,
