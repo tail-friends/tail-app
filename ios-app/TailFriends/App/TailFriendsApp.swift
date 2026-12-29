@@ -168,6 +168,8 @@ struct TailFriendsApp: App {
                 SheddingHistoryPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-cycle-settings") {
                 FeedingCycleSettingsPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-save-failure") {
+                FeedingRecordView(showsSaveFailure: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-weight-record") {
                 FeedingRecordView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-record") {
