@@ -33,11 +33,14 @@ struct FeedingRecordView: View {
     @State private var stableTopInset: CGFloat?
     @State private var stableBottomInset: CGFloat?
     @State private var keyboardFrameInScreen: CGRect?
+    private let showsSaveFailure: Bool
 
     init(
         initialRecordIsWeight: Bool = ProcessInfo.processInfo.arguments.contains("--preview-weight-record"),
-        initialRecordIsMolting: Bool = false
+        initialRecordIsMolting: Bool = false,
+        showsSaveFailure: Bool = false
     ) {
+        self.showsSaveFailure = showsSaveFailure
         _selectedRecordType = State(
             initialValue: initialRecordIsMolting ? .molting : initialRecordIsWeight ? .weight : .feeding
         )
