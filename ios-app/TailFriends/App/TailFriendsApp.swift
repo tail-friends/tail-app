@@ -676,6 +676,7 @@ private struct MainTabHostView: View {
                                 showUnavailableNotice(for: tab)
                             }
                         },
+                        onSelectedRecordsTap: { showDialRoute(nil) },
                         onSelectedPetsTap: showsCreatureWheelPreview
                             ? {
                                 withAnimation(.easeInOut(duration: 0.18)) {
@@ -689,6 +690,9 @@ private struct MainTabHostView: View {
                     .frame(maxWidth: .infinity)
                 }
             }
+        }
+        .onChange(of: selectedTab) { _, tab in
+            if tab != .records { dialRoute = nil }
         }
         .fullScreenCover(isPresented: $isRegistrationPresented) {
             RegistrationView()
@@ -795,6 +799,7 @@ private struct MainTabBar: View {
     @Binding var selectedTab: MainTab
     let accessibilityPrefix: String
     let onUnavailableTabTap: (MainTab) -> Void
+    let onSelectedRecordsTap: () -> Void
     let onSelectedPetsTap: (() -> Void)?
 
     private var minimumHeight: CGFloat {
@@ -839,8 +844,14 @@ private struct MainTabBar: View {
 
         return Button {
             switch tab {
-            case .habitat, .records:
+            case .habitat:
                 selectedTab = tab
+            case .records:
+                if selectedTab == .records {
+                    onSelectedRecordsTap()
+                } else {
+                    selectedTab = tab
+                }
             case .pets:
                 if selectedTab == .pets, let onSelectedPetsTap {
                     onSelectedPetsTap()
