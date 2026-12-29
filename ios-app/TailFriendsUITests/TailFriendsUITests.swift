@@ -225,6 +225,23 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testAccessDeniedErrorShowsFigmaCopy() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-access-denied")
+        app.launch()
+
+        let title = app.staticTexts["serviceError.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "접근 권한이 없어요")
+        XCTAssertEqual(app.staticTexts["serviceError.message"].label, "이 화면을 볼 수 있는 권한이 없어요.\n계정을 확인한 뒤 다시 시도해 주세요.")
+        XCTAssertEqual(app.buttons["serviceError.action"].label, "홈으로 가기")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma E-1 access denied"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testPhotoThemeActionsShowNotConnectedGuidanceOnly() {
         let app = launchPhotoThemePreview()
 
