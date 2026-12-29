@@ -4183,6 +4183,19 @@ final class TailFriendsUITests: XCTestCase {
         }
     }
 
+    func testHealthPhotoCheckClimateOpensTemperatureHumidity() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-health-photo-check")
+        app.launch()
+
+        let camera = app.buttons["healthPhotoCheck.camera"]
+        XCTAssertTrue(camera.waitForExistence(timeout: 5))
+        app.buttons["healthPhotoCheck.climate"].tap()
+        XCTAssertTrue(app.buttons["healthClimate.back"].waitForExistence(timeout: 5))
+        app.buttons["healthClimate.back"].tap()
+        XCTAssertTrue(camera.waitForExistence(timeout: 5))
+    }
+
     func testHealthCareVisitListActionsShowPreviewOnlyNotices() {
         let app = launchHealthCareVisitListPreview()
 
