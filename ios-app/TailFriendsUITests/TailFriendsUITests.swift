@@ -2997,6 +2997,18 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testCharacterCreationFailureHidesNotFoundOnlyElements() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-character-creation-failed")
+        app.launch()
+
+        let title = app.staticTexts["characterNotFound.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["characterCreationFailed.retry"].exists)
+        XCTAssertFalse(app.buttons["characterNotFound.directEdit"].exists)
+        XCTAssertFalse(app.staticTexts["characterNotFound.unsupportedFileToast"].exists)
+    }
+
     func testCharacterGenerationCloseReturnsToRegistration() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-character-generation")
