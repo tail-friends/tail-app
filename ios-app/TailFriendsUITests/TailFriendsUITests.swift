@@ -3865,6 +3865,22 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(title.exists)
     }
 
+    func testWeightDialShowsFigmaSample() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-weight-dial")
+        app.launch()
+
+        let dial = app.descendants(matching: .any)["weightDial.dial"]
+        XCTAssertTrue(dial.waitForExistence(timeout: 5))
+        XCTAssertEqual(dial.value as? String, "53.4g, 지난 측정보다 +1.4g")
+        XCTAssertEqual(app.staticTexts["weightDial.previous"].label, "욱이 · 지난 측정 52.0g (10월 13일)")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 07-4 weight dial"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testCreatureDetailPreviewBackReturnsToHome() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-feeding")
