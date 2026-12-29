@@ -232,6 +232,7 @@ struct CareDialView: View {
 
 struct FeedingDialView: View {
     let onBack: () -> Void
+    let onSave: () -> Void
 
     @State private var destinationNotice: String?
     @State private var isDestinationNoticePresented = false
@@ -251,9 +252,7 @@ struct FeedingDialView: View {
                     .frame(width: min(342, geometry.size.width - 48), alignment: .leading)
                     .padding(.top, 58)
 
-                Button {
-                    showDestinationNotice("07-5 급여 기록 완료 화면은 준비 중이에요.")
-                } label: {
+                Button(action: onSave) {
                     Text("저장")
                         .font(.custom("Jua", size: 14))
                         .foregroundStyle(.white)
