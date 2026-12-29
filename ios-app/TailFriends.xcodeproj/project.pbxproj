@@ -59,6 +59,7 @@
 		A10000000000000000000054 /* TodayTasksAllDoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000054 /* TodayTasksAllDoneView.swift */; };
 		A10000000000000000000055 /* BatchRecordSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000055 /* BatchRecordSelectionView.swift */; };
 		A10000000000000000000056 /* BatchFeedingConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000056 /* BatchFeedingConfirmationView.swift */; };
+		A10000000000000000000443 /* CareDialSavedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000443 /* CareDialSavedView.swift */; };
 		A10000000000000000000057 /* BatchCleaningConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000057 /* BatchCleaningConfirmationView.swift */; };
 		A10000000000000000000058 /* PhotoHealthCheckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000058 /* PhotoHealthCheckView.swift */; };
 		A10000000000000000000059 /* VetVisitRecordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000059 /* VetVisitRecordView.swift */; };
@@ -194,6 +195,7 @@
 		A20000000000000000000054 /* TodayTasksAllDoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayTasksAllDoneView.swift; sourceTree = "<group>"; };
 		A20000000000000000000055 /* BatchRecordSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchRecordSelectionView.swift; sourceTree = "<group>"; };
 		A20000000000000000000056 /* BatchFeedingConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchFeedingConfirmationView.swift; sourceTree = "<group>"; };
+		A20000000000000000000443 /* CareDialSavedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareDialSavedView.swift; sourceTree = "<group>"; };
 		A20000000000000000000057 /* BatchCleaningConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchCleaningConfirmationView.swift; sourceTree = "<group>"; };
 		A20000000000000000000058 /* PhotoHealthCheckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoHealthCheckView.swift; sourceTree = "<group>"; };
 		A20000000000000000000059 /* VetVisitRecordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VetVisitRecordView.swift; sourceTree = "<group>"; };
@@ -332,6 +334,7 @@
 				A20000000000000000000054 /* TodayTasksAllDoneView.swift */,
 				A20000000000000000000055 /* BatchRecordSelectionView.swift */,
 				A20000000000000000000056 /* BatchFeedingConfirmationView.swift */,
+				A20000000000000000000443 /* CareDialSavedView.swift */,
 				A20000000000000000000057 /* BatchCleaningConfirmationView.swift */,
 				A20000000000000000000058 /* PhotoHealthCheckView.swift */,
 				A20000000000000000000059 /* VetVisitRecordView.swift */,
@@ -467,6 +470,7 @@
 				A10000000000000000000054 /* TodayTasksAllDoneView.swift in Sources */,
 				A10000000000000000000055 /* BatchRecordSelectionView.swift in Sources */,
 				A10000000000000000000056 /* BatchFeedingConfirmationView.swift in Sources */,
+				A10000000000000000000443 /* CareDialSavedView.swift in Sources */,
 				A10000000000000000000057 /* BatchCleaningConfirmationView.swift in Sources */,
 				A10000000000000000000058 /* PhotoHealthCheckView.swift in Sources */,
 				A10000000000000000000059 /* VetVisitRecordView.swift in Sources */,
