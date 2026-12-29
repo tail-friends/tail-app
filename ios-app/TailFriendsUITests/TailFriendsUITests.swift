@@ -3920,6 +3920,17 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["careDialSaved.headline"].waitForExistence(timeout: 5))
     }
 
+    func testWeightDialBackOpensCareDial() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-weight-dial")
+        app.launch()
+
+        let dial = app.descendants(matching: .any)["weightDial.dial"]
+        XCTAssertTrue(dial.waitForExistence(timeout: 5))
+        app.buttons["weightDial.back"].tap()
+        XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
+    }
+
     func testCreatureDetailPreviewBackReturnsToHome() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-feeding")
