@@ -4196,6 +4196,17 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(camera.waitForExistence(timeout: 5))
     }
 
+    func testHealthPhotoCheckBackOpensHealthManagement() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-health-photo-check")
+        app.launch()
+
+        let camera = app.buttons["healthPhotoCheck.camera"]
+        XCTAssertTrue(camera.waitForExistence(timeout: 5))
+        app.buttons["healthPhotoCheck.back"].tap()
+        XCTAssertTrue(app.staticTexts["healthOverview.title"].waitForExistence(timeout: 5))
+    }
+
     func testHealthCareVisitListActionsShowPreviewOnlyNotices() {
         let app = launchHealthCareVisitListPreview()
 
