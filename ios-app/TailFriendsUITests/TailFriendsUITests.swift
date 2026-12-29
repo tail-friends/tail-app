@@ -900,6 +900,21 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testNetworkErrorRetryLeavesTheErrorScreen() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-network")
+        app.launch()
+
+        let action = app.buttons["serviceError.action"]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        action.tap()
+        let reopen = app.buttons["serviceError.preview.reopen"]
+        XCTAssertTrue(reopen.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["serviceError.title"].exists)
+        reopen.tap()
+        XCTAssertTrue(app.staticTexts["serviceError.title"].waitForExistence(timeout: 5))
+    }
+
     func testNoticeListPreviewShowsFigmaRowsAndUnreadStates() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-notice-list")
