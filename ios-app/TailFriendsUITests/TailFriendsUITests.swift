@@ -2073,6 +2073,19 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["careCalendar.month"].waitForExistence(timeout: 5))
     }
 
+    func testCareDialSavedTabsOpenCareDialAndProfile() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-care-dial-feeding-saved")
+        app.launch()
+
+        let headline = app.staticTexts["careDialSaved.headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 5))
+        app.buttons["feeding.bottomNavigation.records"].tap()
+        XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
+        app.buttons["feeding.bottomNavigation.profile"].tap()
+        XCTAssertTrue(app.staticTexts["myProfile.title"].waitForExistence(timeout: 5))
+    }
+
     func testCreatureListLoadedPreviewMatchesFigmaSamplesAndStaticLayout() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-list-loaded")
