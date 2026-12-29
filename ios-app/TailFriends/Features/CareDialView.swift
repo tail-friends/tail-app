@@ -334,7 +334,7 @@ struct FeedingDialView: View {
             }
             .frame(height: 33)
 
-            FeedingDialArtwork()
+            FeedingDialArtwork(didNotEat: false)
                 .frame(height: 340)
 
             optionsCard
@@ -463,38 +463,34 @@ struct FeedingDialView: View {
 }
 
 private struct FeedingDialArtwork: View {
+    let didNotEat: Bool
+
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Image("feeding_dial_glass")
-                .resizable()
-                .frame(width: 388, height: 388)
-                .offset(x: -24, y: 0)
+            DialDisc(style: .glass, diameter: 300)
+                .position(x: 171, y: 170)
 
-            Image("feeding_dial_ring")
-                .resizable()
-                .frame(width: 300, height: 300)
-                .offset(x: 20, y: 20)
+            // Figma의 급여 다이얼 진행 호는 -135°에서 시작한다.
+            DialRing(
+                tickCount: 25,
+                majorEvery: 2,
+                activeTickCount: 11,
+                progressStart: -135,
+                progressEnd: didNotEat ? nil : -22.5
+            )
+                .position(x: 171, y: 170)
 
-            Image("feeding_dial_core")
-                .resizable()
-                .frame(width: 224, height: 224)
-                .offset(x: 58, y: 72)
+            DialDisc(style: .core, diameter: 168)
+                .position(x: 171, y: 170)
 
-            Image("feeding_dial_knob")
-                .resizable()
-                .frame(width: 50, height: 50)
-                .offset(x: 102, y: 45)
-
-            Image("feeding_dial_knob_dot")
-                .resizable()
-                .frame(width: 8, height: 8)
-                .offset(x: 123, y: 62)
+            DialKnob()
+                .position(x: didNotEat ? 91.8 : 128.1, y: didNotEat ? 249.2 : 66.5)
 
             dialLabels
 
             VStack(spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text("5")
+                    Text(didNotEat ? "0" : "5")
                         .font(.custom("Jua", size: 48))
                         .tracking(-0.3)
                         .foregroundStyle(FeedingDialPalette.primary)
@@ -504,15 +500,17 @@ private struct FeedingDialArtwork: View {
                         .font(.custom("Jua", size: 13))
                         .foregroundStyle(FeedingDialPalette.secondary)
                 }
+                .frame(height: 54)
 
                 Text("돌려서 개수를 맞춰요")
                     .font(.custom("Jua", size: 11))
-                    .foregroundStyle(FeedingDialPalette.secondary)
+                    .foregroundStyle(FeedingDialPalette.tertiary)
+                    .frame(height: 16)
             }
             .multilineTextAlignment(.center)
-            .position(x: 170, y: 167)
+            .position(x: 171, y: 170)
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("5마리. 돌려서 개수를 맞춰요")
+            .accessibilityLabel("\(didNotEat ? 0 : 5)마리. 돌려서 개수를 맞춰요")
             .accessibilityIdentifier("feedingDial.quantityGroup")
         }
         .frame(width: 342, height: 340, alignment: .topLeading)
@@ -522,11 +520,11 @@ private struct FeedingDialArtwork: View {
 
     private var dialLabels: some View {
         ZStack(alignment: .topLeading) {
-            dialLabel("0", x: 96, y: 300)
-            dialLabel("3", x: 20, y: 120)
-            dialLabel("6", x: 175, y: 2)
-            dialLabel("9", x: 330, y: 120)
-            dialLabel("12", x: 252, y: 300)
+            dialLabel("0", x: 91, y: 308.5)
+            dialLabel("3", x: 16, y: 128.5)
+            dialLabel("6", x: 171, y: 10)
+            dialLabel("9", x: 326, y: 128.5)
+            dialLabel("12", x: 251, y: 308.5)
         }
     }
 
