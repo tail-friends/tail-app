@@ -2341,6 +2341,18 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testFeedingDialNotEatenToggleRestoresQuantity() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-dial-not-eaten")
+        app.launch()
+
+        let quantity = app.staticTexts["feedingDial.quantity"]
+        XCTAssertTrue(quantity.waitForExistence(timeout: 5))
+        app.buttons["feedingDial.notEaten"].tap()
+        XCTAssertEqual(quantity.label, "5")
+        XCTAssertEqual(app.staticTexts["feedingDial.notEaten.subtitle"].label, "체크하면 다음 급여일 계산에서 빠져요")
+    }
+
     func testMyProfileScrollReachesLegalAndVersionRows() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-my-profile")
