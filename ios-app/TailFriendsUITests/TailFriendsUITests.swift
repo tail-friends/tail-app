@@ -2029,6 +2029,23 @@ final class TailFriendsUITests: XCTestCase {
     }
 
 
+    func testCareDialSavedShowsFigmaSample() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-care-dial-feeding-saved")
+        app.launch()
+
+        let headline = app.staticTexts["careDialSaved.headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 5))
+        XCTAssertEqual(headline.label, "욱이가 배불러요")
+        XCTAssertEqual(app.staticTexts["careDialSaved.nextFeeding"].label, "다음 급여는 10월 24일")
+        XCTAssertEqual(app.staticTexts["careDialSaved.toast"].label, "급여 기록을 저장했어요")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 07-5 care dial saved"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testCreatureListLoadedPreviewMatchesFigmaSamplesAndStaticLayout() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-list-loaded")
