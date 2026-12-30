@@ -32,8 +32,10 @@ CLOSING = re.compile(
     r"(?:#(?P<local>\d+)\b|https://github\.com/(?P<repo>[\w.-]+/[\w.-]+)/issues/(?P<url>\d+)\b)",
     re.IGNORECASE,
 )
-FIGMA_NUMBER = re.compile(r"(?<![\w-])\d{2}(?:-\d+)?(?![\w:-])")
-FIGMA_TITLE = re.compile(r"Figma\s*[`'\"“]*(\d{2}(?:-\d+)?)(?![\d:-])", re.I)
+# 01, 06-0뿐 아니라 06-0c, 05-b, 05-a2처럼 글자가 붙은 화면 번호도 있다.
+NUMBER = r"\d{2}(?:-(?:\d+[a-z]?|[a-z]\d*))?"
+FIGMA_NUMBER = re.compile(rf"(?<![\w-]){NUMBER}(?![\w:-])")
+FIGMA_TITLE = re.compile(rf"Figma\s*[`'\"“]*({NUMBER})(?![A-Za-z\d:-])", re.I)
 
 
 def digest(text: str) -> str:
@@ -67,7 +69,8 @@ def references(
 ) -> tuple[set[str], bool]:
     """Only explicit Figma numbers/node URLs are evidence, not arbitrary numbers."""
     numbers = set(FIGMA_TITLE.findall(title))
-    explicit = field(body, "Figma 번호")
+    # 번호 옆에 적은 링크의 node-id를 화면 번호로 읽지 않는다.
+    explicit = re.sub(r"https?://\S+", "", field(body, "Figma 번호"))
     explicit_numbers = set(FIGMA_NUMBER.findall(explicit))
     nodes = {item["node_id"]: item["figma_number"] for item in registry["designs"]}
     unknown = False
@@ -278,15 +281,13 @@ class GitHub:
         self.repository = repository
         self.token = token
 
-    def request(self, path: str, *, payload: Any = None, method: str = "GET", etag: str = ""):
+    def request(self, path: str, *, payload: Any = None, method: str = "GET"):
         if path != "/graphql" and not path.startswith(f"/repos/{self.repository}/"):
             raise ValueError("허용되지 않은 GitHub API 경로입니다.")
         headers = {"Authorization": f"Bearer {self.token}", "Accept": "application/vnd.github+json",
                    "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "tail-pr-metadata"}
         if payload is not None:
             headers["Content-Type"] = "application/json"
-        if etag:
-            headers["If-Match"] = etag
         data = json.dumps(payload).encode("utf-8") if payload is not None else None
         request = urllib.request.Request("https://api.github.com" + path, data=data,
                                          headers=headers, method=method)
@@ -345,7 +346,7 @@ def snapshot(pull: dict[str, Any]) -> tuple:
 def synchronize(client: GitHub, number: int, registry: dict, catalog: dict,
                 *, dry_run: bool = True) -> dict:
     for _ in range(3):
-        pull, etag = client.pull(number)
+        pull, _ = client.pull(number)
         if pull.get("base", {}).get("ref") not in ALLOWED_BASES or pull.get("state") != "open":
             return {"action": "skip", "changed": False, "reasons": []}
         files = client.files(number)
@@ -358,8 +359,9 @@ def synchronize(client: GitHub, number: int, registry: dict, catalog: dict,
         if snapshot(latest) != snapshot(pull):
             continue
         try:
+            # PATCH에 If-Match를 보내면 GitHub가 HTTP 400으로 거절한다.
             client.request(f"/repos/{client.repository}/pulls/{number}",
-                           method="PATCH", payload={"body": result["body"]}, etag=etag)
+                           method="PATCH", payload={"body": result["body"]})
         except urllib.error.HTTPError as error:
             if error.code in {409, 412}:
                 continue

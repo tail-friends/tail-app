@@ -1,8 +1,9 @@
 name: PR 개발 현황 메타데이터
 
-# 기본 브랜치 main에 승인된 배포가 필요하다. PR head의 코드는 실행하지 않는다.
+# GitHub가 공개 저장소의 pull_request_target을 기본 차단하므로 pull_request를 사용한다.
+# 스크립트는 기본 브랜치 main의 것만 checkout하며 PR head의 스크립트는 실행하지 않는다.
 on:
-  pull_request_target:
+  pull_request:
     branches: [develop, main]
     types: [opened, edited, synchronize, reopened, ready_for_review, converted_to_draft]
   workflow_dispatch:
@@ -97,7 +98,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
-          APPLY: ${{ github.event_name == 'pull_request_target' || inputs.apply }}
+          # 포크 PR은 토큰이 읽기 전용이므로 확인만 한다.
+          APPLY: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || inputs.apply }}
         shell: bash
         run: |
           args=(--repository "$GITHUB_REPOSITORY" --pr-number "$PR_NUMBER")
