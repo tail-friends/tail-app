@@ -1995,6 +1995,18 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertGreaterThan(toast.frame.minY, window.maxY - 90)
     }
 
+    func testLoginButtonsKeepFigmaDistanceFromBottom() {
+        for (argument, distance) in [("--preview-login-failure", 222.0), ("--login", 231.0)] {
+            let app = XCUIApplication()
+            app.launchArguments.append(argument)
+            app.launch()
+
+            let apple = app.buttons["login.apple.button"]
+            XCTAssertTrue(apple.waitForExistence(timeout: 5))
+            XCTAssertEqual(app.windows.firstMatch.frame.maxY - apple.frame.minY, distance, accuracy: 4)
+        }
+    }
+
     func testLoginWithoutFailureHidesToast() {
         let app = XCUIApplication()
         app.launch()
