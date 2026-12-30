@@ -85,6 +85,64 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["creatureEdit.title"].waitForExistence(timeout: 5))
     }
 
+    func testFigmaBackgroundFillsScreenToBottomEdge() throws {
+        for argument in [
+            "--preview-health-management",
+            "--preview-photo-health-check",
+            "--preview-cohabitation",
+            "--preview-creature-wheel"
+        ] {
+            let app = XCUIApplication()
+            app.launchArguments.append(argument)
+            app.launch()
+            XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 5), argument)
+
+            // Figma 390×844 기준 왼쪽 가장자리의 초록 원 중심과 화면 맨 아래.
+            let image = try XCTUnwrap(app.screenshot().image.cgImage, argument)
+            let green = try backgroundColor(in: image, x: 6 / 390, y: 581 / 844)
+            let bottom = try backgroundColor(in: image, x: 6 / 390, y: 838 / 844)
+            assertColor(green, equals: [235, 241, 229], argument)
+            assertColor(bottom, equals: [250, 247, 240], argument)
+            app.terminate()
+        }
+    }
+
+    func testBatchConfirmationHeadersStayBelowStatusBar() {
+        for (argument, title, next) in [
+            ("--preview-batch-feeding-confirmation", "batchFeeding.title", "batchFeeding.hint"),
+            ("--preview-batch-cleaning-confirmation", "batchCleaning.title", "batchCleaning.sampleCopy")
+        ] {
+            let app = XCUIApplication()
+            app.launchArguments.append(argument)
+            app.launch()
+            let header = app.staticTexts[title]
+            XCTAssertTrue(header.waitForExistence(timeout: 5), argument)
+            // Figma 제목 중심은 81pt. 기기별 상단 안전 영역 차이(최대 15pt)만 허용한다.
+            XCTAssertEqual(header.frame.midY, 88, accuracy: 12, argument)
+            XCTAssertGreaterThan(app.staticTexts[next].frame.minY, header.frame.maxY, argument)
+            app.terminate()
+        }
+    }
+
+    private func backgroundColor(in image: CGImage, x: CGFloat, y: CGFloat) throws -> [Int] {
+        let point = CGRect(x: Int(CGFloat(image.width) * x), y: Int(CGFloat(image.height) * y), width: 1, height: 1)
+        let pixel = try XCTUnwrap(image.cropping(to: point))
+        var bytes = [UInt8](repeating: 0, count: 4)
+        let context = try XCTUnwrap(CGContext(
+            data: &bytes, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+            space: try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB)),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return bytes.prefix(3).map(Int.init)
+    }
+
+    private func assertColor(_ color: [Int], equals expected: [Int], _ message: String) {
+        for (value, target) in zip(color, expected) {
+            XCTAssertEqual(value, target, accuracy: 5, "\(message): \(color)")
+        }
+    }
+
     func testCreatureEditDeleteCancelReturnsToEditableForm() {
         let app = launchCreatureEditPreview()
         app.buttons["creatureEdit.delete"].tap()
