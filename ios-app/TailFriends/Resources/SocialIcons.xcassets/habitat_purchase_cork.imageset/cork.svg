@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="80" height="44" viewBox="0 0 80 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="illust/cork">
+<path id="Vector" d="M18 43C18 27 28 18 40 18C52 18 62 27 62 43H18Z" fill="#2B2A26"/>
+<path id="Vector_2" d="M6 43C6 19 20 6 40 6C60 6 74 19 74 43H62C62 27 52 18 40 18C28 18 18 27 18 43H6Z" fill="#2F6B57"/>
+<g id="Vector_3">
+<path d="M13 23L21 28ZM23 12L29 20ZM40 6V18ZM57 12L51 20ZM67 23L59 28ZM9 34L18 35ZM71 34L62 35Z" fill="#2B2A26"/>
+<path d="M13 23L21 28M23 12L29 20M40 6V18M57 12L51 20M67 23L59 28M9 34L18 35M71 34L62 35" stroke-width="1.6" stroke-linecap="round" stroke="#7B6250"/>
+</g>
+<path id="Vector_4" d="M30 9C35 7.5 45 7.5 50 9" stroke-width="1.4" stroke-linecap="round" stroke="#2F6B57"/>
+</g>
+</svg>

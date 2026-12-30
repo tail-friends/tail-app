@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "today_tasks_done.svg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

@@ -1,13 +1,21 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:dio/dio.dart';
 
 import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
+import '../../../core/network/app_api_scope.dart';
 import 'pet_hatching_date_sheet.dart';
 import 'pet_photo_add_sheet.dart';
 import 'pet_species_picker_sheet.dart';
+import '../data/species_repository.dart';
+import '../data/animal_repository.dart';
+import '../../../core/network/api_exception.dart';
+import '../domain/species.dart';
+import 'animal_list_screen.dart';
 
 enum PetGender { male, female, unspecified }
 
@@ -15,33 +23,60 @@ typedef PetDatePicker =
     Future<DateTime?> Function(BuildContext context, DateTime? currentDate);
 
 class PetRegistrationScreen extends StatefulWidget {
-  const PetRegistrationScreen({this.datePicker, super.key})
-    : _photoPreview = false,
+  const PetRegistrationScreen({
+    this.datePicker,
+    this.speciesRepository,
+    this.onSpeciesSelected,
+    super.key,
+  }) : _photoPreview = false,
+       _validationPreview = false,
+       _hatchingDatePreview = false,
+       _designPreview = false;
+
+  /// Keeps the standalone design preview independent of app API configuration.
+  const PetRegistrationScreen.preview({super.key})
+    : datePicker = null,
+      speciesRepository = null,
+      onSpeciesSelected = null,
+      _photoPreview = false,
       _validationPreview = false,
-      _hatchingDatePreview = false;
+      _hatchingDatePreview = false,
+      _designPreview = true;
 
   /// Independent Debug target uses Figma examples without saving any pet.
   const PetRegistrationScreen.photoAddPreview({super.key})
     : datePicker = null,
+      speciesRepository = null,
+      onSpeciesSelected = null,
       _validationPreview = false,
       _photoPreview = true,
-      _hatchingDatePreview = false;
+      _hatchingDatePreview = false,
+      _designPreview = false;
 
   /// Figma samples are confined to this independent Debug preview.
   const PetRegistrationScreen.hatchingDatePreview({super.key})
     : datePicker = null,
+      speciesRepository = null,
+      onSpeciesSelected = null,
       _validationPreview = false,
       _photoPreview = false,
-      _hatchingDatePreview = true;
+      _hatchingDatePreview = true,
+      _designPreview = false;
 
   /// Figma 03-0: local validation only; never submits registration data.
   const PetRegistrationScreen.validationPreview({super.key})
     : datePicker = null,
+      speciesRepository = null,
+      onSpeciesSelected = null,
       _photoPreview = false,
       _hatchingDatePreview = false,
-      _validationPreview = true;
+      _validationPreview = true,
+      _designPreview = false;
 
   final PetDatePicker? datePicker;
+  final bool _designPreview;
+  final SpeciesRepository? speciesRepository;
+  final ValueChanged<SpeciesSelection>? onSpeciesSelected;
   final bool _photoPreview;
   final bool _hatchingDatePreview;
   final bool _validationPreview;
@@ -107,9 +142,19 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
   PetGender _gender = PetGender.unspecified;
   HatchingDateSelection? _hatchingDate;
   String? _species;
+  SpeciesSelection? _speciesSelection;
   String? _nameError;
   String? _speciesError;
   String? _feedingCycleError;
+  bool _submitting = false;
+  int? _createdAnimalId;
+  bool _registrationOutcomeUnknown = false;
+  CancelToken? _registrationCancel;
+  bool get _isDesignPreview =>
+      widget._designPreview ||
+      widget._photoPreview ||
+      widget._validationPreview ||
+      widget._hatchingDatePreview;
   bool get _validationPreview => kDebugMode && widget._validationPreview;
   bool get _previewValid {
     final cycle = int.tryParse(_feedingCycleController.text);
@@ -161,6 +206,7 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
 
   @override
   void dispose() {
+    _registrationCancel?.cancel('Registration screen disposed.');
     _nameController.dispose();
     _morphController.dispose();
     _feedingCycleController.dispose();
@@ -195,6 +241,29 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
   }
 
   Future<void> _pickSpecies() async {
+    final repository =
+        widget.speciesRepository ??
+        (widget._designPreview ||
+                widget._photoPreview ||
+                widget._validationPreview ||
+                widget._hatchingDatePreview
+            ? null
+            : AppApiScope.speciesOf(context));
+    if (repository != null) {
+      final selected = await showServiceSpeciesPicker(
+        context: context,
+        repository: repository,
+        initialSelection: _speciesSelection,
+      );
+      if (!mounted || selected == null) return;
+      setState(() {
+        _speciesSelection = selected;
+        _species = selected.name;
+        _speciesError = null;
+      });
+      widget.onSpeciesSelected?.call(selected);
+      return;
+    }
     final selected = await showPetSpeciesPicker(
       context: context,
       initialValue: _species,
@@ -207,6 +276,11 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
   }
 
   Future<void> _handleSave() async {
+    if (_submitting ||
+        _createdAnimalId != null ||
+        _registrationOutcomeUnknown) {
+      return;
+    }
     if (_validationPreview) {
       _showMessage('UI 미리보기입니다. 실제 개체는 등록되지 않았습니다.');
       return;
@@ -225,6 +299,89 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
         _speciesError != null ||
         _feedingCycleError != null) {
       _showMessage('저장 기능은 준비 중입니다.');
+      return;
+    }
+    final repository = _isDesignPreview ? null : AppApiScope.animalsOf(context);
+    if (repository != null) {
+      if (cycle! > 60) {
+        setState(() => _feedingCycleError = '1~60일 사이로 입력해 주세요');
+        return;
+      }
+      if (!repository.canCreate) {
+        _showMessage('개체 등록은 로그인 연결 후 사용할 수 있습니다. 입력 내용은 유지됩니다.');
+        return;
+      }
+      final selected = _speciesSelection;
+      if (selected == null) {
+        _showMessage('종을 다시 선택해 주세요.');
+        return;
+      }
+      if (_hatchingDate != null && _hatchingDate!.exactDate == null) {
+        _showMessage('서버 등록에는 정확한 해칭일이 필요합니다. 일자를 선택하거나 해칭일을 비워 주세요.');
+        return;
+      }
+      final AnimalCreateRequest request;
+      try {
+        request = AnimalCreateRequest(
+          name: _nameController.text,
+          species: selected,
+          feedIntervalDays: cycle,
+          sex: switch (_gender) {
+            PetGender.male => AnimalSex.male,
+            PetGender.female => AnimalSex.female,
+            PetGender.unspecified => AnimalSex.unknown,
+          },
+          hatchDate: _hatchingDate?.exactDate,
+          morph: _morphController.text,
+          memo: _memoController.text,
+        );
+      } on ArgumentError {
+        _showMessage('입력값과 해칭일을 확인해 주세요.');
+        return;
+      }
+      FocusScope.of(context).unfocus();
+      final token = CancelToken();
+      _registrationCancel = token;
+      final listController = AppApiScope.animalListOf(context);
+      final session = listController?.sessionIdentity;
+      setState(() => _submitting = true);
+      try {
+        final created = await repository.create(request, cancelToken: token);
+        if (!mounted || token.isCancelled) return;
+        if (listController != null &&
+            !identical(session, listController.sessionIdentity)) {
+          return;
+        }
+        setState(() => _createdAnimalId = created.id);
+        if (listController != null) {
+          unawaited(
+            listController.registrationCreated(created.id, session: session),
+          );
+        }
+        _showMessage('개체가 등록되었습니다. 사진 연결은 아직 준비 중입니다.');
+      } on AnimalAuthenticationRequired {
+        if (mounted) _showMessage('로그인이 필요합니다. 입력 내용은 유지됩니다.');
+      } catch (error) {
+        if (!mounted || token.isCancelled) return;
+        // No idempotency key exists in this API. A lost response may hide a
+        // successful POST; do not invite a second registration in this form.
+        final rejected =
+            error is ApiException &&
+            error.statusCode != null &&
+            error.statusCode! >= 400 &&
+            error.statusCode! < 500 &&
+            error.statusCode != 408;
+        if (!rejected) _registrationOutcomeUnknown = true;
+        _showMessage(
+          error is ApiException && error.isUnauthorized
+              ? '로그인이 필요합니다. 입력 내용은 유지됩니다.'
+              : rejected
+              ? '등록하지 못했습니다. 입력 내용을 확인한 뒤 다시 시도해 주세요.'
+              : '등록 결과를 확인하지 못했습니다. 입력 내용은 유지됩니다. 다시 시도하기 전 등록 여부를 확인해 주세요.',
+        );
+      } finally {
+        if (mounted) setState(() => _submitting = false);
+      }
       return;
     }
     FocusScope.of(context).unfocus();
@@ -480,6 +637,17 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (_registrationOutcomeUnknown &&
+            AppApiScope.animalListOf(context) != null)
+          TextButton(
+            key: const ValueKey('registration_check_list'),
+            onPressed: () async {
+              final controller = AppApiScope.animalListOf(context)!;
+              await controller.load(refresh: true);
+              if (mounted) await openAnimalListScreen(context);
+            },
+            child: const Text('목록에서 등록 결과 확인'),
+          ),
         Text(
           _validationPreview
               ? '이름·종·급여 주기를 채우면 저장할 수 있어요'
@@ -494,9 +662,13 @@ class _PetRegistrationScreenState extends State<PetRegistrationScreen> {
           child: AppButton(
             key: const ValueKey('pet_registration_save_button'),
             label: '저장',
+            isLoading: _submitting,
             backgroundColor: _saveColor,
             textStyle: _saveStyle,
-            onPressed: _validationPreview && !_previewValid
+            onPressed:
+                (_validationPreview && !_previewValid) ||
+                    _createdAnimalId != null ||
+                    _registrationOutcomeUnknown
                 ? null
                 : _handleSave,
           ),
