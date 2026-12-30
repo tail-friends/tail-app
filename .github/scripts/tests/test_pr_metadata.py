@@ -403,6 +403,26 @@ class TransportTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/project-status-metadata.yml").read_text(encoding="utf-8")
         self.assertIn("github.event.pull_request.head.repo.full_name == github.repository) || inputs.apply", workflow)
 
+    def test_lettered_screen_numbers_are_recognized(self):
+        registry = metadata.json.loads(
+            (ROOT / "project-status/data/designs.json").read_text(encoding="utf-8"))
+        for design in registry["designs"]:
+            number = design["figma_number"]
+            with self.subTest(number=number):
+                self.assertEqual(({number}, False), metadata.references(f"feat: iOS Figma {number} 화면", "", registry))
+                self.assertEqual(({number}, False), metadata.references("feat: 화면", f"- Figma 번호: {number}", registry))
+
+    def test_link_next_to_an_explicit_number_is_not_read_as_a_number(self):
+        registry = metadata.json.loads(
+            (ROOT / "project-status/data/designs.json").read_text(encoding="utf-8"))
+        body = f"- Figma 번호: 06-0c (https://www.figma.com/design/{registry['figma_file_key']}/?node-id=33-3922)"
+        self.assertEqual(({"06-0c"}, False), metadata.references("", body, registry))
+
+    def test_unregistered_lettered_number_is_not_shortened(self):
+        registry = metadata.json.loads(
+            (ROOT / "project-status/data/designs.json").read_text(encoding="utf-8"))
+        self.assertEqual((set(), True), metadata.references("Figma 03-4a 종 검색", "", registry))
+
     def test_metadata_updates_do_not_subscribe_to_or_send_external_notifications(self):
         workflow = (ROOT / ".github/workflows/project-status-metadata.yml").read_text(encoding="utf-8")
         discord = (ROOT / ".github/workflows/discord-notify.yml").read_text(encoding="utf-8")
