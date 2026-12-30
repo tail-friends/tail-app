@@ -55,6 +55,24 @@ PR #345의 기존 이력은 보존한다. 위 행은 당시 미연결이던 사�
 GET 최초 호출이 누락된 기본 사육장을 생성할 수 있으므로 승인된 계정으로 검증한다.
 계약 출처·UI 범위·미완료 사항은 enclosure-list-api.md를 참고한다.
 
+## 급여 기록 FEED 생성 후속 구현 (2026-12-30)
+
+`API-LOG-CREATE`의 POST `/api/v1/logs` FEED 전용 Android 요청 DTO, Repository,
+홈 급여 CTA 연결을 로컬에서 구현했다. 서버 계약 출처는 기존 카탈로그에 등록된
+tail-server develop SHA `bac1bbcb075d6b4a6ca7c3a611f1d3d579f4386a`의
+`LogController`, `LogCreateRequest`, `LogCreateResponse`다. 정상 응답은 HTTP 201이며,
+요청은 실제 animalId, KST 날짜, FEED, food/count/refused/dusted/memo와 clientId를
+포함한다. 안 먹음은 count 0으로 보낸다. 화면에 더스팅 입력 UI가 없어 dusted는
+false로 전송한다. UI에 있는 먹이 문자열은 서버 `food` 문자열 필드에 그대로 전달한다.
+
+중복 탭은 화면 로딩 상태로 막고, 동일 입력의 결과 불명/취소 재시도는 앱 실행 중
+Repository가 같은 clientId를 재사용한다. 서버의 `DUPLICATE_CLIENT_ID` 응답은
+기존 기록 ID로 해석한다. 이 캐시는 프로세스 메모리에만 있으므로 앱 프로세스 종료 후
+결과 불명 요청의 재개는 아직 보장하지 않는다. 실제 서버 POST는 기록·포인트·재고 등
+사이드 이펙트가 있으므로 인증된 승인 테스트 계정과 테스트 개체가 확보될 때까지
+호출하지 않는다. 일반 사용자 OAuth 세션, HTTP 201, 실제 홈 갱신, 취소 후 readback은
+미검증이며 API 완료 근거로 취급하지 않는다.
+
 ## 출처와 검증 근거
 
 2026-12-11 `API-ANIMAL-CHANGE-COOLING`을 독립 구현했다.

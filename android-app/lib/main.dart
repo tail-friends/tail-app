@@ -45,6 +45,7 @@ class _TailFriendsAppState extends State<TailFriendsApp> {
       animalRepository: _api.animalRepository,
       animalListController: _api.animalListController,
       enclosureListController: _api.enclosureListController,
+      logRepository: _api.logRepository,
       auth: _api.auth,
       child: MaterialApp(
         title: 'Tail Friends',
