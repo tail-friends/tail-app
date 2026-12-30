@@ -52,11 +52,28 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["creatureEdit.keyboard.done"].waitForExistence(timeout: 5))
 
         memo.typeText("\nsecond\nthird")
-        let staysAbove = XCTNSPredicateExpectation(
-            predicate: NSPredicate { _, _ in memo.frame.maxY <= save.frame.minY + 1 },
-            object: nil
-        )
-        XCTAssertEqual(XCTWaiter.wait(for: [staysAbove], timeout: 5), .completed, "Save must not cover the memo field")
+        // CI에서는 위치를 한 번 재는 데 몇 초가 걸려, 여러 번 재고 위치가 바뀔 때마다 남긴다.
+        let start = Date()
+        var elapsed: TimeInterval = 0
+        var sampleCount = 0
+        var positions: [String] = []
+        var isAbove = false
+        repeat {
+            if sampleCount > 0 { Thread.sleep(forTimeInterval: 0.5) }
+            let memoFrame = memo.frame
+            let saveFrame = save.frame
+            isAbove = memoFrame.maxY <= saveFrame.minY + 1
+            elapsed = Date().timeIntervalSince(start)
+            sampleCount += 1
+            let position = String(format: "memo bottom %.1f, save top %.1f", memoFrame.maxY, saveFrame.minY)
+            if positions.last?.hasSuffix(position) != true {
+                positions.append(String(format: "%.1fs ", elapsed) + position)
+            }
+        } while !isAbove && (sampleCount < 3 || elapsed < 20)
+
+        let history = positions.joined(separator: " | ") + String(format: " (%d samples, %.1fs)", sampleCount, elapsed)
+        XCTContext.runActivity(named: "Memo and Save positions: \(history)") { _ in }
+        XCTAssertTrue(isAbove, "Save must not cover the memo field: \(history)")
     }
 
     func testCreatureEditCharacterButtonOpensExistingCharacterPreview() {
