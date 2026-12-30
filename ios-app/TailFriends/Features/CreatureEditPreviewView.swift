@@ -9,6 +9,7 @@ struct CreatureEditPreviewView: View {
     @FocusState private var focusedInput: Input?
     @State private var name = "욱이"
     @State private var species = "레오파드 게코"
+    @State private var speciesID: Int?
     @State private var morph = "탠저린 · 꼬리 재생"
     @State private var sex: Sex = .male
     @State private var hatchDate = Calendar.current.date(
@@ -81,10 +82,11 @@ struct CreatureEditPreviewView: View {
         .preferredColorScheme(.light)
         .sheet(isPresented: $showsSpeciesPicker) {
             SpeciesSelectionSheet(
-                initialSelection: species,
+                initialSelection: SpeciesSelection(id: speciesID, name: species),
                 onClose: { showsSpeciesPicker = false },
                 onSelect: { value in
-                    species = value
+                    species = value.name
+                    speciesID = value.id
                     showsSpeciesPicker = false
                 }
             )

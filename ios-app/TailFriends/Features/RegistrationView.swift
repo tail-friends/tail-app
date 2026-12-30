@@ -10,6 +10,7 @@ struct RegistrationView: View {
 
     @State private var name: String
     @State private var species = "레오파드 게코"
+    @State private var speciesID: Int?
     @State private var morph = "탠저린 · 꼬리 재생"
     @State private var sex: RegistrationSex = .male
     @State private var hatchDate = Calendar.current.date(
@@ -324,10 +325,11 @@ struct RegistrationView: View {
                     .accessibilityHidden(true)
 
                 SpeciesSelectionSheet(
-                    initialSelection: species,
+                    initialSelection: SpeciesSelection(id: speciesID, name: species),
                     onClose: { isSpeciesSelectionPresented = false },
                     onSelect: { value in
-                        species = value
+                        species = value.name
+                        speciesID = value.id
                         isSpeciesSelectionPresented = false
                     }
                 )

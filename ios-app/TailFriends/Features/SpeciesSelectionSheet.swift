@@ -1,20 +1,29 @@
 import SwiftUI
 
 struct SpeciesSelectionSheet: View {
-    let initialSelection: String
+    let initialSelection: SpeciesSelection
     let onClose: () -> Void
-    let onSelect: (String) -> Void
+    let onSelect: (SpeciesSelection) -> Void
 
+    @Environment(\.speciesRepository) private var repository
+    @State private var serverSpecies: [Species] = []
+    @State private var selectedSpecies: Species?
+    @State private var loadState = SpeciesLoadState.loading
+    @State private var loadAttempt = 0
     @State private var category = SpeciesCategory.lizard
     @State private var searchText = ""
     @State private var selection: String
     @FocusState private var searchIsFocused: Bool
 
-    init(initialSelection: String, onClose: @escaping () -> Void, onSelect: @escaping (String) -> Void) {
+    init(
+        initialSelection: SpeciesSelection,
+        onClose: @escaping () -> Void,
+        onSelect: @escaping (SpeciesSelection) -> Void
+    ) {
         self.initialSelection = initialSelection
         self.onClose = onClose
         self.onSelect = onSelect
-        _selection = State(initialValue: initialSelection)
+        _selection = State(initialValue: initialSelection.name)
     }
 
     private let ink = Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255)
@@ -41,6 +50,18 @@ struct SpeciesSelectionSheet: View {
         ["레오파드 게코", "레오파드 테일 게코"]
     }
 
+    private var trimmedSearch: String {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var categorySpecies: [Species] {
+        serverSpecies.filter { SpeciesCategory(shape: $0.shape) == category }
+    }
+
+    private var serverMatches: [Species] {
+        trimmedSearch.isEmpty ? [] : serverSpecies.filter { $0.matches(trimmedSearch) }
+    }
+
     private var wheelRows: [String?] {
         if filteredSpecies.isEmpty {
             return Array(repeating: nil, count: 7)
@@ -61,8 +82,10 @@ struct SpeciesSelectionSheet: View {
 
             header
             searchField
-            if showsLeoSearchResults {
-                leoResults
+            if repository != nil {
+                serverContent
+            } else if showsLeoSearchResults {
+                searchResults(leoSearchResults.map { (SpeciesSelection(id: nil, name: $0), "도마뱀") })
             } else {
                 categoryPicker
                 speciesWheel
@@ -73,7 +96,7 @@ struct SpeciesSelectionSheet: View {
         .padding(.top, 10)
         .padding(.bottom, 34)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(showsLeoSearchResults ? .white : .white.opacity(0.98))
+        .background(showsLeoSearchResults || !serverMatches.isEmpty ? .white : .white.opacity(0.98))
         .overlay(alignment: .top) {
             UITopRoundedShape(radius: 32)
                 .stroke(.white, lineWidth: 1)
@@ -81,6 +104,100 @@ struct SpeciesSelectionSheet: View {
         }
         .clipShape(UITopRoundedShape(radius: 32))
         .shadow(color: ink.opacity(0.05), radius: 24, y: 8)
+        .task(id: loadAttempt) { await loadSpecies() }
+    }
+
+    @ViewBuilder
+    private var serverContent: some View {
+        if !serverMatches.isEmpty {
+            ScrollView(showsIndicators: false) {
+                searchResults(serverMatches.map {
+                    (SpeciesSelection(id: $0.id, name: $0.name), SpeciesCategory(shape: $0.shape).title)
+                })
+            }
+            .scrollDismissesKeyboard(.interactively)
+        } else {
+            categoryPicker
+            serverWheel
+            selectButton
+                .disabled(selectedSpecies == nil && trimmedSearch.isEmpty)
+        }
+    }
+
+    private var serverWheel: some View {
+        wheelContainer {
+            if !trimmedSearch.isEmpty {
+                customValueRow
+            } else if loadState == .loading {
+                ProgressView()
+                    .accessibilityLabel("종 목록 불러오는 중")
+                    .accessibilityIdentifier("speciesPicker.loading")
+            } else if loadState == .failed {
+                VStack(spacing: 8) {
+                    Text("종 목록을 불러오지 못했어요")
+                        .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .foregroundStyle(ink)
+                        .accessibilityIdentifier("speciesPicker.loadFailed")
+                    Button("다시 시도") { loadAttempt += 1 }
+                        .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .foregroundStyle(primary)
+                        .frame(minWidth: 88, minHeight: 44)
+                        .accessibilityIdentifier("speciesPicker.retry")
+                }
+            } else if categorySpecies.isEmpty {
+                Text("선택할 종이 없어요")
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(tertiary)
+                    .accessibilityIdentifier("speciesPicker.empty")
+            } else {
+                let selectedIndex = categorySpecies.firstIndex { $0.id == selectedSpecies?.id } ?? 0
+                VStack(spacing: 4) {
+                    ForEach(-3...3, id: \.self) { offset in
+                        if categorySpecies.indices.contains(selectedIndex + offset) {
+                            let species = categorySpecies[selectedIndex + offset]
+                            wheelRow(species.name, isSelected: offset == 0, opacity: rowOpacity(distance: abs(offset))) {
+                                selectedSpecies = species
+                            }
+                        } else {
+                            Color.clear.frame(height: 35)
+                        }
+                    }
+                }
+                .contentShape(Rectangle())
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 16).onEnded { value in
+                        let steps = Int((-value.translation.height / 39).rounded())
+                        let index = min(max(selectedIndex + steps, 0), categorySpecies.count - 1)
+                        selectedSpecies = categorySpecies[index]
+                    }
+                )
+            }
+        }
+    }
+
+    private func loadSpecies() async {
+        guard let repository else { return }
+        loadState = .loading
+        do {
+            let items = try await repository.species()
+            guard !Task.isCancelled else { return }
+            serverSpecies = items
+            loadState = .loaded
+            if let initial = items.first(where: { $0.id == initialSelection.id })
+                ?? items.first(where: { initialSelection.id == nil && $0.name == initialSelection.name }) {
+                category = SpeciesCategory(shape: initial.shape)
+                selectedSpecies = initial
+            } else {
+                selectMiddleSpecies()
+            }
+        } catch {
+            guard !Task.isCancelled else { return }
+            loadState = .failed
+        }
+    }
+
+    private func selectMiddleSpecies() {
+        selectedSpecies = categorySpecies.isEmpty ? nil : categorySpecies[categorySpecies.count / 2]
     }
 
     private var header: some View {
@@ -136,23 +253,24 @@ struct SpeciesSelectionSheet: View {
         .overlay(Capsule().stroke(showsLeoSearchResults ? primary : .white, lineWidth: showsLeoSearchResults ? 1.5 : 1))
     }
 
-    private var leoResults: some View {
+    private func searchResults(_ results: [(selection: SpeciesSelection, category: String)]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("검색 결과 2개")
+            Text("검색 결과 \(results.count)개")
                 .font(.custom("Jua", size: 12, relativeTo: .caption))
                 .foregroundStyle(secondary)
                 .accessibilityIdentifier("speciesPicker.resultCount")
 
             VStack(spacing: 0) {
-                ForEach(Array(leoSearchResults.enumerated()), id: \.element) { index, species in
+                ForEach(Array(results.enumerated()), id: \.offset) { index, result in
+                    let species = result.selection.name
                     Button {
                         selection = species
-                        onSelect(species)
+                        onSelect(result.selection)
                     } label: {
                         HStack(spacing: 10) {
                             highlightedName(species)
                             Spacer(minLength: 8)
-                            Text("도마뱀")
+                            Text(result.category)
                                 .font(.custom("Jua", size: 11, relativeTo: .caption))
                                 .foregroundStyle(secondary)
                         }
@@ -161,10 +279,10 @@ struct SpeciesSelectionSheet: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("종 \(species), 도마뱀")
+                    .accessibilityLabel("종 \(species), \(result.category)")
                     .accessibilityIdentifier("speciesPicker.result.\(species)")
 
-                    if index == 0 {
+                    if index < results.count - 1 {
                         Rectangle()
                             .fill(border)
                             .frame(height: 1)
@@ -174,9 +292,9 @@ struct SpeciesSelectionSheet: View {
             }
 
             Button {
-                onSelect("레오")
+                onSelect(SpeciesSelection(id: nil, name: trimmedSearch))
             } label: {
-                Text("목록에 없으면 '레오'로 직접 입력")
+                Text("목록에 없으면 '\(trimmedSearch)'로 직접 입력")
                     .font(.custom("Jua", size: 14, relativeTo: .body))
                     .foregroundStyle(ink)
                     .padding(.horizontal, 16)
@@ -191,10 +309,10 @@ struct SpeciesSelectionSheet: View {
     }
 
     private func highlightedName(_ species: String) -> some View {
-        let matchLength = min(searchText.count, species.count)
-        let prefix = String(species.prefix(matchLength))
-        let remainder = String(species.dropFirst(matchLength))
-        return (Text(prefix).foregroundColor(primary) + Text(remainder).foregroundColor(ink))
+        let match = species.range(of: trimmedSearch, options: .caseInsensitive) ?? species.startIndex..<species.startIndex
+        return (Text(species[..<match.lowerBound]).foregroundColor(ink)
+            + Text(species[match]).foregroundColor(primary)
+            + Text(species[match.upperBound...]).foregroundColor(ink))
             .font(.custom("Jua", size: 14, relativeTo: .body))
             .accessibilityIdentifier("speciesPicker.highlighted.\(species)")
     }
@@ -207,6 +325,7 @@ struct SpeciesSelectionSheet: View {
                     category = option
                     searchText = ""
                     selection = option.species[option.species.count / 2]
+                    selectMiddleSpecies()
                 } label: {
                     Text(option.title)
                         .font(.custom("Jua", size: 12, relativeTo: .caption))
@@ -236,41 +355,15 @@ struct SpeciesSelectionSheet: View {
     }
 
     private var speciesWheel: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 999)
-                .fill(.white)
-                .overlay(RoundedRectangle(cornerRadius: 999).stroke(border.opacity(0.9), lineWidth: 1))
-                .shadow(color: ink.opacity(0.08), radius: 4, y: 2)
-                .frame(width: 220, height: 41)
-                .allowsHitTesting(false)
-
+        wheelContainer {
             VStack(spacing: 4) {
                 ForEach(Array(wheelRows.enumerated()), id: \.offset) { index, species in
                     if let species {
-                        let isSelected = selection == species
-                        Button {
+                        wheelRow(species, isSelected: selection == species, opacity: rowOpacity(for: species)) {
                             selection = species
-                        } label: {
-                            Text(species)
-                                .font(.custom("Jua", size: 13, relativeTo: .body))
-                                .foregroundStyle(isSelected ? ink : secondary)
-                                .opacity(rowOpacity(for: species))
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 35)
-                                .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("종 \(species)")
-                        .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
-                        .accessibilityAddTraits(isSelected ? .isSelected : [])
-                        .accessibilityIdentifier("speciesPicker.item.\(species)")
                     } else if hasCustomSearch && index == 3 {
-                        Text(searchText.trimmingCharacters(in: .whitespacesAndNewlines))
-                            .font(.custom("Jua", size: 13, relativeTo: .body))
-                            .foregroundStyle(ink)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 35)
-                            .accessibilityIdentifier("speciesPicker.customValue")
+                        customValueRow
                     } else if filteredSpecies.isEmpty && index == 3 {
                         Text("검색 결과가 없어요")
                             .font(.custom("Jua", size: 11, relativeTo: .caption))
@@ -282,19 +375,70 @@ struct SpeciesSelectionSheet: View {
                     }
                 }
             }
-            .frame(width: 220, height: 269)
-            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func wheelContainer<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 999)
+                .fill(.white)
+                .overlay(RoundedRectangle(cornerRadius: 999).stroke(border.opacity(0.9), lineWidth: 1))
+                .shadow(color: ink.opacity(0.08), radius: 4, y: 2)
+                .frame(width: 220, height: 41)
+                .allowsHitTesting(false)
+
+            content()
+                .frame(width: 220, height: 269)
+                .frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity)
         .frame(height: 275)
     }
 
+    private func wheelRow(
+        _ species: String,
+        isSelected: Bool,
+        opacity: Double,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(species)
+                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .foregroundStyle(isSelected ? ink : secondary)
+                .opacity(opacity)
+                .frame(maxWidth: .infinity)
+                .frame(height: 35)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("종 \(species)")
+        .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("speciesPicker.item.\(species)")
+    }
+
+    private var customValueRow: some View {
+        Text(trimmedSearch)
+            .font(.custom("Jua", size: 13, relativeTo: .body))
+            .foregroundStyle(ink)
+            .frame(maxWidth: .infinity)
+            .frame(height: 35)
+            .accessibilityIdentifier("speciesPicker.customValue")
+    }
+
     private var selectButton: some View {
         Button {
-            let trimmedSearch = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+            if repository != nil {
+                if !trimmedSearch.isEmpty {
+                    onSelect(SpeciesSelection(id: nil, name: trimmedSearch))
+                } else if let selectedSpecies {
+                    onSelect(SpeciesSelection(id: selectedSpecies.id, name: selectedSpecies.name))
+                }
+                return
+            }
             let appliedSelection = hasCustomSearch ? trimmedSearch : selection
             guard !appliedSelection.isEmpty else { return }
-            onSelect(appliedSelection)
+            onSelect(SpeciesSelection(id: nil, name: appliedSelection))
         } label: {
             Text("선택")
                 .font(.custom("Jua", size: 14, relativeTo: .body))
@@ -312,13 +456,23 @@ struct SpeciesSelectionSheet: View {
         let visible = filteredSpecies.isEmpty ? category.species : filteredSpecies
         guard let currentIndex = visible.firstIndex(of: species),
               let selectedIndex = visible.firstIndex(of: selection) else { return 0.6 }
-        switch abs(currentIndex - selectedIndex) {
+        return rowOpacity(distance: abs(currentIndex - selectedIndex))
+    }
+
+    private func rowOpacity(distance: Int) -> Double {
+        switch distance {
         case 0: return 1
         case 1: return 0.6
         case 2: return 0.35
         default: return 0.2
         }
     }
+}
+
+private enum SpeciesLoadState {
+    case loading
+    case loaded
+    case failed
 }
 
 private enum SpeciesCategory: String, CaseIterable, Identifiable {
@@ -328,6 +482,16 @@ private enum SpeciesCategory: String, CaseIterable, Identifiable {
     case other
 
     var id: String { rawValue }
+
+    /// 서버의 category는 화면 분류가 아니라서 shape로 나눈다. Android와 같은 기준이다.
+    init(shape: String) {
+        switch shape.lowercased() {
+        case "gecko", "lizard": self = .lizard
+        case "snake": self = .snake
+        case "turtle": self = .turtle
+        default: self = .other
+        }
+    }
 
     var title: String {
         switch self {
