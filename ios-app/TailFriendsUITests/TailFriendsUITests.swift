@@ -3893,10 +3893,10 @@ final class TailFriendsUITests: XCTestCase {
 
         let dial = app.descendants(matching: .any)["weightDial.dial"]
         XCTAssertTrue(dial.waitForExistence(timeout: 5))
-        app.buttons["weightDial.increase"].tap()
+        tapCenter(app.buttons["weightDial.increase"])
         XCTAssertEqual(dial.value as? String, "53.5g, 지난 측정보다 +1.5g")
-        app.buttons["weightDial.decrease"].tap()
-        app.buttons["weightDial.decrease"].tap()
+        tapCenter(app.buttons["weightDial.decrease"])
+        tapCenter(app.buttons["weightDial.decrease"])
         XCTAssertEqual(dial.value as? String, "53.3g, 지난 측정보다 +1.3g")
     }
 
@@ -3921,7 +3921,7 @@ final class TailFriendsUITests: XCTestCase {
 
         let dial = app.descendants(matching: .any)["weightDial.dial"]
         XCTAssertTrue(dial.waitForExistence(timeout: 5))
-        app.buttons["weightDial.save"].tap()
+        tapCenter(app.buttons["weightDial.save"])
         XCTAssertTrue(app.staticTexts["careDialSaved.headline"].waitForExistence(timeout: 5))
     }
 
@@ -3932,7 +3932,7 @@ final class TailFriendsUITests: XCTestCase {
 
         let dial = app.descendants(matching: .any)["weightDial.dial"]
         XCTAssertTrue(dial.waitForExistence(timeout: 5))
-        app.buttons["weightDial.back"].tap()
+        tapCenter(app.buttons["weightDial.back"])
         XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
     }
 
