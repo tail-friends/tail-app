@@ -40,7 +40,7 @@ struct NotificationSettingsView: View {
                     .ignoresSafeArea()
 
                 if showsPermissionOffPreview {
-                    permissionOffContent(geometry: geometry)
+                    permissionOffContent()
                 } else {
                     normalContent
                 }
@@ -85,13 +85,10 @@ struct NotificationSettingsView: View {
         .padding(.horizontal, 24)
     }
 
-    private func permissionOffContent(geometry: GeometryProxy) -> some View {
+    private func permissionOffContent() -> some View {
         ZStack(alignment: .top) {
-            Image("notification_background")
-                .resizable()
-                .frame(width: geometry.size.width, height: geometry.size.height)
-                .clipped()
-                .accessibilityHidden(true)
+            FigmaBackground()
+                .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 20) {
@@ -108,7 +105,7 @@ struct NotificationSettingsView: View {
             .scrollIndicators(.hidden)
             .accessibilityIdentifier("notificationPermissionOff.scroll")
         }
-        .frame(width: geometry.size.width, height: geometry.size.height)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
     }
 
