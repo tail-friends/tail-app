@@ -16,6 +16,7 @@ import 'api_client.dart';
 import 'api_configuration.dart';
 import '../../features/habitat/data/enclosure_repository.dart';
 import '../../features/habitat/presentation/enclosure_list_controller.dart';
+import '../../features/records/data/log_repository.dart';
 import '../auth/auth_runtime.dart';
 import '../auth/token_store.dart';
 import '../../features/auth/data/oauth_gateway.dart';
@@ -75,6 +76,11 @@ class AppApiDependencies {
       auth!.runtime.authenticatedClient,
       isAuthenticated: () => auth!.canUseApis,
     );
+    logRepository = ApiLogRepository(
+      auth!.runtime.authenticatedClient,
+      isAuthenticated: () => auth!.canUseApis,
+      sessionIdentity: () => auth!.sessionIdentity,
+    );
     auth!.addListener(_sessionChanged);
   }
 
@@ -91,6 +97,7 @@ class AppApiDependencies {
   // Capabilities open only after profile and required consents are verified.
   AnimalRepository? animalRepository;
   EnclosureRepository? enclosureRepository;
+  LogRepository? logRepository;
   late final animalListController = AnimalListController(animalRepository!);
   late final EnclosureListController? enclosureListController =
       enclosureRepository == null
@@ -114,6 +121,7 @@ class AppApiScope extends InheritedWidget {
     this.animalRepository,
     this.animalListController,
     this.enclosureListController,
+    this.logRepository,
     this.auth,
     required super.child,
     super.key,
@@ -124,6 +132,7 @@ class AppApiScope extends InheritedWidget {
   final AnimalRepository? animalRepository;
   final AnimalListController? animalListController;
   final EnclosureListController? enclosureListController;
+  final LogRepository? logRepository;
   static EnclosureListController? enclosuresOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<AppApiScope>()
       ?.enclosureListController;
@@ -136,6 +145,9 @@ class AppApiScope extends InheritedWidget {
   static AnimalRepository? animalsOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<AppApiScope>()
       ?.animalRepository;
+
+  static LogRepository? logsOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppApiScope>()?.logRepository;
   static SpeciesGuideRepository? guideOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<AppApiScope>()
       ?.guideRepository;
@@ -150,6 +162,7 @@ class AppApiScope extends InheritedWidget {
       guideRepository != oldWidget.guideRepository ||
       animalRepository != oldWidget.animalRepository ||
       enclosureListController != oldWidget.enclosureListController ||
+      logRepository != oldWidget.logRepository ||
       auth != oldWidget.auth ||
       animalListController != oldWidget.animalListController;
 }
