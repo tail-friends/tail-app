@@ -930,6 +930,56 @@ final class TailFriendsUITests: XCTestCase {
         app.alerts.buttons["확인"].tap()
     }
 
+    func testNetworkErrorShowsFigmaCopy() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-network")
+        app.launch()
+
+        let title = app.staticTexts["serviceError.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "인터넷에 연결할 수 없어요")
+        XCTAssertEqual(app.staticTexts["serviceError.message"].label, "연결 상태를 확인한 뒤\n다시 시도해 주세요.")
+        XCTAssertEqual(app.buttons["serviceError.action"].label, "다시 시도")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma E-3 network error"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testNetworkErrorRetryLeavesTheErrorScreen() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-network")
+        app.launch()
+
+        let action = app.buttons["serviceError.action"]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        action.tap()
+        let reopen = app.buttons["serviceError.preview.reopen"]
+        XCTAssertTrue(reopen.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["serviceError.title"].exists)
+        reopen.tap()
+        XCTAssertTrue(app.staticTexts["serviceError.title"].waitForExistence(timeout: 5))
+    }
+
+    func testNetworkErrorCardMatchesFigmaLayout() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-network")
+        app.launch()
+
+        let action = app.buttons["serviceError.action"]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        let window = app.windows.firstMatch.frame
+        let title = app.staticTexts["serviceError.title"].frame
+        let message = app.staticTexts["serviceError.message"].frame
+        XCTAssertEqual(action.frame.width, 280, accuracy: 2)
+        XCTAssertEqual(action.frame.height, 50, accuracy: 1)
+        XCTAssertEqual(action.frame.midX, window.midX, accuracy: 1)
+        XCTAssertEqual(title.midX, window.midX, accuracy: 1)
+        XCTAssertLessThan(title.maxY, message.minY)
+        XCTAssertLessThan(message.maxY, action.frame.minY)
+    }
+
     func testNoticeListPreviewShowsFigmaRowsAndUnreadStates() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-notice-list")
