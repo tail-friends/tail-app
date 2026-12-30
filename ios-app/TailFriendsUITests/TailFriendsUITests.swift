@@ -1686,10 +1686,10 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["feedingDial.calcium.title"].exists)
         XCTAssertTrue(app.staticTexts["feedingDial.calcium.subtitle"].exists)
 
-        app.buttons["feedingDial.notEaten"].tap()
+        tapCenter(app.buttons["feedingDial.notEaten"])
         XCTAssertEqual(app.buttons["feedingDial.notEaten"].value as? String, "켬")
         XCTAssertEqual(app.staticTexts["feedingDial.quantity"].label, "0")
-        app.buttons["feedingDial.notEaten"].tap()
+        tapCenter(app.buttons["feedingDial.notEaten"])
         XCTAssertEqual(app.buttons["feedingDial.notEaten"].value as? String, "끔")
 
         tapCenter(app.buttons["feedingDial.back"])
@@ -2353,7 +2353,7 @@ final class TailFriendsUITests: XCTestCase {
 
         let quantity = app.staticTexts["feedingDial.quantity"]
         XCTAssertTrue(quantity.waitForExistence(timeout: 5))
-        app.buttons["feedingDial.notEaten"].tap()
+        tapCenter(app.buttons["feedingDial.notEaten"])
         XCTAssertEqual(quantity.label, "5")
         XCTAssertEqual(app.staticTexts["feedingDial.notEaten.subtitle"].label, "체크하면 다음 급여일 계산에서 빠져요")
     }
@@ -2365,7 +2365,7 @@ final class TailFriendsUITests: XCTestCase {
 
         let quantity = app.staticTexts["feedingDial.quantity"]
         XCTAssertTrue(quantity.waitForExistence(timeout: 5))
-        app.buttons["feedingDial.save"].tap()
+        tapCenter(app.buttons["feedingDial.save"])
         XCTAssertTrue(app.staticTexts["careDialSaved.headline"].waitForExistence(timeout: 5))
     }
 
