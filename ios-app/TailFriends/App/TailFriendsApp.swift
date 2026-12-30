@@ -29,6 +29,8 @@ struct TailFriendsApp: App {
                 GrowthAlbumPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-schedule-inventory") {
                 ScheduleInventoryPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-error-session-expired") {
+                SessionExpiredErrorPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-health-care-visit-list") {
                 HealthCareVisitListPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-vet-visit-record") {
@@ -401,6 +403,18 @@ private struct TodayTasksAllDonePreviewHost: View {
             Button("계속 보기", role: .cancel) { }
         } message: {
             Text("날짜와 개체 이름, 완료 상태는 Figma 예시예요. 실제 개체 상태나 기록은 바뀌지 않아요.")
+        }
+    }
+}
+
+private struct SessionExpiredErrorPreviewHost: View {
+    @State private var isErrorPresented = true
+
+    var body: some View {
+        if isErrorPresented {
+            SessionExpiredErrorView(onLogin: { isErrorPresented = false })
+        } else {
+            LoginView()
         }
     }
 }

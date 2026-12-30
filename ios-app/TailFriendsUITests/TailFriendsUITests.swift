@@ -1214,6 +1214,53 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["account.title"].waitForExistence(timeout: 2))
     }
 
+    func testSessionExpiredErrorShowsFigmaCopy() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-session-expired")
+        app.launch()
+
+        let title = app.staticTexts["serviceError.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "로그인이 만료됐어요")
+        XCTAssertEqual(app.staticTexts["serviceError.message"].label, "안전을 위해 로그인 시간이 끝났어요.\n다시 로그인해 주세요.")
+        XCTAssertEqual(app.buttons["serviceError.action"].label, "다시 로그인")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma E-4 session expired"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testSessionExpiredErrorActionOpensLogin() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-session-expired")
+        app.launch()
+
+        let action = app.buttons["serviceError.action"]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        action.tap()
+        XCTAssertTrue(app.buttons["login.apple.button"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["serviceError.title"].exists)
+    }
+
+    func testSessionExpiredErrorCardMatchesFigmaLayout() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-session-expired")
+        app.launch()
+
+        let action = app.buttons["serviceError.action"]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        let window = app.windows.firstMatch.frame
+        let title = app.staticTexts["serviceError.title"].frame
+        let message = app.staticTexts["serviceError.message"].frame
+        XCTAssertEqual(action.frame.width, 280, accuracy: 2)
+        XCTAssertEqual(action.frame.height, 50, accuracy: 1)
+        XCTAssertEqual(action.frame.midX, window.midX, accuracy: 1)
+        XCTAssertEqual(title.midX, window.midX, accuracy: 1)
+        XCTAssertLessThan(title.maxY, message.minY)
+        XCTAssertLessThan(message.maxY, action.frame.minY)
+    }
+
     func testLogoutConfirmationPreviewCanCancelAndReturnToAccountManagement() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-logout-confirmation")

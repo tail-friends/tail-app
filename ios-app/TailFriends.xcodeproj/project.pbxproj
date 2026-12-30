@@ -56,6 +56,7 @@
 		A10000000000000000000038 /* PrivacyPolicyContentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000042 /* PrivacyPolicyContentTests.swift */; };
 		A10000000000000000000039 /* PrivacyPolicyUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000043 /* PrivacyPolicyUITests.swift */; };
 		A10000000000000000000040 /* ProfileEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000044 /* ProfileEditView.swift */; };
+		A10000000000000000000448 /* SessionExpiredErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000448 /* SessionExpiredErrorView.swift */; };
 		A10000000000000000000050 /* HealthWarningSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000050 /* HealthWarningSettingsView.swift */; };
 		A10000000000000000000051 /* DataPhotosSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000051 /* DataPhotosSettingsView.swift */; };
 		A10000000000000000000052 /* CSVExportSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000052 /* CSVExportSheetView.swift */; };
@@ -196,6 +197,7 @@
 		A20000000000000000000042 /* PrivacyPolicyContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyPolicyContentTests.swift; sourceTree = "<group>"; };
 		A20000000000000000000043 /* PrivacyPolicyUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyPolicyUITests.swift; sourceTree = "<group>"; };
 		A20000000000000000000044 /* ProfileEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileEditView.swift; sourceTree = "<group>"; };
+		A20000000000000000000448 /* SessionExpiredErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionExpiredErrorView.swift; sourceTree = "<group>"; };
 		A20000000000000000000050 /* HealthWarningSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthWarningSettingsView.swift; sourceTree = "<group>"; };
 		A20000000000000000000051 /* DataPhotosSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataPhotosSettingsView.swift; sourceTree = "<group>"; };
 		A20000000000000000000052 /* CSVExportSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVExportSheetView.swift; sourceTree = "<group>"; };
@@ -339,6 +341,7 @@
 				C20000000000000000000001 /* TermsOfServiceContent.swift */,
 				C20000000000000000000002 /* TermsOfServiceView.swift */,
 				A20000000000000000000044 /* ProfileEditView.swift */,
+				A20000000000000000000448 /* SessionExpiredErrorView.swift */,
 				A20000000000000000000050 /* HealthWarningSettingsView.swift */,
 				A20000000000000000000051 /* DataPhotosSettingsView.swift */,
 				A20000000000000000000052 /* CSVExportSheetView.swift */,
@@ -479,6 +482,7 @@
 				A10000000000000000000036 /* PrivacyPolicyContent.swift in Sources */,
 				A10000000000000000000037 /* PrivacyPolicyView.swift in Sources */,
 				A10000000000000000000040 /* ProfileEditView.swift in Sources */,
+				A10000000000000000000448 /* SessionExpiredErrorView.swift in Sources */,
 				A10000000000000000000050 /* HealthWarningSettingsView.swift in Sources */,
 				A10000000000000000000051 /* DataPhotosSettingsView.swift in Sources */,
 				A10000000000000000000052 /* CSVExportSheetView.swift in Sources */,
