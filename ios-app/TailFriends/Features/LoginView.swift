@@ -16,13 +16,14 @@ struct LoginView: View {
                 let characterTopGap = isCompactHeight ? 72 : max(96, 244 - topInset - bottomShift)
                 let characterSlotHeight = isCompactHeight ? 48 : 94.5
                 let brandGapHeight = isCompactHeight ? 32 : 72.75
-                let providerGapHeight: CGFloat = isCompactHeight ? 88 : 170
+                // Figma E-5는 01보다 버튼이 9 아래에 있고 약관 문구 위치는 같다.
+                let providerGapHeight: CGFloat = isCompactHeight ? 88 : (showsLoginFailure ? 148 : 139)
 
                 ZStack(alignment: .top) {
                     Color(hex: 0xFAF7F0)
                         .ignoresSafeArea()
 
-                    Image("login_background")
+                    Image("privacy_policy_background")
                         .resizable()
                         .scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height)
@@ -53,7 +54,7 @@ struct LoginView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .frame(minHeight: geometry.size.height, alignment: .top)
-                        .padding(.horizontal, 26)
+                        .padding(.horizontal, 24)
                     }
                     .accessibilityIdentifier("login.scroll")
 
@@ -234,7 +235,7 @@ struct LoginView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
-                .padding(.top, 0)
+                .padding(.top, showsLoginFailure ? 0 : 9)
                 .accessibilityIdentifier("login.terms")
         }
         .frame(maxWidth: 342)

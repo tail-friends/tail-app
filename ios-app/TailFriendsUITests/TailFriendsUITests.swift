@@ -2013,6 +2013,19 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(toast.frame.height, 39, accuracy: 1)
     }
 
+    // 로그인 화면은 위쪽 기준으로 배치되므로 화면 높이와 무관한 Figma y 좌표로 확인한다.
+    func testLoginButtonsKeepFigmaPositionFromTop() {
+        for (argument, top) in [("--preview-login-failure", 622.0), ("--login", 613.0)] {
+            let app = XCUIApplication()
+            app.launchArguments.append(argument)
+            app.launch()
+
+            let apple = app.buttons["login.apple.button"]
+            XCTAssertTrue(apple.waitForExistence(timeout: 5))
+            XCTAssertEqual(apple.frame.minY - app.windows.firstMatch.frame.minY, top, accuracy: 4)
+        }
+    }
+
     func testLoginWithoutFailureHidesToast() {
         let app = XCUIApplication()
         app.launch()
