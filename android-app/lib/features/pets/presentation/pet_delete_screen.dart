@@ -8,6 +8,12 @@ import '../../../core/design_system/widgets/app_glass_surface.dart';
 import '../../auth/presentation/login_screen.dart';
 import 'pet_species_picker_sheet.dart';
 import 'pet_hatching_date_sheet.dart';
+import '../../../core/network/app_api_scope.dart';
+import '../data/animal_update_request.dart';
+import '../domain/animal_detail.dart';
+import '../domain/species.dart';
+import 'animal_update_controller.dart';
+import 'animal_delete_controller.dart';
 
 const petDeleteScreenPreviewNotice =
     '이 화면은 Figma 디자인 미리보기입니다. 욱이·기록 32개·사진·일정과 모든 수정 폼 값은 정적 예시입니다. 삭제 확인 카드는 시안이며 실제 개체·사진·일정·기록 삭제나 정보 저장은 실행되지 않습니다.';
@@ -48,8 +54,31 @@ Future<void> showPetDeleteScreenPreview(BuildContext context) async {
 }
 
 class PetDeleteScreen extends StatefulWidget {
-  const PetDeleteScreen.preview({super.key}) : _editable = false;
-  const PetDeleteScreen.infoEditPreview({super.key}) : _editable = true;
+  const PetDeleteScreen.preview({super.key})
+    : _editable = false,
+      controller = null,
+      deleteController = null,
+      initialDays = null;
+  const PetDeleteScreen.infoEditPreview({super.key})
+    : _editable = true,
+      controller = null,
+      deleteController = null,
+      initialDays = null;
+  const PetDeleteScreen.service({
+    required this.controller,
+    this.initialDays,
+    super.key,
+  }) : _editable = true,
+       deleteController = null;
+  const PetDeleteScreen.deleteService({
+    required this.deleteController,
+    super.key,
+  }) : _editable = false,
+       controller = null,
+       initialDays = null;
+  final AnimalUpdateController? controller;
+  final AnimalDeleteController? deleteController;
+  final int? initialDays;
   final bool _editable;
   @override
   State<PetDeleteScreen> createState() => _PreviewState();
@@ -62,12 +91,20 @@ class _PreviewState extends State<PetDeleteScreen> {
   bool _picking = false;
   String _gender = '수컷';
   String _species = '레오파드 게코';
-  HatchingDateSelection _date = const HatchingDateSelection(
+  HatchingDateSelection? _date = const HatchingDateSelection(
     year: 2024,
     month: 7,
     day: 12,
   );
   final _fields = <String, TextEditingController>{};
+  SpeciesSelection? _selectedSpecies;
+  AnimalSex? _sex;
+  bool get _deleting => widget.deleteController != null;
+  bool get _service => widget.controller != null || _deleting;
+  bool get _operationBusy =>
+      widget.controller?.busy == true || widget.deleteController?.busy == true;
+  AnimalDetail get _detail =>
+      widget.controller?.original ?? widget.deleteController!.detail;
   @override
   void initState() {
     super.initState();
@@ -81,6 +118,75 @@ class _PreviewState extends State<PetDeleteScreen> {
       }.entries) {
         _fields[entry.key] = TextEditingController(text: entry.value);
       }
+      if (_service) {
+        _loadOriginal();
+        if (widget.initialDays != null) {
+          _fields['급여 주기']!.text = '${widget.initialDays}';
+        }
+      }
+    }
+    if (_deleting) _loadOriginal();
+  }
+
+  void _loadOriginal() {
+    final d = _detail;
+    if (widget._editable) {
+      _fields['이름']!.text = d.name;
+      _fields['모프 / 특징']!.text = d.morph ?? '';
+      _fields['급여 주기']!.text = '${d.feedIntervalDays}';
+      _fields['메모']!.text = d.memo ?? '';
+    }
+    _species = d.species;
+    _selectedSpecies = null;
+    _sex = d.sex;
+    _gender = switch (d.sex) {
+      AnimalSex.male => '수컷',
+      AnimalSex.female => '암컷',
+      AnimalSex.unknown => '미구분',
+      null => '',
+    };
+    _date = d.hatchDate == null
+        ? null
+        : HatchingDateSelection.fromDate(DateTime.parse(d.hatchDate!));
+  }
+
+  Future<void> _saveService() async {
+    final c = widget.controller!;
+    if (!c.canSubmit) return;
+    if (_date != null && _date!.exactDate == null) {
+      _notice('서버 저장에는 정확한 해칭일이 필요합니다. 날짜를 선택해 주세요.');
+      return;
+    }
+    try {
+      final days = int.tryParse(_fields['급여 주기']!.text);
+      if (days == null) throw ArgumentError();
+      final request = AnimalUpdateRequest.changes(
+        original: c.original,
+        name: _fields['이름']!.text,
+        morph: _fields['모프 / 특징']!.text,
+        memo: _fields['메모']!.text,
+        feedIntervalDays: days,
+        species: _selectedSpecies,
+        sex: _sex,
+        hatchDate: _date?.exactDate,
+      );
+      if (request.isEmpty) {
+        _notice('변경된 내용이 없습니다.');
+        return;
+      }
+      await c.save(request);
+      if (mounted &&
+          c.phase != AnimalUpdatePhase.saved &&
+          c.phase != AnimalUpdatePhase.signedOut) {
+        _notice(switch (c.phase) {
+          AnimalUpdatePhase.invalid => '입력값을 확인해 주세요. 입력 내용은 유지됩니다.',
+          AnimalUpdatePhase.forbidden => '이 개체를 수정할 권한이 없습니다.',
+          AnimalUpdatePhase.notFound => '삭제되었거나 접근할 수 없는 개체입니다.',
+          _ => '서버 반영 여부를 확인하지 못했습니다. 위쪽에서 서버 내용을 다시 확인해 주세요.',
+        });
+      }
+    } on ArgumentError {
+      _notice('이름, 글자 수, 급여 주기(1–60일), 해칭일을 확인해 주세요.');
     }
   }
 
@@ -93,11 +199,30 @@ class _PreviewState extends State<PetDeleteScreen> {
   }
 
   Future<void> _pick(String label) async {
-    if (_picking) return;
+    if (_picking || (_service && widget.controller!.busy)) return;
     _picking = true;
     FocusScope.of(context).unfocus();
     try {
       if (label == '종') {
+        if (_service) {
+          final repo = AppApiScope.speciesOf(context);
+          if (repo == null) {
+            _notice('종 목록을 불러올 수 없습니다.');
+            return;
+          }
+          final value = await showServiceSpeciesPicker(
+            context: context,
+            repository: repo,
+            initialSelection: _selectedSpecies,
+          );
+          if (mounted && value != null && widget.controller!.canSubmit) {
+            setState(() {
+              _selectedSpecies = value;
+              _species = value.name;
+            });
+          }
+          return;
+        }
         final value = await showPetSpeciesPicker(
           context: context,
           initialValue: _species,
@@ -108,7 +233,11 @@ class _PreviewState extends State<PetDeleteScreen> {
           context: context,
           initialValue: _date,
         );
-        if (mounted && value != null) setState(() => _date = value);
+        if (mounted &&
+            value != null &&
+            (!_service || widget.controller!.canSubmit)) {
+          setState(() => _date = value);
+        }
       }
     } finally {
       _picking = false;
@@ -142,6 +271,10 @@ class _PreviewState extends State<PetDeleteScreen> {
   }
 
   void _back() {
+    if (_operationBusy) {
+      _notice('요청 결과를 확인 중입니다. 잠시 기다려 주세요.');
+      return;
+    }
     if (_leaving) return;
     _leaving = true;
     _messenger.currentState?.removeCurrentSnackBar();
@@ -230,7 +363,7 @@ class _PreviewState extends State<PetDeleteScreen> {
             borderRadius: BorderRadius.circular(18),
           ),
           child: Text(
-            '욱',
+            _service ? _detail.name.characters.first : '욱',
             style: _text(15, Colors.white).copyWith(height: 19 / 15),
           ),
         );
@@ -239,13 +372,16 @@ class _PreviewState extends State<PetDeleteScreen> {
           children: [
             Text('캐릭터', style: _text(11, const Color(0xFF736E65))),
             const SizedBox(height: 2),
-            Text('게코 · 점박이', style: _text(13)),
+            Text(
+              _service ? '캐릭터 변경은 아직 연결되지 않았습니다.' : '게코 · 점박이',
+              style: _text(13),
+            ),
           ],
         );
         final edit = _pill(
           '캐릭터 수정',
           () => _notice(
-            widget._editable
+            widget._editable || _service
                 ? '캐릭터 수정 기능은 아직 연결되지 않았습니다.'
                 : '이 화면의 수정 폼은 읽기 전용 디자인 예시입니다.',
           ),
@@ -327,11 +463,114 @@ class _PreviewState extends State<PetDeleteScreen> {
       ],
     ),
   );
+  Widget _serviceStatus() {
+    if (_deleting) return _deleteStatus();
+    final c = widget.controller!;
+    final label = switch (c.phase) {
+      AnimalUpdatePhase.saving => '수정 내용을 저장하는 중입니다.',
+      AnimalUpdatePhase.invalid => '입력값을 확인해 주세요. 기존 입력은 유지됩니다.',
+      AnimalUpdatePhase.forbidden => '이 개체를 수정할 권한이 없습니다.',
+      AnimalUpdatePhase.notFound => '삭제되었거나 접근할 수 없는 개체입니다.',
+      AnimalUpdatePhase.uncertain =>
+        '서버 반영 여부를 확인하지 못했습니다. 다시 저장하기 전에 서버 내용을 조회해 주세요.',
+      AnimalUpdatePhase.checking => '서버 내용을 다시 확인하는 중입니다.',
+      AnimalUpdatePhase.reviewed => '서버 내용을 아래에서 확인한 뒤 다시 편집할 수 있습니다.',
+      _ => '',
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (label.isNotEmpty)
+          Text(label, key: const ValueKey('update_status'), style: _text(12)),
+        if (c.busy) const LinearProgressIndicator(),
+        if (c.phase == AnimalUpdatePhase.uncertain)
+          TextButton(
+            key: const ValueKey('update_recheck'),
+            onPressed: c.recheck,
+            child: const Text('서버 내용 다시 확인'),
+          ),
+        if (c.checked case final value?) ...[
+          Text(
+            '서버 이름: ${value.name}\n종: ${value.species}\n모프: ${value.morph ?? '없음'}\n'
+            '성별: ${value.sex?.name ?? '정보 없음'}\n해칭일: ${value.hatchDate ?? '없음'}\n'
+            '급여 주기: ${value.feedIntervalDays}일\n메모: ${value.memo ?? '없음'}',
+            key: const ValueKey('update_checked'),
+            style: _text(12),
+          ),
+          TextButton(
+            key: const ValueKey('update_accept_checked'),
+            onPressed: () {
+              c.acceptChecked();
+              setState(_loadOriginal);
+            },
+            child: const Text('서버 내용을 폼에 불러오기'),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _deleteStatus() {
+    final c = widget.deleteController!;
+    final label = switch (c.phase) {
+      AnimalDeletePhase.deleting => '삭제 요청 결과를 확인하는 중입니다.',
+      AnimalDeletePhase.uncertain => '삭제 반영 여부를 확인하지 못했습니다. 자동으로 다시 삭제하지 않습니다.',
+      AnimalDeletePhase.checking => '내 개체 목록에서 다시 확인하는 중입니다.',
+      AnimalDeletePhase.present => '내 개체 목록에 아직 있습니다. 다시 삭제하려면 내용을 확인해 주세요.',
+      AnimalDeletePhase.absent =>
+        '내 개체 목록에서 더 이상 확인되지 않습니다. 삭제 요청 성공을 확인한 것은 아닙니다.',
+      AnimalDeletePhase.forbidden => '이 개체를 삭제할 권한이 없습니다.',
+      AnimalDeletePhase.unavailable =>
+        '개체가 없거나 접근할 수 없습니다. 삭제 성공을 확인한 것은 아닙니다.',
+      AnimalDeletePhase.failed => '삭제 요청이 거절되었습니다. 기존 데이터는 유지됩니다.',
+      _ => '',
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (label.isNotEmpty)
+          Text(label, key: const ValueKey('delete_status'), style: _text(12)),
+        if (c.busy) const LinearProgressIndicator(),
+        if (c.canRecheck)
+          TextButton(
+            key: const ValueKey('delete_recheck'),
+            onPressed: c.recheck,
+            child: const Text('내 개체 목록으로 결과 확인'),
+          ),
+        if (c.phase == AnimalDeletePhase.present)
+          TextButton(
+            key: const ValueKey('delete_review_again'),
+            onPressed: c.reviewAgain,
+            child: const Text('삭제 확인으로 돌아가기'),
+          ),
+        if (c.phase == AnimalDeletePhase.absent)
+          TextButton(
+            key: const ValueKey('delete_leave_absent'),
+            onPressed: _back,
+            child: const Text('목록으로 돌아가기'),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (!kDebugMode) return const LoginScreen();
+    if (!kDebugMode && !_service) return const LoginScreen();
+    if (widget.controller?.phase == AnimalUpdatePhase.signedOut ||
+        widget.deleteController?.phase == AnimalDeletePhase.signedOut) {
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              TextButton(onPressed: _back, child: const Text('뒤로가기')),
+              const Text('로그인 세션이 변경되어 이 화면을 종료해 주세요.'),
+            ],
+          ),
+        ),
+      );
+    }
     return PopScope(
-      canPop: Navigator.of(context).canPop(),
+      canPop: Navigator.of(context).canPop() && !_operationBusy,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
@@ -374,185 +613,230 @@ class _PreviewState extends State<PetDeleteScreen> {
                           child: SingleChildScrollView(
                             key: const ValueKey('content_scroll'),
                             padding: const EdgeInsets.only(bottom: 18),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _character(),
-                                const SizedBox(height: 20),
-                                _field(
-                                  '이름',
-                                  '욱이',
-                                  required: true,
-                                  counter: '2/30',
-                                ),
-                                const SizedBox(height: 20),
-                                _field(
-                                  '종',
-                                  '레오파드 게코',
-                                  required: true,
-                                  arrow: true,
-                                ),
-                                const SizedBox(height: 20),
-                                _field(
-                                  '모프 / 특징',
-                                  '탠저린 · 꼬리 재생',
-                                  counter: '9/40',
-                                  smallLabel: true,
-                                ),
-                                const SizedBox(height: 20),
-                                Text(
-                                  '성별',
-                                  style: _text(11, const Color(0xFF6B675E)),
-                                ),
-                                const SizedBox(height: 6),
-                                _glass(
-                                  Padding(
-                                    padding: const EdgeInsets.all(4),
-                                    child: Row(
-                                      children: [
-                                        for (final sex in ['수컷', '암컷', '미구분'])
-                                          Expanded(
-                                            child: Semantics(
-                                              selected: sex == _gender,
-                                              button: widget._editable,
-                                              child: InkWell(
-                                                onTap: widget._editable
-                                                    ? () => setState(
-                                                        () => _gender = sex,
-                                                      )
-                                                    : null,
-                                                borderRadius:
-                                                    BorderRadius.circular(999),
-                                                child: Container(
-                                                  constraints: BoxConstraints(
-                                                    minHeight: widget._editable
-                                                        ? 44
-                                                        : 0,
-                                                  ),
-                                                  alignment: Alignment.center,
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        vertical: 8,
+                            child: IgnorePointer(
+                              ignoring: _operationBusy,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _character(),
+                                  if (_service) _serviceStatus(),
+                                  const SizedBox(height: 20),
+                                  _field(
+                                    '이름',
+                                    '욱이',
+                                    required: true,
+                                    counter: '2/30',
+                                  ),
+                                  const SizedBox(height: 20),
+                                  _field(
+                                    '종',
+                                    '레오파드 게코',
+                                    required: true,
+                                    arrow: true,
+                                  ),
+                                  const SizedBox(height: 20),
+                                  _field(
+                                    '모프 / 특징',
+                                    '탠저린 · 꼬리 재생',
+                                    counter: '9/40',
+                                    smallLabel: true,
+                                  ),
+                                  const SizedBox(height: 20),
+                                  Text(
+                                    '성별',
+                                    style: _text(11, const Color(0xFF6B675E)),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  _glass(
+                                    Padding(
+                                      padding: const EdgeInsets.all(4),
+                                      child: Row(
+                                        children: [
+                                          for (final sex in ['수컷', '암컷', '미구분'])
+                                            Expanded(
+                                              child: Semantics(
+                                                selected: sex == _gender,
+                                                button: widget._editable,
+                                                child: InkWell(
+                                                  onTap: widget._editable
+                                                      ? () => setState(() {
+                                                          _gender = sex;
+                                                          _sex = switch (sex) {
+                                                            '수컷' =>
+                                                              AnimalSex.male,
+                                                            '암컷' =>
+                                                              AnimalSex.female,
+                                                            _ =>
+                                                              AnimalSex.unknown,
+                                                          };
+                                                        })
+                                                      : null,
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        999,
                                                       ),
-                                                  decoration: BoxDecoration(
-                                                    color: sex == _gender
-                                                        ? Colors.white
-                                                        : Colors.transparent,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          999,
+                                                  child: Container(
+                                                    constraints: BoxConstraints(
+                                                      minHeight:
+                                                          widget._editable
+                                                          ? 44
+                                                          : 0,
+                                                    ),
+                                                    alignment: Alignment.center,
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          vertical: 8,
                                                         ),
-                                                    boxShadow: sex == _gender
-                                                        ? const [
-                                                            BoxShadow(
-                                                              color: Color(
-                                                                0x193D2E1F,
+                                                    decoration: BoxDecoration(
+                                                      color: sex == _gender
+                                                          ? Colors.white
+                                                          : Colors.transparent,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            999,
+                                                          ),
+                                                      boxShadow: sex == _gender
+                                                          ? const [
+                                                              BoxShadow(
+                                                                color: Color(
+                                                                  0x193D2E1F,
+                                                                ),
+                                                                offset: Offset(
+                                                                  0,
+                                                                  2,
+                                                                ),
+                                                                blurRadius: 8,
                                                               ),
-                                                              offset: Offset(
-                                                                0,
-                                                                2,
-                                                              ),
-                                                              blurRadius: 8,
-                                                            ),
-                                                          ]
-                                                        : [],
-                                                  ),
-                                                  child: Text(
-                                                    sex,
-                                                    style: _text(
-                                                      12,
-                                                      sex == _gender
-                                                          ? const Color(
-                                                              0xFF2B2A26,
-                                                            )
-                                                          : const Color(
-                                                              0xFF6B675E,
-                                                            ),
-                                                    ).copyWith(height: 16 / 12),
+                                                            ]
+                                                          : [],
+                                                    ),
+                                                    child: Text(
+                                                      sex,
+                                                      style:
+                                                          _text(
+                                                            12,
+                                                            sex == _gender
+                                                                ? const Color(
+                                                                    0xFF2B2A26,
+                                                                  )
+                                                                : const Color(
+                                                                    0xFF6B675E,
+                                                                  ),
+                                                          ).copyWith(
+                                                            height: 16 / 12,
+                                                          ),
+                                                    ),
                                                   ),
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
+                                    radius: 999,
                                   ),
-                                  radius: 999,
-                                ),
-                                const SizedBox(height: 20),
-                                _field(
-                                  '해칭일',
-                                  '2024.07.12',
-                                  arrow: true,
-                                  smallLabel: true,
-                                  hint: '생후 2년 3개월',
-                                ),
-                                const SizedBox(height: 20),
-                                _field(
-                                  '급여 주기',
-                                  '4',
-                                  required: true,
-                                  suffix: '일',
-                                  hint: '성체 기준이에요. 해칭 개체나 번식기라면 바꿔 주세요',
-                                ),
-                                const SizedBox(height: 20),
-                                _field(
-                                  '메모',
-                                  '온순함, 손에 잘 올라옴',
-                                  smallLabel: true,
-                                  counter: '13/300',
-                                  memo: true,
-                                ),
-                                const SizedBox(height: 20),
-                                if (_confirmation)
-                                  _confirmationCard()
-                                else if (widget._editable)
-                                  TextButton(
-                                    key: const ValueKey('pet_info_delete'),
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: const Color(0xFFB23B30),
-                                      minimumSize: const Size(44, 44),
-                                    ),
-                                    onPressed: () =>
-                                        setState(() => _confirmation = true),
-                                    child: Text(
-                                      '이 친구 삭제',
-                                      style: _text(13, const Color(0xFFB23B30)),
-                                    ),
-                                  )
-                                else
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: TextButton(
+                                  const SizedBox(height: 20),
+                                  _field(
+                                    '해칭일',
+                                    '2024.07.12',
+                                    arrow: true,
+                                    smallLabel: true,
+                                    hint: _service ? null : '생후 2년 3개월',
+                                  ),
+                                  const SizedBox(height: 20),
+                                  _field(
+                                    '급여 주기',
+                                    '4',
+                                    required: true,
+                                    suffix: '일',
+                                    hint: '성체 기준이에요. 해칭 개체나 번식기라면 바꿔 주세요',
+                                  ),
+                                  const SizedBox(height: 20),
+                                  _field(
+                                    '메모',
+                                    '온순함, 손에 잘 올라옴',
+                                    smallLabel: true,
+                                    counter: '13/300',
+                                    memo: true,
+                                  ),
+                                  const SizedBox(height: 20),
+                                  if (_deleting && _confirmation)
+                                    _confirmationCard()
+                                  else if (_deleting)
+                                    TextButton(
                                       key: const ValueKey('reopen'),
                                       onPressed: () =>
                                           setState(() => _confirmation = true),
-                                      child: const Text('삭제 확인 다시 열기 · 미리보기'),
+                                      child: const Text('삭제 확인 다시 열기'),
+                                    )
+                                  else if (_service)
+                                    const SizedBox.shrink()
+                                  else if (_confirmation)
+                                    _confirmationCard()
+                                  else if (widget._editable)
+                                    TextButton(
+                                      key: const ValueKey('pet_info_delete'),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: const Color(
+                                          0xFFB23B30,
+                                        ),
+                                        minimumSize: const Size(44, 44),
+                                      ),
+                                      onPressed: () =>
+                                          setState(() => _confirmation = true),
+                                      child: Text(
+                                        '이 친구 삭제',
+                                        style: _text(
+                                          13,
+                                          const Color(0xFFB23B30),
+                                        ),
+                                      ),
+                                    )
+                                  else
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: TextButton(
+                                        key: const ValueKey('reopen'),
+                                        onPressed: () => setState(
+                                          () => _confirmation = true,
+                                        ),
+                                        child: const Text('삭제 확인 다시 열기 · 미리보기'),
+                                      ),
                                     ),
-                                  ),
-                                SizedBox(height: widget._editable ? 64 : 90),
-                                AppButton(
-                                  key: const ValueKey('save'),
-                                  label: '저장',
-                                  backgroundColor: const Color(0xFF2F6B57),
-                                  textStyle: _text(14, Colors.white),
-                                  onPressed: () {
-                                    if (widget._editable &&
-                                        (_fields['이름']!.text.trim().isEmpty ||
-                                            (int.tryParse(
-                                                      _fields['급여 주기']!.text,
-                                                    ) ??
-                                                    0) <
-                                                1)) {
-                                      _notice('이름과 올바른 급여 주기를 입력해 주세요.');
-                                      return;
-                                    }
-                                    _notice(
-                                      'UI 미리보기입니다. 실제 개체 정보는 저장되지 않았습니다.',
-                                    );
-                                  },
-                                ),
-                              ],
+                                  SizedBox(height: widget._editable ? 64 : 90),
+                                  if (!_deleting)
+                                    AppButton(
+                                      key: const ValueKey('save'),
+                                      label: '저장',
+                                      backgroundColor: const Color(0xFF2F6B57),
+                                      textStyle: _text(14, Colors.white),
+                                      onPressed: _service
+                                          ? (widget.controller!.canSubmit
+                                                ? _saveService
+                                                : null)
+                                          : () {
+                                              if (widget._editable &&
+                                                  (_fields['이름']!.text
+                                                          .trim()
+                                                          .isEmpty ||
+                                                      (int.tryParse(
+                                                                _fields['급여 주기']!
+                                                                    .text,
+                                                              ) ??
+                                                              0) <
+                                                          1)) {
+                                                _notice(
+                                                  '이름과 올바른 급여 주기를 입력해 주세요.',
+                                                );
+                                                return;
+                                              }
+                                              _notice(
+                                                'UI 미리보기입니다. 실제 개체 정보는 저장되지 않았습니다.',
+                                              );
+                                            },
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -569,6 +853,17 @@ class _PreviewState extends State<PetDeleteScreen> {
   }
 
   Future<void> _delete() async {
+    if (_deleting) {
+      final c = widget.deleteController!;
+      if (!c.canConfirm) return;
+      await c.confirm();
+      if (mounted &&
+          c.phase != AnimalDeletePhase.deleted &&
+          c.phase != AnimalDeletePhase.signedOut) {
+        _notice('삭제 성공을 확인하지 못했습니다. 위쪽 안내에서 결과를 확인해 주세요.');
+      }
+      return;
+    }
     if (_busy) return;
     _busy = true;
     try {
@@ -603,6 +898,19 @@ class _PreviewState extends State<PetDeleteScreen> {
     String? hint,
     String? suffix,
   }) {
+    if (_deleting) {
+      value = switch (label) {
+        '이름' => _detail.name,
+        '종' => _detail.species,
+        '모프 / 특징' => _detail.morph ?? '정보 없음',
+        '해칭일' => _date?.label ?? '정보 없음',
+        '급여 주기' => '${_detail.feedIntervalDays}',
+        '메모' => _detail.memo ?? '정보 없음',
+        _ => value,
+      };
+      counter = null;
+      if (label == '해칭일') hint = null;
+    }
     final controller = _fields[label];
     if (widget._editable && controller != null) {
       return Column(
@@ -610,6 +918,7 @@ class _PreviewState extends State<PetDeleteScreen> {
         children: [
           AppTextField(
             key: ValueKey('edit_$label'),
+            enabled: !_service || !widget.controller!.busy,
             label: label,
             controller: controller,
             isRequired: required,
@@ -646,7 +955,7 @@ class _PreviewState extends State<PetDeleteScreen> {
       );
     }
     if (widget._editable && arrow) {
-      final display = label == '종' ? _species : _date.label;
+      final display = label == '종' ? _species : (_date?.label ?? '선택 안 함');
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -691,7 +1000,7 @@ class _PreviewState extends State<PetDeleteScreen> {
               ),
             ),
           ),
-          if (hint != null && _date.exactDate == DateTime(2024, 7, 12)) ...[
+          if (hint != null && _date?.exactDate == DateTime(2024, 7, 12)) ...[
             const SizedBox(height: 6),
             Text(hint, style: _text(11, const Color(0xFF736E65))),
           ],
@@ -699,7 +1008,7 @@ class _PreviewState extends State<PetDeleteScreen> {
       );
     }
     return Semantics(
-      label: '$label 읽기 전용 예시',
+      label: _deleting ? '$label 읽기 전용' : '$label 읽기 전용 예시',
       readOnly: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -785,11 +1094,12 @@ class _PreviewState extends State<PetDeleteScreen> {
 
   Widget _action(
     String label,
-    VoidCallback tap, {
+    VoidCallback? tap, {
     required String key,
     bool danger = false,
   }) => Semantics(
     button: true,
+    enabled: tap != null,
     label: label,
     onTap: tap,
     excludeSemantics: true,
@@ -834,7 +1144,7 @@ class _PreviewState extends State<PetDeleteScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          '욱이와 기록 32개를 지울까요?',
+          _deleting ? '${_detail.name}와 연결된 데이터를 지울까요?' : '욱이와 기록 32개를 지울까요?',
           key: const ValueKey('confirmation'),
           style: _text(13).copyWith(height: 19 / 13, letterSpacing: -.1),
         ),
@@ -855,7 +1165,14 @@ class _PreviewState extends State<PetDeleteScreen> {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: _action('삭제', _delete, key: 'delete', danger: true),
+              child: _action(
+                '삭제',
+                _deleting && !widget.deleteController!.canConfirm
+                    ? null
+                    : _delete,
+                key: 'delete',
+                danger: true,
+              ),
             ),
           ],
         ),

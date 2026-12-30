@@ -330,7 +330,7 @@ void main() {
     await tester.pumpAndSettle();
     unawaited(showFeedingRecordSheet(tester.element(find.byType(HomeScreen))));
     await tester.pumpAndSettle();
-    expect(find.text('급여 기록 미리보기'), findsOneWidget);
+    expect(find.text('급여 기록'), findsOneWidget);
     expect(find.text('욱이 · 10월 20일'), findsNothing);
     expect(tester.widget<TextFormField>(_memo).controller!.text, isEmpty);
   });

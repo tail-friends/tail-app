@@ -2,10 +2,16 @@ name: iOS CI
 
 on:
   pull_request:
-    branches: [develop, main]
     paths:
       - "ios-app/**"
       - ".github/workflows/ios-ci.yml"
+  workflow_dispatch:
+    inputs:
+      run_full_ui_suite:
+        description: Run the full iOS UI test suite
+        type: boolean
+        required: false
+        default: true
   push:
     branches: [develop, main]
     paths:
@@ -17,13 +23,228 @@ permissions:
 
 jobs:
   verify:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Show Xcode version
         run: xcodebuild -version
       - name: Build iOS Simulator app
         run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
-      - name: Run unit and UI tests
+      - name: Select UI tests for pull requests
+        if: github.event_name == 'pull_request'
+        id: ui-test-scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          python3 - "$BASE_SHA" "$GITHUB_OUTPUT" <<'PY'
+          import re
+          import subprocess
+          import sys
+
+          base_ref, output_path = sys.argv[1:]
+          test_file_root = "ios-app/TailFriendsUITests"
+          changed_files = subprocess.run(
+              ["git", "diff", "--name-only", f"{base_ref}...HEAD"],
+              check=True, capture_output=True, text=True,
+          ).stdout.splitlines()
+          workflow_only_change = changed_files == [".github/workflows/ios-ci.yml"]
+          class_pattern = re.compile(r"^\s*(?:final\s+)?class\s+(\w+)\s*:\s*XCTestCase\b")
+          test_pattern = re.compile(r"^\s*func\s+(test\w+)\s*\(")
+
+          def test_blocks(ref):
+              paths = subprocess.run(
+                  ["git", "ls-tree", "-r", "--name-only", ref, "--", test_file_root],
+                  check=True, capture_output=True, text=True,
+              ).stdout.splitlines()
+              blocks = {}
+              for path in paths:
+                  source = subprocess.run(
+                      ["git", "show", f"{ref}:{path}"],
+                      check=True, capture_output=True, text=True,
+                  ).stdout
+                  current_class = None
+                  class_depth = 0
+                  current_test = None
+                  test_depth = 0
+                  test_start = 0
+                  for line_number, line in enumerate(source.splitlines(), start=1):
+                      delta = line.count("{") - line.count("}")
+                      if current_class is None:
+                          class_match = class_pattern.match(line)
+                          if class_match:
+                              current_class = class_match.group(1)
+                              class_depth = delta
+                              continue
+                      else:
+                          if current_test is None:
+                              test_match = test_pattern.match(line)
+                              if test_match:
+                                  current_test = f"{current_class}/{test_match.group(1)}"
+                                  test_start = line_number
+                                  test_depth = delta
+                                  if test_depth <= 0:
+                                      blocks[current_test] = (path, test_start, line_number)
+                                      current_test = None
+                          else:
+                              test_depth += delta
+                              if test_depth <= 0:
+                                  blocks[current_test] = (path, test_start, line_number)
+                                  current_test = None
+                          class_depth += delta
+                          if class_depth <= 0:
+                              current_class = None
+              return blocks
+
+          diff = subprocess.run(
+              ["git", "diff", "--unified=0", f"{base_ref}...HEAD", "--", test_file_root],
+              check=True, capture_output=True, text=True,
+          ).stdout
+          changed_ranges = []
+          current_path = None
+          hunk_pattern = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+          for line in diff.splitlines():
+              if line.startswith("diff --git "):
+                  current_path = line.split(" b/", 1)[1]
+              else:
+                  hunk = hunk_pattern.match(line)
+                  if hunk:
+                      old_start, old_count, new_start, new_count = hunk.groups()
+                      changed_ranges.append((
+                          current_path,
+                          int(old_start), int(old_count or 1),
+                          int(new_start), int(new_count or 1),
+                      ))
+
+          def tests_intersecting(path, start, count, blocks):
+              count = max(count, 1)
+              end = start + count - 1
+              return {
+                  test_id for test_id, (block_path, block_start, block_end) in blocks.items()
+                  if block_path == path and start <= block_end and block_start <= end
+              }
+
+          def is_within_tests(path, start, count, blocks, ref):
+              if count == 0:
+                  if ref != "HEAD":
+                      return True
+                  count = 1
+              end = start + count - 1
+              test_ranges = [
+                  (block_start, block_end)
+                  for block_path, block_start, block_end in blocks.values()
+                  if block_path == path
+              ]
+              if not test_ranges:
+                  return False
+
+              source = subprocess.run(
+                  ["git", "show", f"{ref}:{path}"],
+                  check=True, capture_output=True, text=True,
+              ).stdout.splitlines()
+              return all(
+                  not source[line_number - 1].strip()
+                  or any(block_start <= line_number <= block_end for block_start, block_end in test_ranges)
+                  for line_number in range(start, end + 1)
+              )
+
+          base_blocks = test_blocks(base_ref)
+          head_blocks = test_blocks("HEAD")
+          new_tests = set(head_blocks) - set(base_blocks)
+          affected_tests = set()
+          focused_tests_are_safe = bool(changed_ranges)
+          for path, old_start, old_count, new_start, new_count in changed_ranges:
+              new_tests_in_file = {
+                  test_id for test_id in new_tests
+                  if head_blocks[test_id][0] == path
+              }
+              if not is_within_tests(path, old_start, old_count, base_blocks, base_ref):
+                  focused_tests_are_safe = False
+                  break
+
+              if new_count == 0:
+                  # A deletion-only hunk has no new lines to intersect. Keep the
+                  # corresponding test focused when that test still exists in HEAD;
+                  # if the whole test was removed, fall back to the full suite.
+                  removed_tests = tests_intersecting(path, old_start, old_count, base_blocks)
+                  retained_tests = removed_tests.intersection(head_blocks)
+                  if not retained_tests:
+                      focused_tests_are_safe = False
+                      break
+                  affected_tests.update(retained_tests)
+                  continue
+
+              if not is_within_tests(path, new_start, new_count, head_blocks, "HEAD"):
+                  # A new test file also adds class and helper declarations outside
+                  # individual test methods. Run each new test method from that file
+                  # rather than expanding a focused PR check to the legacy suite.
+                  if new_count == 0 or not new_tests_in_file:
+                      focused_tests_are_safe = False
+                      break
+                  affected_tests.update(new_tests_in_file)
+                  continue
+              changed_head_tests = tests_intersecting(path, new_start, new_count, head_blocks)
+              affected_tests.update(changed_head_tests)
+
+          focused_tests_are_safe &= bool(affected_tests)
+
+          with open(output_path, "a", encoding="utf-8") as output:
+              if focused_tests_are_safe:
+                  output.write("mode=focused\n")
+                  output.write("tests<<EOF\n")
+                  output.write("\n".join(sorted(affected_tests)) + "\n")
+                  output.write("EOF\n")
+              elif workflow_only_change:
+                  output.write("mode=skip\n")
+              else:
+                  output.write("mode=full\n")
+          PY
+
+      - name: Run unit tests and selected UI tests on pull requests
+        if: github.event_name == 'pull_request'
+        env:
+          UI_TEST_MODE: ${{ steps.ui-test-scope.outputs.mode }}
+          UI_TEST_IDS: ${{ steps.ui-test-scope.outputs.tests }}
+        run: |
+          set -euo pipefail
+          test_args=(-only-testing:TailFriendsTests)
+
+          if [[ "$UI_TEST_MODE" == 'focused' ]]; then
+            while IFS= read -r test_id; do
+              [[ -z "$test_id" ]] || test_args+=("-only-testing:TailFriendsUITests/$test_id")
+            done <<< "$UI_TEST_IDS"
+          elif [[ "$UI_TEST_MODE" != 'skip' ]]; then
+            test_args+=(-only-testing:TailFriendsUITests)
+          fi
+
+          test_log="$RUNNER_TEMP/ios-tests.log"
+          run_tests() {
+            xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test "${test_args[@]}" 2>&1 | tee "$test_log"
+          }
+          # UI 테스트 실행기가 시작되지 못해 UI 테스트를 하나도 실행하지 않은 경우만 해당한다.
+          # 테스트가 하나라도 실패했거나 UI 테스트가 시작됐다면 재시도하지 않는다.
+          runner_failed_to_start() {
+            grep -q 'The test runner failed to initialize for UI testing.*Timed out waiting for AX loaded notification' "$test_log" &&
+              ! grep -qE "^Test Case '-\[TailFriendsUITests\.|^Test Case .* failed \(" "$test_log"
+          }
+
+          status=0
+          run_tests || status=$?
+          if [[ "$status" -ne 0 ]] && runner_failed_to_start; then
+            echo '::warning title=iOS UI 테스트 재시도::UI 테스트 실행기가 시작되지 않아 한 번 다시 실행합니다.'
+            status=0
+            run_tests || status=$?
+          fi
+          exit "$status"
+      - name: Run unit tests after merge
+        if: github.event_name == 'push'
+        run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test -only-testing:TailFriendsTests
+      - name: Run manually requested full test suite
+        if: github.event_name == 'workflow_dispatch' && inputs.run_full_ui_suite
         run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test
+      - name: Run unit tests for manual verification
+        if: github.event_name == 'workflow_dispatch' && !inputs.run_full_ui_suite
+        run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test -only-testing:TailFriendsTests

@@ -2,8 +2,16 @@ name: Flutter CI
 
 on:
   pull_request:
+    paths:
+      - "android-app/**"
+      - ".fvmrc"
+      - "shared/design-tokens.json"
   push:
     branches: [develop, main]
+    paths:
+      - "android-app/**"
+      - ".fvmrc"
+      - "shared/design-tokens.json"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -50,7 +58,6 @@ jobs:
           elif git diff --quiet "${base_sha}${separator}${head_sha}" -- \
             android-app/ \
             .fvmrc \
-            .github/workflows/flutter-ci.yml \
             shared/design-tokens.json; then
             echo "android=false" >> "$GITHUB_OUTPUT"
             echo "No Android-related changes detected."

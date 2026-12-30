@@ -11,6 +11,7 @@ import '../../auth/presentation/login_screen.dart';
 import 'account_withdrawal_confirmation_dialog.dart';
 import 'account_withdrawal_screen.dart';
 import 'logout_confirmation_dialog.dart';
+import '../../auth/presentation/auth_controller.dart';
 
 const accountManagementPreviewNotice =
     '이 화면은 Figma 디자인 미리보기입니다. 카카오 연결 정보와 가입일은 예시이며, 실제 로그아웃이나 회원 탈퇴는 실행되지 않습니다.';
@@ -43,7 +44,9 @@ Future<void> showAccountManagementPreview(BuildContext context) async {
 
 /// Figma 09-3 examples, never an authenticated user's account screen.
 class AccountManagementScreen extends StatefulWidget {
-  const AccountManagementScreen.preview({super.key});
+  const AccountManagementScreen.preview({super.key}) : auth = null;
+  const AccountManagementScreen.service({required this.auth, super.key});
+  final AuthController? auth;
 
   @override
   State<AccountManagementScreen> createState() =>
@@ -68,7 +71,7 @@ class _AccountManagementScreenState extends State<AccountManagementScreen> {
 
   // These are Debug presentation intents, not authentication operations.
   Future<void> _onAction(_AccountAction action) async {
-    if (!kDebugMode ||
+    if ((!kDebugMode && widget.auth == null) ||
         !mounted ||
         _actionInProgress ||
         ModalRoute.of(context)?.isCurrent != true) {
@@ -81,8 +84,16 @@ class _AccountManagementScreenState extends State<AccountManagementScreen> {
         case _AccountAction.logout:
           final result = await showLogoutConfirmationDialog(context);
           if (!mounted || result != LogoutConfirmationResult.confirm) return;
+          if (widget.auth != null) {
+            await widget.auth!.logout();
+            return;
+          }
           _showNotice('로그아웃 기능은 아직 연결되지 않았습니다.');
         case _AccountAction.deleteAccount:
+          if (widget.auth != null) {
+            _showNotice('회원 탈퇴 기능은 아직 연결되지 않았습니다.');
+            return;
+          }
           await showAccountWithdrawalPreview(
             context,
             confirmPreview: (context) async =>
@@ -111,7 +122,10 @@ class _AccountManagementScreenState extends State<AccountManagementScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!kDebugMode) return const LoginScreen();
+    if ((!kDebugMode && widget.auth == null) ||
+        (widget.auth != null && !widget.auth!.canUseApis)) {
+      return const LoginScreen();
+    }
     return PopScope(
       canPop: Navigator.of(context).canPop(),
       onPopInvokedWithResult: (didPop, _) {
@@ -164,7 +178,9 @@ class _AccountManagementScreenState extends State<AccountManagementScreen> {
                         const SizedBox(height: 20),
                         Semantics(
                           container: true,
-                          label: 'Figma 예시 계정 정보',
+                          label: widget.auth == null
+                              ? 'Figma 예시 계정 정보'
+                              : '로그인 계정 정보',
                           child: _AccountGlassGroup(
                             key: const ValueKey('account_management_info'),
                             child: Padding(
@@ -177,14 +193,16 @@ class _AccountManagementScreenState extends State<AccountManagementScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '카카오',
+                                    widget.auth?.user?.nickname ?? '카카오',
                                     style: AppTypography.bodyRegular.copyWith(
                                       fontFamily: 'Jua',
                                       color: _ink,
                                     ),
                                   ),
                                   Text(
-                                    '연결됨 · 2025년 9월 6일 가입',
+                                    widget.auth == null
+                                        ? '연결됨 · 2025년 9월 6일 가입'
+                                        : '로그인 계정',
                                     style: AppTypography.captionRegular
                                         .copyWith(
                                           fontFamily: 'Jua',

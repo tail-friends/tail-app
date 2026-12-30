@@ -3,9 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:dio/dio.dart';
 
 import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
+import '../data/species_repository.dart';
+import '../domain/species.dart';
 
 enum _SpeciesCategory { lizard, snake, turtle, other }
 
@@ -24,13 +27,40 @@ Future<String?> showPetSpeciesPicker({
 }
 
 class PetSpeciesPickerSheet extends StatefulWidget {
-  const PetSpeciesPickerSheet({this.initialValue, super.key});
+  const PetSpeciesPickerSheet({this.initialValue, super.key})
+    : _repository = null,
+      initialSelection = null;
+  const PetSpeciesPickerSheet.service({
+    required SpeciesRepository repository,
+    this.initialSelection,
+    super.key,
+  }) : _repository = repository,
+       initialValue = null;
 
   final String? initialValue;
+  final SpeciesRepository? _repository;
+  SpeciesRepository? get repository => _repository;
+  final SpeciesSelection? initialSelection;
 
   @override
   State<PetSpeciesPickerSheet> createState() => _PetSpeciesPickerSheetState();
 }
+
+Future<SpeciesSelection?> showServiceSpeciesPicker({
+  required BuildContext context,
+  required SpeciesRepository repository,
+  SpeciesSelection? initialSelection,
+}) => showModalBottomSheet<SpeciesSelection>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: false,
+  backgroundColor: Colors.transparent,
+  barrierColor: const Color(0x332F6B57),
+  builder: (_) => PetSpeciesPickerSheet.service(
+    repository: repository,
+    initialSelection: initialSelection,
+  ),
+);
 
 class _PetSpeciesPickerSheetState extends State<PetSpeciesPickerSheet> {
   static const _primaryTextColor = Color(0xFF2B2A26);
@@ -97,8 +127,66 @@ class _PetSpeciesPickerSheetState extends State<PetSpeciesPickerSheet> {
   String? _draftSelection;
   int _selectedIndex = 0;
   bool _acceptWheelChanges = false;
+  List<Species> _serverSpecies = const [];
+  SpeciesSelection? _serviceSelection;
+  CancelToken? _requestToken;
+  bool _loading = false;
+  bool _loadFailed = false;
+  bool get _serviceMode => widget.repository != null;
+
+  List<SpeciesSelection> get _serviceOptions {
+    final matches = _serverSpecies
+        .where(
+          (item) => item.group.name == _category.name && item.matches(_query),
+        )
+        .map(SpeciesSelection.server)
+        .toList();
+    final query = _query.trim();
+    if (query.isNotEmpty && !matches.any((item) => item.name == query)) {
+      matches.add(SpeciesSelection.custom(query));
+    }
+    return matches;
+  }
+
+  Future<void> _loadSpecies() async {
+    _requestToken?.cancel();
+    final token = CancelToken();
+    _requestToken = token;
+    setState(() {
+      _loading = true;
+      _loadFailed = false;
+    });
+    try {
+      final items = await widget.repository!.load(cancelToken: token);
+      if (!mounted || token.isCancelled) return;
+      setState(() {
+        _serverSpecies = items;
+        _loading = false;
+        final initial = widget.initialSelection;
+        final selected = items
+            .where((item) => item.id == initial?.serverId)
+            .firstOrNull;
+        if (selected != null) {
+          _category = _SpeciesCategory.values.byName(selected.group.name);
+          _serviceSelection = SpeciesSelection.server(selected);
+          _draftSelection = selected.name;
+          _selectedIndex = _serviceOptions.indexWhere(
+            (item) => item.serverId == selected.id,
+          );
+        }
+        _replaceWheelController();
+      });
+    } catch (_) {
+      if (!mounted || token.isCancelled) return;
+      setState(() {
+        _loading = false;
+        _loadFailed = true;
+      });
+    }
+  }
 
   List<String> get _filteredOptions {
+    if (_serviceMode) return _serviceOptions.map((item) => item.name).toList();
     final query = _query.trim();
     final matches = _exampleSpecies[_category]!
         .where((species) => species.contains(query))
@@ -110,6 +198,7 @@ class _PetSpeciesPickerSheetState extends State<PetSpeciesPickerSheet> {
   }
 
   bool get _isDirectEntry {
+    if (_serviceMode) return _serviceSelection?.isCustom ?? false;
     final selection = _draftSelection;
     return selection != null &&
         !_exampleSpecies.values.any((items) => items.contains(selection));
@@ -118,6 +207,20 @@ class _PetSpeciesPickerSheetState extends State<PetSpeciesPickerSheet> {
   @override
   void initState() {
     super.initState();
+    if (_serviceMode) {
+      _serviceSelection = widget.initialSelection?.isCustom == true
+          ? widget.initialSelection
+          : null;
+      _query = _serviceSelection?.name ?? '';
+      _draftSelection = _serviceSelection?.name;
+      _searchController = TextEditingController(text: _query);
+      _wheelController = FixedExtentScrollController();
+      _loadSpecies();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _acceptWheelChanges = true;
+      });
+      return;
+    }
     final initialValue = widget.initialValue?.trim();
     final lizardOptions = _exampleSpecies[_SpeciesCategory.lizard]!;
     if (initialValue != null && initialValue.isNotEmpty) {
@@ -141,6 +244,7 @@ class _PetSpeciesPickerSheetState extends State<PetSpeciesPickerSheet> {
 
   @override
   void dispose() {
+    _requestToken?.cancel();
     _searchController.dispose();
     _wheelController.dispose();
     super.dispose();
@@ -164,6 +268,7 @@ class _PetSpeciesPickerSheetState extends State<PetSpeciesPickerSheet> {
       _searchController.clear();
       _selectedIndex = 0;
       _draftSelection = null;
+      _serviceSelection = null;
       _replaceWheelController();
     });
   }
@@ -176,6 +281,11 @@ class _PetSpeciesPickerSheetState extends State<PetSpeciesPickerSheet> {
       _draftSelection = value.trim().isEmpty || options.isEmpty
           ? null
           : options.first;
+      if (_serviceMode) {
+        _serviceSelection = _draftSelection == null
+            ? null
+            : _serviceOptions.first;
+      }
       _replaceWheelController();
     });
   }
@@ -184,6 +294,7 @@ class _PetSpeciesPickerSheetState extends State<PetSpeciesPickerSheet> {
     setState(() {
       _selectedIndex = index;
       _draftSelection = options[index];
+      if (_serviceMode) _serviceSelection = _serviceOptions[index];
     });
     _wheelController.animateToItem(
       index,
@@ -195,7 +306,11 @@ class _PetSpeciesPickerSheetState extends State<PetSpeciesPickerSheet> {
   void _confirmSelection() {
     final selection = _draftSelection?.trim();
     if (selection == null || selection.isEmpty) return;
-    Navigator.pop(context, selection);
+    if (_serviceMode) {
+      if (_serviceSelection != null) Navigator.pop(context, _serviceSelection);
+    } else {
+      Navigator.pop(context, selection);
+    }
   }
 
   @override
@@ -431,6 +546,32 @@ class _PetSpeciesPickerSheetState extends State<PetSpeciesPickerSheet> {
   }
 
   Widget _buildPicker() {
+    if (_serviceMode && (_loading || _loadFailed)) {
+      return SizedBox(
+        height: 275,
+        child: Center(
+          child: _loading
+              ? const CircularProgressIndicator(
+                  key: ValueKey('species_loading'),
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      '종 목록을 불러오지 못했어요',
+                      key: ValueKey('species_error'),
+                      style: _captionStyle,
+                    ),
+                    TextButton(
+                      key: const ValueKey('species_retry'),
+                      onPressed: _loadSpecies,
+                      child: const Text('다시 시도'),
+                    ),
+                  ],
+                ),
+        ),
+      );
+    }
     final options = _filteredOptions;
     if (options.isEmpty) {
       return SizedBox(
@@ -438,7 +579,9 @@ class _PetSpeciesPickerSheetState extends State<PetSpeciesPickerSheet> {
         height: 275,
         child: Center(
           child: Text(
-            '공식 종 목록은 준비 중이에요\n위 검색창에 종 이름을 직접 입력해 주세요',
+            _serviceMode
+                ? '선택할 종이 없어요\n위 검색창에 종 이름을 직접 입력해 주세요'
+                : '공식 종 목록은 준비 중이에요\n위 검색창에 종 이름을 직접 입력해 주세요',
             textAlign: TextAlign.center,
             style: _captionStyle,
           ),
@@ -490,6 +633,7 @@ class _PetSpeciesPickerSheetState extends State<PetSpeciesPickerSheet> {
                 setState(() {
                   _selectedIndex = index;
                   _draftSelection = options[index];
+                  if (_serviceMode) _serviceSelection = _serviceOptions[index];
                 });
               },
               childDelegate: ListWheelChildBuilderDelegate(
