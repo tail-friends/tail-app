@@ -2888,6 +2888,11 @@ final class TailFriendsUITests: XCTestCase {
             name.tap()
             name.typeText("욱이")
             XCTAssertTrue(save.isEnabled)
+            XCTAssertLessThanOrEqual(
+                save.frame.maxY,
+                app.buttons["registration.keyboard.done"].frame.minY,
+                "The keyboard toolbar must not cover Save"
+            )
             save.tap()
 
             XCTAssertTrue(app.staticTexts["registration.complete.title"].waitForExistence(timeout: 5))
@@ -3320,9 +3325,9 @@ final class TailFriendsUITests: XCTestCase {
     }
 
     func testPhotoAddChoicesShowPreviewOnlyNotice() {
-        for (choice, expectedTitle) in [
-            ("photoAdd.camera", "사진을 읽는 중..."),
-            ("photoAdd.album", "사진을 찾지 못했어요")
+        for (choice, titleIdentifier, expectedTitle) in [
+            ("photoAdd.camera", "사진을 읽는 중…", "사진을 읽는 중…"),
+            ("photoAdd.album", "photoPreview.title", "사진을 찾지 못했어요")
         ] {
             let app = XCUIApplication()
             app.launchArguments.append("--preview-photo-add")
@@ -3330,10 +3335,11 @@ final class TailFriendsUITests: XCTestCase {
             let option = app.buttons[choice]
             XCTAssertTrue(option.waitForExistence(timeout: 3))
             option.tap()
-            XCTAssertEqual(app.staticTexts["photoPreview.title"].waitForExistence(timeout: 3), true)
-            XCTAssertEqual(app.staticTexts["photoPreview.title"].label, expectedTitle)
+            let title = app.staticTexts[titleIdentifier]
+            XCTAssertTrue(title.waitForExistence(timeout: 3))
+            XCTAssertEqual(title.label, expectedTitle)
             if choice == "photoAdd.camera" {
-                app.buttons["photoPreview.cancel"].tap()
+                app.buttons["generation.cancel"].tap()
                 XCTAssertTrue(app.staticTexts["사진 추가"].waitForExistence(timeout: 3))
                 app.buttons["photoAdd.close"].tap()
                 XCTAssertTrue(app.staticTexts["새 친구 등록"].waitForExistence(timeout: 3))
