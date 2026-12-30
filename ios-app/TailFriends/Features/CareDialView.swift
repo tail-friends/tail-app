@@ -247,6 +247,7 @@ struct FeedingDialView: View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
                 FigmaBackground()
+                    .allowsHitTesting(false)
 
                 content
                     .frame(width: min(342, geometry.size.width - 48), alignment: .leading)
@@ -327,7 +328,9 @@ struct FeedingDialView: View {
             .compositingGroup()
             .opacity(didNotEat ? 0.4 : 1)
 
+            // 그림자 영역이 아래 스위치까지 넓어 장식이 터치를 받지 않게 한다.
             FeedingDialArtwork(didNotEat: didNotEat)
+                .allowsHitTesting(false)
                 .frame(height: 340)
                 .compositingGroup()
                 .opacity(didNotEat ? 0.4 : 1)
@@ -435,6 +438,7 @@ struct FeedingDialView: View {
                     Image(switchAsset)
                         .resizable()
                         .frame(width: 40, height: didNotEat ? 24 : 25)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(title)
