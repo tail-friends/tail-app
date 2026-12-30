@@ -154,6 +154,8 @@ struct TailFriendsApp: App {
                 RegistrationView(photoSheetInitiallyPresented: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-character-not-found") {
                 CharacterNotFoundPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-character-creation-failed") {
+                CharacterNotFoundPreviewHost(reason: .creationFailed)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-detail-sample") {
                 CreatureDetailSamplePreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-detail-record-empty") {

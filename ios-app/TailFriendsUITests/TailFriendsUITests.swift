@@ -3159,6 +3159,45 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["사진 추가"].waitForExistence(timeout: 3))
     }
 
+    func testCharacterCreationFailureShowsServerMessage() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-character-creation-failed")
+        app.launch()
+
+        let title = app.staticTexts["characterNotFound.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "캐릭터를 만들지 못했어요")
+        XCTAssertTrue(app.staticTexts["서버가 잠시 바빠요. 잠시 후 다시 시도해 주세요"].exists)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma E-7 character creation failed"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testCharacterCreationFailureHidesNotFoundOnlyElements() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-character-creation-failed")
+        app.launch()
+
+        let title = app.staticTexts["characterNotFound.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["characterCreationFailed.retry"].exists)
+        XCTAssertFalse(app.buttons["characterNotFound.directEdit"].exists)
+        XCTAssertFalse(app.staticTexts["characterNotFound.unsupportedFileToast"].exists)
+    }
+
+    func testCharacterCreationFailureOpensPhotoSheet() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-character-creation-failed")
+        app.launch()
+
+        let title = app.staticTexts["characterNotFound.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        app.buttons["characterNotFound.chooseAnotherPhoto"].tap()
+        XCTAssertTrue(app.buttons["photoAdd.camera"].waitForExistence(timeout: 5))
+    }
+
     func testCharacterGenerationCloseReturnsToRegistration() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-character-generation")
