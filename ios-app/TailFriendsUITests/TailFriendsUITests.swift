@@ -1686,14 +1686,14 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["feedingDial.calcium.title"].exists)
         XCTAssertTrue(app.staticTexts["feedingDial.calcium.subtitle"].exists)
 
-        app.buttons["feedingDial.notEaten"].tap()
+        tapCenter(app.buttons["feedingDial.notEaten"])
         XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.alerts.staticTexts["07-3a 안 먹음 화면은 준비 중이에요."].exists)
         app.alerts.buttons["확인"].tap()
 
-        app.buttons["feedingDial.back"].tap()
+        tapCenter(app.buttons["feedingDial.back"])
         XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 3))
-        app.buttons["careDial.feedingButton"].tap()
+        tapCenter(app.buttons["careDial.feedingButton"])
         XCTAssertTrue(app.staticTexts["feedingDial.title"].waitForExistence(timeout: 3))
         XCTAssertEqual(app.staticTexts["feedingDial.quantity"].label, "5")
     }
@@ -2029,6 +2029,11 @@ final class TailFriendsUITests: XCTestCase {
     }
 
 
+    /// 느린 CI 시뮬레이터는 보이는 버튼의 터치 위치를 가끔 계산하지 못한다. 버튼 중앙을 직접 누르고 결과 화면으로 검증한다.
+    private func tapCenter(_ element: XCUIElement) {
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
     func testCareDialSavedShowsFigmaSample() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-care-dial-feeding-saved")
@@ -2053,7 +2058,7 @@ final class TailFriendsUITests: XCTestCase {
 
         let save = app.buttons["feedingDial.save"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
-        save.tap()
+        tapCenter(save)
         XCTAssertTrue(app.staticTexts["careDialSaved.headline"].waitForExistence(timeout: 5))
     }
 
@@ -2064,12 +2069,12 @@ final class TailFriendsUITests: XCTestCase {
 
         let headline = app.staticTexts["careDialSaved.headline"]
         XCTAssertTrue(headline.waitForExistence(timeout: 5))
-        app.buttons["careDialSaved.records"].tap()
+        tapCenter(app.buttons["careDialSaved.records"])
         XCTAssertTrue(app.buttons["recordList.back"].waitForExistence(timeout: 5))
-        app.buttons["recordList.back"].tap()
+        tapCenter(app.buttons["recordList.back"])
         XCTAssertTrue(headline.waitForExistence(timeout: 5))
 
-        app.buttons["careDialSaved.calendar"].tap()
+        tapCenter(app.buttons["careDialSaved.calendar"])
         XCTAssertTrue(app.staticTexts["careCalendar.month"].waitForExistence(timeout: 5))
     }
 
@@ -2080,9 +2085,9 @@ final class TailFriendsUITests: XCTestCase {
 
         let headline = app.staticTexts["careDialSaved.headline"]
         XCTAssertTrue(headline.waitForExistence(timeout: 5))
-        app.buttons["feeding.bottomNavigation.records"].tap()
+        tapCenter(app.buttons["feeding.bottomNavigation.records"])
         XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
-        app.buttons["feeding.bottomNavigation.profile"].tap()
+        tapCenter(app.buttons["feeding.bottomNavigation.profile"])
         XCTAssertTrue(app.staticTexts["myProfile.title"].waitForExistence(timeout: 5))
     }
 
