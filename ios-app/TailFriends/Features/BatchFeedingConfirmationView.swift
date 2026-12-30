@@ -10,11 +10,8 @@ struct BatchFeedingConfirmationView: View {
         GeometryReader { geometry in
             ZStack {
                 BatchFeedingPalette.canvas.ignoresSafeArea()
-                Image("batch_feeding_confirmation_background")
-                    .resizable()
-                    .scaledToFill()
+                FigmaBackground()
                     .ignoresSafeArea()
-                    .accessibilityHidden(true)
 
                 VStack(spacing: 0) {
                     header
@@ -25,7 +22,7 @@ struct BatchFeedingConfirmationView: View {
                         .foregroundStyle(BatchFeedingPalette.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 24)
-                        .padding(.top, 23)
+                        .padding(.top, 18)
                         .accessibilityIdentifier("batchFeeding.hint")
 
                     VStack(spacing: 0) {
@@ -72,7 +69,7 @@ struct BatchFeedingConfirmationView: View {
 
                     Spacer(minLength: 12)
                 }
-                .padding(.top, 46)
+                .padding(.top, 11)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)

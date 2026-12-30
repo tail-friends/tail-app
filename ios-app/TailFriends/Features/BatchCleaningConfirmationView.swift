@@ -12,11 +12,8 @@ struct BatchCleaningConfirmationView: View {
             ZStack {
                 CleaningPalette.canvas.ignoresSafeArea()
 
-                Image("batch_cleaning_confirmation_background")
-                    .resizable()
-                    .scaledToFill()
+                FigmaBackground()
                     .ignoresSafeArea()
-                    .accessibilityHidden(true)
 
                 VStack(spacing: 0) {
                     header
@@ -42,7 +39,7 @@ struct BatchCleaningConfirmationView: View {
 
                     Spacer(minLength: 12)
                 }
-                .padding(.top, 50)
+                .padding(.top, 11)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
