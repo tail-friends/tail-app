@@ -11,6 +11,8 @@ struct TailFriendsApp: App {
                 CreatureEditPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-health-care-temperature-humidity") {
                 HealthCareTemperatureHumidityPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-error-access-denied") {
+                AccessDeniedErrorPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-health-management") {
                 HealthManagementPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-widget-lock-screen") {
@@ -233,6 +235,18 @@ private struct FeedingSavedPreviewHost: View {
         case home
         case records
         case tab(MainTab)
+    }
+}
+
+private struct AccessDeniedErrorPreviewHost: View {
+    @State private var isErrorPresented = true
+
+    var body: some View {
+        if isErrorPresented {
+            AccessDeniedErrorView(onHome: { isErrorPresented = false })
+        } else {
+            MainTabHostView(initialTab: .habitat)
+        }
     }
 }
 
