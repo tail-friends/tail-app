@@ -285,14 +285,14 @@ class SynchronizeTests(MetadataCase):
         metadata.synchronize(client, 42, self.registry, self.catalog)
         client.request.assert_not_called()
 
-    def test_apply_patches_only_body_with_conditional_header(self):
+    def test_apply_patches_only_body_without_conditional_header(self):
         client = self.client()
         metadata.synchronize(client, 42, self.registry, self.catalog, dry_run=False)
         args, kwargs = client.request.call_args
         self.assertEqual(("/repos/tail-friends/tail-app/pulls/42",), args)
         self.assertEqual("PATCH", kwargs["method"])
         self.assertEqual({"body"}, set(kwargs["payload"]))
-        self.assertEqual('"etag"', kwargs["etag"])
+        self.assertEqual({"method", "payload"}, set(kwargs))
 
     def test_simultaneous_human_edit_is_reloaded_before_write(self):
         client = self.client()

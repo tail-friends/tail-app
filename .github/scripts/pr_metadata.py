@@ -281,15 +281,13 @@ class GitHub:
         self.repository = repository
         self.token = token
 
-    def request(self, path: str, *, payload: Any = None, method: str = "GET", etag: str = ""):
+    def request(self, path: str, *, payload: Any = None, method: str = "GET"):
         if path != "/graphql" and not path.startswith(f"/repos/{self.repository}/"):
             raise ValueError("허용되지 않은 GitHub API 경로입니다.")
         headers = {"Authorization": f"Bearer {self.token}", "Accept": "application/vnd.github+json",
                    "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "tail-pr-metadata"}
         if payload is not None:
             headers["Content-Type"] = "application/json"
-        if etag:
-            headers["If-Match"] = etag
         data = json.dumps(payload).encode("utf-8") if payload is not None else None
         request = urllib.request.Request("https://api.github.com" + path, data=data,
                                          headers=headers, method=method)
@@ -348,7 +346,7 @@ def snapshot(pull: dict[str, Any]) -> tuple:
 def synchronize(client: GitHub, number: int, registry: dict, catalog: dict,
                 *, dry_run: bool = True) -> dict:
     for _ in range(3):
-        pull, etag = client.pull(number)
+        pull, _ = client.pull(number)
         if pull.get("base", {}).get("ref") not in ALLOWED_BASES or pull.get("state") != "open":
             return {"action": "skip", "changed": False, "reasons": []}
         files = client.files(number)
@@ -361,8 +359,9 @@ def synchronize(client: GitHub, number: int, registry: dict, catalog: dict,
         if snapshot(latest) != snapshot(pull):
             continue
         try:
+            # PATCH에 If-Match를 보내면 GitHub가 HTTP 400으로 거절한다.
             client.request(f"/repos/{client.repository}/pulls/{number}",
-                           method="PATCH", payload={"body": result["body"]}, etag=etag)
+                           method="PATCH", payload={"body": result["body"]})
         except urllib.error.HTTPError as error:
             if error.code in {409, 412}:
                 continue
