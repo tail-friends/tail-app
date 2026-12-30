@@ -29,6 +29,19 @@ final class TailFriendsUITests: XCTestCase {
 
     }
 
+    func testCreatureEditSavesWhileKeyboardIsOpen() {
+        let app = launchCreatureEditPreview()
+        app.textFields["creatureEdit.name"].tap()
+
+        let done = app.buttons["creatureEdit.keyboard.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        let save = app.buttons["creatureEdit.save"]
+        XCTAssertLessThanOrEqual(save.frame.maxY, done.frame.minY, "The keyboard toolbar must not cover Save")
+
+        save.tap()
+        XCTAssertTrue(app.staticTexts["creatureDetailRecordEmpty.description"].waitForExistence(timeout: 5))
+    }
+
     func testCreatureEditCharacterButtonOpensExistingCharacterPreview() {
         let app = launchCreatureEditPreview()
         app.buttons["creatureEdit.characterEdit"].tap()
