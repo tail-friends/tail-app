@@ -657,7 +657,8 @@ private struct MainTabHostView: View {
                     .allowsHitTesting(selectedTab == .pets)
                     .accessibilityHidden(selectedTab != .pets)
 
-                if showsMyProfilePreview {
+                // 투명한 마이 페이지가 다이얼 화면 위에 겹쳐 터치를 막지 않도록 다이얼이 닫힌 뒤에만 올린다.
+                if showsMyProfilePreview && dialRoute == nil {
                     MyProfileView()
                         .opacity(selectedTab == .profile ? 1 : 0)
                         .allowsHitTesting(selectedTab == .profile)
