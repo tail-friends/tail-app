@@ -606,6 +606,7 @@ enum MainTab: String {
     }
 }
 
+#if DEBUG
 private enum CareDialRoute {
     case feeding
     case feedingNotEaten
@@ -1005,7 +1006,6 @@ private struct MainTabBar: View {
     }
 }
 
-#if DEBUG
 private struct CreatureDetailRecordEmptyPreviewHost: View {
     @State private var isDetailPresented = true
 
@@ -1252,7 +1252,6 @@ private struct PhotoHealthCheckPreviewHost: View {
         .preferredColorScheme(.light)
     }
 }
-#endif
 
 
 private struct CharacterCreationResultPreviewHost: View {
@@ -1418,3 +1417,4 @@ private struct FeedingCycleSettingsPreviewHost: View {
         .preferredColorScheme(.light)
     }
 }
+#endif
