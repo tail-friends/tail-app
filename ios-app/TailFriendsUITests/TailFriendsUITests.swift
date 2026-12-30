@@ -1995,15 +1995,16 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertGreaterThan(toast.frame.minY, window.maxY - 90)
     }
 
-    func testLoginButtonsKeepFigmaDistanceFromBottom() {
-        for (argument, distance) in [("--preview-login-failure", 222.0), ("--login", 231.0)] {
+    // 로그인 화면은 위쪽 기준으로 배치되므로 화면 높이와 무관한 Figma y 좌표로 확인한다.
+    func testLoginButtonsKeepFigmaPositionFromTop() {
+        for (argument, top) in [("--preview-login-failure", 622.0), ("--login", 613.0)] {
             let app = XCUIApplication()
             app.launchArguments.append(argument)
             app.launch()
 
             let apple = app.buttons["login.apple.button"]
             XCTAssertTrue(apple.waitForExistence(timeout: 5))
-            XCTAssertEqual(app.windows.firstMatch.frame.maxY - apple.frame.minY, distance, accuracy: 4)
+            XCTAssertEqual(apple.frame.minY - app.windows.firstMatch.frame.minY, top, accuracy: 4)
         }
     }
 
