@@ -1,0 +1,62 @@
+import SwiftUI
+
+extension View {
+    /// Figma의 유리 표면: 배경 흐림, 흰색 그라데이션, 1pt 흰색 테두리.
+    /// 그림자는 표면에만 적용해 안쪽 글자와 아이콘에 번지지 않게 한다.
+    func figmaGlass<S: InsettableShape>(
+        in shape: S,
+        from leading: Double = 0.78,
+        to trailing: Double = 0.4,
+        isElevated: Bool = false
+    ) -> some View {
+        background {
+            shape
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    shape.fill(
+                        LinearGradient(
+                            colors: [.white.opacity(leading), .white.opacity(trailing)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                }
+                .overlay { shape.strokeBorder(.white, lineWidth: 1) }
+                .shadow(
+                    color: Color(red: 61 / 255, green: 51 / 255, blue: 41 / 255).opacity(isElevated ? 0.08 : 0),
+                    radius: 16,
+                    x: 0,
+                    y: 12
+                )
+        }
+    }
+}
+
+/// Figma 공통 배경(390×844). 자산 카탈로그는 SVG 흐림 필터를 그리지 않아 직접 그린다.
+struct FigmaBackground: View {
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack {
+                blob(Color(red: 228 / 255, green: 238 / 255, blue: 223 / 255).opacity(0.65), width: 322, height: 322, x: 41, y: 581)
+                blob(Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255).opacity(0.35), width: 240, height: 240, x: 320, y: 500)
+                blob(.white.opacity(0.75), width: 300, height: 220, x: 70, y: 50, blur: 50)
+            }
+            .frame(width: 390, height: 844)
+            .scaleEffect(x: geometry.size.width / 390, y: geometry.size.height / 844, anchor: .topLeading)
+            .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
+        }
+        .background(Color(red: 250 / 255, green: 247 / 255, blue: 240 / 255))
+        .clipped()
+        .accessibilityHidden(true)
+    }
+
+    private func blob(
+        _ color: Color, width: CGFloat, height: CGFloat, x: CGFloat, y: CGFloat, blur: CGFloat = 55
+    ) -> some View {
+        Ellipse()
+            .fill(color)
+            .frame(width: width, height: height)
+            .blur(radius: blur)
+            .position(x: x, y: y)
+    }
+}

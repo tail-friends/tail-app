@@ -15,6 +15,8 @@ struct TailFriendsApp: App {
                 HealthManagementPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-widget-lock-screen") {
                 WidgetLockPreviewView()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-error-not-found") {
+                NotFoundErrorPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-care-guide") {
                 CareGuidePreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-breeding-record") {
@@ -245,6 +247,18 @@ private struct HealthManagementPreviewHost: View {
             }
         }
         .preferredColorScheme(.light)
+    }
+}
+
+private struct NotFoundErrorPreviewHost: View {
+    @State private var isErrorPresented = true
+
+    var body: some View {
+        if isErrorPresented {
+            NotFoundErrorView(onHome: { isErrorPresented = false })
+        } else {
+            MainTabHostView(initialTab: .habitat)
+        }
     }
 }
 

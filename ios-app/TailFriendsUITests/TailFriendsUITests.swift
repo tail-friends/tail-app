@@ -631,6 +631,53 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testNotFoundErrorShowsFigmaCopy() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-not-found")
+        app.launch()
+
+        let title = app.staticTexts["serviceError.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "화면을 찾을 수 없어요")
+        XCTAssertEqual(app.staticTexts["serviceError.message"].label, "주소가 바뀌었거나 삭제된 화면이에요.\n홈에서 다시 찾아 주세요.")
+        XCTAssertEqual(app.buttons["serviceError.action"].label, "홈으로 가기")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma E-2 not found"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testNotFoundErrorActionOpensHome() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-not-found")
+        app.launch()
+
+        let action = app.buttons["serviceError.action"]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        action.tap()
+        XCTAssertTrue(app.buttons["home.bottomNavigation.habitat"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["serviceError.title"].exists)
+    }
+
+    func testNotFoundErrorCardMatchesFigmaLayout() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-error-not-found")
+        app.launch()
+
+        let action = app.buttons["serviceError.action"]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        let window = app.windows.firstMatch.frame
+        let title = app.staticTexts["serviceError.title"].frame
+        let message = app.staticTexts["serviceError.message"].frame
+        XCTAssertEqual(action.frame.width, 280, accuracy: 2)
+        XCTAssertEqual(action.frame.height, 50, accuracy: 1)
+        XCTAssertEqual(action.frame.midX, window.midX, accuracy: 1)
+        XCTAssertEqual(title.midX, window.midX, accuracy: 1)
+        XCTAssertLessThan(title.maxY, message.minY)
+        XCTAssertLessThan(message.maxY, action.frame.minY)
+    }
+
     func testCSVExportPreviewSelectionsRemainLocalAndKeepSampleCount() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-csv-export")
