@@ -6,6 +6,7 @@ struct CreatureEditPreviewView: View {
     let onSave: () -> Void
     let onDeleteConfirmed: () -> Void
 
+    @FocusState private var focusedInput: Input?
     @State private var name = "욱이"
     @State private var species = "레오파드 게코"
     @State private var morph = "탠저린 · 꼬리 재생"
@@ -64,7 +65,7 @@ struct CreatureEditPreviewView: View {
                     .frame(maxWidth: 342)
                     .padding(.horizontal, 24)
                     .padding(.top, 8)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, 8 + keyboardToolbarClearance)
                     .frame(maxWidth: .infinity)
                     .background(Color(creatureEditHex: 0xFAF7F0).ignoresSafeArea(edges: .bottom))
             }
@@ -98,6 +99,13 @@ struct CreatureEditPreviewView: View {
                     .accessibilityIdentifier("creatureEdit.keyboard.done")
             }
         }
+    }
+
+    /// iOS 26부터 키보드 도구 막대가 안전 영역 위에 투명하게 떠서 저장 버튼을 덮는다.
+    private var keyboardToolbarClearance: CGFloat {
+        guard focusedInput != nil else { return 0 }
+        if #available(iOS 26.0, *) { return 34 }
+        return 0
     }
 
     private var navigationHeader: some View {
@@ -178,6 +186,7 @@ struct CreatureEditPreviewView: View {
     private var nameField: some View {
         editableField(title: "이름", required: true, count: name.count, limit: 30) {
             TextField("", text: $name)
+                .focused($focusedInput, equals: .name)
                 .accessibilityLabel("이름")
                 .accessibilityIdentifier("creatureEdit.name")
                 .onChange(of: name) { _, value in
@@ -213,6 +222,7 @@ struct CreatureEditPreviewView: View {
     private var morphField: some View {
         editableField(title: "모프 / 특징", count: morphCount, limit: 40) {
             TextField("", text: $morph)
+                .focused($focusedInput, equals: .morph)
                 .accessibilityLabel("모프 / 특징")
                 .accessibilityIdentifier("creatureEdit.morph")
                 .onChange(of: morph) { _, value in
@@ -286,6 +296,7 @@ struct CreatureEditPreviewView: View {
         field(title: "급여 주기", required: true) {
             HStack(spacing: 6) {
                 TextField("", text: $feedingInterval)
+                    .focused($focusedInput, equals: .feedingInterval)
                     .keyboardType(.numberPad)
                     .font(.custom("Jua", size: 13, relativeTo: .body))
                     .tracking(-0.1)
@@ -316,6 +327,7 @@ struct CreatureEditPreviewView: View {
             ZStack(alignment: .topLeading) {
                 fieldBackground
                 TextEditor(text: $memo)
+                    .focused($focusedInput, equals: .memo)
                     .font(.custom("Jua", size: 13, relativeTo: .body))
                     .tracking(-0.1)
                     .foregroundStyle(ink)
@@ -534,6 +546,13 @@ struct CreatureEditPreviewView: View {
 
     private func dismissKeyboard() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+
+    private enum Input: Hashable {
+        case name
+        case morph
+        case feedingInterval
+        case memo
     }
 
     private enum Sex: String, CaseIterable, Identifiable {
