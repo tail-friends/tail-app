@@ -590,10 +590,10 @@ enum MainTab: String {
 
     var icon: String {
         switch self {
-        case .habitat: "icon/home"
-        case .records: "icon/record"
-        case .pets: "icon/egg"
-        case .profile: "icon/user"
+        case .habitat: "tab_home"
+        case .records: "tab_record"
+        case .pets: "tab_pets"
+        case .profile: "tab_profile"
         }
     }
 }
@@ -892,6 +892,10 @@ private struct MainTabHostView: View {
 }
 
 private struct MainTabBar: View {
+    private static let selectedLabel = Color(red: 0x2B / 255, green: 0x2A / 255, blue: 0x26 / 255)
+    private static let selectedIcon = Color(red: 0x6B / 255, green: 0x67 / 255, blue: 0x5E / 255)
+    private static let unselectedIcon = Color(red: 0x73 / 255, green: 0x6E / 255, blue: 0x65 / 255)
+
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Binding var selectedTab: MainTab
     let accessibilityPrefix: String
@@ -959,12 +963,13 @@ private struct MainTabBar: View {
                 onUnavailableTabTap(tab)
             }
         } label: {
-            VStack(spacing: 2) {
+            VStack(spacing: 0) {
                 Image(tab.icon)
                     .resizable()
                     .renderingMode(.template)
                     .scaledToFit()
                     .frame(width: 16, height: 16)
+                    .foregroundStyle(isSelected ? Self.selectedIcon : Self.unselectedIcon)
                     .accessibilityHidden(true)
 
                 Text(tab.title)
@@ -972,15 +977,16 @@ private struct MainTabBar: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(isSelected ? Color(red: 0x2F / 255, green: 0x6B / 255, blue: 0x57 / 255) : Color(red: 0x73 / 255, green: 0x6E / 255, blue: 0x65 / 255))
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .foregroundStyle(isSelected ? Self.selectedLabel : Self.selectedIcon)
+            .frame(maxWidth: .infinity, minHeight: 38)
             .background {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: 22)
-                        .fill(.white.opacity(0.88))
-                        .shadow(color: Color(red: 0.24, green: 0.20, blue: 0.16).opacity(0.12), radius: 3, x: 1, y: 2)
+                    Capsule()
+                        .fill(.white)
+                        .shadow(color: .black.opacity(0.2), radius: 1.5, x: 1, y: 2)
                 }
             }
+            .frame(minHeight: 44)
             .contentShape(RoundedRectangle(cornerRadius: 22))
         }
         .buttonStyle(.plain)

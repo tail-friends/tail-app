@@ -2336,6 +2336,11 @@ final class TailFriendsUITests: XCTestCase {
 
         let headline = app.staticTexts["careDialSaved.headline"]
         XCTAssertTrue(headline.waitForExistence(timeout: 5))
+        for tab in ["habitat", "records", "pets", "profile"] {
+            let button = app.buttons["feeding.bottomNavigation.\(tab)"]
+            XCTAssertGreaterThanOrEqual(button.frame.height, 44, "\(tab) tap area")
+            XCTAssertEqual(button.isSelected, tab == "records", "\(tab) selection")
+        }
         tapCenter(app.buttons["feeding.bottomNavigation.records"])
         XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
         tapCenter(app.buttons["feeding.bottomNavigation.profile"])
