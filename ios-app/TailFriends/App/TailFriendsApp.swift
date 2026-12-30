@@ -196,15 +196,23 @@ struct TailFriendsApp: App {
                 FeedingRecordView()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-record") {
                 FeedingRecordView()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-species-api-stub") {
+                RegistrationView()
+                    .environment(\.speciesRepository, FailingOnceSpeciesRepository())
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-species-api") {
+                RegistrationView()
+                    .environment(\.speciesRepository, APISpeciesRepository.live)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-home-first-visit") {
                 MainTabHostView(initialTab: .habitat, showsFirstVisitHome: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-home") {
                 HomeView()
             } else {
                 LoginView()
+                    .environment(\.speciesRepository, APISpeciesRepository.live)
             }
 #else
             LoginView()
+                .environment(\.speciesRepository, APISpeciesRepository.live)
 #endif
         }
     }
@@ -598,6 +606,7 @@ enum MainTab: String {
     }
 }
 
+#if DEBUG
 private enum CareDialRoute {
     case feeding
     case feedingNotEaten
@@ -997,7 +1006,6 @@ private struct MainTabBar: View {
     }
 }
 
-#if DEBUG
 private struct CreatureDetailRecordEmptyPreviewHost: View {
     @State private var isDetailPresented = true
 
@@ -1244,7 +1252,6 @@ private struct PhotoHealthCheckPreviewHost: View {
         .preferredColorScheme(.light)
     }
 }
-#endif
 
 
 private struct CharacterCreationResultPreviewHost: View {
@@ -1410,3 +1417,4 @@ private struct FeedingCycleSettingsPreviewHost: View {
         .preferredColorScheme(.light)
     }
 }
+#endif

@@ -114,6 +114,10 @@
 		D10000000000000000000003 /* CharacterGenerationPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000003 /* CharacterGenerationPreview.swift */; };
 		D10000000000000000000004 /* CharacterNotFoundPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000004 /* CharacterNotFoundPreview.swift */; };
 		C10000000000000000000003 /* TermsOfServiceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000003 /* TermsOfServiceUITests.swift */; };
+		F10000000000000000000491 /* APIConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000491 /* APIConfiguration.swift */; };
+		F10000000000000000000492 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000492 /* APIClient.swift */; };
+		F10000000000000000000493 /* SpeciesRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000493 /* SpeciesRepository.swift */; };
+		F10000000000000000000494 /* SpeciesAPITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000494 /* SpeciesAPITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -258,6 +262,10 @@
 		D20000000000000000000003 /* CharacterGenerationPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterGenerationPreview.swift; sourceTree = "<group>"; };
 		D20000000000000000000004 /* CharacterNotFoundPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterNotFoundPreview.swift; sourceTree = "<group>"; };
 		C20000000000000000000003 /* TermsOfServiceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TermsOfServiceUITests.swift; sourceTree = "<group>"; };
+		F20000000000000000000491 /* APIConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIConfiguration.swift; sourceTree = "<group>"; };
+		F20000000000000000000492 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		F20000000000000000000493 /* SpeciesRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeciesRepository.swift; sourceTree = "<group>"; };
+		F20000000000000000000494 /* SpeciesAPITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeciesAPITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -279,7 +287,7 @@
 			sourceTree = "<group>";
 		};
 		A80000000000000000000002 /* TailFriends */ = {isa = PBXGroup; path = TailFriends; sourceTree = "<group>"; children = (A80000000000000000000007 /* App */, A80000000000000000000008 /* Core */, A80000000000000000000009 /* Features */, A80000000000000000000010 /* Resources */,); };
-		A80000000000000000000003 /* TailFriendsTests */ = {isa = PBXGroup; path = TailFriendsTests; sourceTree = "<group>"; children = (A20000000000000000000003 /* PlaceholderContentTests.swift */, A20000000000000000000038 /* ContactInquiryTests.swift */, A20000000000000000000042 /* PrivacyPolicyContentTests.swift */,); };
+		A80000000000000000000003 /* TailFriendsTests */ = {isa = PBXGroup; path = TailFriendsTests; sourceTree = "<group>"; children = (A20000000000000000000003 /* PlaceholderContentTests.swift */, A20000000000000000000038 /* ContactInquiryTests.swift */, A20000000000000000000042 /* PrivacyPolicyContentTests.swift */, F20000000000000000000494 /* SpeciesAPITests.swift */,); };
 		A80000000000000000000004 /* TailFriendsUITests */ = {isa = PBXGroup; path = TailFriendsUITests; sourceTree = "<group>"; children = (A20000000000000000000004 /* TailFriendsUITests.swift */, A20000000000000000000043 /* PrivacyPolicyUITests.swift */, B20000000000000000000005 /* NotificationsUITests.swift */, C20000000000000000000003 /* TermsOfServiceUITests.swift */,); };
 		A80000000000000000000005 /* Frameworks */ = {isa = PBXGroup; children = (A20000000000000000000005 /* XCTest.framework */,); name = Frameworks; sourceTree = "<group>"; };
 		A80000000000000000000006 /* Products */ = {isa = PBXGroup; name = Products; sourceTree = "<group>"; children = (A20000000000000000000006 /* TailFriends.app */, A20000000000000000000007 /* TailFriendsTests.xctest */, A20000000000000000000008 /* TailFriendsUITests.xctest */,); };
@@ -383,7 +391,7 @@
 			); };
 		A80000000000000000000010 /* Resources */ = {isa = PBXGroup; path = Resources; sourceTree = "<group>"; children = (A20000000000000000000010 /* login_background.png */, A20000000000000000000015 /* home_background.png */, A20000000000000000000012 /* Info.plist */, A20000000000000000000016 /* SocialIcons.xcassets */, A80000000000000000000014 /* Fonts */,); };
 		A80000000000000000000011 /* Navigation */ = {isa = PBXGroup; path = Navigation; sourceTree = "<group>"; };
-		A80000000000000000000012 /* Network */ = {isa = PBXGroup; path = Network; sourceTree = "<group>"; };
+		A80000000000000000000012 /* Network */ = {isa = PBXGroup; path = Network; sourceTree = "<group>"; children = (F20000000000000000000491 /* APIConfiguration.swift */, F20000000000000000000492 /* APIClient.swift */, F20000000000000000000493 /* SpeciesRepository.swift */,); };
 		A80000000000000000000013 /* Storage */ = {isa = PBXGroup; path = Storage; sourceTree = "<group>"; };
 		A80000000000000000000014 /* Fonts */ = {isa = PBXGroup; path = Fonts; sourceTree = "<group>"; children = (A20000000000000000000011 /* Jua-Regular.ttf */, A20000000000000000000013 /* Jua-OFL.txt */,); };
 /* End PBXGroup section */
@@ -535,6 +543,9 @@
 				D10000000000000000000002 /* PhotoSelectionDestinationPreview.swift in Sources */,
 				E10000000000000000000001 /* CharacterCreationResultPreview.swift in Sources */,
 				E10000000000000000000011 /* SpeciesSelectionSheet.swift in Sources */,
+				F10000000000000000000491 /* APIConfiguration.swift in Sources */,
+				F10000000000000000000492 /* APIClient.swift in Sources */,
+				F10000000000000000000493 /* SpeciesRepository.swift in Sources */,
 				F10000000000000000000001 /* RegistrationCompleteView.swift in Sources */,
 				F10000000000000000000002 /* CreatureEditPreviewView.swift in Sources */,
 				F10000000000000000000003 /* WeightTrendSamples.swift in Sources */,
@@ -546,7 +557,7 @@
 				F10000000000000000000009 /* CreatureWheelView.swift in Sources */,
 				F1000000000000000000000A /* MyProfileView.swift in Sources */,
 			); runOnlyForDeploymentPostprocessing = 0; };
-		A90000000000000000000002 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000003 /* PlaceholderContentTests.swift in Sources */, A10000000000000000000034 /* ContactInquiryTests.swift in Sources */, A10000000000000000000038 /* PrivacyPolicyContentTests.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A90000000000000000000002 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000003 /* PlaceholderContentTests.swift in Sources */, A10000000000000000000034 /* ContactInquiryTests.swift in Sources */, A10000000000000000000038 /* PrivacyPolicyContentTests.swift in Sources */, F10000000000000000000494 /* SpeciesAPITests.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
 		A90000000000000000000003 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000004 /* TailFriendsUITests.swift in Sources */, A10000000000000000000039 /* PrivacyPolicyUITests.swift in Sources */, B10000000000000000000005 /* NotificationsUITests.swift in Sources */, C10000000000000000000003 /* TermsOfServiceUITests.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
@@ -661,7 +672,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = TailFriends/Resources/Info.plist;
+				INFOPLIST_FILE = TailFriends/Resources/Info.plist; TAIL_API_BASE_URL = "https://tail-api.https.gsmsv.site";
 				INFOPLIST_KEY_CFBundleDisplayName = "Tail Friends";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -677,7 +688,7 @@
 			};
 			name = Debug;
 		};
-		AB0000000000000000000004 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = TailFriends/Resources/Info.plist; INFOPLIST_KEY_CFBundleDisplayName = "Tail Friends"; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = com.example.tailfriends.ios; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2";}; name = Release; };
+		AB0000000000000000000004 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = TailFriends/Resources/Info.plist; TAIL_API_BASE_URL = "https://tail-api.https.gsmsv.site"; INFOPLIST_KEY_CFBundleDisplayName = "Tail Friends"; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = com.example.tailfriends.ios; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2";}; name = Release; };
 		AB0000000000000000000005 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {BUNDLE_LOADER = "$(TEST_HOST)"; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = com.example.tailfriends.ios.tests; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TailFriends.app/TailFriends";}; name = Debug; };
 		AB0000000000000000000006 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {BUNDLE_LOADER = "$(TEST_HOST)"; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = com.example.tailfriends.ios.tests; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TailFriends.app/TailFriends";}; name = Release; };
 		AB0000000000000000000007 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = com.example.tailfriends.ios.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = TailFriends;}; name = Debug; };
