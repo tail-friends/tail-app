@@ -387,10 +387,21 @@ class TransportTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/project-status-metadata.yml").read_text(encoding="utf-8")
         self.assertIn("ref: refs/heads/${{ github.event.repository.default_branch }}", workflow)
         self.assertIn("persist-credentials: false", workflow)
-        self.assertNotIn("pull_request.head", workflow)
+        self.assertNotRegex(workflow, r"pull_request\.head\.(sha|ref)")
         self.assertNotIn("secrets.", workflow)
         self.assertNotIn("github.event.pull_request.body", workflow)
         self.assertIn("cancel-in-progress: false", workflow)
+
+    def test_workflow_uses_an_event_that_public_repositories_allow(self):
+        workflow = (ROOT / ".github/workflows/project-status-metadata.yml").read_text(encoding="utf-8")
+        triggers = workflow.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+        self.assertIn("  pull_request:\n", triggers)
+        self.assertNotIn("pull_request_target", triggers)
+        self.assertIn("types: [opened, edited, synchronize, reopened", triggers)
+
+    def test_workflow_only_applies_to_pull_requests_from_this_repository(self):
+        workflow = (ROOT / ".github/workflows/project-status-metadata.yml").read_text(encoding="utf-8")
+        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository) || inputs.apply", workflow)
 
     def test_metadata_updates_do_not_subscribe_to_or_send_external_notifications(self):
         workflow = (ROOT / ".github/workflows/project-status-metadata.yml").read_text(encoding="utf-8")

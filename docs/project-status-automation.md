@@ -53,10 +53,8 @@ Discord webhook은 idempotency key를 지원하지 않으므로 엄밀한 exactl
    main 직접 Push/이 릴리스 PR 생성·Merge는 추가 승인 대상이다.
 3. 기본 브랜치 main 반영 후 `workflow_dispatch`, schedule, Figma
    repository_dispatch, 실패 감시 workflow_run 등록을 검증한다. 설정/Secret/Variable은
-   기존 값을 유지한다. 메타데이터 workflow의 pull_request_target도 정책 영향을
-   받는다. **이번 복구와 별개로**, 신뢰된 workflow_run 소비자 방식으로 전환하거나
-   관리자 승인 수동 workflow_dispatch를 사용한다. 메타데이터 자동입력이 복구됐다고
-   주장하지 않는다. Codex PR은 기존 로컬 pr_metadata.py 규칙으로 생성한다.
+   기존 값을 유지한다. 메타데이터 workflow도 같은 정책으로 실행되지 않아
+   `pull_request` 트리거로 전환했다. 아래 "본문 보존·중복 방지·보안"을 참고한다.
 4. Settings → Pages → Source가 GitHub Actions인지, github-pages Environment의
    deployment branch policy가 develop을 허용하는지 확인한다. 보호 규칙은 임의로 변경하지 않는다.
 5. Actions → 개발 현황 갱신 → Run workflow에서 `dry_run:true`(기본값),
@@ -268,7 +266,9 @@ false로 실행한다. 기존 수동 배포와의 호환성을 위해 입력 기
 GitHub API가 원자적 본문 비교·교체를 보장하는 것은 아니므로 확인과 PATCH 사이의
 아주 짧은 동시 편집 경합은 완전히 제거할 수 없다. 최종 본문은 GitHub에서 검토한다.
 
-워크플로는 `pull_request_target`에서 **기본 브랜치의 최신 신뢰된 코드만** checkout한다.
+워크플로는 `pull_request`에서 **기본 브랜치의 최신 신뢰된 스크립트만** checkout한다.
+워크플로 정의 자체는 PR의 병합 결과에서 읽으므로 워크플로 파일 변경은 리뷰에서 확인한다.
+포크 PR은 토큰이 읽기 전용이라 확인만 하고 본문을 갱신하지 않는다.
 PR head checkout, 패키지 설치, PR 코드 실행, 캐시, PR artifact 실행은 하지 않는다.
 권한은 `contents: read`, `issues: read`, `pull-requests: write`이며 별도 PAT나 외부 Secret을
 사용하지 않는다. PR 텍스트는 JSON 데이터로만 취급하며 셸 코드에 삽입하지 않는다.
@@ -298,10 +298,10 @@ checkout 후 토큰을 메타데이터 스크립트에 전달하기 전에 자�
 파일이 정상적으로 갖춰지면 다음 이벤트 또는 수동 실행에서 자동으로 진행한다.
 PR head나 develop의 스크립트로 대체 실행하지 않는다.
 
-기본 브랜치에 워크플로 자체가 없으면 `pull_request_target` 자동 실행도 아직 등록되지
-않은 상태다. 준비 검사는 워크플로가 배포되었지만 의존 파일이 준비되지 않은 공백을
+`pull_request` 자동 실행은 대상 브랜치에 워크플로가 있으면 동작하지만, 스크립트와
+레지스트리 변경은 main에 배포해야 적용된다. 준비 검사는 의존 파일이 준비되지 않은 공백을
 보호하는 장치이며 main 배포를 대신하지 않는다.
-저장소/조직의 Actions 이벤트 정책이 `pull_request_target`을 허용하는지도 관리자가 확인한다.
+GitHub가 공개 저장소의 `pull_request_target`을 기본 차단하므로 이 이벤트로 되돌리지 않는다.
 관련 정책은 [GitHub 보안 안내](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target)를 참고한다.
 
 설치 후 Actions → `PR 개발 현황 메타데이터` → Run workflow에서 PR 번호를 입력한다.
