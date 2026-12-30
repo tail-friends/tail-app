@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct LoginView: View {
+    var showsLoginFailure = false
 #if DEBUG
     @State private var isConsentPresented = false
     @State private var isFirstVisitHomePresented = false
@@ -55,6 +56,16 @@ struct LoginView: View {
                         .padding(.horizontal, 26)
                     }
                     .accessibilityIdentifier("login.scroll")
+
+                    if showsLoginFailure {
+                        FailureToast(
+                            message: "로그인하지 못했어요 · 다시 시도해 주세요",
+                            identifier: "login.failureToast"
+                        )
+                        .padding(.bottom, 27)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                        .ignoresSafeArea()
+                    }
                 }
 
 #if DEBUG

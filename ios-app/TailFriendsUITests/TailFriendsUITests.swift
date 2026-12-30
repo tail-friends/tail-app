@@ -1804,6 +1804,52 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(homeHeader.exists)
     }
 
+    func testLoginFailureShowsFigmaToast() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-login-failure")
+        app.launch()
+
+        let toast = app.staticTexts["login.failureToast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        XCTAssertEqual(toast.label, "로그인하지 못했어요 · 다시 시도해 주세요")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma E-5 login failure"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testLoginFailureKeepsProviderButtonUsable() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-login-failure")
+        app.launch()
+
+        let toast = app.staticTexts["login.failureToast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["login.apple.button"].isHittable)
+    }
+
+    func testLoginFailureToastSitsAtFigmaPosition() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-login-failure")
+        app.launch()
+
+        let toast = app.staticTexts["login.failureToast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        let window = app.windows.firstMatch.frame
+        XCTAssertEqual(toast.frame.midX, window.midX, accuracy: 1)
+        XCTAssertLessThan(toast.frame.maxY, window.maxY)
+        XCTAssertGreaterThan(toast.frame.minY, window.maxY - 90)
+    }
+
+    func testLoginWithoutFailureHidesToast() {
+        let app = XCUIApplication()
+        app.launch()
+
+        XCTAssertTrue(app.buttons["login.apple.button"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["login.failureToast"].exists)
+    }
+
     func testLoginConsentPreviewUsesFigmaDefaultsAndRequiredGating() {
         let app = XCUIApplication()
         app.launch()
