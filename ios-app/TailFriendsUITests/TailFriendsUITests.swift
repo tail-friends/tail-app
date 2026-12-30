@@ -2748,6 +2748,41 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["home.firstVisit.register"].exists)
     }
 
+    func testPhotoPermissionDeniedShowsFigmaToast() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-photo-permission-denied")
+        app.launch()
+
+        let toast = app.staticTexts["photoAdd.permissionToast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        XCTAssertEqual(toast.label, "사진 접근 권한이 꺼져 있어요 · 설정에서 허용해 주세요")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma E-6 photo permission denied"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testPhotoPermissionDeniedCancelClosesSheet() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-photo-permission-denied")
+        app.launch()
+
+        let toast = app.staticTexts["photoAdd.permissionToast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        app.buttons["photoAdd.cancel"].tap()
+        XCTAssertTrue(toast.waitForNonExistence(timeout: 3))
+    }
+
+    func testPhotoAddWithoutPermissionProblemHidesToast() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-photo-add")
+        app.launch()
+
+        XCTAssertTrue(app.buttons["photoAdd.camera"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["photoAdd.permissionToast"].exists)
+    }
+
     func testHatchDateSheetStartsWithSampleAndConfirmsWheelSelection() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")

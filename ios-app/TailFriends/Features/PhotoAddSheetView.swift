@@ -23,6 +23,7 @@ struct PhotoAddSheetView: View {
     let onClose: () -> Void
     let onCamera: () -> Void
     let onAlbum: () -> Void
+    var showsPermissionDenied = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -114,6 +115,15 @@ struct PhotoAddSheetView: View {
         }
         .padding(.horizontal, 24)
         .background(Color.white)
+        .overlay(alignment: .bottom) {
+            if showsPermissionDenied {
+                FailureToast(
+                    message: "사진 접근 권한이 꺼져 있어요 · 설정에서 허용해 주세요",
+                    identifier: "photoAdd.permissionToast"
+                )
+                .padding(.bottom, 81)
+            }
+        }
     }
 
     private func choiceButton(
