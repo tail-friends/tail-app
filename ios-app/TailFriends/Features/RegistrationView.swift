@@ -111,7 +111,7 @@ struct RegistrationView: View {
                     .frame(maxWidth: contentWidth)
                     .padding(.horizontal, 24)
                     .padding(.top, 8)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, 8 + keyboardToolbarClearance)
                     .frame(maxWidth: .infinity)
                     .background {
                         LinearGradient(
@@ -178,6 +178,13 @@ struct RegistrationView: View {
                     .zIndex(3)
             }
         }
+    }
+
+    /// iOS 26부터 키보드 도구 막대가 안전 영역 위에 투명하게 떠서 저장 버튼을 덮는다.
+    private var keyboardToolbarClearance: CGFloat {
+        guard focusedInput != nil else { return 0 }
+        if #available(iOS 26.0, *) { return 34 }
+        return 0
     }
 
     private var navigationHeader: some View {

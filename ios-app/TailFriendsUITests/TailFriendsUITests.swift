@@ -2875,6 +2875,11 @@ final class TailFriendsUITests: XCTestCase {
             name.tap()
             name.typeText("욱이")
             XCTAssertTrue(save.isEnabled)
+            XCTAssertLessThanOrEqual(
+                save.frame.maxY,
+                app.buttons["registration.keyboard.done"].frame.minY,
+                "The keyboard toolbar must not cover Save"
+            )
             save.tap()
 
             XCTAssertTrue(app.staticTexts["registration.complete.title"].waitForExistence(timeout: 5))
