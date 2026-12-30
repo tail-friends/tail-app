@@ -42,6 +42,23 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["creatureDetailRecordEmpty.description"].waitForExistence(timeout: 5))
     }
 
+    func testCreatureEditMultilineMemoStaysAboveSaveWhileTyping() {
+        let app = launchCreatureEditPreview()
+        let scrollView = app.scrollViews["creatureEdit.scroll"]
+        let memo = app.textViews["creatureEdit.memo"]
+        let save = app.buttons["creatureEdit.save"]
+        for _ in 0..<4 where !memo.exists || memo.frame.maxY > save.frame.minY { scrollView.swipeUp() }
+        memo.tap()
+        XCTAssertTrue(app.buttons["creatureEdit.keyboard.done"].waitForExistence(timeout: 5))
+
+        memo.typeText("\nsecond\nthird")
+        let staysAbove = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in memo.frame.maxY <= save.frame.minY + 1 },
+            object: nil
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [staysAbove], timeout: 5), .completed, "Save must not cover the memo field")
+    }
+
     func testCreatureEditCharacterButtonOpensExistingCharacterPreview() {
         let app = launchCreatureEditPreview()
         app.buttons["creatureEdit.characterEdit"].tap()
