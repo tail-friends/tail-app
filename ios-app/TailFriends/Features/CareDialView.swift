@@ -233,20 +233,20 @@ struct CareDialView: View {
 struct FeedingDialView: View {
     let onBack: () -> Void
     let onSave: () -> Void
+    @State private var didNotEat: Bool
 
-    @State private var destinationNotice: String?
-    @State private var isDestinationNoticePresented = false
+    init(startsNotEaten: Bool = false, onBack: @escaping () -> Void, onSave: @escaping () -> Void) {
+        _didNotEat = State(initialValue: startsNotEaten)
+        self.onBack = onBack
+        self.onSave = onSave
+    }
 
     private let foods = ["귀뚜라미", "밀웜", "듀비아", "슈퍼웜"]
 
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
-                Image("feeding_dial_background")
-                    .resizable()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .ignoresSafeArea()
-                    .accessibilityHidden(true)
+                FigmaBackground()
 
                 content
                     .frame(width: min(342, geometry.size.width - 48), alignment: .leading)
@@ -266,7 +266,7 @@ struct FeedingDialView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 24)
-                .padding(.bottom, 42)
+                .padding(.bottom, 34)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 .accessibilityIdentifier("feedingDial.save")
             }
@@ -274,20 +274,7 @@ struct FeedingDialView: View {
             .background(FeedingDialPalette.canvas)
         }
         .ignoresSafeArea()
-        .alert("준비 중", isPresented: $isDestinationNoticePresented) {
-            Button("확인", role: .cancel) {
-                isDestinationNoticePresented = false
-                destinationNotice = nil
-            }
-        } message: {
-            Text(destinationNotice ?? "")
-        }
         .preferredColorScheme(.light)
-    }
-
-    private func showDestinationNotice(_ message: String) {
-        destinationNotice = message
-        isDestinationNoticePresented = true
     }
 
     private var content: some View {
@@ -298,13 +285,15 @@ struct FeedingDialView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("욱이 · 10월 20일 화요일")
                     .font(.custom("Jua", size: 11))
-                    .foregroundStyle(FeedingDialPalette.secondary)
+                    .foregroundStyle(FeedingDialPalette.tertiary)
+                    .frame(height: 16)
                     .accessibilityIdentifier("feedingDial.date")
 
                 Text("몇 마리 먹였나요?")
                     .font(.custom("Jua", size: 19))
                     .tracking(-0.3)
                     .foregroundStyle(FeedingDialPalette.primary)
+                    .frame(height: 26)
                     .accessibilityIdentifier("feedingDial.title")
             }
             .frame(height: 46, alignment: .leading)
@@ -315,7 +304,7 @@ struct FeedingDialView: View {
                         .font(.custom("Jua", size: 12))
                         .foregroundStyle(food == "귀뚜라미" ? .white : FeedingDialPalette.secondary)
                         .padding(.horizontal, 14)
-                        .frame(height: 33)
+                        .frame(height: 35)
                         .background {
                             Capsule()
                                 .fill(food == "귀뚜라미" ? FeedingDialPalette.forest : .white.opacity(0.82))
@@ -334,10 +323,14 @@ struct FeedingDialView: View {
                         .accessibilityIdentifier("feedingDial.food.\(food)")
                 }
             }
-            .frame(height: 33)
+            .frame(height: 35)
+            .compositingGroup()
+            .opacity(didNotEat ? 0.4 : 1)
 
-            FeedingDialArtwork()
+            FeedingDialArtwork(didNotEat: didNotEat)
                 .frame(height: 340)
+                .compositingGroup()
+                .opacity(didNotEat ? 0.4 : 1)
 
             optionsCard
         }
@@ -378,10 +371,10 @@ struct FeedingDialView: View {
         VStack(spacing: 0) {
             optionRow(
                 title: "안 먹음",
-                subtitle: "체크하면 다음 급여일 계산에서 빠져요",
-                switchAsset: "feeding_dial_switch_off",
+                subtitle: didNotEat ? "안 먹음으로 저장하면 개수는 0이 돼요" : "체크하면 다음 급여일 계산에서 빠져요",
+                switchAsset: didNotEat ? "feeding_dial_switch_on_compact" : "feeding_dial_switch_off",
                 identifier: "notEaten",
-                action: { showDestinationNotice("07-3a 안 먹음 화면은 준비 중이에요.") }
+                action: { didNotEat.toggle() }
             )
 
             Rectangle()
@@ -425,11 +418,13 @@ struct FeedingDialView: View {
                 Text(title)
                     .font(.custom("Jua", size: 13))
                     .foregroundStyle(FeedingDialPalette.primary)
+                    .frame(height: 18)
                     .accessibilityIdentifier("feedingDial.\(identifier).title")
 
                 Text(subtitle)
                     .font(.custom("Jua", size: 11))
-                    .foregroundStyle(FeedingDialPalette.secondary)
+                    .foregroundStyle(FeedingDialPalette.tertiary)
+                    .frame(height: 16)
                     .accessibilityIdentifier("feedingDial.\(identifier).subtitle")
             }
 
@@ -439,11 +434,11 @@ struct FeedingDialView: View {
                 Button(action: action) {
                     Image(switchAsset)
                         .resizable()
-                        .frame(width: 40, height: 25)
+                        .frame(width: 40, height: didNotEat ? 24 : 25)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(title)
-                .accessibilityValue("끔")
+                .accessibilityValue(didNotEat ? "켬" : "끔")
                 .accessibilityIdentifier("feedingDial.\(identifier)")
             } else {
                 Image(switchAsset)
@@ -463,38 +458,34 @@ struct FeedingDialView: View {
 }
 
 private struct FeedingDialArtwork: View {
+    let didNotEat: Bool
+
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Image("feeding_dial_glass")
-                .resizable()
-                .frame(width: 388, height: 388)
-                .offset(x: -24, y: 0)
+            DialDisc(style: .glass, diameter: 300)
+                .position(x: 171, y: 170)
 
-            Image("feeding_dial_ring")
-                .resizable()
-                .frame(width: 300, height: 300)
-                .offset(x: 20, y: 20)
+            // Figma의 급여 다이얼 진행 호는 -135°에서 시작한다.
+            DialRing(
+                tickCount: 25,
+                majorEvery: 2,
+                activeTickCount: 11,
+                progressStart: -135,
+                progressEnd: didNotEat ? nil : -22.5
+            )
+                .position(x: 171, y: 170)
 
-            Image("feeding_dial_core")
-                .resizable()
-                .frame(width: 224, height: 224)
-                .offset(x: 58, y: 72)
+            DialDisc(style: .core, diameter: 168)
+                .position(x: 171, y: 170)
 
-            Image("feeding_dial_knob")
-                .resizable()
-                .frame(width: 50, height: 50)
-                .offset(x: 102, y: 45)
-
-            Image("feeding_dial_knob_dot")
-                .resizable()
-                .frame(width: 8, height: 8)
-                .offset(x: 123, y: 62)
+            DialKnob()
+                .position(x: didNotEat ? 91.8 : 128.1, y: didNotEat ? 249.2 : 66.5)
 
             dialLabels
 
             VStack(spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text("5")
+                    Text(didNotEat ? "0" : "5")
                         .font(.custom("Jua", size: 48))
                         .tracking(-0.3)
                         .foregroundStyle(FeedingDialPalette.primary)
@@ -504,15 +495,17 @@ private struct FeedingDialArtwork: View {
                         .font(.custom("Jua", size: 13))
                         .foregroundStyle(FeedingDialPalette.secondary)
                 }
+                .frame(height: 54)
 
                 Text("돌려서 개수를 맞춰요")
                     .font(.custom("Jua", size: 11))
-                    .foregroundStyle(FeedingDialPalette.secondary)
+                    .foregroundStyle(FeedingDialPalette.tertiary)
+                    .frame(height: 16)
             }
             .multilineTextAlignment(.center)
-            .position(x: 170, y: 167)
+            .position(x: 171, y: 170)
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("5마리. 돌려서 개수를 맞춰요")
+            .accessibilityLabel("\(didNotEat ? 0 : 5)마리. 돌려서 개수를 맞춰요")
             .accessibilityIdentifier("feedingDial.quantityGroup")
         }
         .frame(width: 342, height: 340, alignment: .topLeading)
@@ -522,11 +515,11 @@ private struct FeedingDialArtwork: View {
 
     private var dialLabels: some View {
         ZStack(alignment: .topLeading) {
-            dialLabel("0", x: 96, y: 300)
-            dialLabel("3", x: 20, y: 120)
-            dialLabel("6", x: 175, y: 2)
-            dialLabel("9", x: 330, y: 120)
-            dialLabel("12", x: 252, y: 300)
+            dialLabel("0", x: 91, y: 308.5)
+            dialLabel("3", x: 16, y: 128.5)
+            dialLabel("6", x: 171, y: 10)
+            dialLabel("9", x: 326, y: 128.5)
+            dialLabel("12", x: 251, y: 308.5)
         }
     }
 

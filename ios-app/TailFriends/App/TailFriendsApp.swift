@@ -133,6 +133,8 @@ struct TailFriendsApp: App {
                 MainTabHostView(initialTab: .records)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-dial") {
                 MainTabHostView(initialTab: .records, showsMyProfilePreview: true, initialDialRoute: .feeding)
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-feeding-dial-not-eaten") {
+                MainTabHostView(initialTab: .records, showsMyProfilePreview: true, initialDialRoute: .feedingNotEaten)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-wheel") {
                 MainTabHostView(initialTab: .pets, showsCreatureWheelPreview: true)
             } else if ProcessInfo.processInfo.arguments.contains("--preview-creature-list-empty") {
@@ -598,6 +600,7 @@ enum MainTab: String {
 
 private enum CareDialRoute {
     case feeding
+    case feedingNotEaten
     case saved
     case savedRecords
     case weight
@@ -858,8 +861,9 @@ private struct MainTabHostView: View {
     @ViewBuilder
     private func dialRouteView(_ route: CareDialRoute) -> some View {
         switch route {
-        case .feeding:
+        case .feeding, .feedingNotEaten:
             FeedingDialView(
+                startsNotEaten: route == .feedingNotEaten,
                 onBack: { showDialRoute(nil) },
                 onSave: { showDialRoute(.saved) }
             )

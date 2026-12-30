@@ -1878,9 +1878,10 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["feedingDial.calcium.subtitle"].exists)
 
         tapCenter(app.buttons["feedingDial.notEaten"])
-        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.alerts.staticTexts["07-3a 안 먹음 화면은 준비 중이에요."].exists)
-        app.alerts.buttons["확인"].tap()
+        XCTAssertEqual(app.buttons["feedingDial.notEaten"].value as? String, "켬")
+        XCTAssertEqual(app.staticTexts["feedingDial.quantity"].label, "0")
+        tapCenter(app.buttons["feedingDial.notEaten"])
+        XCTAssertEqual(app.buttons["feedingDial.notEaten"].value as? String, "끔")
 
         tapCenter(app.buttons["feedingDial.back"])
         XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 3))
@@ -2563,6 +2564,46 @@ final class TailFriendsUITests: XCTestCase {
         screenshot.name = "09 my profile on iPhone 17e"
         screenshot.lifetime = .keepAlways
         add(screenshot)
+    }
+
+    func testFeedingDialNotEatenShowsFigmaState() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-dial-not-eaten")
+        app.launch()
+
+        let quantity = app.staticTexts["feedingDial.quantity"]
+        XCTAssertTrue(quantity.waitForExistence(timeout: 5))
+        XCTAssertEqual(quantity.label, "0")
+        XCTAssertEqual(app.buttons["feedingDial.notEaten"].value as? String, "켬")
+        XCTAssertEqual(app.staticTexts["feedingDial.notEaten.subtitle"].label, "안 먹음으로 저장하면 개수는 0이 돼요")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 07-3a feeding dial not eaten"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testFeedingDialNotEatenToggleRestoresQuantity() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-dial-not-eaten")
+        app.launch()
+
+        let quantity = app.staticTexts["feedingDial.quantity"]
+        XCTAssertTrue(quantity.waitForExistence(timeout: 5))
+        tapCenter(app.buttons["feedingDial.notEaten"])
+        XCTAssertEqual(quantity.label, "5")
+        XCTAssertEqual(app.staticTexts["feedingDial.notEaten.subtitle"].label, "체크하면 다음 급여일 계산에서 빠져요")
+    }
+
+    func testFeedingDialNotEatenSaveOpensCareDialSaved() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-dial-not-eaten")
+        app.launch()
+
+        let quantity = app.staticTexts["feedingDial.quantity"]
+        XCTAssertTrue(quantity.waitForExistence(timeout: 5))
+        tapCenter(app.buttons["feedingDial.save"])
+        XCTAssertTrue(app.staticTexts["careDialSaved.headline"].waitForExistence(timeout: 5))
     }
 
     func testMyProfileScrollReachesLegalAndVersionRows() {
