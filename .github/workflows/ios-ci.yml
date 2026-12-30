@@ -220,7 +220,25 @@ jobs:
             test_args+=(-only-testing:TailFriendsUITests)
           fi
 
-          xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test "${test_args[@]}"
+          test_log="$RUNNER_TEMP/ios-tests.log"
+          run_tests() {
+            xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test "${test_args[@]}" 2>&1 | tee "$test_log"
+          }
+          # UI 테스트 실행기가 시작되지 못해 UI 테스트를 하나도 실행하지 않은 경우만 해당한다.
+          # 테스트가 하나라도 실패했거나 UI 테스트가 시작됐다면 재시도하지 않는다.
+          runner_failed_to_start() {
+            grep -q 'The test runner failed to initialize for UI testing.*Timed out waiting for AX loaded notification' "$test_log" &&
+              ! grep -qE "^Test Case '-\[TailFriendsUITests\.|^Test Case .* failed \(" "$test_log"
+          }
+
+          status=0
+          run_tests || status=$?
+          if [[ "$status" -ne 0 ]] && runner_failed_to_start; then
+            echo '::warning title=iOS UI 테스트 재시도::UI 테스트 실행기가 시작되지 않아 한 번 다시 실행합니다.'
+            status=0
+            run_tests || status=$?
+          fi
+          exit "$status"
       - name: Run unit tests after merge
         if: github.event_name == 'push'
         run: xcodebuild -project ios-app/TailFriends.xcodeproj -scheme TailFriends -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test -only-testing:TailFriendsTests
