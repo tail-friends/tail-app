@@ -29,7 +29,7 @@ struct CareWeeklyView: View {
                             .offset(y: 15)
                             .padding(.bottom, 35)
 
-                        Text("이번 주 육이는\n잘 지냈어요")
+                        Text("이번 주 욱이는\n잘 지냈어요")
                             .font(.custom("Jua", size: 21, relativeTo: .title2))
                             .foregroundStyle(CareWeeklyPalette.primary)
                             .frame(maxWidth: .infinity, alignment: .leading)
