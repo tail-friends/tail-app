@@ -1877,19 +1877,14 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["feedingDial.calcium.title"].exists)
         XCTAssertTrue(app.staticTexts["feedingDial.calcium.subtitle"].exists)
 
-        app.buttons["feedingDial.notEaten"].tap()
+        tapCenter(app.buttons["feedingDial.notEaten"])
         XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.alerts.staticTexts["07-3a 안 먹음 화면은 준비 중이에요."].exists)
         app.alerts.buttons["확인"].tap()
 
-        app.buttons["feedingDial.save"].tap()
-        XCTAssertTrue(app.alerts["준비 중"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.alerts.staticTexts["07-5 급여 기록 완료 화면은 준비 중이에요."].exists)
-        app.alerts.buttons["확인"].tap()
-
-        app.buttons["feedingDial.back"].tap()
+        tapCenter(app.buttons["feedingDial.back"])
         XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 3))
-        app.buttons["careDial.feedingButton"].tap()
+        tapCenter(app.buttons["careDial.feedingButton"])
         XCTAssertTrue(app.staticTexts["feedingDial.title"].waitForExistence(timeout: 3))
         XCTAssertEqual(app.staticTexts["feedingDial.quantity"].label, "5")
     }
@@ -2270,6 +2265,68 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["creatureListLoading.card.7.weightLabel"].exists)
     }
 
+
+    /// 느린 CI 시뮬레이터는 보이는 버튼의 터치 위치를 가끔 계산하지 못한다. 버튼 중앙을 직접 누르고 결과 화면으로 검증한다.
+    private func tapCenter(_ element: XCUIElement) {
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
+    func testCareDialSavedShowsFigmaSample() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-care-dial-feeding-saved")
+        app.launch()
+
+        let headline = app.staticTexts["careDialSaved.headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 5))
+        XCTAssertEqual(headline.label, "욱이가 배불러요")
+        XCTAssertEqual(app.staticTexts["careDialSaved.nextFeeding"].label, "다음 급여는 10월 24일")
+        XCTAssertEqual(app.staticTexts["careDialSaved.toast"].label, "급여 기록을 저장했어요")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 07-5 care dial saved"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testFeedingDialSaveOpensCareDialSaved() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-dial")
+        app.launch()
+
+        let save = app.buttons["feedingDial.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        tapCenter(save)
+        XCTAssertTrue(app.staticTexts["careDialSaved.headline"].waitForExistence(timeout: 5))
+    }
+
+    func testCareDialSavedOpensRecordsAndCalendar() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-care-dial-feeding-saved")
+        app.launch()
+
+        let headline = app.staticTexts["careDialSaved.headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 5))
+        tapCenter(app.buttons["careDialSaved.records"])
+        XCTAssertTrue(app.buttons["recordList.back"].waitForExistence(timeout: 5))
+        tapCenter(app.buttons["recordList.back"])
+        XCTAssertTrue(headline.waitForExistence(timeout: 5))
+
+        tapCenter(app.buttons["careDialSaved.calendar"])
+        XCTAssertTrue(app.staticTexts["careCalendar.month"].waitForExistence(timeout: 5))
+    }
+
+    func testCareDialSavedTabsOpenCareDialAndProfile() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-care-dial-feeding-saved")
+        app.launch()
+
+        let headline = app.staticTexts["careDialSaved.headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 5))
+        tapCenter(app.buttons["feeding.bottomNavigation.records"])
+        XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
+        tapCenter(app.buttons["feeding.bottomNavigation.profile"])
+        XCTAssertTrue(app.staticTexts["myProfile.title"].waitForExistence(timeout: 5))
+    }
 
     func testCreatureListLoadedPreviewMatchesFigmaSamplesAndStaticLayout() {
         let app = XCUIApplication()
@@ -4158,6 +4215,72 @@ final class TailFriendsUITests: XCTestCase {
         app.buttons["environmentRecord.save"].tap()
         XCTAssertTrue(environmentCategory.waitForExistence(timeout: 3))
         XCTAssertFalse(title.exists)
+    }
+
+    func testWeightDialShowsFigmaSample() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-weight-dial")
+        app.launch()
+
+        let dial = app.descendants(matching: .any)["weightDial.dial"]
+        XCTAssertTrue(dial.waitForExistence(timeout: 5))
+        XCTAssertEqual(dial.value as? String, "53.4g, 지난 측정보다 +1.4g")
+        XCTAssertEqual(app.staticTexts["weightDial.previous"].label, "욱이 · 지난 측정 52.0g (10월 13일)")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 07-4 weight dial"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testWeightDialButtonsChangeByTenthGram() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-weight-dial")
+        app.launch()
+
+        let dial = app.descendants(matching: .any)["weightDial.dial"]
+        XCTAssertTrue(dial.waitForExistence(timeout: 5))
+        tapCenter(app.buttons["weightDial.increase"])
+        XCTAssertEqual(dial.value as? String, "53.5g, 지난 측정보다 +1.5g")
+        tapCenter(app.buttons["weightDial.decrease"])
+        tapCenter(app.buttons["weightDial.decrease"])
+        XCTAssertEqual(dial.value as? String, "53.3g, 지난 측정보다 +1.3g")
+    }
+
+    func testWeightDialDragSelectsWeight() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-weight-dial")
+        app.launch()
+
+        let dial = app.descendants(matching: .any)["weightDial.dial"]
+        XCTAssertTrue(dial.waitForExistence(timeout: 5))
+        // 다이얼 위쪽(0°)은 눈금의 한가운데인 52.5g이다.
+        let knob = dial.coordinate(withNormalizedOffset: CGVector(dx: 0.76, dy: 0.31))
+        let top = dial.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.17))
+        knob.press(forDuration: 0.1, thenDragTo: top, withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertEqual(dial.value as? String, "52.5g, 지난 측정보다 +0.5g")
+    }
+
+    func testWeightDialSaveOpensCareDialSaved() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-weight-dial")
+        app.launch()
+
+        let dial = app.descendants(matching: .any)["weightDial.dial"]
+        XCTAssertTrue(dial.waitForExistence(timeout: 5))
+        tapCenter(app.buttons["weightDial.save"])
+        XCTAssertTrue(app.staticTexts["careDialSaved.headline"].waitForExistence(timeout: 5))
+    }
+
+    func testWeightDialBackOpensCareDial() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-weight-dial")
+        app.launch()
+
+        let dial = app.descendants(matching: .any)["weightDial.dial"]
+        XCTAssertTrue(dial.waitForExistence(timeout: 5))
+        tapCenter(app.buttons["weightDial.back"])
+        XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
     }
 
     func testCreatureDetailPreviewBackReturnsToHome() {
