@@ -5345,6 +5345,49 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["종 선택"].exists)
     }
 
+    func testRegistrationSpeciesFromServerRetriesFiltersAndSelects() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-species-api-stub")
+        app.launch()
+
+        let species = app.buttons["registration.species"]
+        XCTAssertTrue(species.waitForExistence(timeout: 5))
+        species.tap()
+
+        let retry = app.buttons["speciesPicker.retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["speciesPicker.item.레오파드 게코"].exists, "Sample species must not replace a failed load")
+        XCTAssertFalse(app.buttons["speciesPicker.select"].isEnabled)
+        retry.tap()
+
+        XCTAssertTrue(app.buttons["speciesPicker.item.테스트 도마뱀"].waitForExistence(timeout: 5))
+        app.buttons["speciesPicker.item.테스트 게코"].tap()
+        XCTAssertTrue(app.buttons["speciesPicker.item.테스트 게코"].isSelected)
+        XCTAssertFalse(app.buttons["speciesPicker.item.테스트 뱀"].exists)
+
+        let last = app.buttons["speciesPicker.item.테스트 도마뱀 5"]
+        XCTAssertFalse(last.exists)
+        app.buttons["speciesPicker.item.테스트 도마뱀 3"].swipeUp()
+        XCTAssertTrue(last.waitForExistence(timeout: 3), "Dragging the wheel reveals species outside the window")
+
+        app.buttons["speciesPicker.category.기타"].tap()
+        XCTAssertTrue(app.staticTexts["speciesPicker.empty"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["speciesPicker.select"].isEnabled)
+
+        let search = app.textFields["speciesPicker.search"]
+        search.tap()
+        search.typeText("별칭")
+        let result = app.buttons["speciesPicker.result.테스트 뱀"]
+        XCTAssertTrue(result.waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["speciesPicker.resultCount"].label, "검색 결과 1개")
+        result.tap()
+
+        XCTAssertEqual(species.value as? String, "테스트 뱀")
+        species.tap()
+        XCTAssertTrue(app.buttons["speciesPicker.item.테스트 뱀"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["speciesPicker.item.테스트 뱀"].isSelected, "Reopening keeps the server selection")
+    }
+
     func testRegistrationSpeciesCustomSearchAppliesEnteredLabel() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-registration")
