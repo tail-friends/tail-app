@@ -1993,6 +1993,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(toast.frame.midX, window.midX, accuracy: 1)
         XCTAssertLessThan(toast.frame.maxY, window.maxY)
         XCTAssertGreaterThan(toast.frame.minY, window.maxY - 90)
+        XCTAssertEqual(toast.frame.height, 39, accuracy: 1)
     }
 
     func testLoginWithoutFailureHidesToast() {
