@@ -26,6 +26,7 @@ struct CreatureEditPreviewView: View {
     private let forest = Color(creatureEditHex: 0x2F6B57)
     private let clay = Color(creatureEditHex: 0xB23B30)
     private let fieldHeight: CGFloat = 44
+    private let memoScrollID = "creatureEdit.memo.field"
 
     var body: some View {
         ZStack {
@@ -39,35 +40,42 @@ struct CreatureEditPreviewView: View {
             }
             .ignoresSafeArea()
 
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 20) {
-                    navigationHeader
-                    characterCard
-                    nameField
-                    speciesField
-                    morphField
-                    sexField
-                    hatchDateField
-                    feedingIntervalField
-                    memoField
-                    deleteArea
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 0)
-                .padding(.bottom, 18)
-                .frame(maxWidth: 390)
-                .frame(maxWidth: .infinity)
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .accessibilityIdentifier("creatureEdit.scroll")
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                saveButton
-                    .frame(maxWidth: 342)
+            ScrollViewReader { scrollProxy in
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 20) {
+                        navigationHeader
+                        characterCard
+                        nameField
+                        speciesField
+                        morphField
+                        sexField
+                        hatchDateField
+                        feedingIntervalField
+                        memoField
+                            .id(memoScrollID)
+                        deleteArea
+                    }
                     .padding(.horizontal, 24)
-                    .padding(.top, 8)
-                    .padding(.bottom, 8 + keyboardToolbarClearance)
+                    .padding(.top, 0)
+                    .padding(.bottom, 18)
+                    .frame(maxWidth: 390)
                     .frame(maxWidth: .infinity)
-                    .background(Color(creatureEditHex: 0xFAF7F0).ignoresSafeArea(edges: .bottom))
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .accessibilityIdentifier("creatureEdit.scroll")
+                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                    scrollMemoAboveSave(scrollProxy)
+                }
+                .onChange(of: focusedInput) { _, _ in scrollMemoAboveSave(scrollProxy) }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    saveButton
+                        .frame(maxWidth: 342)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 8)
+                        .padding(.bottom, 8 + keyboardToolbarClearance)
+                        .frame(maxWidth: .infinity)
+                        .background(Color(creatureEditHex: 0xFAF7F0).ignoresSafeArea(edges: .bottom))
+                }
             }
         }
         .preferredColorScheme(.light)
@@ -98,6 +106,14 @@ struct CreatureEditPreviewView: View {
                 Button("완료") { dismissKeyboard() }
                     .accessibilityIdentifier("creatureEdit.keyboard.done")
             }
+        }
+    }
+
+    /// 메모 칸 전체가 저장 버튼 위에 보이도록 올린다.
+    private func scrollMemoAboveSave(_ proxy: ScrollViewProxy) {
+        guard focusedInput == .memo else { return }
+        withAnimation(.easeOut(duration: 0.2)) {
+            proxy.scrollTo(memoScrollID, anchor: .bottom)
         }
     }
 

@@ -42,6 +42,23 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["creatureDetailRecordEmpty.description"].waitForExistence(timeout: 5))
     }
 
+    func testCreatureEditMultilineMemoStaysAboveSaveWhileTyping() {
+        let app = launchCreatureEditPreview()
+        let scrollView = app.scrollViews["creatureEdit.scroll"]
+        let memo = app.textViews["creatureEdit.memo"]
+        let save = app.buttons["creatureEdit.save"]
+        for _ in 0..<4 where !memo.exists || memo.frame.maxY > save.frame.minY { scrollView.swipeUp() }
+        memo.tap()
+        XCTAssertTrue(app.buttons["creatureEdit.keyboard.done"].waitForExistence(timeout: 5))
+
+        memo.typeText("\nsecond\nthird")
+        let staysAbove = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in memo.frame.maxY <= save.frame.minY + 1 },
+            object: nil
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [staysAbove], timeout: 5), .completed, "Save must not cover the memo field")
+    }
+
     func testCreatureEditCharacterButtonOpensExistingCharacterPreview() {
         let app = launchCreatureEditPreview()
         app.buttons["creatureEdit.characterEdit"].tap()
@@ -1993,6 +2010,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(toast.frame.midX, window.midX, accuracy: 1)
         XCTAssertLessThan(toast.frame.maxY, window.maxY)
         XCTAssertGreaterThan(toast.frame.minY, window.maxY - 90)
+        XCTAssertEqual(toast.frame.height, 39, accuracy: 1)
     }
 
     // 로그인 화면은 위쪽 기준으로 배치되므로 화면 높이와 무관한 Figma y 좌표로 확인한다.
@@ -2349,6 +2367,11 @@ final class TailFriendsUITests: XCTestCase {
 
         let headline = app.staticTexts["careDialSaved.headline"]
         XCTAssertTrue(headline.waitForExistence(timeout: 5))
+        for tab in ["habitat", "records", "pets", "profile"] {
+            let button = app.buttons["feeding.bottomNavigation.\(tab)"]
+            XCTAssertGreaterThanOrEqual(button.frame.height, 44, "\(tab) tap area")
+            XCTAssertEqual(button.isSelected, tab == "records", "\(tab) selection")
+        }
         tapCenter(app.buttons["feeding.bottomNavigation.records"])
         XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
         tapCenter(app.buttons["feeding.bottomNavigation.profile"])
@@ -3841,6 +3864,19 @@ final class TailFriendsUITests: XCTestCase {
         let save = app.buttons["feeding.save"]
         XCTAssertTrue(save.isHittable)
         XCTAssertLessThanOrEqual(toast.frame.maxY, save.frame.minY)
+    }
+
+    func testFeedingRecordSheetMatchesFigmaSpacing() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-record")
+        app.launch()
+
+        let save = app.buttons["feeding.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertEqual(save.frame.height, 48, accuracy: 1)
+        let notEaten = app.buttons["feeding.notEaten"].frame
+        XCTAssertEqual(notEaten.height, 59, accuracy: 1)
+        XCTAssertEqual(notEaten.minY - app.staticTexts["기록 추가"].frame.minY, 260, accuracy: 3)
     }
 
     func testFeedingRecordWithoutFailureHidesToast() {

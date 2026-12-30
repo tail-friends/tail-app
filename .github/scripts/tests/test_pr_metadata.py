@@ -285,14 +285,14 @@ class SynchronizeTests(MetadataCase):
         metadata.synchronize(client, 42, self.registry, self.catalog)
         client.request.assert_not_called()
 
-    def test_apply_patches_only_body_with_conditional_header(self):
+    def test_apply_patches_only_body_without_conditional_header(self):
         client = self.client()
         metadata.synchronize(client, 42, self.registry, self.catalog, dry_run=False)
         args, kwargs = client.request.call_args
         self.assertEqual(("/repos/tail-friends/tail-app/pulls/42",), args)
         self.assertEqual("PATCH", kwargs["method"])
         self.assertEqual({"body"}, set(kwargs["payload"]))
-        self.assertEqual('"etag"', kwargs["etag"])
+        self.assertEqual({"method", "payload"}, set(kwargs))
 
     def test_simultaneous_human_edit_is_reloaded_before_write(self):
         client = self.client()
@@ -387,10 +387,41 @@ class TransportTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/project-status-metadata.yml").read_text(encoding="utf-8")
         self.assertIn("ref: refs/heads/${{ github.event.repository.default_branch }}", workflow)
         self.assertIn("persist-credentials: false", workflow)
-        self.assertNotIn("pull_request.head", workflow)
+        self.assertNotRegex(workflow, r"pull_request\.head\.(sha|ref)")
         self.assertNotIn("secrets.", workflow)
         self.assertNotIn("github.event.pull_request.body", workflow)
         self.assertIn("cancel-in-progress: false", workflow)
+
+    def test_workflow_uses_an_event_that_public_repositories_allow(self):
+        workflow = (ROOT / ".github/workflows/project-status-metadata.yml").read_text(encoding="utf-8")
+        triggers = workflow.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+        self.assertIn("  pull_request:\n", triggers)
+        self.assertNotIn("pull_request_target", triggers)
+        self.assertIn("types: [opened, edited, synchronize, reopened", triggers)
+
+    def test_workflow_only_applies_to_pull_requests_from_this_repository(self):
+        workflow = (ROOT / ".github/workflows/project-status-metadata.yml").read_text(encoding="utf-8")
+        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository) || inputs.apply", workflow)
+
+    def test_lettered_screen_numbers_are_recognized(self):
+        registry = metadata.json.loads(
+            (ROOT / "project-status/data/designs.json").read_text(encoding="utf-8"))
+        for design in registry["designs"]:
+            number = design["figma_number"]
+            with self.subTest(number=number):
+                self.assertEqual(({number}, False), metadata.references(f"feat: iOS Figma {number} 화면", "", registry))
+                self.assertEqual(({number}, False), metadata.references("feat: 화면", f"- Figma 번호: {number}", registry))
+
+    def test_link_next_to_an_explicit_number_is_not_read_as_a_number(self):
+        registry = metadata.json.loads(
+            (ROOT / "project-status/data/designs.json").read_text(encoding="utf-8"))
+        body = f"- Figma 번호: 06-0c (https://www.figma.com/design/{registry['figma_file_key']}/?node-id=33-3922)"
+        self.assertEqual(({"06-0c"}, False), metadata.references("", body, registry))
+
+    def test_unregistered_lettered_number_is_not_shortened(self):
+        registry = metadata.json.loads(
+            (ROOT / "project-status/data/designs.json").read_text(encoding="utf-8"))
+        self.assertEqual((set(), True), metadata.references("Figma 03-4a 종 검색", "", registry))
 
     def test_metadata_updates_do_not_subscribe_to_or_send_external_notifications(self):
         workflow = (ROOT / ".github/workflows/project-status-metadata.yml").read_text(encoding="utf-8")

@@ -1,4 +1,5 @@
 import '../../../core/debug_preview/ui_preview_navigation.dart';
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -17,6 +18,7 @@ import '../../pets/presentation/animal_list_consumer.dart';
 import '../../pets/presentation/animal_list_screen.dart';
 import '../../pets/presentation/animal_detail_screen.dart';
 import '../../profile/presentation/account_management_screen.dart';
+import '../../records/presentation/feeding_record_sheet.dart';
 
 part 'home_first_visit_content.dart';
 
@@ -633,8 +635,28 @@ class HomeScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
-          onTap: () =>
-              openUiPreviewOr(context, '04', () => _showComingSoon(context)),
+          onTap: () {
+            final animal = _animal;
+            if (animal == null) {
+              openUiPreviewOr(context, '04', () => _showComingSoon(context));
+              return;
+            }
+            final controller = AppApiScope.animalListOf(context);
+            final session = controller?.sessionIdentity;
+            unawaited(
+              showFeedingRecordSheet(
+                context,
+                animalId: animal.id,
+                repository: AppApiScope.logsOf(context),
+                onRecordSaved: () async {
+                  if (controller != null &&
+                      identical(session, controller.sessionIdentity)) {
+                    await controller.load(refresh: true);
+                  }
+                },
+              ),
+            );
+          },
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 59),
             child: Padding(

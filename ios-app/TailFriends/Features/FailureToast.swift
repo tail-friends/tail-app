@@ -14,8 +14,11 @@ struct FailureToast: View {
             .minimumScaleFactor(0.8)
             .padding(.horizontal, 16)
             .frame(height: 39)
-            .background(Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255), in: Capsule())
-            .overlay { Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 1) }
+            .background(
+                Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255)
+                    .shadow(.inner(color: .white.opacity(0.14), radius: 0, y: 1)),
+                in: Capsule()
+            )
             .allowsHitTesting(false)
             .accessibilityIdentifier(identifier)
     }

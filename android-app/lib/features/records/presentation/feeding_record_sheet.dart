@@ -1,23 +1,37 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/network/app_api_scope.dart';
+import '../data/log_create_request.dart';
+import '../data/log_repository.dart';
 import 'record_sheet_controls.dart';
 import 'shedding_record_sheet.dart';
 import 'weight_record_sheet.dart';
 
-/// UI only: no record is created, stored, transmitted or used in date math.
+/// Opens the app's existing record sheet, with an optional authenticated
+/// repository for the FEED tab. Design previews remain local-only.
+final _activeRecordNavigators = Expando<bool>('active record sheet');
+
 Future<void> showFeedingRecordSheet(
   BuildContext context, {
   bool designPreview = false,
   bool initiallyRefused = false,
   int initialRecordType = 0,
+  LogRepository? repository,
+  int? animalId,
+  Future<void> Function()? onRecordSaved,
 }) {
   final navigator = Navigator.of(context);
+  if (_activeRecordNavigators[navigator] == true) return Future.value();
+  _activeRecordNavigators[navigator] = true;
   late final _RecordSheetRoute route;
   route = _RecordSheetRoute(
     initialRecordType: initialRecordType.clamp(0, 2),
@@ -29,10 +43,15 @@ Future<void> showFeedingRecordSheet(
       designPreview: designPreview,
       initiallyRefused: initiallyRefused,
       initialRecordType: initialRecordType,
+      repository: repository ?? AppApiScope.logsOf(context),
+      animalId: animalId,
+      onRecordSaved: onRecordSaved,
       onRecordTypeChanged: route.setRecordType,
     ),
   );
-  return navigator.push<void>(route);
+  return navigator.push<void>(route).whenComplete(() {
+    _activeRecordNavigators[navigator] = false;
+  });
 }
 
 // One modal and one background throughout tab changes. The feeding reference
@@ -68,6 +87,9 @@ class FeedingRecordSheet extends StatefulWidget {
     this.designPreview = false,
     this.initiallyRefused = false,
     this.initialRecordType = 0,
+    this.repository,
+    this.animalId,
+    this.onRecordSaved,
     this.onRecordTypeChanged,
     super.key,
   });
@@ -78,6 +100,9 @@ class FeedingRecordSheet extends StatefulWidget {
   /// Initial local UI state only; does not represent a saved feeding record.
   final bool initiallyRefused;
   final int initialRecordType;
+  final LogRepository? repository;
+  final int? animalId;
+  final Future<void> Function()? onRecordSaved;
   final ValueChanged<int>? onRecordTypeChanged;
 
   @override
@@ -122,6 +147,9 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
   int _quantity = 5;
   late bool _didNotEat;
   int _recordType = 0;
+  bool _saving = false;
+  LogCreateRequest? _pendingRequest;
+  CancelToken? _activeRequest;
 
   bool get _isDesignPreview => kDebugMode && widget.designPreview;
 
@@ -144,10 +172,15 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
     _didNotEat = widget.initiallyRefused;
     _recordType = widget.initialRecordType.clamp(0, 2);
     _memo = TextEditingController(text: _isDesignPreview ? '잘 받아먹음' : '');
+    _memo.addListener(_memoChanged);
   }
+
+  void _memoChanged() => _pendingRequest = null;
 
   @override
   void dispose() {
+    _activeRequest?.cancel('Feeding record sheet closed.');
+    _memo.removeListener(_memoChanged);
     _memo.dispose();
     super.dispose();
   }
@@ -158,7 +191,7 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
-        title: const Text('기록 추가 미리보기'),
+        title: const Text('기록 추가 안내'),
         content: Text(message),
         actions: [
           TextButton(
@@ -168,6 +201,76 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
         ],
       ),
     );
+  }
+
+  Future<void> _saveErrorNotice(String message) {
+    if (mounted && _saving) setState(() => _saving = false);
+    return _notice(message);
+  }
+
+  void _inputChanged(VoidCallback change) {
+    setState(() {
+      _pendingRequest = null;
+      change();
+    });
+  }
+
+  Future<void> _save() async {
+    if (_saving) return;
+    if (_isDesignPreview) {
+      await _notice('UI 미리보기입니다. 실제 기록은 저장되지 않았습니다.');
+      return;
+    }
+    final repository = widget.repository;
+    final animalId = widget.animalId;
+    if (repository == null || animalId == null || !repository.canCreate) {
+      await _notice('로그인 후 급여 기록을 저장할 수 있습니다.');
+      return;
+    }
+    final kst = DateTime.now().toUtc().add(const Duration(hours: 9));
+    final date =
+        '${kst.year.toString().padLeft(4, '0')}-'
+        '${kst.month.toString().padLeft(2, '0')}-'
+        '${kst.day.toString().padLeft(2, '0')}';
+    final request = _pendingRequest ??= LogCreateRequest(
+      animalId: animalId,
+      date: date,
+      food: _foods[_food],
+      count: _didNotEat ? 0 : _quantity,
+      refused: _didNotEat,
+      dusted: false,
+      memo: _memo.text.trim(),
+    );
+    setState(() => _saving = true);
+    final cancelToken = CancelToken();
+    _activeRequest = cancelToken;
+    try {
+      await repository.createFeed(request, cancelToken: cancelToken);
+      final onSaved = widget.onRecordSaved;
+      if (onSaved != null) unawaited(onSaved().catchError((Object _) {}));
+      if (!mounted) return;
+      Navigator.of(context).pop();
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      final message = error.isUnauthorized
+          ? '로그인이 만료됐어요. 다시 로그인해 주세요.'
+          : error.kind == ApiFailureKind.timeout ||
+                error.kind == ApiFailureKind.connection
+          ? '저장 결과를 확인하지 못했어요. 같은 요청으로 다시 시도할 수 있습니다.'
+          : '급여 기록을 저장하지 못했어요. 다시 시도해 주세요.';
+      await _saveErrorNotice(message);
+    } on LogAuthenticationRequired {
+      if (mounted) {
+        await _saveErrorNotice('로그인 후 급여 기록을 저장할 수 있습니다.');
+      }
+    } catch (_) {
+      if (mounted) {
+        await _saveErrorNotice('급여 기록을 저장하지 못했어요. 다시 시도해 주세요.');
+      }
+    } finally {
+      if (identical(_activeRequest, cancelToken)) _activeRequest = null;
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   void _selectRecordType(int selected) {
@@ -238,7 +341,7 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
           child: SizedBox(
             height: height,
             child: Semantics(
-              label: '급여 기록 UI 미리보기',
+              label: _isDesignPreview ? '급여 기록 UI 미리보기' : '급여 기록 추가',
               onDismiss: () => Navigator.of(context).pop(),
               child: AppGlassSurface(
                 key: const ValueKey('feeding_record_sheet'),
@@ -287,6 +390,7 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
                                   label: '메모',
                                   controller: _memo,
                                   hintText: '메모를 입력해 주세요',
+                                  maxLength: 200,
                                   labelStyle: _label,
                                   textStyle: _body,
                                   textInputAction: TextInputAction.done,
@@ -311,8 +415,8 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
                           textStyle: AppTypography.titleMedium.copyWith(
                             fontFamily: 'Jua',
                           ),
-                          onPressed: () =>
-                              _notice('UI 미리보기입니다. 실제 기록은 저장되지 않았습니다.'),
+                          isLoading: _saving,
+                          onPressed: _save,
                         ),
                       ),
                     ],
@@ -357,10 +461,7 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Semantics(header: true, child: Text('기록 추가', style: _title)),
-            Text(
-              _isDesignPreview ? '욱이 · 10월 20일' : '급여 기록 미리보기',
-              style: _caption,
-            ),
+            Text(_isDesignPreview ? '욱이 · 10월 20일' : '급여 기록', style: _caption),
           ],
         ),
       ),
@@ -412,7 +513,7 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
                 label: food,
                 selected: _food == index,
                 enabled: !_didNotEat,
-                onTap: () => setState(() => _food = index),
+                onTap: () => _inputChanged(() => _food = index),
                 child: AppGlassSurface(
                   key: ValueKey('feeding_food_${index}_surface'),
                   borderRadius: BorderRadius.circular(AppRadius.full),
@@ -463,7 +564,8 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
                 'decrease',
                 '수량 줄이기',
                 'feeding_minus.svg',
-                () => setState(() => _quantity = math.max(0, _quantity - 1)),
+                () =>
+                    _inputChanged(() => _quantity = math.max(0, _quantity - 1)),
               ),
               const SizedBox(width: 7),
               Semantics(
@@ -488,7 +590,7 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
                 'increase',
                 '수량 늘리기',
                 'feeding_plus.svg',
-                () => setState(() => _quantity++),
+                () => _inputChanged(() => _quantity++),
               ),
             ],
           ),
@@ -525,7 +627,7 @@ class _FeedingRecordSheetState extends State<FeedingRecordSheet> {
         ? '안 먹음, 수량 0 표시. 실제 기록은 저장되지 않습니다.'
         : '안 먹음, 체크하면 다음 급여일 계산에서 빠져요',
     toggled: _didNotEat,
-    onTap: () => setState(() => _didNotEat = !_didNotEat),
+    onTap: () => _inputChanged(() => _didNotEat = !_didNotEat),
     child: AppGlassSurface(
       key: const ValueKey('feeding_not_eaten_surface'),
       borderRadius: BorderRadius.circular(22),
