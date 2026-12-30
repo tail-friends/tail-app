@@ -111,55 +111,63 @@ struct WeightDialView: View {
         .frame(height: 44)
     }
 
-    private var dial: some View {
-        let radians = angle * .pi / 180
-        let knob = CGPoint(
-            x: 170 + DialRing.radius * CGFloat(sin(radians)),
-            y: 170 - DialRing.radius * CGFloat(cos(radians))
-        )
+    /// 340×340 영역에서 다이얼 중심으로부터 `radius`만큼 떨어진 위치. 0°는 위쪽이다.
+    private func dialPoint(degrees: Double, radius: CGFloat) -> CGPoint {
+        let radians = degrees * .pi / 180
+        let dx = radius * CGFloat(sin(radians))
+        let dy = radius * CGFloat(cos(radians))
+        return CGPoint(x: 170 + dx, y: 170 - dy)
+    }
+
+    private func dialLabel(_ index: Int) -> some View {
+        Text("\(50 + index)")
+            .font(.custom("Jua", size: 11))
+            .foregroundStyle(FeedingDialPalette.tertiary)
+            .position(dialPoint(degrees: DialRing.startAngle + 60 * Double(index), radius: 160))
+    }
+
+    private var dialValue: some View {
+        VStack(spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(valueText)
+                    .font(.custom("Jua", size: 42))
+                    .tracking(-0.3)
+                    .foregroundStyle(FeedingDialPalette.primary)
+                Text("g")
+                    .font(.custom("Jua", size: 13))
+                    .foregroundStyle(FeedingDialPalette.secondary)
+            }
+            .frame(height: 48)
+
+            Text(changeText)
+                .font(.custom("Jua", size: 11))
+                .foregroundStyle(FeedingDialPalette.forest)
+                .padding(.horizontal, 8)
+                .frame(height: 22)
+                .background(FeedingDialPalette.positive, in: Capsule())
+        }
+    }
+
+    private var dialArtwork: some View {
+        let activeTickCount = tenths - Self.range.lowerBound + 1
 
         return ZStack {
             DialDisc(style: .glass, diameter: 300)
                 .position(x: 170, y: 170)
-            DialRing(tickCount: 51, majorEvery: 10, activeTickCount: tenths - Self.range.lowerBound + 1, progressEnd: angle)
+            DialRing(tickCount: 51, majorEvery: 10, activeTickCount: activeTickCount, progressEnd: angle)
                 .position(x: 170, y: 170)
             DialDisc(style: .core, diameter: 168)
                 .position(x: 170, y: 170)
             DialKnob()
-                .position(knob)
-
-            ForEach(0..<6, id: \.self) { index in
-                let labelRadians = (DialRing.startAngle + 60 * Double(index)) * .pi / 180
-                Text("\(50 + index)")
-                    .font(.custom("Jua", size: 11))
-                    .foregroundStyle(FeedingDialPalette.tertiary)
-                    .position(
-                        x: 170 + 160 * CGFloat(sin(labelRadians)),
-                        y: 170 - 160 * CGFloat(cos(labelRadians))
-                    )
-            }
-
-            VStack(spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(valueText)
-                        .font(.custom("Jua", size: 42))
-                        .tracking(-0.3)
-                        .foregroundStyle(FeedingDialPalette.primary)
-                    Text("g")
-                        .font(.custom("Jua", size: 13))
-                        .foregroundStyle(FeedingDialPalette.secondary)
-                }
-                .frame(height: 48)
-
-                Text(changeText)
-                    .font(.custom("Jua", size: 11))
-                    .foregroundStyle(FeedingDialPalette.forest)
-                    .padding(.horizontal, 8)
-                    .frame(height: 22)
-                    .background(FeedingDialPalette.positive, in: Capsule())
-            }
-            .position(x: 170, y: 170)
+                .position(dialPoint(degrees: angle, radius: DialRing.radius))
+            ForEach(0..<6, id: \.self) { dialLabel($0) }
+            dialValue
+                .position(x: 170, y: 170)
         }
+    }
+
+    private var dial: some View {
+        dialArtwork
         .frame(width: 340, height: 340)
         .contentShape(Circle())
         .highPriorityGesture(DragGesture(minimumDistance: 4).onChanged { rotate(to: $0.location) })
