@@ -34,11 +34,17 @@ extension View {
 
 /// Figma 공통 배경(390×844). 자산 카탈로그는 SVG 흐림 필터를 그리지 않아 직접 그린다.
 struct FigmaBackground: View {
+    /// 베이지색 원의 세로 중심. 화면마다 달라 Figma 값을 넘긴다.
+    var warmY: CGFloat = 500
+    var showsGreen = true
+
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                blob(Color(red: 228 / 255, green: 238 / 255, blue: 223 / 255).opacity(0.65), width: 322, height: 322, x: 41, y: 581)
-                blob(Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255).opacity(0.35), width: 240, height: 240, x: 320, y: 500)
+                if showsGreen {
+                    blob(Color(red: 228 / 255, green: 238 / 255, blue: 223 / 255).opacity(0.65), width: 322, height: 322, x: 41, y: 581)
+                }
+                blob(Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255).opacity(0.35), width: 240, height: 240, x: 320, y: warmY)
                 blob(.white.opacity(0.75), width: 300, height: 220, x: 70, y: 50, blur: 50)
             }
             .frame(width: 390, height: 844)
