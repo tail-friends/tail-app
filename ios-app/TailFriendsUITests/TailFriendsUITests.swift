@@ -3639,6 +3639,42 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["creatureDetailRecordEmpty.description"].waitForExistence(timeout: 3))
     }
 
+    func testFeedingSaveFailureShowsFigmaToast() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-save-failure")
+        app.launch()
+
+        let toast = app.staticTexts["feeding.saveFailureToast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        XCTAssertEqual(toast.label, "저장하지 못했어요 · 연결을 확인하고 다시 눌러 주세요")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma E-8 feeding save failure"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testFeedingSaveFailureToastStaysAboveSave() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-save-failure")
+        app.launch()
+
+        let toast = app.staticTexts["feeding.saveFailureToast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        let save = app.buttons["feeding.save"]
+        XCTAssertTrue(save.isHittable)
+        XCTAssertLessThanOrEqual(toast.frame.maxY, save.frame.minY)
+    }
+
+    func testFeedingRecordWithoutFailureHidesToast() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-record")
+        app.launch()
+
+        XCTAssertTrue(app.buttons["feeding.save"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["feeding.saveFailureToast"].exists)
+    }
+
     func testFeedingSavedPreviewShowsSampleStateAndPrototypeDestinations() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-saved")
