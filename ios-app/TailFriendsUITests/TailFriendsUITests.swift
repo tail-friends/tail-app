@@ -1730,7 +1730,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["friendSelection.title"].waitForExistence(timeout: 5))
         app.buttons["friendSelection.friend.yukyi"].tap()
         app.buttons["friendSelection.close"].tap()
-        XCTAssertEqual(petSelector.label, "친구 육이 선택")
+        XCTAssertEqual(petSelector.label, "친구 욱이 선택")
         XCTAssertTrue(app.buttons["recordList.record.feeding-1017"].waitForExistence(timeout: 5))
 
         petSelector.tap()

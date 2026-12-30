@@ -10,7 +10,7 @@ struct FriendSelectionFriend: Identifiable, Equatable {
     let avatarTone: FriendAvatarTone
 
     static let samples = [
-        FriendSelectionFriend(id: idWithLocalRecordSamples, name: "육이", species: "레오파드 게코", initial: "육", avatarTone: .forest),
+        FriendSelectionFriend(id: idWithLocalRecordSamples, name: "욱이", species: "레오파드 게코", initial: "욱", avatarTone: .forest),
         FriendSelectionFriend(id: "chito", name: "치토", species: "비어디드 드래곤", initial: "치", avatarTone: .forest),
         FriendSelectionFriend(id: "leo", name: "레오", species: "크레스티드 게코", initial: "레", avatarTone: .forest),
         FriendSelectionFriend(id: "sera", name: "세라", species: "볼 파이톤", initial: "세", avatarTone: .forest),

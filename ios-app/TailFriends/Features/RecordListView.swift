@@ -38,7 +38,7 @@ struct RecordListView: View {
         case .none:
             return "선택 없음"
         case .friend(let id):
-            return FriendSelectionFriend.samples.first(where: { $0.id == id })?.name ?? "육이"
+            return FriendSelectionFriend.samples.first(where: { $0.id == id })?.name ?? "욱이"
         }
     }
 
