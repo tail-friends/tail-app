@@ -32,11 +32,8 @@ struct HabitatItemPurchasePreviewView: View {
     private var store: some View {
         ZStack {
             GeometryReader { proxy in
-                Image("habitat_purchase_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: proxy.size.width, height: proxy.size.height)
-                    .clipped()
+                FigmaBackground(warmY: 525)
+                    .ignoresSafeArea()
             }
             .ignoresSafeArea()
 

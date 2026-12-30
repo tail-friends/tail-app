@@ -12,13 +12,8 @@ struct PhotoHealthCheckView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                Image("data_photos_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
+                FigmaBackground()
                     .ignoresSafeArea()
-                    .accessibilityHidden(true)
 
                 VStack(spacing: 0) {
                     navigationHeader

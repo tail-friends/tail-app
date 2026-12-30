@@ -14,10 +14,8 @@ struct WidgetLockPreviewView: View {
 
             ZStack(alignment: .top) {
                 WidgetLockPreviewPalette.canvas
-                Image("widget_lock_preview_background")
-                    .resizable()
+                FigmaBackground(showsGreen: false)
                     .frame(width: 390, height: 844)
-                    .accessibilityHidden(true)
 
                 VStack(spacing: 0) {
                     dynamicIsland

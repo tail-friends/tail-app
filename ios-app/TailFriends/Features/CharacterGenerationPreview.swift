@@ -13,11 +13,8 @@ struct CharacterGenerationPreview: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .topLeading) {
-                Image("character_generation_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
+                FigmaBackground()
+                    .ignoresSafeArea()
 
                 HStack {
                     Text("9:41")

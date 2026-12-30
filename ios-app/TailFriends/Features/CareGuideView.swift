@@ -21,11 +21,8 @@ struct CareGuideView: View {
             .frame(maxWidth: .infinity, alignment: .top)
         }
         .background {
-            Image("care_guide_background")
-                .resizable()
-                .scaledToFill()
+            FigmaBackground(warmY: 552)
                 .ignoresSafeArea()
-                .accessibilityHidden(true)
         }
         .preferredColorScheme(.light)
     }

@@ -16,15 +16,8 @@ struct HabitatDecorateView: View {
             Color(red: 250.0 / 255.0, green: 247.0 / 255.0, blue: 240.0 / 255.0)
                 .ignoresSafeArea()
 
-            Image("habitat_purchase_background")
-                .resizable()
-                .scaledToFill()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .blur(radius: 4)
-                .opacity(0.78)
-                .clipped()
+            FigmaBackground(warmY: 525)
                 .ignoresSafeArea()
-                .accessibilityHidden(true)
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 18) {

@@ -14,14 +14,8 @@ struct TodayTasksView: View {
                 TodayTasksHomePalette.canvas
                     .ignoresSafeArea()
 
-                Image("today_tasks_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .blur(radius: 24)
-                    .clipped()
+                FigmaBackground(warmY: 570)
                     .ignoresSafeArea()
-                    .accessibilityHidden(true)
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {

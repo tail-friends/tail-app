@@ -33,17 +33,7 @@ struct CharacterNotFoundPreview: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                if reason == .creationFailed {
-                    FigmaBackground()
-                } else {
-                    Image("character_not_found_background")
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: geometry.size.width, height: geometry.size.height)
-                        .clipped()
-                        .ignoresSafeArea()
-                        .accessibilityHidden(true)
-                }
+                FigmaBackground()
 
                 statusBar
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

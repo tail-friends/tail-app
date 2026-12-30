@@ -20,12 +20,8 @@ struct RegistrationCompleteView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .topLeading) {
-                Image("registration_complete_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-                    .accessibilityHidden(true)
+                FigmaBackground()
+                    .ignoresSafeArea()
 
                 HStack {
                     Text("9:41")

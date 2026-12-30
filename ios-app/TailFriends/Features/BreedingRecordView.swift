@@ -28,11 +28,8 @@ struct BreedingRecordView: View {
             .padding(.bottom, 24)
         }
         .background {
-            Image("breeding_record_background")
-                .resizable()
-                .scaledToFill()
+            FigmaBackground(warmY: 525)
                 .ignoresSafeArea()
-                .accessibilityHidden(true)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             registrationButton

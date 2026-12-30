@@ -11,12 +11,8 @@ struct TermsOfServiceView: View {
     var body: some View {
         ZStack {
             GeometryReader { geometry in
-                Image("terms_conditions_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-                    .accessibilityHidden(true)
+                FigmaBackground(warmY: 570)
+                    .ignoresSafeArea()
             }
             .ignoresSafeArea()
 

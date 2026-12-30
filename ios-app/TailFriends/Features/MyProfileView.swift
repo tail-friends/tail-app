@@ -24,11 +24,8 @@ struct MyProfileView: View {
                     .padding(.bottom, 112)
                     .frame(maxWidth: .infinity)
                     .background(alignment: .top) {
-                        Image("my_profile_background")
-                            .resizable()
-                            .frame(width: geometry.size.width, height: 1124)
-                            .clipped()
-                            .accessibilityHidden(true)
+                        FigmaBackground(warmY: 628.5)
+                            .frame(width: geometry.size.width, height: 844)
                     }
                 }
                 .scrollIndicators(.hidden)

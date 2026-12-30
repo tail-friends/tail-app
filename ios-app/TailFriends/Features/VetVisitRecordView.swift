@@ -58,12 +58,8 @@ struct VetVisitRecordView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
             GeometryReader { geometry in
-                Image("vet_visit_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-                    .accessibilityHidden(true)
+                FigmaBackground(warmY: 552)
+                    .ignoresSafeArea()
             }
             .ignoresSafeArea()
         }
