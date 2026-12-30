@@ -4295,6 +4295,61 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
     }
 
+    func testHealthPhotoCheckShowsFigmaSample() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-health-photo-check")
+        app.launch()
+
+        let camera = app.buttons["healthPhotoCheck.camera"]
+        XCTAssertTrue(camera.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["healthPhotoCheck.title"].label, "건강 관리")
+        XCTAssertEqual(app.staticTexts["healthPhotoCheck.limit"].label, "AI 분석은 캐릭터 생성과 같은 하루 한도를 써요")
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 11-0 health photo check"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testHealthPhotoCheckPhotoButtonsOpenResult() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-health-photo-check")
+        app.launch()
+
+        let camera = app.buttons["healthPhotoCheck.camera"]
+        XCTAssertTrue(camera.waitForExistence(timeout: 5))
+        for identifier in ["healthPhotoCheck.camera", "healthPhotoCheck.album"] {
+            app.buttons[identifier].tap()
+            XCTAssertTrue(app.buttons["photoHealth.back"].waitForExistence(timeout: 5))
+            app.buttons["photoHealth.back"].tap()
+            XCTAssertTrue(camera.waitForExistence(timeout: 5))
+        }
+    }
+
+    func testHealthPhotoCheckClimateOpensTemperatureHumidity() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-health-photo-check")
+        app.launch()
+
+        let camera = app.buttons["healthPhotoCheck.camera"]
+        XCTAssertTrue(camera.waitForExistence(timeout: 5))
+        app.buttons["healthPhotoCheck.climate"].tap()
+        XCTAssertTrue(app.buttons["healthClimate.back"].waitForExistence(timeout: 5))
+        app.buttons["healthClimate.back"].tap()
+        XCTAssertTrue(camera.waitForExistence(timeout: 5))
+    }
+
+    func testHealthPhotoCheckBackOpensHealthManagement() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-health-photo-check")
+        app.launch()
+
+        let camera = app.buttons["healthPhotoCheck.camera"]
+        XCTAssertTrue(camera.waitForExistence(timeout: 5))
+        app.buttons["healthPhotoCheck.back"].tap()
+        XCTAssertTrue(app.staticTexts["healthOverview.title"].waitForExistence(timeout: 5))
+    }
+
     func testHealthCareVisitListActionsShowPreviewOnlyNotices() {
         let app = launchHealthCareVisitListPreview()
 

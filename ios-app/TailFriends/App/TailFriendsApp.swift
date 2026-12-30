@@ -39,6 +39,8 @@ struct TailFriendsApp: App {
                 BatchCleaningConfirmationPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-batch-feeding-confirmation") {
                 BatchFeedingConfirmationPreviewHost()
+            } else if ProcessInfo.processInfo.arguments.contains("--preview-health-photo-check") {
+                HealthPhotoCheckPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-batch-record-selection") {
                 BatchRecordSelectionPreviewHost()
             } else if ProcessInfo.processInfo.arguments.contains("--preview-profile-edit") {
@@ -414,6 +416,25 @@ private struct BatchRecordSelectionPreviewHost: View {
             }
         }
         .preferredColorScheme(.light)
+    }
+}
+
+private struct HealthPhotoCheckPreviewHost: View {
+    private enum Route { case check, result, climate, overview }
+    @State private var route: Route = .check
+
+    var body: some View {
+        switch route {
+        case .check:
+            HealthPhotoCheckView(
+                onBack: { route = .overview },
+                onClimateTap: { route = .climate },
+                onPhotoTap: { route = .result }
+            )
+        case .result: PhotoHealthCheckView(onBack: { route = .check })
+        case .climate: HealthCareTemperatureHumidityView(onBack: { route = .check })
+        case .overview: HealthManagementPreviewHost()
+        }
     }
 }
 
