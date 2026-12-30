@@ -54,7 +54,7 @@ struct FeedingRecordView: View {
             let fullHeight = stableFullHeight ?? measuredFullHeight
             let topInset = stableTopInset ?? measuredTopInset
             let bottomInset = stableBottomInset ?? measuredBottomInset
-            let sheetTopOffset: CGFloat = selectedRecordType == .weight ? 173 : 294
+            let sheetTopOffset: CGFloat = selectedRecordType == .weight ? 173 : 293
             let sheetHeight = max(500, fullHeight - sheetTopOffset)
 
             ZStack(alignment: .bottom) {
@@ -224,8 +224,7 @@ struct FeedingRecordView: View {
             sheetHeader {
                 dismissSheet(distance: dismissalDistance)
             }
-                .padding(.top, 12)
-                .padding(.bottom, 16)
+                .padding(.vertical, 20)
 
             ScrollViewReader { scrollProxy in
                 GeometryReader { scrollGeometry in
@@ -233,7 +232,7 @@ struct FeedingRecordView: View {
                     let keyboardInset = keyboardOverlap(with: scrollFrame)
 
                     ScrollView(showsIndicators: false) {
-                        VStack(spacing: 16) {
+                        VStack(spacing: 20) {
                             recordTypeControl
                             if selectedRecordType == .molting {
                                 moltStatusSection
@@ -249,7 +248,7 @@ struct FeedingRecordView: View {
                                 foodSection
                                 quantitySection
                                 notEatenSection
-                                memoSection(text: $memo, identifier: "feeding.memo", usesGlassStyle: didNotEat)
+                                memoSection(text: $memo, identifier: "feeding.memo", usesGlassStyle: true)
                                     .id("feeding.memo.focus-target")
                             }
                         }
@@ -299,7 +298,7 @@ struct FeedingRecordView: View {
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 10)
-                .padding(.bottom, max(12, bottomInset + 8))
+                .padding(.bottom, max(12, bottomInset + 1))
         }
         .background {
             GeometryReader { backgroundGeometry in
@@ -314,8 +313,8 @@ struct FeedingRecordView: View {
                         } else {
                             LinearGradient(
                                 colors: [.white.opacity(0.94), .white.opacity(0.64)],
-                                startPoint: .top,
-                                endPoint: .bottom
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
                             )
                         }
                     }
@@ -347,10 +346,10 @@ struct FeedingRecordView: View {
     private func dragHandle(dismissalDistance: CGFloat) -> some View {
         Capsule()
             .fill(FeedingPalette.handle)
-            .frame(width: 50, height: 5)
-            .padding(.top, 10)
+            .frame(width: 32, height: 4)
+            .padding(.top, 13)
             .frame(maxWidth: .infinity)
-            .frame(height: 15, alignment: .top)
+            .frame(height: 17, alignment: .top)
             .overlay(alignment: .top) {
                 Color.clear
                     .frame(width: 120, height: 44)
@@ -393,14 +392,17 @@ struct FeedingRecordView: View {
 
     private func sheetHeader(onClose: @escaping () -> Void) -> some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text("기록 추가")
                     .font(.custom("Jua", size: 16, relativeTo: .headline))
+                    .tracking(-0.3)
+                    .frame(minHeight: 22)
                     .foregroundStyle(FeedingPalette.primary)
                     .accessibilityAddTraits(.isHeader)
 
                 Text("욱이 · 10월 20일")
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .frame(minHeight: 14)
                     .foregroundStyle(FeedingPalette.tertiary)
             }
 
@@ -409,23 +411,25 @@ struct FeedingRecordView: View {
             Button {
                 onClose()
             } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(FeedingPalette.primary)
+                Image("icon_close_16")
+                    .resizable()
+                    .frame(width: 16, height: 16)
                     .frame(width: 36, height: 36)
                     .background(.white.opacity(0.82), in: Circle())
                     .overlay { Circle().strokeBorder(.white, lineWidth: 1) }
                     .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("닫기")
             .accessibilityIdentifier("feeding.close")
+            .padding(-4)
         }
         .padding(.horizontal, 24)
     }
 
     private var recordTypeControl: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 0) {
             ForEach(FeedingRecordType.allCases) { type in
                 let isSelected = selectedRecordType == type
 
@@ -453,14 +457,13 @@ struct FeedingRecordView: View {
                             .font(.custom("Jua", size: 12, relativeTo: .subheadline))
                     }
                     .foregroundStyle(isSelected ? FeedingPalette.primary : FeedingPalette.secondary)
-                    .frame(maxWidth: .infinity, minHeight: selectedRecordType == .weight ? 36 : 44)
+                    .frame(maxWidth: .infinity, minHeight: 36)
                     .background {
                         if isSelected {
-                            Capsule()
-                                .fill(.white.opacity(0.96))
-                                .shadow(color: FeedingPalette.shadow, radius: 5, x: 0, y: 3)
+                            selectedCapsule
                         }
                     }
+                    .frame(minHeight: 44)
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -469,10 +472,28 @@ struct FeedingRecordView: View {
                 .accessibilityIdentifier("feeding.type.\(type.rawValue)")
             }
         }
-        .padding(selectedRecordType == .weight ? 3 : 4)
-        .background(FeedingPalette.controlTrack, in: Capsule())
+        .padding(.horizontal, 4)
+        .background { glassBackground(Capsule()) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("feeding.typePicker")
+    }
+
+    private var selectedCapsule: some View {
+        Capsule()
+            .fill(.white)
+            .overlay { Capsule().strokeBorder(Color(feedingHex: 0xE6E1D6).opacity(0.9), lineWidth: 1) }
+            .shadow(color: FeedingPalette.moltShadow.opacity(0.06), radius: 1, x: 0, y: 1)
+            .shadow(color: FeedingPalette.moltShadow.opacity(0.10), radius: 4, x: 0, y: 2)
+    }
+
+    private func glassBackground(_ shape: some InsettableShape) -> some View {
+        shape
+            .fill(LinearGradient(
+                colors: [.white.opacity(0.78), .white.opacity(0.4)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ))
+            .overlay { shape.strokeBorder(.white, lineWidth: 1) }
     }
 
     private var weightDisplay: some View {
@@ -495,8 +516,7 @@ struct FeedingRecordView: View {
                 .accessibilityIdentifier("feeding.weight.helper")
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 12)
-        .padding(.vertical, 16)
+        .padding(.vertical, 17)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("feeding.weight.display")
     }
@@ -512,7 +532,6 @@ struct FeedingRecordView: View {
                 }
             }
         }
-        .padding(.top, 16)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("feeding.weight.keypad")
     }
@@ -531,7 +550,7 @@ struct FeedingRecordView: View {
                 }
             }
             .foregroundStyle(FeedingPalette.primary)
-            .frame(maxWidth: .infinity, minHeight: 50)
+            .frame(maxWidth: .infinity, minHeight: 52)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -603,7 +622,7 @@ struct FeedingRecordView: View {
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: 49)
             .contentShape(Rectangle())
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
@@ -624,6 +643,7 @@ struct FeedingRecordView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("탈피 상태")
                 .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .frame(minHeight: 14)
                 .foregroundStyle(FeedingPalette.secondary)
                 .accessibilityAddTraits(.isHeader)
 
@@ -650,6 +670,7 @@ struct FeedingRecordView: View {
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
+                    .padding(.vertical, -7)
                     .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                     .accessibilityIdentifier("feeding.molting.status.\(status.rawValue)")
@@ -660,9 +681,10 @@ struct FeedingRecordView: View {
     }
 
     private var retainedAreasSection: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("남은 허물 확인 (부분 탈피 시)")
                 .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .frame(minHeight: 14)
                 .foregroundStyle(FeedingPalette.secondary)
                 .accessibilityAddTraits(.isHeader)
 
@@ -689,6 +711,7 @@ struct FeedingRecordView: View {
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
+                    .padding(.vertical, -7)
                     .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                     .accessibilityIdentifier("feeding.molting.area.\(area.rawValue)")
@@ -733,7 +756,7 @@ struct FeedingRecordView: View {
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: 49)
             .background {
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .fill(.ultraThinMaterial)
@@ -804,13 +827,14 @@ struct FeedingRecordView: View {
     }
 
     private var foodSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("먹이")
                 .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .frame(minHeight: 14)
                 .foregroundStyle(FeedingPalette.secondary)
                 .accessibilityAddTraits(.isHeader)
 
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 ForEach(FeedingFood.allCases) { food in
                     let isSelected = selectedFood == food
 
@@ -821,17 +845,20 @@ struct FeedingRecordView: View {
                         Text(food.title)
                             .font(.custom("Jua", size: 12, relativeTo: .subheadline))
                             .foregroundStyle(isSelected ? FeedingPalette.primary : FeedingPalette.secondary)
-                            .padding(.horizontal, 12)
-                            .frame(minHeight: 38)
+                            .padding(.horizontal, isSelected ? 13 : 15)
+                            .frame(minHeight: 30)
                             .background {
-                                Capsule()
-                                    .fill(isSelected ? .white : FeedingPalette.unselectedChip)
-                                    .shadow(color: isSelected ? FeedingPalette.shadow : .clear, radius: 4, x: 0, y: 2)
+                                if isSelected {
+                                    selectedCapsule
+                                } else {
+                                    glassBackground(Capsule())
+                                }
                             }
                             .frame(minWidth: 45, minHeight: 44)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .padding(.vertical, -7)
                     .accessibilityLabel(food.title)
                     .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
                     .accessibilityIdentifier("feeding.food.\(food.rawValue)")
@@ -845,9 +872,10 @@ struct FeedingRecordView: View {
     }
 
     private var quantitySection: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 14) {
             Text("수량")
-                .font(.custom("Jua", size: 14, relativeTo: .body))
+                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .tracking(-0.1)
                 .foregroundStyle(FeedingPalette.primary)
 
             Spacer(minLength: 0)
@@ -855,22 +883,27 @@ struct FeedingRecordView: View {
             Button {
                 quantity = max(0, quantity - 1)
             } label: {
-                Image(systemName: "minus")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(FeedingPalette.primary)
-                    .frame(width: 44, height: 44)
+                Image("feeding_quantity_minus")
+                    .resizable()
+                    .frame(width: 12, height: 12)
+                    .frame(width: 30, height: 30)
                     .background(.white, in: Circle())
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .padding(-7)
             .accessibilityLabel("수량 줄이기")
             .accessibilityIdentifier("feeding.quantity.decrease")
 
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text("\(quantity)")
                     .font(.custom("Jua", size: 16, relativeTo: .body))
+                    .tracking(-0.3)
                     .accessibilityIdentifier("feeding.quantity.value")
                 Text("마리")
                     .font(.custom("Jua", size: 12, relativeTo: .subheadline))
+                    .foregroundStyle(FeedingPalette.secondary)
             }
             .foregroundStyle(FeedingPalette.primary)
             .fixedSize()
@@ -878,19 +911,23 @@ struct FeedingRecordView: View {
             Button {
                 quantity += 1
             } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(FeedingPalette.primary)
-                    .frame(width: 44, height: 44)
+                Image("feeding_quantity_plus")
+                    .resizable()
+                    .frame(width: 12, height: 12)
+                    .frame(width: 30, height: 30)
                     .background(.white, in: Circle())
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .padding(-7)
             .accessibilityLabel("수량 늘리기")
             .accessibilityIdentifier("feeding.quantity.increase")
         }
-        .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, minHeight: 58)
-        .background(FeedingPalette.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.leading, 19)
+        .padding(.trailing, 11)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .background { glassBackground(RoundedRectangle(cornerRadius: 22, style: .continuous)) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("feeding.quantity")
         .disabled(didNotEat)
@@ -903,13 +940,16 @@ struct FeedingRecordView: View {
             didNotEat.toggle()
         } label: {
             HStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text("안 먹음")
                         .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .tracking(-0.1)
+                        .frame(minHeight: 19)
                         .foregroundStyle(FeedingPalette.primary)
                     Text(didNotEat ? "안 먹음으로 기록하면 수량은 0으로 저장돼요" : "체크하면 다음 급여일 계산에서 빠져요")
                         .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(FeedingPalette.secondary)
+                        .foregroundStyle(FeedingPalette.tertiary)
+                        .frame(minHeight: 14)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("feeding.refusal.helper")
                 }
@@ -921,10 +961,11 @@ struct FeedingRecordView: View {
                     .frame(width: 40, height: 24)
                     .accessibilityHidden(true)
             }
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: 64)
-            .background(FeedingPalette.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .padding(.leading, 19)
+            .padding(.trailing, 13)
+            .frame(maxWidth: .infinity, minHeight: 59)
+            .background { glassBackground(RoundedRectangle(cornerRadius: 22, style: .continuous)) }
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("안 먹음")
@@ -937,6 +978,7 @@ struct FeedingRecordView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("메모")
                 .font(.custom("Jua", size: usesGlassStyle ? 12 : 11, relativeTo: .caption))
+                .frame(minHeight: 16)
                 .foregroundStyle(FeedingPalette.secondary)
                 .accessibilityAddTraits(.isHeader)
 
@@ -1019,8 +1061,9 @@ struct FeedingRecordView: View {
             Text("저장")
                 .font(.custom("Jua", size: 14, relativeTo: .body))
                 .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: selectedRecordType == .feeding ? 50 : 48)
+                .frame(maxWidth: .infinity, minHeight: 48)
                 .background(FeedingPalette.forest, in: Capsule())
+                .shadow(color: Color(feedingHex: 0x14120F).opacity(0.18), radius: 10, x: 0, y: 8)
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

@@ -100,7 +100,7 @@ struct CharacterNotFoundPreview: View {
     private var header: some View {
         HStack {
             Button(action: onClose) {
-                Image("character_generation_close")
+                Image("icon_close_16")
                     .resizable()
                     .frame(width: 16, height: 16)
                     .frame(width: 36, height: 36)

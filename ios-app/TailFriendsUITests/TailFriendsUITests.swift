@@ -3836,6 +3836,19 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertLessThanOrEqual(toast.frame.maxY, save.frame.minY)
     }
 
+    func testFeedingRecordSheetMatchesFigmaSpacing() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-feeding-record")
+        app.launch()
+
+        let save = app.buttons["feeding.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertEqual(save.frame.height, 48, accuracy: 1)
+        let notEaten = app.buttons["feeding.notEaten"].frame
+        XCTAssertEqual(notEaten.height, 59, accuracy: 1)
+        XCTAssertEqual(notEaten.minY - app.staticTexts["기록 추가"].frame.minY, 260, accuracy: 3)
+    }
+
     func testFeedingRecordWithoutFailureHidesToast() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-feeding-record")
