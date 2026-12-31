@@ -6,83 +6,19 @@ struct BreedingRecordView: View {
     @State private var isShowingRegistrationNotice = false
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 0) {
-                header
-                    .padding(.bottom, 18)
-
-                HStack(spacing: 8) {
-                    ForEach(BreedingRecordExamples.participants) { participant in
-                        BreedingParticipantCard(participant: participant)
-                    }
+        FigmaScreen(title: "번식 기록", idPrefix: "breedingRecord", warmY: 525, onBack: onBack) {
+            EmptyView()
+        } content: {
+            HStack(spacing: 8) {
+                ForEach(BreedingRecordExamples.participants) { participant in
+                    BreedingParticipantCard(participant: participant)
                 }
-                .padding(.bottom, 18)
-
-                BreedingFactsCard(rows: BreedingRecordExamples.rows)
-                    .padding(.bottom, 18)
-
-                BreedingCountdownNotice()
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 4)
-            .padding(.bottom, 24)
-        }
-        .background {
-            FigmaBackground(warmY: 525)
-                .ignoresSafeArea()
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BreedingFactsCard(rows: BreedingRecordExamples.rows)
+            BreedingCountdownNotice()
+        } bottom: {
             registrationButton
-                .frame(maxWidth: 342)
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
-                .padding(.bottom, 8)
-                .frame(maxWidth: .infinity)
-                .background {
-                    LinearGradient(
-                        colors: [
-                            Color(red: 250 / 255.0, green: 247 / 255.0, blue: 240 / 255.0).opacity(0.72),
-                            Color(red: 250 / 255.0, green: 247 / 255.0, blue: 240 / 255.0)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .ignoresSafeArea(edges: .bottom)
-                }
         }
-        .preferredColorScheme(.light)
-    }
-
-    private var header: some View {
-        HStack {
-            Button(action: onBack) {
-                Image("breeding_record_back")
-                    .resizable()
-                    .frame(width: 16, height: 16)
-                    .frame(width: 36, height: 36)
-                    .background(BreedingRecordSurface(cornerRadius: 18))
-                    .frame(width: 44, height: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("뒤로가기")
-            .accessibilityIdentifier("breedingRecord.back")
-
-            Spacer(minLength: 0)
-
-            Text("번식 기록")
-                .font(.custom("Jua", size: 14, relativeTo: .subheadline))
-                .foregroundStyle(BreedingRecordPalette.ink)
-                .accessibilityIdentifier("breedingRecord.title")
-                .allowsHitTesting(false)
-
-            Spacer(minLength: 0)
-
-            Color.clear
-                .frame(width: 44, height: 44)
-                .accessibilityHidden(true)
-        }
-        .frame(height: 44)
     }
 
     private var registrationButton: some View {
@@ -91,10 +27,10 @@ struct BreedingRecordView: View {
         } label: {
             Text("아기 개체 등록")
                 .font(.custom("Jua", size: 14, relativeTo: .subheadline))
+                .tracking(-0.2)
                 .foregroundStyle(BreedingRecordPalette.ink)
                 .frame(maxWidth: .infinity, minHeight: 50)
-                .background(BreedingRecordSurface(cornerRadius: 25))
-                .shadow(color: BreedingRecordPalette.shadow, radius: 18, x: 0, y: 8)
+                .figmaGlass(in: Capsule(), from: 0.94, to: 0.64, isElevated: true)
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

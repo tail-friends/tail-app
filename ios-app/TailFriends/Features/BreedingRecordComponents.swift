@@ -8,6 +8,7 @@ struct BreedingParticipantCard: View {
             Text(participant.role)
                 .font(.custom("Jua", size: 11, relativeTo: .caption))
                 .foregroundStyle(BreedingRecordPalette.tertiary)
+                .frame(minHeight: 14)
                 .accessibilityIdentifier("breedingRecord.participant.\(participant.id).role")
 
             Text(participant.name)
@@ -15,11 +16,12 @@ struct BreedingParticipantCard: View {
                 .foregroundStyle(BreedingRecordPalette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
+                .frame(minHeight: 19)
                 .accessibilityIdentifier("breedingRecord.participant.\(participant.id).name")
         }
         .frame(maxWidth: .infinity, minHeight: 65, alignment: .leading)
-        .padding(.horizontal, 16)
-        .background(BreedingRecordSurface(cornerRadius: 12))
+        .padding(.horizontal, 17)
+        .figmaGlass(in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .contain)
     }
 }
@@ -46,20 +48,19 @@ struct BreedingFactsCard: View {
                         .minimumScaleFactor(0.85)
                         .accessibilityIdentifier("breedingRecord.row.\(row.id).value")
                 }
-                .frame(minHeight: 48)
+                .frame(minHeight: 47)
 
                 if index < rows.count - 1 {
                     Rectangle()
-                        .fill(BreedingRecordPalette.border.opacity(0.75))
-                        .frame(height: 0.5)
+                        .fill(BreedingRecordPalette.border)
+                        .frame(height: 1)
                         .accessibilityHidden(true)
                 }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 2)
-        .background(BreedingRecordSurface(cornerRadius: 22))
-        .shadow(color: BreedingRecordPalette.shadow, radius: 18, x: 0, y: 8)
+        .padding(.horizontal, 17)
+        .padding(.vertical, 3)
+        .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
     }
 }
 
@@ -67,10 +68,11 @@ struct BreedingCountdownNotice: View {
     var body: some View {
         HStack(spacing: 10) {
             Text(BreedingRecordExamples.hatchCountdown)
-                .font(.custom("Jua", size: 10, relativeTo: .caption2))
-                .foregroundStyle(BreedingRecordPalette.forest)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
+                .font(.custom("Jua", size: 11, relativeTo: .caption2))
+                .foregroundStyle(BreedingRecordPalette.success)
+                .frame(minHeight: 14)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
                 .background(BreedingRecordPalette.successBackground, in: Capsule())
                 .accessibilityIdentifier("breedingRecord.countdown")
 
@@ -84,29 +86,8 @@ struct BreedingCountdownNotice: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, minHeight: 50)
-        .padding(.horizontal, 16)
-        .background(BreedingRecordSurface(cornerRadius: 22))
+        .padding(.horizontal, 17)
+        .figmaGlass(in: CreatureDetailStyle.card)
         .accessibilityElement(children: .contain)
-    }
-}
-
-struct BreedingRecordSurface: View {
-    let cornerRadius: CGFloat
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            .fill(.ultraThinMaterial)
-            .overlay {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(LinearGradient(
-                        colors: [.white.opacity(0.78), .white.opacity(0.4)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ))
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(.white.opacity(0.94), lineWidth: 1)
-            }
     }
 }
