@@ -11,42 +11,22 @@ struct ContactInquiryView: View {
     private let characterLimit = InquiryTextLimit.maximumCount
 
     var body: some View {
-        ZStack {
-            InquiryPalette.background
-                .ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                navigationHeader
-                    .padding(.horizontal, 24)
-                    .padding(.top, 4)
-                    .padding(.bottom, 18)
-
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 20) {
-                        inquiryTypeSection
-                        titleSection
-                        messageSection
-                        attachmentButton
-                        Text("답변은 가입한 이메일로 보내드려요")
-                            .font(.custom("Jua", size: 11, relativeTo: .caption))
-                            .foregroundStyle(InquiryPalette.secondary)
-                            .accessibilityIdentifier("inquiry.replyEmailNote")
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 2)
-                    .padding(.bottom, 24)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .scrollDismissesKeyboard(.interactively)
-            }
+        FigmaScreen(title: "문의하기", idPrefix: "inquiry", spacing: 20, onBack: onBack) {
+            EmptyView()
+        } content: {
+            inquiryTypeSection
+            titleSection
+            messageSection
+            attachmentButton
+            Text("답변은 가입한 이메일로 보내드려요")
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.tertiary)
+                .frame(minHeight: 14)
+                .accessibilityIdentifier("inquiry.replyEmailNote")
+        } bottom: {
+            FigmaPrimaryButton(title: "보내기", identifier: "inquiry.send", height: 50) { unavailableAction = .send }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            sendButton
-                .padding(.horizontal, 24)
-                .padding(.top, 10)
-                .padding(.bottom, 8)
-                .background(InquiryPalette.background.opacity(0.96))
-        }
+        .scrollDismissesKeyboard(.interactively)
         .alert(item: $unavailableAction) { action in
             Alert(
                 title: Text(action.title),
@@ -54,118 +34,70 @@ struct ContactInquiryView: View {
                 dismissButton: .default(Text("확인"))
             )
         }
-        .preferredColorScheme(.light)
-    }
-
-    private var navigationHeader: some View {
-        ZStack {
-            Text("문의하기")
-                .font(.custom("Jua", size: 15, relativeTo: .headline))
-                .foregroundStyle(InquiryPalette.title)
-                .accessibilityIdentifier("inquiry.title")
-
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(InquiryPalette.title)
-                        .frame(width: 44, height: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("뒤로")
-                .accessibilityIdentifier("inquiry.back")
-                Spacer(minLength: 0)
-            }
-        }
-        .frame(height: 44)
     }
 
     private var inquiryTypeSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             sectionLabel("문의 유형", identifier: "inquiry.type.label")
 
             HStack(spacing: 8) {
                 ForEach(InquiryType.allCases) { type in
-                    Button {
-                        selectedType = type
-                    } label: {
-                        Text(type.title)
-                            .font(.custom("Jua", size: 12, relativeTo: .body))
-                            .foregroundStyle(InquiryPalette.title)
-                            .padding(.horizontal, 13)
-                            .frame(minHeight: 40)
-                            .background {
-                                Capsule()
-                                    .fill(.white.opacity(selectedType == type ? 0.98 : 0.72))
-                            }
-                            .overlay {
-                                if selectedType == type {
-                                    Capsule()
-                                        .strokeBorder(InquiryPalette.stroke, lineWidth: 1)
-                                        .allowsHitTesting(false)
-                                }
-                            }
-                            .shadow(
-                                color: selectedType == type ? InquiryPalette.shadow : .clear,
-                                radius: 5,
-                                x: 0,
-                                y: 2
-                            )
-                            .contentShape(Capsule())
+                    Button { selectedType = type } label: {
+                        FigmaChoicePill(title: type.title, isSelected: selectedType == type)
+                            .contentShape(Rectangle().inset(by: -4))
                     }
                     .buttonStyle(.plain)
                     .accessibilityValue(selectedType == type ? "선택됨" : "선택 안 됨")
                     .accessibilityIdentifier("inquiry.type.\(type.rawValue)")
                 }
-                Spacer(minLength: 0)
             }
         }
     }
 
     private var titleSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionLabel("제목", identifier: "inquiry.subject.label")
+            sectionLabel("제목", identifier: "inquiry.subject.label", size: 12)
 
             TextField(
                 "",
                 text: $title,
                 prompt: Text("캐릭터가 생성되지 않아요")
-                    .foregroundColor(InquiryPalette.title)
+                    .foregroundColor(CreatureDetailStyle.ink)
             )
-            .font(.custom("Jua", size: 14, relativeTo: .body))
-            .foregroundStyle(InquiryPalette.title)
+            .font(.custom("Jua", size: 13, relativeTo: .body))
+            .tracking(-0.1)
+            .foregroundStyle(CreatureDetailStyle.ink)
             .textInputAutocapitalization(.sentences)
             .submitLabel(.next)
             .padding(.horizontal, 17)
-            .frame(height: 52)
-            .background(.white.opacity(0.84))
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .frame(minHeight: 48)
+            .figmaGlass(in: fieldShape, from: 0.94, to: 0.64)
             .accessibilityLabel("제목")
             .accessibilityIdentifier("inquiry.subject")
         }
     }
 
     private var messageSection: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: 6) {
             sectionLabel("내용", identifier: "inquiry.message.label")
 
             ZStack(alignment: .topLeading) {
                 if message.isEmpty {
                     Text("사진을 올리면 68%에서 멈춰요. 아이폰 15, iOS 18입니다.")
-                        .font(.custom("Jua", size: 14, relativeTo: .body))
-                        .foregroundStyle(InquiryPalette.title)
-                        .padding(.horizontal, 18)
-                        .padding(.top, 15)
+                        .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .tracking(-0.1)
+                        .foregroundStyle(CreatureDetailStyle.ink)
+                        .padding(.horizontal, 17)
+                        .padding(.top, 16)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
 
                 TextEditor(text: $message)
-                    .font(.custom("Jua", size: 14, relativeTo: .body))
-                    .foregroundStyle(InquiryPalette.title)
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .foregroundStyle(CreatureDetailStyle.ink)
                     .scrollContentBackground(.hidden)
-                    .tint(InquiryPalette.accent)
+                    .tint(CreatureDetailStyle.green)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                     .onChange(of: message) { _, newValue in
@@ -179,19 +111,20 @@ struct ContactInquiryView: View {
                     .accessibilityIdentifier("inquiry.message")
             }
             .frame(height: 140)
-            .background(.white.opacity(0.84))
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .figmaGlass(in: fieldShape, from: 0.94, to: 0.64)
 
             HStack(spacing: 4) {
-                Text("\(message.count)")
+                Text(verbatim: "\(message.count)")
                     .accessibilityIdentifier("inquiry.message.characterCount")
-                Text("/ \(characterLimit)")
+                // 기기 지역에 따라 1,000이나 1.000으로 바뀌지 않게 한다.
+                Text(verbatim: "/ \(characterLimit)")
             }
-            .font(.custom("Jua", size: 10, relativeTo: .caption))
-            .foregroundStyle(InquiryPalette.secondary)
+            .font(.custom("Jua", size: 11, relativeTo: .caption))
+            .foregroundStyle(CreatureDetailStyle.tertiary)
+            .frame(minHeight: 14)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("내용 글자 수")
-            .accessibilityValue("\(message.count) / \(characterLimit)")
+            .accessibilityValue(Text(verbatim: "\(message.count) / \(characterLimit)"))
         }
     }
 
@@ -200,45 +133,35 @@ struct ContactInquiryView: View {
             unavailableAction = .attachment
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: "camera")
-                    .font(.system(size: 16, weight: .semibold))
+                Image("health_photo_check_camera")
+                    .renderingMode(.template)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .accessibilityHidden(true)
                 Text("스크린샷 첨부 (최대 3장)")
-                    .font(.custom("Jua", size: 12, relativeTo: .body))
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(CreatureDetailStyle.secondary)
+                    .frame(minHeight: 16)
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(InquiryPalette.title)
             .padding(.horizontal, 17)
-            .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
-            .background(.white.opacity(0.84))
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.vertical, 15)
+            .figmaGlass(in: fieldShape)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("스크린샷 첨부, 최대 3장")
         .accessibilityIdentifier("inquiry.attach")
     }
 
-    private var sendButton: some View {
-        Button {
-            unavailableAction = .send
-        } label: {
-            Text("보내기")
-                .font(.custom("Jua", size: 14, relativeTo: .body))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 54)
-                .background(InquiryPalette.accent)
-                .clipShape(Capsule())
-                .shadow(color: InquiryPalette.shadow, radius: 8, x: 0, y: 4)
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("inquiry.send")
+    private var fieldShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 12)
     }
 
-    private func sectionLabel(_ title: String, identifier: String) -> some View {
+    private func sectionLabel(_ title: String, identifier: String, size: CGFloat = 11) -> some View {
         Text(title)
-            .font(.custom("Jua", size: 11, relativeTo: .caption))
-            .foregroundStyle(InquiryPalette.secondary)
+            .font(.custom("Jua", size: size, relativeTo: .caption))
+            .foregroundStyle(CreatureDetailStyle.secondary)
+            .frame(minHeight: size == 12 ? 16 : 14)
             .accessibilityIdentifier(identifier)
     }
 }
@@ -280,15 +203,6 @@ private enum UnavailableAction: String, Identifiable {
         case .send: "문의 전송 기능은 아직 연결되지 않았어요. 작성한 내용은 이 화면에 남아 있어요."
         }
     }
-}
-
-private enum InquiryPalette {
-    static let background = Color(red: 0xFA / 255, green: 0xF7 / 255, blue: 0xF0 / 255)
-    static let title = Color(red: 0.16, green: 0.16, blue: 0.14)
-    static let secondary = Color(red: 0.43, green: 0.41, blue: 0.37)
-    static let accent = Color(red: 0.18, green: 0.42, blue: 0.34)
-    static let stroke = Color(red: 0.90, green: 0.87, blue: 0.81)
-    static let shadow = Color(red: 0.25, green: 0.22, blue: 0.16).opacity(0.10)
 }
 
 enum InquiryTextLimit {
