@@ -11,133 +11,74 @@ struct AccountManagementView: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .top) {
-                Color(red: 0xFA / 255, green: 0xF7 / 255, blue: 0xF0 / 255)
-                    .ignoresSafeArea()
+        FigmaScreen(title: "계정 관리", idPrefix: "account", spacing: 20, onBack: { dismiss() }) {
+            EmptyView()
+        } content: {
+            Text("로그인 정보")
+                .font(.custom("Jua", size: 12, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.secondary)
+                .frame(minHeight: 16)
+                .accessibilityAddTraits(.isHeader)
 
-                VStack(spacing: 0) {
-                    navigationHeader
-                        .padding(.top, 4)
-                        .padding(.bottom, 19)
+            providerCard
 
-                    VStack(alignment: .leading, spacing: 20) {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("로그인 정보")
-                                .font(.custom("Jua", size: 12, relativeTo: .caption))
-                                .foregroundStyle(Palette.secondary)
-
-                            VStack(alignment: .leading, spacing: 10) {
-                                Text("카카오")
-                                    .font(.custom("Jua", size: 12, relativeTo: .body))
-                                    .foregroundStyle(Palette.title)
-                                    .accessibilityIdentifier("account.provider")
-                                Text("연결됨 · 2025년 9월 6일 가입")
-                                    .font(.custom("Jua", size: 9, relativeTo: .caption))
-                                    .foregroundStyle(Palette.secondary)
-                            }
-                            .padding(.horizontal, 20)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .frame(height: 63, alignment: .leading)
-                            .background(.white.opacity(0.78))
-                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                    .strokeBorder(.white.opacity(0.88), lineWidth: 1)
-                                    .allowsHitTesting(false)
-                            }
-                        }
-
-                        VStack(spacing: 0) {
-                            actionRow("로그아웃", identifier: "account.logout", action: onLogoutTap)
-                            Rectangle()
-                                .fill(Palette.divider)
-                                .frame(height: 1)
-                                .padding(.leading, 16)
-                                .accessibilityHidden(true)
-                            actionRow("회원 탈퇴", isDestructive: true, identifier: "account.withdrawal", action: onWithdrawalTap)
-                        }
-                        .padding(.horizontal, 16)
-                        .frame(maxWidth: .infinity)
-                        .background {
-                            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                .fill(LinearGradient(
-                                    colors: [.white.opacity(0.78), .white.opacity(0.40)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ))
-                        }
-                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                .strokeBorder(.white.opacity(0.86), lineWidth: 1)
-                                .allowsHitTesting(false)
-                        }
+            FigmaListCard(items: actions) { item in
+                Button(action: item.action) {
+                    HStack(spacing: 10) {
+                        Text(item.title)
+                            .font(.custom("Jua", size: item.isDestructive ? 11 : 13, relativeTo: .body))
+                            .tracking(item.isDestructive ? 0 : -0.1)
+                            .foregroundStyle(item.isDestructive ? CreatureDetailStyle.clay : CreatureDetailStyle.ink)
+                            .frame(minHeight: item.isDestructive ? 14 : 19)
+                        Spacer(minLength: 0)
+                        Image("my_profile_chevron")
+                            .frame(width: 14, height: 14)
+                            .accessibilityHidden(true)
                     }
-
-                    Spacer(minLength: 0)
-                }
-                .frame(maxWidth: 342)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .padding(.horizontal, 24)
-            }
-            .frame(width: geometry.size.width, height: geometry.size.height)
-        }
-        .preferredColorScheme(.light)
-    }
-
-    private var navigationHeader: some View {
-        ZStack {
-            Text("계정 관리")
-                .font(.custom("Jua", size: 16, relativeTo: .headline))
-                .foregroundStyle(Palette.title)
-                .accessibilityIdentifier("account.title")
-
-            HStack {
-                Button(action: { dismiss() }) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Palette.title)
-                        .frame(width: 44, height: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 14)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("뒤로")
-                .accessibilityIdentifier("account.back")
-                Spacer()
+                .accessibilityIdentifier(item.id)
             }
+        } bottom: {
+            EmptyView()
         }
-        .frame(height: 60)
     }
 
-    private func actionRow(
-        _ title: String,
-        isDestructive: Bool = false,
-        identifier: String,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            HStack {
-                Text(title)
-                    .font(.custom("Jua", size: 14, relativeTo: .body))
-                    .foregroundStyle(isDestructive ? Palette.destructive : Palette.title)
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Palette.secondary)
-            }
-            .frame(maxWidth: .infinity, minHeight: 45)
-            .contentShape(Rectangle())
+    private var providerCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("카카오")
+                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .tracking(-0.1)
+                .foregroundStyle(CreatureDetailStyle.ink)
+                .frame(minHeight: 19)
+                .accessibilityIdentifier("account.provider")
+            Text("연결됨 · 2025년 9월 6일 가입")
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.tertiary)
+                .frame(minHeight: 14)
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(identifier)
+        .padding(.horizontal, 17)
+        .padding(.vertical, 15)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
     }
 
-    private enum Palette {
-        static let title = Color(red: 0.16, green: 0.16, blue: 0.14)
-        static let secondary = Color(red: 0.42, green: 0.40, blue: 0.37)
-        static let divider = Color(red: 0xE6 / 255, green: 0xE1 / 255, blue: 0xD6 / 255)
-        static let destructive = Color(red: 0.82, green: 0.27, blue: 0.25)
+    private var actions: [AccountAction] {
+        [
+            AccountAction(id: "account.logout", title: "로그아웃", action: onLogoutTap),
+            AccountAction(id: "account.withdrawal", title: "회원 탈퇴", isDestructive: true, action: onWithdrawalTap)
+        ]
+    }
+
+    private struct AccountAction: Identifiable {
+        /// 접근성 식별자로도 쓴다.
+        let id: String
+        let title: String
+        var isDestructive = false
+        let action: () -> Void
     }
 }
 
