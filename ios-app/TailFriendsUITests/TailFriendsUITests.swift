@@ -768,6 +768,9 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["진료, 없음"].exists)
         XCTAssertTrue(app.staticTexts["꼬리친구에서 생성 · 참고용 자료예요"].exists)
 
+        XCTAssertEqual(app.otherElements["vetPDF.weightChart"].frame.width, 298, accuracy: 1)
+        assertFigmaBottomButton(app.buttons["vetPDF.save"], in: app)
+
         app.buttons["vetPDF.share"].tap()
         XCTAssertTrue(app.alerts["미리보기"].waitForExistence(timeout: 2))
         app.alerts.buttons["확인"].tap()
@@ -805,7 +808,9 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.switches["csvExport.category.cleaningWasteMemo"].value as? String, "1")
         XCTAssertEqual(app.switches["csvExport.category.temperatureHumidity"].value as? String, "0")
         XCTAssertTrue(app.staticTexts["csvExport.sampleRecordCount"].label.contains("214개 · 7마리"))
-        XCTAssertTrue(app.buttons["csvExport.export"].exists)
+        // 보이는 높이는 35pt, 누르는 영역은 위아래 4pt씩 넓다.
+        XCTAssertEqual(app.buttons["csvExport.period.3개월"].frame.height, 43, accuracy: 1)
+        assertFigmaBottomButton(app.buttons["csvExport.export"], in: app, inset: 25)
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 09-16 iPhone 17e"
@@ -909,7 +914,7 @@ final class TailFriendsUITests: XCTestCase {
         closeButton.tap()
 
         XCTAssertTrue(app.staticTexts["dataPhotos.title"].waitForExistence(timeout: 3))
-        XCTAssertFalse(app.staticTexts["csvExport.title"].exists)
+        XCTAssertTrue(app.staticTexts["csvExport.title"].waitForNonExistence(timeout: 3))
     }
 
     func testDataPhotosPreviewShowsFigmaContentAndSampleValues() {
@@ -930,6 +935,9 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["기록 내보내기 · 이후"].exists)
         XCTAssertTrue(app.buttons["dataPhotos.export.csv"].exists)
         XCTAssertTrue(app.buttons["dataPhotos.export.pdf"].exists)
+        // Figma에서 머리글 중심은 화면 위에서 80pt 아래에 있다.
+        XCTAssertEqual(app.staticTexts["dataPhotos.title"].frame.midY, 80, accuracy: 7)
+        XCTAssertEqual(app.staticTexts["dataPhotos.title"].frame.midX, app.frame.midX, accuracy: 1)
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 09-15 iPhone 17e"
@@ -5261,8 +5269,19 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["scheduleAdd.recurrence.요일 지정"].exists)
         XCTAssertTrue(app.buttons["scheduleAdd.weekday.0"].exists)
         XCTAssertTrue(app.buttons["scheduleAdd.pet.욱이"].exists)
-        XCTAssertTrue(app.buttons["scheduleAdd.notificationTime"].label.contains("8:00"))
+        XCTAssertTrue(app.buttons["scheduleAdd.notificationTime"].label.contains("오후 8:00"))
         XCTAssertTrue(app.buttons["scheduleAdd.endDate"].label.contains("없음"))
+
+        XCTAssertTrue(app.buttons["scheduleAdd.recurrence.요일 지정"].isSelected)
+        XCTAssertTrue(app.buttons["scheduleAdd.weekday.3"].isSelected)
+        XCTAssertFalse(app.buttons["scheduleAdd.weekday.1"].isSelected)
+        XCTAssertFalse(app.buttons["scheduleAdd.pet.레오"].isSelected)
+        assertFigmaBottomButton(app.buttons["scheduleAdd.save"], in: app)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 14-1"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
 
         app.buttons["scheduleAdd.recurrence.n일마다"].tap()
         XCTAssertTrue(app.staticTexts["4일마다"].exists)
@@ -5334,6 +5353,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["breedingRecord.countdown"].label, "해칭까지 D-10")
         XCTAssertTrue(app.staticTexts["breedingRecord.hatchHelper"].exists)
         XCTAssertTrue(app.buttons["breedingRecord.registerBaby"].isHittable)
+        assertFigmaBottomButton(app.buttons["breedingRecord.registerBaby"], in: app)
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 16 breeding record iPhone 17e"
@@ -5867,6 +5887,13 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["profileEdit.return.title"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["profileEdit.return.message"].exists)
         XCTAssertFalse(app.staticTexts["profileEdit.return.savedNickname"].exists)
+    }
+
+    /// Figma 하단 버튼: 높이 50, 화면 아래에서 34pt, 좌우 여백은 기본 24pt.
+    private func assertFigmaBottomButton(_ button: XCUIElement, in app: XCUIApplication, inset: CGFloat = 24) {
+        XCTAssertEqual(button.frame.height, 50, accuracy: 1)
+        XCTAssertEqual(button.frame.width, min(app.frame.width, 390) - inset * 2, accuracy: 1)
+        XCTAssertEqual(app.frame.maxY - button.frame.maxY, 34, accuracy: 2)
     }
 
     /// Figma 하단 시트의 버튼은 화면 아래에서 35pt 위에 있고 좌우 가운데다.
