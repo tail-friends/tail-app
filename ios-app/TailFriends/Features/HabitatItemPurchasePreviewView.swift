@@ -58,6 +58,7 @@ struct HabitatItemPurchasePreviewView: View {
                     Image("icon_close_16")
                         .frame(width: 36, height: 36)
                         .figmaGlass(in: Circle(), from: 0.94, to: 0.64)
+                        .contentShape(Rectangle().inset(by: -4))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("닫기")
