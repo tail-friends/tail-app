@@ -22,8 +22,7 @@ struct NotificationSettingsView: View {
     @State private var isFeedingTimePickerPresented = false
     @State private var draftFeedingPeriod: FeedingNotificationPeriod = .pm
     @State private var draftFeedingHour = 8
-    @State private var draftFeedingMinute = 0
-    @State private var feedingPickerExit: FeedingTimePickerExit = .confirm
+    @State private var draftFeedingMinute = "00"
 
     init(
         startsWithPermissionOffPreview: Bool = false,
@@ -35,31 +34,27 @@ struct NotificationSettingsView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            ZStack {
-                NotificationPalette.background
-                    .ignoresSafeArea()
+            VStack(spacing: 0) {
+                navigationHeader
 
-                if showsPermissionOffPreview {
-                    permissionOffContent()
-                } else {
-                    normalContent
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 20) {
+                        if showsPermissionOffPreview { permissionBanner }
+                        notificationSections(permissionOff: showsPermissionOffPreview)
+                    }
+                    .frame(maxWidth: 342)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 20)
+                    .padding(.bottom, 28)
+                    .frame(maxWidth: .infinity)
                 }
-
-                if isFeedingTimePickerPresented {
-                    NotificationPalette.toggleOn.opacity(0.20)
-                        .ignoresSafeArea()
-                        .accessibilityIdentifier("notification.time.feeding.backdrop")
-
-                    feedingTimeOverlay
-                        .frame(height: min(469, geometry.size.height))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                        .ignoresSafeArea(edges: .bottom)
-                        .transition(feedingPickerTransition)
-                        .zIndex(1)
-                }
+                .accessibilityIdentifier(showsPermissionOffPreview ? "notificationPermissionOff.scroll" : "notification.scroll")
             }
-            .frame(width: geometry.size.width, height: geometry.size.height)
+            // Figma에서 머리글은 화면 위에서 58pt 아래에 있다.
+            .padding(.top, max(4, 58 - geometry.safeAreaInsets.top))
         }
+        .background { FigmaBackground().ignoresSafeArea() }
+        .figmaBottomSheet(isPresented: $isFeedingTimePickerPresented) { feedingTimeSheet }
         .preferredColorScheme(.light)
         .sheet(item: $activeTimeSheet) { _ in
             quietHoursTimePickerSheet
@@ -68,51 +63,10 @@ struct NotificationSettingsView: View {
         }
     }
 
-    private var normalContent: some View {
-        VStack(spacing: 0) {
-            navigationHeader
-                .padding(.top, 4)
-                .padding(.bottom, 34)
-
-            ScrollView(showsIndicators: false) {
-                notificationSections(spacing: 24, permissionOff: false)
-                    .padding(.bottom, 28)
-            }
-            .accessibilityIdentifier("notification.scroll")
-        }
-        .frame(maxWidth: 342)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .padding(.horizontal, 24)
-    }
-
-    private func permissionOffContent() -> some View {
-        ZStack(alignment: .top) {
-            FigmaBackground()
-                .ignoresSafeArea()
-
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 20) {
-                    permissionOffNavigationHeader
-                    permissionBanner
-                    notificationSections(spacing: 20, permissionOff: true)
-                }
-                .frame(maxWidth: 342)
-                .padding(.horizontal, 24)
-                .padding(.top, 58)
-                .padding(.bottom, 28)
-                .frame(maxWidth: .infinity)
-            }
-            .scrollIndicators(.hidden)
-            .accessibilityIdentifier("notificationPermissionOff.scroll")
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .ignoresSafeArea()
-    }
-
-    private func notificationSections(spacing: CGFloat, permissionOff: Bool) -> some View {
-        VStack(alignment: .leading, spacing: spacing) {
-            section(title: "돌봄 알림", permissionOff: permissionOff) {
-                NotificationCard(permissionOffStyle: permissionOff) {
+    private func notificationSections(permissionOff: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            section(title: "돌봄 알림", titleSize: 12, permissionOff: permissionOff) {
+                NotificationCard {
                     VStack(spacing: 0) {
                         toggleRow(
                             title: "급여 알림",
@@ -124,11 +78,10 @@ struct NotificationSettingsView: View {
                         divider
                         timeRow(
                             title: "알림 시간",
-                            value: permissionOff
-                                ? "오후 8:00"
-                                : feedingTime.formatted(
-                                    .dateTime.hour(.defaultDigits(amPM: .abbreviated)).minute(.twoDigits)
-                                ),
+                            value: feedingTime.formatted(
+                                .dateTime.hour(.defaultDigits(amPM: .abbreviated)).minute(.twoDigits)
+                                    .locale(Locale(identifier: "ko_KR"))
+                            ),
                             identifier: "notification.feedingTime",
                             isDisabled: permissionOff
                         ) {
@@ -155,7 +108,7 @@ struct NotificationSettingsView: View {
             }
 
             section(title: "소식", permissionOff: permissionOff) {
-                NotificationCard(permissionOffStyle: permissionOff) {
+                NotificationCard {
                     VStack(spacing: 0) {
                         toggleRow(
                             title: "캐릭터 성장 소식",
@@ -175,38 +128,17 @@ struct NotificationSettingsView: View {
             }
 
             section(title: "방해 금지", permissionOff: permissionOff) {
-                NotificationCard(permissionOffStyle: permissionOff) {
+                NotificationCard {
                     Button {
                         activeTimeSheet = .quietHours
                     } label: {
-                        HStack(spacing: 12) {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text("방해 금지 시간")
-                                    .font(.custom("Jua", size: 14, relativeTo: .body))
-                                    .foregroundStyle(NotificationPalette.title)
-                                Text("이 시간에는 알림을 보내지 않아요")
-                                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                                    .foregroundStyle(NotificationPalette.secondary)
-                            }
-
-                            Spacer(minLength: 0)
-
-                            Text("\(quietStart.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))) – \(quietEnd.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))")
-                                .font(.custom("Jua", size: 13, relativeTo: .body))
-                                .foregroundStyle(NotificationPalette.secondary)
-                                .fixedSize()
-
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(NotificationPalette.secondary)
+                        row(title: "방해 금지 시간", subtitle: "이 시간에는 알림을 보내지 않아요") {
+                            rowValue("\(quietTimeText(quietStart)) – \(quietTimeText(quietEnd))")
                         }
-                        .frame(minHeight: 72)
-                        .padding(.horizontal, 20)
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(UndimmedButtonStyle())
                     .disabled(permissionOff)
-                    .accessibilityLabel("방해 금지 시간, \(quietStart.formatted(date: .omitted, time: .shortened))부터 \(quietEnd.formatted(date: .omitted, time: .shortened))까지")
+                    .accessibilityLabel("방해 금지 시간, \(quietTimeText(quietStart))부터 \(quietTimeText(quietEnd))까지")
                     .accessibilityIdentifier("notification.quietHours")
                 }
             }
@@ -226,46 +158,6 @@ struct NotificationSettingsView: View {
         )
     }
 
-    private var permissionOffNavigationHeader: some View {
-        HStack {
-            permissionOffBackButton
-            Spacer(minLength: 0)
-            Text("알림 설정")
-                .font(.custom("Jua", size: 14, relativeTo: .body))
-                .tracking(-0.2)
-                .foregroundStyle(NotificationPalette.title)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("notificationPermissionOff.title")
-            Spacer(minLength: 0)
-            Color.clear
-                .frame(width: 36, height: 36)
-                .accessibilityHidden(true)
-        }
-        .frame(height: 44)
-    }
-
-    private var permissionOffBackButton: some View {
-        Button(action: returnToNormalSettings) {
-            permissionOffBackButtonLabel
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("뒤로")
-        .accessibilityIdentifier("notificationPermissionOff.back")
-    }
-
-    private var permissionOffBackButtonLabel: some View {
-        ZStack {
-            Circle().fill(Color.white.opacity(0.72))
-            Circle().strokeBorder(Color.white, lineWidth: 1)
-            Image("notification_chevron")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 16, height: 16)
-        }
-        .frame(width: 44, height: 44)
-        .contentShape(Rectangle())
-    }
-
     private func returnToNormalSettings() {
         showsPermissionOffPreview = false
     }
@@ -275,11 +167,16 @@ struct NotificationSettingsView: View {
             Text("알림이 꺼져 있어요")
                 .font(.custom("Jua", size: 14, relativeTo: .body))
                 .foregroundStyle(NotificationPalette.toggleOn)
+                .frame(minHeight: 20)
                 .accessibilityIdentifier("notificationPermissionOff.banner.title")
 
             Text("기기 설정에서 알림을 켜야 급여일과 탈피 예정일을 알려드릴 수 있어요")
                 .font(.custom("Jua", size: 12, relativeTo: .caption))
-                .foregroundStyle(NotificationPalette.secondary)
+                .foregroundStyle(CreatureDetailStyle.secondary)
+                // Figma 줄 높이 17pt.
+                .lineSpacing(5)
+                .padding(.vertical, 2.5)
+                .frame(width: 300, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("notificationPermissionOff.banner.message")
 
@@ -288,7 +185,8 @@ struct NotificationSettingsView: View {
             } label: {
                 Text("기기 설정으로 가기")
                     .font(.custom("Jua", size: 12, relativeTo: .caption))
-                    .foregroundStyle(Color(red: 243 / 255, green: 226 / 255, blue: 194 / 255))
+                    .foregroundStyle(CreatureDetailStyle.amber)
+                    .frame(minHeight: 17)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
                     .background(NotificationPalette.toggleOn, in: Capsule())
@@ -299,7 +197,7 @@ struct NotificationSettingsView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("notificationPermissionOff.openSettings")
         }
-        .padding(18)
+        .padding(19)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -328,48 +226,80 @@ struct NotificationSettingsView: View {
     }
 
     private var navigationHeader: some View {
-        ZStack {
-            VStack(spacing: 8) {
-                Text("알림 설정")
-                    .font(.custom("Jua", size: 16, relativeTo: .headline))
-                    .foregroundStyle(NotificationPalette.title)
-                    .accessibilityIdentifier("notification.title")
-            }
+        let idPrefix = showsPermissionOffPreview ? "notificationPermissionOff" : "notification"
+
+        return ZStack {
+            Text("알림 설정")
+                .font(.custom("Jua", size: 14, relativeTo: .headline))
+                .tracking(-0.2)
+                .foregroundStyle(CreatureDetailStyle.ink)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("\(idPrefix).title")
 
             HStack {
-                Button {
-                    dismiss()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(NotificationPalette.title)
-                        .frame(width: 44, height: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+                FigmaBackButton(identifier: "\(idPrefix).back") {
+                    if showsPermissionOffPreview { returnToNormalSettings() } else { dismiss() }
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("뒤로")
-                .accessibilityIdentifier("notification.back")
-
                 Spacer()
             }
         }
-        .frame(height: 60)
+        .frame(maxWidth: 342, minHeight: 44)
+        .padding(.horizontal, 24)
     }
 
     private func section<Content: View>(
         title: String,
-        permissionOff: Bool = false,
+        titleSize: CGFloat = 11,
+        permissionOff: Bool,
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             Text(title)
-                .font(.custom("Jua", size: 12, relativeTo: .caption))
-                .foregroundStyle(NotificationPalette.secondary)
-                .padding(.leading, 0)
+                .font(.custom("Jua", size: titleSize, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.secondary)
+                .frame(minHeight: titleSize == 12 ? 16 : 14)
             content()
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(permissionOff ? "notificationPermissionOff.section.\(title)" : "notification.section.\(title)")
+    }
+
+    private func row<Trailing: View>(
+        title: String, subtitle: String? = nil, @ViewBuilder trailing: () -> Trailing
+    ) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title)
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .tracking(-0.1)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .frame(minHeight: 19)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.custom("Jua", size: 11, relativeTo: .caption))
+                        .foregroundStyle(CreatureDetailStyle.tertiary)
+                        .frame(minHeight: 14)
+                }
+            }
+            Spacer(minLength: 0)
+            trailing()
+        }
+        .padding(.horizontal, 17)
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
+    }
+
+    private func rowValue(_ value: String) -> some View {
+        HStack(spacing: 10) {
+            Text(value)
+                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .tracking(-0.1)
+                .foregroundStyle(CreatureDetailStyle.secondary)
+                .fixedSize()
+            Image("my_profile_chevron")
+                .frame(width: 14, height: 14)
+                .accessibilityHidden(true)
+        }
     }
 
     private func toggleRow(
@@ -379,38 +309,9 @@ struct NotificationSettingsView: View {
         identifier: String,
         isDisabled: Bool = false
     ) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.custom("Jua", size: 14, relativeTo: .body))
-                    .foregroundStyle(NotificationPalette.title)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(NotificationPalette.secondary)
-                }
-            }
-            Spacer(minLength: 0)
-            Toggle(title, isOn: isOn)
-                .labelsHidden()
-                .tint(NotificationPalette.toggleOn)
-                .disabled(isDisabled)
-                .opacity(isDisabled ? 0 : 1)
-                .overlay {
-                    if isDisabled {
-                        Image(isOn.wrappedValue ? "notification_permission_switch_on" : "notification_permission_switch_off")
-                            .resizable()
-                            .frame(width: 40, height: 24)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .accessibilityLabel(title)
-                .accessibilityIdentifier(identifier)
-                .frame(minWidth: 44, minHeight: 44)
+        row(title: title, subtitle: subtitle) {
+            FigmaSwitch(title: title, isOn: isOn, identifier: identifier, isDisabled: isDisabled)
         }
-        .frame(minHeight: subtitle == nil ? 52 : 70)
-        .padding(.horizontal, 20)
-        .contentShape(Rectangle())
     }
 
     @ViewBuilder
@@ -422,146 +323,70 @@ struct NotificationSettingsView: View {
         action: @escaping () -> Void
     ) -> some View {
         if isDisabled {
-            timeRowContent(title: title, value: value)
+            row(title: title) { rowValue(value) }
                 .accessibilityIdentifier(identifier)
         } else {
             Button(action: action) {
-                timeRowContent(title: title, value: value)
+                row(title: title) { rowValue(value) }
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier(identifier)
         }
     }
 
-    private func timeRowContent(title: String, value: String) -> some View {
-        HStack {
-            Text(title)
-                .font(.custom("Jua", size: 14, relativeTo: .body))
-                .foregroundStyle(NotificationPalette.title)
-            Spacer()
-            Text(value)
-                .font(.custom("Jua", size: 14, relativeTo: .body))
-                .foregroundStyle(NotificationPalette.secondary)
-            Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(NotificationPalette.secondary)
-        }
-        .frame(minHeight: 54)
-        .padding(.horizontal, 20)
-        .contentShape(Rectangle())
+    private func quietTimeText(_ date: Date) -> String {
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+        return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
     }
 
     private var divider: some View {
         Rectangle()
-            .fill(NotificationPalette.divider)
+            .fill(CreatureDetailStyle.line)
             .frame(height: 1)
             .padding(.horizontal, 1)
             .accessibilityHidden(true)
     }
 
-    private var feedingTimeOverlay: some View {
-        VStack(spacing: 0) {
-            Capsule()
-                .fill(NotificationPalette.secondary.opacity(0.40))
-                .frame(width: 32, height: 4)
-                .padding(.top, 10)
-                .accessibilityHidden(true)
+    @ViewBuilder
+    private var feedingTimeSheet: some View {
+        FigmaSheetHeader(
+            title: "알림 시간",
+            subtitle: "급여 알림을 받을 시간",
+            idPrefix: "notification.time.feeding",
+            onClose: { isFeedingTimePickerPresented = false }
+        )
 
-            HStack(alignment: .top, spacing: 0) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("알림 시간")
-                        .font(.custom("Jua", size: 16, relativeTo: .headline))
-                        .foregroundStyle(NotificationPalette.title)
-                        .frame(height: 22, alignment: .leading)
-                        .accessibilityIdentifier("notification.time.feeding.title")
-                    Text("급여 알림을 받을 시간")
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(NotificationPalette.secondary)
-                        .frame(height: 14, alignment: .leading)
-                        .accessibilityIdentifier("notification.time.feeding.subtitle")
-                }
-
-                Spacer(minLength: 0)
-                Button(action: closeFeedingTimePicker) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(NotificationPalette.title)
-                        .frame(width: 36, height: 36)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("닫기")
-                .accessibilityIdentifier("notification.time.feeding.close")
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 20)
-
-            HStack(spacing: 6) {
-                NotificationTimeWheelColumn(
-                    values: FeedingNotificationPeriod.allCases,
-                    selection: $draftFeedingPeriod,
-                    width: 80,
-                    wrapsSelection: true,
-                    accessibilityIdentifier: "notification.time.feeding.period",
-                    label: \.title,
-                    valueIdentifier: \.rawValue
-                )
-                NotificationTimeWheelColumn(
-                    values: Array(1...12),
-                    selection: $draftFeedingHour,
-                    width: 70,
-                    accessibilityIdentifier: "notification.time.feeding.hour",
-                    label: { "\($0)" },
-                    valueIdentifier: { "\($0)" }
-                )
-                NotificationTimeWheelColumn(
-                    values: Array(stride(from: 0, through: 55, by: 5)),
-                    selection: $draftFeedingMinute,
-                    width: 70,
-                    accessibilityIdentifier: "notification.time.feeding.minute",
-                    label: { String(format: "%02d", $0) },
-                    valueIdentifier: { String(format: "%02d", $0) }
-                )
-            }
-            .padding(.top, 20)
-
-            Button(action: confirmFeedingTimePicker) {
-                Text("확인")
-                    .font(.custom("Jua", size: 14, relativeTo: .body))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(NotificationPalette.toggleOn, in: Capsule())
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("notification.time.feeding.confirm")
-            .accessibilityValue(
-                "\(draftFeedingPeriod.title), \(draftFeedingHour):\(String(format: "%02d", draftFeedingMinute))"
-            )
-            .padding(.horizontal, 24)
-            .padding(.top, 20)
-            .padding(.bottom, 34)
-
-            Spacer(minLength: 0)
+        HStack(spacing: 6) {
+            timeWheel("period", label: "오전 오후", selection: $draftFeedingPeriod, values: FeedingNotificationPeriod.allCases, title: \.title)
+                .frame(width: 80)
+            timeWheel("hour", label: "시", selection: $draftFeedingHour, values: Array(1...12)) { "\($0)" }
+                .frame(width: 70)
+            timeWheel(
+                "minute", label: "분", selection: $draftFeedingMinute,
+                values: stride(from: 0, through: 55, by: 5).map { String(format: "%02d", $0) }
+            ) { $0 }
+                .frame(width: 70)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background {
-            feedingOverlayShape
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    feedingOverlayShape.fill(.white.opacity(0.76))
-                }
-                .overlay {
-                    feedingOverlayShape.strokeBorder(.white.opacity(0.92), lineWidth: 1)
-                }
-                .ignoresSafeArea(edges: .bottom)
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("notification.time.feeding.overlay")
+
+        FigmaPrimaryButton(
+            title: "확인", identifier: "notification.time.feeding.confirm", action: confirmFeedingTimePicker
+        )
+        .accessibilityValue("\(draftFeedingPeriod.title), \(draftFeedingHour):\(draftFeedingMinute)")
     }
 
-    private var feedingOverlayShape: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous)
+    private func timeWheel<Value: Hashable>(
+        _ name: String, label: String, selection: Binding<Value>, values: [Value], title: @escaping (Value) -> String
+    ) -> some View {
+        FigmaWheel(
+            identifier: "notification.time.feeding.\(name)",
+            label: label,
+            optionPrefix: "notification.time.feeding.\(name).value",
+            selection: selection,
+            values: values,
+            rowHeight: 39,
+            reach: 3,
+            title: title
+        )
     }
 
     private var quietHoursTimePickerSheet: some View {
@@ -595,202 +420,42 @@ struct NotificationSettingsView: View {
         .background(NotificationPalette.background.ignoresSafeArea())
     }
 
-    private var feedingPickerTransition: AnyTransition {
-        .asymmetric(
-            insertion: .move(edge: .bottom),
-            removal: feedingPickerExit == .close ? .move(edge: .leading) : .opacity
-        )
-    }
-
     private func openFeedingTimePicker() {
         let components = Calendar.current.dateComponents([.hour, .minute], from: feedingTime)
         let hour = components.hour ?? 20
         draftFeedingPeriod = hour >= 12 ? .pm : .am
         draftFeedingHour = hour % 12 == 0 ? 12 : hour % 12
-        draftFeedingMinute = ((components.minute ?? 0) / 5) * 5
-        feedingPickerExit = .confirm
-        withAnimation(.easeOut(duration: 0.3)) {
-            isFeedingTimePickerPresented = true
-        }
-    }
-
-    private func closeFeedingTimePicker() {
-        feedingPickerExit = .close
-        withAnimation(.easeOut(duration: 0.3)) {
-            isFeedingTimePickerPresented = false
-        }
+        draftFeedingMinute = String(format: "%02d", ((components.minute ?? 0) / 5) * 5)
+        isFeedingTimePickerPresented = true
     }
 
     private func confirmFeedingTimePicker() {
         let hour = draftFeedingHour % 12 + (draftFeedingPeriod == .pm ? 12 : 0)
         var components = Calendar.current.dateComponents([.era, .year, .month, .day], from: feedingTime)
         components.hour = hour
-        components.minute = draftFeedingMinute
+        components.minute = Int(draftFeedingMinute)
         components.second = 0
         if let updatedTime = Calendar.current.date(from: components) {
             feedingTime = updatedTime
         }
-        feedingPickerExit = .confirm
-        withAnimation(.easeInOut(duration: 0.2)) {
-            isFeedingTimePickerPresented = false
-        }
-    }
-}
-
-private struct NotificationTimeWheelColumn<Value: Hashable>: View {
-    let values: [Value]
-    @Binding var selection: Value
-    let width: CGFloat
-    var wrapsSelection = false
-    let accessibilityIdentifier: String
-    let label: (Value) -> String
-    let valueIdentifier: (Value) -> String
-
-    private var selectedIndex: Int {
-        values.firstIndex(of: selection) ?? 0
-    }
-
-    private var visibleOffsets: [Int] {
-        wrapsSelection ? [-1, 0] : Array(-3...3)
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ForEach(visibleOffsets, id: \.self) { offset in
-                if let value = value(at: selectedIndex + offset) {
-                    Button {
-                        selection = value
-                    } label: {
-                        Text(label(value))
-                            .font(.custom("Jua", size: 13, relativeTo: .body))
-                            .foregroundStyle(
-                                value == selection
-                                    ? NotificationPalette.title
-                                    : NotificationPalette.secondary.opacity(0.72)
-                            )
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 39)
-                            .background {
-                                if value == selection {
-                                    Capsule()
-                                        .fill(.white)
-                                        .frame(width: width, height: 41)
-                                        .overlay {
-                                            Capsule()
-                                                .strokeBorder(.white.opacity(0.96), lineWidth: 1)
-                                                .frame(width: width, height: 41)
-                                        }
-                                        .shadow(
-                                            color: Color(red: 61 / 255, green: 51 / 255, blue: 41 / 255)
-                                                .opacity(0.10),
-                                            radius: 5,
-                                            x: 0,
-                                            y: 2
-                                        )
-                                }
-                            }
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .id(value)
-                    .accessibilityIdentifier("\(accessibilityIdentifier).value.\(valueIdentifier(value))")
-                    .accessibilityLabel(label(value))
-                    .accessibilityValue(value == selection ? "선택됨" : "선택 안 됨")
-                    .highPriorityGesture(
-                        DragGesture(minimumDistance: 18)
-                            .onEnded { gesture in
-                                let distance = abs(gesture.translation.height)
-                                let steps = wrapsSelection ? 1 : max(1, Int(distance / 39))
-                                move(by: gesture.translation.height < 0 ? steps : -steps)
-                            }
-                    )
-                } else {
-                    Color.clear
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 39)
-                        .accessibilityHidden(true)
-                }
-            }
-        }
-        .padding(.top, wrapsSelection ? 78 : 0)
-        .frame(width: width, height: 275, alignment: .top)
-        .clipped()
-        .mask {
-            LinearGradient(
-                stops: [
-                    .init(color: .clear, location: 0),
-                    .init(color: .white, location: 0.13),
-                    .init(color: .white, location: 0.87),
-                    .init(color: .clear, location: 1)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(accessibilityIdentifier)
-    }
-
-    private func value(at index: Int) -> Value? {
-        if wrapsSelection {
-            let wrappedIndex = ((index % values.count) + values.count) % values.count
-            return values[wrappedIndex]
-        }
-        return values.indices.contains(index) ? values[index] : nil
-    }
-
-    private func move(by offset: Int) {
-        guard !values.isEmpty else { return }
-        if wrapsSelection {
-            selection = value(at: selectedIndex + offset) ?? selection
-        } else {
-            let nextIndex = min(max(selectedIndex + offset, 0), values.count - 1)
-            selection = values[nextIndex]
-        }
+        isFeedingTimePickerPresented = false
     }
 }
 
 private struct NotificationCard<Content: View>: View {
-    let permissionOffStyle: Bool
-    let content: Content
-
-    init(permissionOffStyle: Bool = false, @ViewBuilder content: () -> Content) {
-        self.permissionOffStyle = permissionOffStyle
-        self.content = content()
-    }
+    @ViewBuilder let content: () -> Content
 
     var body: some View {
-        content
-            .background {
-                if permissionOffStyle {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .fill(.ultraThinMaterial)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [.white.opacity(0.78), .white.opacity(0.40)],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
-                        }
-                } else {
-                    Color.white.opacity(0.91)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: permissionOffStyle ? 22 : 24, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: permissionOffStyle ? 22 : 24, style: .continuous)
-                    .strokeBorder(.white.opacity(0.9), lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
-            .shadow(
-                color: Color(red: 61 / 255, green: 51 / 255, blue: 41 / 255).opacity(0.08),
-                radius: permissionOffStyle ? 32 : 16,
-                x: 0,
-                y: permissionOffStyle ? 12 : 10
-            )
+        VStack(spacing: 0, content: content)
+            .padding(.vertical, 1)
+            .figmaGlass(in: RoundedRectangle(cornerRadius: 22), isElevated: true)
+    }
+}
+
+/// Figma 09-1a에서는 꺼진 줄의 글자가 흐려지지 않는다.
+private struct UndimmedButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.75 : 1)
     }
 }
 
@@ -814,11 +479,6 @@ private enum FeedingNotificationPeriod: String, CaseIterable, Identifiable {
     }
 }
 
-private enum FeedingTimePickerExit: Equatable {
-    case close
-    case confirm
-}
-
 private enum NotificationPalette {
     static let background = LinearGradient(
         colors: [Color(red: 0.99, green: 0.98, blue: 0.95), Color(red: 0.96, green: 0.97, blue: 0.91), Color(red: 0.99, green: 0.98, blue: 0.95)],
@@ -826,8 +486,5 @@ private enum NotificationPalette {
         endPoint: .bottomTrailing
     )
     static let title = Color(red: 0.16, green: 0.16, blue: 0.14)
-    static let secondary = Color(red: 0.48, green: 0.47, blue: 0.42)
-    static let divider = Color(red: 0.87, green: 0.85, blue: 0.79).opacity(0.65)
-    static let toggleOn = Color(red: 0.19, green: 0.43, blue: 0.36)
-    static let pink = Color(red: 0.94, green: 0.28, blue: 0.70)
+    static let toggleOn = Color(red: 47 / 255, green: 107 / 255, blue: 87 / 255)
 }
