@@ -42,6 +42,8 @@ private struct FigmaBottomSheet<SheetContent: View>: ViewModifier {
                     }
                 }
                 .animation(.easeInOut(duration: 0.25), value: isPresented)
+                // 사라지는 중인 배경막이 바로 이어지는 터치를 가로채지 않게 한다.
+                .allowsHitTesting(isPresented)
             }
     }
 
