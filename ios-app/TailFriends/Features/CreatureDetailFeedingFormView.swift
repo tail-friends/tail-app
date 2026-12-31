@@ -198,7 +198,7 @@ struct CreatureDetailFeedingFormView: View {
                         isMemoFocused = false
                         selectedFood = food
                     } label: {
-                        foodChip(food, isSelected: isSelected)
+                        FigmaChoicePill(title: food, isSelected: isSelected, isOnWhite: true)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(food)
@@ -206,21 +206,6 @@ struct CreatureDetailFeedingFormView: View {
                     .accessibilityIdentifier("creatureDetail.food.\(food)")
                 }
             }
-        }
-    }
-
-    @ViewBuilder
-    private func foodChip(_ food: String, isSelected: Bool) -> some View {
-        if isSelected {
-            Text(food)
-                .font(.custom("Jua", size: 12, relativeTo: .caption))
-                .foregroundStyle(CreatureDetailStyle.ink)
-                .frame(minHeight: 16)
-                .padding(.horizontal, 13)
-                .padding(.vertical, 8)
-                .figmaSelectedSurface(in: Capsule())
-        } else {
-            CreatureDetailPill(title: food, color: CreatureDetailStyle.secondary, isOnWhite: true)
         }
     }
 

@@ -440,31 +440,74 @@ struct CreatureDetailRecords: View {
     }
 
     private func content(_ record: CreatureDetailRecord) -> some View {
+        CreatureRecordRow(
+            asset: record.kind.asset,
+            title: record.kind.title,
+            detail: record.detail,
+            time: record.date,
+            titleIdentifier: "\(idPrefix).record.title.\(record.id)",
+            detailIdentifier: "\(idPrefix).record.detail.\(record.id)"
+        )
+    }
+}
+
+/// Figma 공통 기록 행. 개체 상세의 최근 기록과 기록 전체가 함께 쓴다.
+struct CreatureRecordRow: View {
+    let asset: String
+    let title: String
+    let detail: String
+    let time: String
+    var titleIdentifier = ""
+    var detailIdentifier = ""
+
+    var body: some View {
         HStack(spacing: 14) {
-            Image(record.kind.asset)
+            Image(asset)
                 .frame(width: 34, height: 34)
                 .figmaGlass(in: RoundedRectangle(cornerRadius: 12), from: 0.94, to: 0.64)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(record.kind.title)
+                Text(title)
                     .font(.custom("Jua", size: 13, relativeTo: .body))
                     .tracking(-0.1)
                     .foregroundStyle(CreatureDetailStyle.ink)
                     .frame(minHeight: 19)
-                    .accessibilityIdentifier("\(idPrefix).record.title.\(record.id)")
-                Text(record.detail)
+                    .accessibilityIdentifier(titleIdentifier)
+                Text(detail)
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
                     .foregroundStyle(CreatureDetailStyle.secondary)
                     .frame(minHeight: 14)
-                    .accessibilityIdentifier("\(idPrefix).record.detail.\(record.id)")
+                    .accessibilityIdentifier(detailIdentifier)
             }
             Spacer(minLength: 4)
-            Text(record.date)
+            Text(time)
                 .font(.custom("Jua", size: 12, relativeTo: .caption))
                 .foregroundStyle(CreatureDetailStyle.tertiary)
         }
         .padding(.vertical, 14)
         .contentShape(Rectangle())
+    }
+}
+
+/// Figma 공통 선택 알약. 선택하면 흰 바탕과 그림자로 바뀐다.
+struct FigmaChoicePill: View {
+    let title: String
+    let isSelected: Bool
+    var isOnWhite = false
+
+    var body: some View {
+        if isSelected {
+            Text(title)
+                .font(.custom("Jua", size: 12, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.ink)
+                .frame(minHeight: 16)
+                .padding(.horizontal, 13)
+                .padding(.vertical, 8)
+                .figmaSelectedSurface(in: Capsule())
+                .fixedSize()
+        } else {
+            CreatureDetailPill(title: title, color: CreatureDetailStyle.secondary, isOnWhite: isOnWhite)
+        }
     }
 }
 
