@@ -4194,7 +4194,9 @@ final class TailFriendsUITests: XCTestCase {
             .firstMatch
         XCTAssertTrue(feedingFormCard.waitForExistence(timeout: 3))
         XCTAssertEqual(feedingFormCard.frame.midX, app.frame.midX, accuracy: 1)
-        XCTAssertEqual(feedingFormCard.frame.width, 342, accuracy: 1)
+        XCTAssertEqual(feedingFormCard.frame.width, app.frame.width - 48, accuracy: 1)
+        XCTAssertEqual(feedingFormCard.frame.height, 347, accuracy: 3)
+        XCTAssertFalse(app.staticTexts["creatureDetail.refusal.helper"].exists)
 
         let feeding = app.buttons["creatureDetail.category.급여"]
         XCTAssertEqual(feeding.value as? String, "선택됨")
@@ -4227,9 +4229,10 @@ final class TailFriendsUITests: XCTestCase {
             scrollView.swipeUp()
         }
         XCTAssertTrue(memo.waitForExistence(timeout: 3))
-        XCTAssertEqual(memo.value as? String, "잘 받아먹음")
+        XCTAssertEqual(memo.value as? String, "메모 (선택)")
         memo.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        memo.typeText("memo")
         let clearMemo = app.buttons["creatureDetail.memo.clear"]
         XCTAssertTrue(clearMemo.waitForExistence(timeout: 5))
         clearMemo.tap()
@@ -4512,6 +4515,27 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(detailScroll.exists)
     }
 
+    func testCreatureDetailRecordDeleteConfirmsBeforeRemoving() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-record-delete")
+        app.launch()
+
+        let scrollView = app.scrollViews["creatureDetailRecordDelete.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        let confirm = app.buttons["creatureDetailRecordDelete.record.confirmDelete.feeding-1016"]
+        for _ in 0..<6 where !confirm.isHittable { scrollView.swipeUp() }
+        confirm.tap()
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: 3))
+
+        let weightDelete = app.buttons["creatureDetailRecordDelete.record.delete.weight-1020"]
+        weightDelete.tap()
+        let weightConfirm = app.buttons["creatureDetailRecordDelete.record.confirmDelete.weight-1020"]
+        XCTAssertTrue(weightConfirm.waitForExistence(timeout: 3))
+        weightConfirm.tap()
+        XCTAssertTrue(weightConfirm.waitForNonExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["creatureDetailRecordDelete.record.delete.weight-1013"].exists)
+    }
+
     func testCreatureDetailRecordEmptyPreviewShowsFigmaStateAndInteractions() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-record-empty")
@@ -4600,16 +4624,16 @@ final class TailFriendsUITests: XCTestCase {
         topScreenshot.lifetime = .keepAlways
         add(topScreenshot)
 
-        let firstRecord = app.buttons["creatureDetailSample.record.0"]
+        let firstRecord = app.buttons["creatureDetailSample.record.weight-1020"]
         for _ in 0..<8 where !firstRecord.isHittable {
             scrollView.swipeUp()
         }
         XCTAssertTrue(firstRecord.waitForExistence(timeout: 3))
         XCTAssertTrue(firstRecord.label.contains("53.4g"))
-        XCTAssertTrue(app.buttons["creatureDetailSample.record.1"].exists)
-        XCTAssertTrue(app.buttons["creatureDetailSample.record.2"].exists)
+        XCTAssertTrue(app.buttons["creatureDetailSample.record.feeding-1016"].exists)
+        XCTAssertTrue(app.buttons["creatureDetailSample.record.weight-1013"].exists)
 
-        let management = app.buttons["creatureDetailSample.management.성장 앨범"]
+        let management = app.buttons["creatureDetailSample.management.0"]
         for _ in 0..<8 where !management.isHittable {
             scrollView.swipeUp()
         }
@@ -4710,7 +4734,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(warningTitle.label, "거식 경고 · 3번 연속 안 먹었어요")
         XCTAssertEqual(
             app.staticTexts["creatureDetailRecordDelete.healthWarning.dates"].label,
-            "10/12 · 10/16 · 10/20"
+            "10/12 · 10/16 · 10/20 안 먹음 기록"
         )
         let feedingMetric = app.staticTexts["creatureDetailRecordDelete.metric.다음 급여"]
         XCTAssertTrue(feedingMetric.label.contains("8일 지남"))
