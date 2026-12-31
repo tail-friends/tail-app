@@ -213,3 +213,101 @@ extension View {
         }
     }
 }
+
+/// 목록 행의 제목(13pt)과 설명(11pt).
+struct FigmaRowText: View {
+    let title: String
+    let detail: String
+    var titleColor = CreatureDetailStyle.ink
+    var detailColor = CreatureDetailStyle.tertiary
+    var titleIdentifier = ""
+    var detailIdentifier = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .tracking(-0.1)
+                .foregroundStyle(titleColor)
+                .frame(minHeight: 19)
+                .accessibilityIdentifier(titleIdentifier)
+            Text(detail)
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .foregroundStyle(detailColor)
+                .frame(minHeight: 14)
+                .accessibilityIdentifier(detailIdentifier)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// 목록 위의 작은 제목(13pt, 위 여백 4).
+struct FigmaSectionTitle: View {
+    let title: String
+    let identifier: String
+
+    var body: some View {
+        Text(title)
+            .font(.custom("Jua", size: 13, relativeTo: .body))
+            .tracking(-0.1)
+            .foregroundStyle(CreatureDetailStyle.secondary)
+            .frame(minHeight: 19)
+            .padding(.top, 4)
+            .accessibilityIdentifier(identifier)
+    }
+}
+
+/// 상태를 색으로 나타내는 작은 배지(높이 20).
+struct FigmaStatusBadge: View {
+    enum Tone { case danger, warning, success, neutral }
+
+    let title: String
+    let tone: Tone
+
+    var body: some View {
+        Text(title)
+            .font(.custom("Jua", size: 11, relativeTo: .caption))
+            .foregroundStyle(foreground)
+            .frame(minHeight: 14)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(background, in: Capsule())
+            .fixedSize()
+    }
+
+    private var foreground: Color {
+        switch tone {
+        case .danger: CreatureDetailStyle.clay
+        case .warning: CreatureDetailStyle.warning
+        case .success: Color(red: 51 / 255, green: 107 / 255, blue: 65 / 255)
+        case .neutral: CreatureDetailStyle.secondary
+        }
+    }
+
+    private var background: Color {
+        switch tone {
+        case .danger: Color(red: 251 / 255, green: 227 / 255, blue: 223 / 255)
+        case .warning: Color(red: 251 / 255, green: 235 / 255, blue: 211 / 255)
+        case .success: Color(red: 228 / 255, green: 238 / 255, blue: 223 / 255)
+        case .neutral: CreatureDetailStyle.badge
+        }
+    }
+}
+
+/// 이름 첫 글자가 들어간 원(지름 36).
+struct FigmaPetAvatar: View {
+    let initial: String
+    /// 캐릭터가 없는 개체는 흰 바탕에 진한 글자다.
+    var isPlain = false
+
+    var body: some View {
+        Text(initial)
+            .font(.custom("Jua", size: isPlain ? 13 : 10))
+            .tracking(-0.1)
+            .foregroundStyle(isPlain ? CreatureDetailStyle.ink : .white)
+            .frame(width: 36, height: 36)
+            .background(isPlain ? .white : CreatureDetailStyle.green, in: Circle())
+            .overlay { Circle().strokeBorder(.white.opacity(0.9), lineWidth: 1) }
+            .accessibilityHidden(true)
+    }
+}
