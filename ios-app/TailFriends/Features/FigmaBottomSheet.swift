@@ -163,10 +163,11 @@ struct FigmaPrimaryButton: View {
     }
 }
 
-/// 흰 시트 위에 놓는 Figma 선택 바.
+/// Figma 선택 바. 기본은 흰 시트 위에 놓는다.
 struct FigmaSegmentedControl<Value: Hashable>: View {
     let options: [(value: Value, title: String, identifier: String)]
     @Binding var selection: Value
+    var isOnWhite = true
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
@@ -191,7 +192,7 @@ struct FigmaSegmentedControl<Value: Hashable>: View {
             }
         }
         .padding(4)
-        .figmaGlass(in: Capsule(), isOnWhite: true)
+        .figmaGlass(in: Capsule(), isOnWhite: isOnWhite)
     }
 }
 

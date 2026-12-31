@@ -5,6 +5,7 @@ struct FigmaScreen<Trailing: View, Content: View, Bottom: View>: View {
     let title: String
     let idPrefix: String
     var warmY: CGFloat = 500
+    var spacing: CGFloat = 18
     let onBack: () -> Void
     @ViewBuilder var trailing: () -> Trailing
     @ViewBuilder var content: () -> Content
@@ -18,12 +19,13 @@ struct FigmaScreen<Trailing: View, Content: View, Bottom: View>: View {
                     .padding(.horizontal, 24)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 18, content: content)
+                    VStack(alignment: .leading, spacing: spacing, content: content)
                         .frame(maxWidth: 342)
                         .padding(.horizontal, 24)
-                        .padding(.vertical, 18)
+                        .padding(.vertical, spacing)
                         .frame(maxWidth: .infinity)
                 }
+                .accessibilityIdentifier("\(idPrefix).scroll")
 
                 bottom()
                     .frame(maxWidth: 342)
@@ -52,6 +54,46 @@ struct FigmaScreen<Trailing: View, Content: View, Bottom: View>: View {
                 trailing()
             }
         }
+    }
+}
+
+/// 구분선이 카드 끝까지 이어지는 Figma 목록 카드. 행의 안쪽 여백은 행이 정한다.
+struct FigmaListCard<Item: Identifiable, Row: View>: View {
+    let items: [Item]
+    @ViewBuilder let row: (Item) -> Row
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(items) { item in
+                if item.id != items.first?.id {
+                    CreatureDetailStyle.line.frame(height: 1).accessibilityHidden(true)
+                }
+                row(item)
+            }
+        }
+        .padding(1)
+        .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
+    }
+}
+
+/// Figma 공통 유리 버튼(높이 50).
+struct FigmaGlassButton: View {
+    let title: String
+    let identifier: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.custom("Jua", size: 14, relativeTo: .body))
+                .tracking(-0.2)
+                .foregroundStyle(CreatureDetailStyle.ink)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .figmaGlass(in: Capsule(), from: 0.94, to: 0.64, isElevated: true)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
     }
 }
 
