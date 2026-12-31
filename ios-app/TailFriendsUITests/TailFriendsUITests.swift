@@ -3163,6 +3163,7 @@ final class TailFriendsUITests: XCTestCase {
         let close = app.buttons["registration.hatchDate.close"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         XCTAssertTrue(close.exists)
+        assertSheetReachesBottomEdge(saveButton: confirm, in: app)
 
         let yearWheel = app.buttons["registration.hatchDate.year.option.2024"]
         XCTAssertTrue(yearWheel.waitForExistence(timeout: 3))
@@ -3295,8 +3296,9 @@ final class TailFriendsUITests: XCTestCase {
         let reopenedMonthOnly = app.buttons["registration.hatchDate.monthOnly"]
         XCTAssertTrue(reopenedMonthOnly.waitForExistence(timeout: 3))
         XCTAssertEqual(reopenedMonthOnly.value as? String, "선택 안 됨")
-        XCTAssertTrue(hatchDate.label.contains("2024.07.12"))
         app.buttons["registration.hatchDate.close"].tap()
+        XCTAssertTrue(hatchDate.waitForExistence(timeout: 3))
+        XCTAssertTrue(hatchDate.label.contains("2024.07.12"))
     }
 
     func testHatchDateMonthOnlyDisablesDayWheelButKeepsOtherControlsEnabled() {
@@ -3331,9 +3333,9 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(month.isEnabled)
         XCTAssertTrue(confirm.isEnabled)
         XCTAssertEqual(day.value as? String, "선택됨")
-        XCTAssertTrue(hatchDate.label.contains("2024.07.12"))
 
         confirm.tap()
+        XCTAssertTrue(hatchDate.waitForExistence(timeout: 3))
         XCTAssertTrue(hatchDate.label.contains("2024.07"))
         XCTAssertFalse(hatchDate.label.contains("2024.07.12"))
     }
@@ -3921,6 +3923,7 @@ final class TailFriendsUITests: XCTestCase {
         let app = launchFeedingCycleSettingsPreview()
         XCTAssertTrue(app.staticTexts["cycleSettings.title"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["cycleSettings.nextFeeding"].label, "10월 24일 (토)")
+        assertSheetReachesBottomEdge(saveButton: app.buttons["cycleSettings.save"], in: app)
         let fiveDays = app.buttons["cycleSettings.day.5"]
         XCTAssertTrue(fiveDays.waitForExistence(timeout: 3))
         fiveDays.tap()
@@ -4370,6 +4373,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(soft.value as? String, "선택 안 됨")
         XCTAssertEqual(none.value as? String, "선택 안 됨")
         XCTAssertTrue(app.staticTexts["cleaningWaste.condition.helper"].exists)
+        assertSheetReachesBottomEdge(saveButton: app.buttons["cleaningWaste.save"], in: app)
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 05-e cleaning and bowel record iPhone 17e"
@@ -4431,6 +4435,7 @@ final class TailFriendsUITests: XCTestCase {
             app.staticTexts["environmentRecord.guidance"].label,
             "쿨존이 낮아서 캐릭터가 웅크리고 있어요. 적당해지면 바스킹 바위로 올라가요."
         )
+        assertSheetReachesBottomEdge(saveButton: app.buttons["environmentRecord.save"], in: app)
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 05-f environment record iPhone 17e"
@@ -5822,6 +5827,14 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["profileEdit.return.title"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["profileEdit.return.message"].exists)
         XCTAssertFalse(app.staticTexts["profileEdit.return.savedNickname"].exists)
+    }
+
+    /// Figma 하단 시트의 버튼은 화면 아래에서 35pt 위에 있고 좌우 가운데다.
+    private func assertSheetReachesBottomEdge(
+        saveButton: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        XCTAssertEqual(app.frame.maxY - saveButton.frame.maxY, 35, accuracy: 2, file: file, line: line)
+        XCTAssertEqual(saveButton.frame.midX, app.frame.midX, accuracy: 1, file: file, line: line)
     }
 
     private func launchFeedingCycleSettingsPreview() -> XCUIApplication {
