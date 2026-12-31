@@ -22,7 +22,6 @@
 		A10000000000000000000008 /* login_background.png in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* login_background.png */; };
 		A10000000000000000000009 /* Jua-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* Jua-Regular.ttf */; };
 		A10000000000000000000010 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* HomeView.swift */; };
-		A10000000000000000000011 /* home_background.png in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* home_background.png */; };
 		A10000000000000000000012 /* SocialIcons.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* SocialIcons.xcassets */; };
 		A10000000000000000000013 /* RegistrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* RegistrationView.swift */; };
 		A10000000000000000000014 /* FeedingRecordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* FeedingRecordView.swift */; };
@@ -175,7 +174,6 @@
 		A20000000000000000000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20000000000000000000013 /* Jua-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Jua-OFL.txt; sourceTree = "<group>"; };
 		A20000000000000000000014 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
-		A20000000000000000000015 /* home_background.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = home_background.png; sourceTree = "<group>"; };
 		A20000000000000000000016 /* SocialIcons.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = SocialIcons.xcassets; sourceTree = "<group>"; };
 		A20000000000000000000017 /* RegistrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegistrationView.swift; sourceTree = "<group>"; };
 		A20000000000000000000018 /* FeedingRecordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedingRecordView.swift; sourceTree = "<group>"; };
@@ -404,7 +402,7 @@
 				A20000000000000000000074 /* BreedingRecordView.swift */,
 				A20000000000000000000080 /* WidgetLockPreviewView.swift */,
 			); };
-		A80000000000000000000010 /* Resources */ = {isa = PBXGroup; path = Resources; sourceTree = "<group>"; children = (A20000000000000000000010 /* login_background.png */, A20000000000000000000015 /* home_background.png */, A20000000000000000000012 /* Info.plist */, A20000000000000000000016 /* SocialIcons.xcassets */, A80000000000000000000014 /* Fonts */,); };
+		A80000000000000000000010 /* Resources */ = {isa = PBXGroup; path = Resources; sourceTree = "<group>"; children = (A20000000000000000000010 /* login_background.png */, A20000000000000000000012 /* Info.plist */, A20000000000000000000016 /* SocialIcons.xcassets */, A80000000000000000000014 /* Fonts */,); };
 		A80000000000000000000011 /* Navigation */ = {isa = PBXGroup; path = Navigation; sourceTree = "<group>"; };
 		A80000000000000000000012 /* Network */ = {isa = PBXGroup; path = Network; sourceTree = "<group>"; children = (F20000000000000000000491 /* APIConfiguration.swift */, F20000000000000000000492 /* APIClient.swift */, F20000000000000000000493 /* SpeciesRepository.swift */,); };
 		A80000000000000000000013 /* Storage */ = {isa = PBXGroup; path = Storage; sourceTree = "<group>"; };
@@ -465,7 +463,7 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		AA1000000000000000000001 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000008 /* login_background.png in Resources */, A10000000000000000000009 /* Jua-Regular.ttf in Resources */, A10000000000000000000011 /* home_background.png in Resources */, A10000000000000000000012 /* SocialIcons.xcassets in Resources */,); runOnlyForDeploymentPostprocessing = 0; };
+		AA1000000000000000000001 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000008 /* login_background.png in Resources */, A10000000000000000000009 /* Jua-Regular.ttf in Resources */, A10000000000000000000012 /* SocialIcons.xcassets in Resources */,); runOnlyForDeploymentPostprocessing = 0; };
 		AA1000000000000000000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		AA1000000000000000000003 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
