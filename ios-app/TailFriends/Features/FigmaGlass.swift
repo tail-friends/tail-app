@@ -30,6 +30,40 @@ extension View {
                 )
         }
     }
+
+    /// Figma의 선택된 표면: 흰 바탕, 옅은 베이지 테두리, 두 겹 그림자.
+    func figmaSelectedSurface<S: InsettableShape>(
+        in shape: S, shadowY: CGFloat = 2, shadowBlur: CGFloat = 8, shadowOpacity: Double = 0.1
+    ) -> some View {
+        let shadow = Color(red: 61 / 255, green: 46 / 255, blue: 31 / 255)
+        return background {
+            shape
+                .fill(.white)
+                .overlay {
+                    shape.strokeBorder(Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255).opacity(0.9), lineWidth: 1)
+                }
+                .shadow(color: shadow.opacity(0.06), radius: 1, x: 0, y: 1)
+                .shadow(color: shadow.opacity(shadowOpacity), radius: shadowBlur / 2, x: 0, y: shadowY)
+        }
+    }
+}
+
+/// Figma 공통 뒤로 버튼(지름 36). 누르는 영역은 44pt다.
+struct FigmaBackButton: View {
+    let identifier: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image("health_care_temperature_humidity_back")
+                .frame(width: 36, height: 36)
+                .figmaGlass(in: Circle(), from: 0.94, to: 0.64)
+                .contentShape(Rectangle().inset(by: -4))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("뒤로")
+        .accessibilityIdentifier(identifier)
+    }
 }
 
 /// Figma 공통 배경(390×844). 자산 카탈로그는 SVG 흐림 필터를 그리지 않아 직접 그린다.
