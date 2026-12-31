@@ -134,77 +134,18 @@ struct FeedingRecordView: View {
 
     private func homeBackdrop(topInset: CGFloat, size: CGSize) -> some View {
         ZStack(alignment: .top) {
-            Image("home_background")
-                .resizable()
-                .scaledToFill()
-                .frame(width: size.width, height: size.height)
-                .clipped()
-                .accessibilityHidden(true)
+            FigmaBackground(warmY: 500)
 
-            VStack(spacing: 0) {
-                HStack(spacing: 10) {
-                    Text("욱")
-                        .font(.custom("Jua", size: 10, relativeTo: .caption))
-                        .foregroundStyle(.white)
-                        .frame(width: 36, height: 36)
-                        .background(FeedingPalette.forest, in: Circle())
-                        .overlay { Circle().strokeBorder(.white, lineWidth: 1) }
-                        .accessibilityHidden(true)
-
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("10월 20일 화요일")
-                            .font(.custom("Jua", size: 11, relativeTo: .caption))
-                            .foregroundStyle(FeedingPalette.secondary)
-                        Text("욱이의 하루")
-                            .font(.custom("Jua", size: 20, relativeTo: .title2))
-                            .foregroundStyle(FeedingPalette.forest)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                    Image(systemName: "bell")
-                        .font(.system(size: 16))
-                        .foregroundStyle(FeedingPalette.forest)
-                        .frame(width: 44, height: 44)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .accessibilityHidden(true)
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, topInset + 4)
-
-                HStack(alignment: .top, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("욱이")
-                            .font(.custom("Jua", size: 18, relativeTo: .title3))
-                            .foregroundStyle(FeedingPalette.primary)
-                        Text("레오파드 게코 · 2살 3개월")
-                            .font(.custom("Jua", size: 11, relativeTo: .caption))
-                            .foregroundStyle(FeedingPalette.secondary)
-                    }
-
-                    Spacer(minLength: 0)
-
-                    Text("조금 출출해요")
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(FeedingPalette.primary)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 36)
-                        .background(.white.opacity(0.55), in: Capsule())
-                }
-                .padding(18)
-                .frame(maxWidth: .infinity, minHeight: 196, alignment: .topLeading)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .strokeBorder(.white.opacity(0.86), lineWidth: 1)
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 24)
-
-                Spacer(minLength: 0)
+            VStack(spacing: 40) {
+                HomeDashboardHeader(identifier: "feeding.backdrop.header")
+                HomeDashboardHero(sample: .peckish, idPrefix: "feeding.backdrop")
             }
+            .frame(maxWidth: 342)
+            .padding(.horizontal, 24)
+            .padding(.top, topInset + 7)
 
             Color(feedingHex: 0x2F6B57)
-                .opacity(0.18)
+                .opacity(0.2)
                 .accessibilityHidden(true)
         }
         .frame(width: size.width, height: size.height)
@@ -252,7 +193,7 @@ struct FeedingRecordView: View {
                                     .id("feeding.memo.focus-target")
                             }
                         }
-                        .padding(.horizontal, 24)
+                        .padding(.horizontal, 25)
                         .padding(.bottom, selectedRecordType == .feeding ? max(12, scrollGeometry.size.height - keyboardInset) : 12)
                     }
                     .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -296,7 +237,7 @@ struct FeedingRecordView: View {
                         .offset(y: -46)
                     }
                 }
-                .padding(.horizontal, 24)
+                .padding(.horizontal, 25)
                 .padding(.top, 10)
                 .padding(.bottom, max(12, bottomInset + 1))
         }
@@ -425,7 +366,7 @@ struct FeedingRecordView: View {
             .accessibilityIdentifier("feeding.close")
             .padding(-4)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, 25)
     }
 
     private var recordTypeControl: some View {
@@ -450,6 +391,7 @@ struct FeedingRecordView: View {
                     HStack(spacing: 6) {
                         Image(type.iconName)
                             .resizable()
+                            .renderingMode(.template)
                             .scaledToFit()
                             .frame(width: 15, height: 15)
                             .accessibilityHidden(true)
@@ -606,19 +548,20 @@ struct FeedingRecordView: View {
             HStack {
                 Text("측정 시각")
                     .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .tracking(-0.1)
                     .foregroundStyle(FeedingPalette.secondary)
 
                 Spacer(minLength: 8)
 
                 Text(weightDateLabel)
                     .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .tracking(-0.1)
                     .foregroundStyle(FeedingPalette.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(FeedingPalette.secondary)
+                Image("my_profile_chevron")
+                    .frame(width: 14, height: 14)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
@@ -696,7 +639,7 @@ struct FeedingRecordView: View {
                     } label: {
                         Text(area.title)
                             .font(.custom("Jua", size: 12, relativeTo: .subheadline))
-                            .foregroundStyle(isSelected ? FeedingPalette.primary : FeedingPalette.tertiary)
+                            .foregroundStyle(isSelected ? FeedingPalette.primary : FeedingPalette.secondary)
                             .padding(.horizontal, 14)
                             .frame(minHeight: 30)
                             .background(isSelected ? Color.white : Color(feedingHex: 0xF1EFEA), in: Capsule())
@@ -740,39 +683,25 @@ struct FeedingRecordView: View {
             HStack {
                 Text("날짜")
                     .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .tracking(-0.1)
                     .foregroundStyle(FeedingPalette.secondary)
 
                 Spacer(minLength: 8)
 
                 Text(moltDateLabel)
                     .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .tracking(-0.1)
                     .foregroundStyle(FeedingPalette.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(FeedingPalette.secondary)
+                Image("my_profile_chevron")
+                    .frame(width: 14, height: 14)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 49)
-            .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(.ultraThinMaterial)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(LinearGradient(
-                                colors: [.white.opacity(0.78), .white.opacity(0.4)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ))
-                    }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(.white.opacity(0.92), lineWidth: 1)
-            }
+            .figmaGlass(in: CreatureDetailStyle.card, isOnWhite: true)
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -1020,20 +949,8 @@ struct FeedingRecordView: View {
             .frame(maxWidth: .infinity, minHeight: usesGlassStyle ? 48 : 54)
             .background {
                 if usesGlassStyle {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(.ultraThinMaterial)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(LinearGradient(
-                                    colors: [.white.opacity(0.94), .white.opacity(0.64)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ))
-                        }
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .strokeBorder(.white.opacity(0.92), lineWidth: 1)
-                        }
+                    Color.clear
+                        .figmaGlass(in: RoundedRectangle(cornerRadius: 12), from: 0.94, to: 0.64, isOnWhite: selectedRecordType != .feeding)
                 } else {
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(.white.opacity(0.94))
@@ -1048,7 +965,7 @@ struct FeedingRecordView: View {
     }
 
     private var saveAction: some View {
-        Button {
+        FigmaPrimaryButton(title: "저장", identifier: "feeding.save") {
             isMemoFocused = false
             if selectedRecordType == .molting || selectedRecordType == .weight || didNotEat {
                 isRecordCompletionPreviewVisible = true
@@ -1057,18 +974,8 @@ struct FeedingRecordView: View {
                 noticeMessage = "입력한 기록은 이 미리보기에서만 유지되며 실제로 저장되지 않습니다."
                 isNoticePresented = true
             }
-        } label: {
-            Text("저장")
-                .font(.custom("Jua", size: 14, relativeTo: .body))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(FeedingPalette.forest, in: Capsule())
-                .shadow(color: Color(feedingHex: 0x14120F).opacity(0.18), radius: 10, x: 0, y: 8)
-                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
         .disabled(selectedRecordType == .weight && !isWeightValid)
-        .accessibilityIdentifier("feeding.save")
     }
 }
 
