@@ -4207,7 +4207,7 @@ final class TailFriendsUITests: XCTestCase {
             .firstMatch
         XCTAssertTrue(feedingFormCard.waitForExistence(timeout: 3))
         XCTAssertEqual(feedingFormCard.frame.midX, app.frame.midX, accuracy: 1)
-        XCTAssertEqual(feedingFormCard.frame.width, app.frame.width - 48, accuracy: 1)
+        XCTAssertEqual(feedingFormCard.frame.width, min(app.frame.width, 390) - 48, accuracy: 1)
         XCTAssertEqual(feedingFormCard.frame.height, 347, accuracy: 3)
         XCTAssertFalse(app.staticTexts["creatureDetail.refusal.helper"].exists)
 
