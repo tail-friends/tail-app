@@ -4,9 +4,9 @@ struct WeightTrendChartView: View {
     let snapshot: WeightTrendSnapshot
     @Binding var selectedPointID: String
 
-    private let ink = Color(weightTrendChartHex: 0x2B2A26)
-    private let secondary = Color(weightTrendChartHex: 0x6B675E)
-    private let rule = Color(weightTrendChartHex: 0xB8B3A9)
+    private let ink = CreatureDetailStyle.ink
+    private let secondary = CreatureDetailStyle.secondary
+    private let tertiary = CreatureDetailStyle.tertiary
 
     var body: some View {
         GeometryReader { geometry in
@@ -16,51 +16,51 @@ struct WeightTrendChartView: View {
             let selectedLocation = locations.first { $0.point.id == selectedPointID }
 
             ZStack(alignment: .topLeading) {
-                horizontalRule(at: layout.topRuleY, width: geometry.size.width)
-                horizontalRule(at: layout.bottomRuleY, width: geometry.size.width)
+                ForEach([30.5, 75.5, 120.5], id: \.self) { y in
+                    horizontalRule(at: y, from: 0, to: geometry.size.width, color: CreatureDetailStyle.line, dash: [2, 4])
+                }
 
                 if let first = locations.first, let last = locations.last, !linePositions.isEmpty {
                     areaPath(positions: linePositions, bottom: layout.plotBottom)
-                        .fill(
-                            LinearGradient(
-                                colors: [ink.opacity(0.10), ink.opacity(0.025)],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
+                        .fill(secondary.opacity(0.08))
 
                     linePath(positions: linePositions)
                         .stroke(ink, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
 
+                    horizontalRule(at: 18, from: -2, to: geometry.size.width + 2, color: secondary, dash: [4, 3])
+                    horizontalRule(at: 126, from: -2, to: geometry.size.width + 2, color: Color(weightTrendChartHex: 0xD3CCBE), dash: [4, 3])
+
                     Text("최대 \(snapshot.maximumWeight, specifier: "%.1f")g")
-                        .font(.custom("Jua", size: 10, relativeTo: .caption))
-                        .foregroundStyle(secondary)
-                        .position(x: 36, y: 8)
+                        .font(.custom("Jua", size: 11, relativeTo: .caption))
+                        .foregroundStyle(tertiary)
+                        .frame(minHeight: 14)
+                        .offset(x: 2, y: 2)
                         .accessibilityIdentifier("weightTrend.chart.maximum")
 
                     Text("최소 \(snapshot.minimumWeight, specifier: "%.1f")g")
-                        .font(.custom("Jua", size: 10, relativeTo: .caption))
-                        .foregroundStyle(secondary)
-                        .position(x: 36, y: layout.plotBottom - 4)
+                        .font(.custom("Jua", size: 11, relativeTo: .caption))
+                        .foregroundStyle(tertiary)
+                        .frame(minHeight: 14)
+                        .offset(x: 2, y: 110)
                         .accessibilityIdentifier("weightTrend.chart.minimum")
 
                     if let selectedLocation {
                         Path { path in
-                            path.move(to: CGPoint(x: selectedLocation.position.x, y: layout.topRuleY))
+                            path.move(to: CGPoint(x: selectedLocation.position.x, y: selectedLocation.position.y))
                             path.addLine(to: CGPoint(x: selectedLocation.position.x, y: layout.plotBottom))
                         }
-                        .stroke(rule, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                        .stroke(Color(weightTrendChartHex: 0xA19C92), style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
 
                         Text("\(selectedLocation.point.selectedLabel) · \(selectedLocation.point.weight, specifier: "%.1f")g")
-                            .font(.custom("Jua", size: 10, relativeTo: .caption))
+                            .font(.custom("Jua", size: 11, relativeTo: .caption))
                             .foregroundStyle(.white)
                             .lineLimit(1)
                             .padding(.horizontal, 8)
-                            .frame(height: 21)
+                            .frame(height: 22)
                             .background(ink, in: Capsule())
                             .position(
-                                x: min(max(selectedLocation.position.x - 28, 54), geometry.size.width - 54),
-                                y: max(11, selectedLocation.position.y - 17)
+                                x: min(max(selectedLocation.position.x - 21, 48), geometry.size.width - 48),
+                                y: max(11, selectedLocation.position.y - 26)
                             )
                             .accessibilityIdentifier("weightTrend.chart.selection")
                     }
@@ -75,13 +75,13 @@ struct WeightTrendChartView: View {
                                 .overlay {
                                     if location.point.id == selectedPointID {
                                         Circle()
-                                            .fill(Color(weightTrendChartHex: 0xF4ECDD))
-                                            .frame(width: 9, height: 9)
-                                            .overlay(Circle().stroke(ink, lineWidth: 1))
+                                            .fill(CreatureDetailStyle.amber)
+                                            .frame(width: 8, height: 8)
+                                            .overlay(Circle().stroke(ink, lineWidth: 1.5))
                                     } else if location.point.id == last.point.id {
                                         Circle()
                                             .fill(ink)
-                                            .frame(width: 7, height: 7)
+                                            .frame(width: 8, height: 8)
                                     }
                                 }
                                 .contentShape(Circle())
@@ -94,15 +94,15 @@ struct WeightTrendChartView: View {
                     }
 
                     HStack(spacing: 0) {
-                        ForEach(Array(snapshot.axisLabels.enumerated()), id: \.offset) { _, label in
+                        ForEach(Array(snapshot.axisLabels.enumerated()), id: \.offset) { index, label in
+                            if index > 0 { Spacer(minLength: 0) }
                             Text(label)
                                 .font(.custom("Jua", size: 11, relativeTo: .caption))
-                                .foregroundStyle(secondary)
-                                .frame(maxWidth: .infinity)
+                                .foregroundStyle(tertiary)
                         }
                     }
-                    .frame(width: max(0, layout.plotRight - layout.plotLeft), height: 18)
-                    .position(x: geometry.size.width / 2, y: geometry.size.height - 8)
+                    .frame(minHeight: 14)
+                    .offset(y: 160)
                     .accessibilityIdentifier("weightTrend.chart.axis")
                 }
             }
@@ -112,12 +112,13 @@ struct WeightTrendChartView: View {
         .accessibilityIdentifier("weightTrend.chart")
     }
 
-    private func horizontalRule(at y: CGFloat, width: CGFloat) -> some View {
+    private func horizontalRule(at y: CGFloat, from start: CGFloat, to end: CGFloat, color: Color, dash: [CGFloat]) -> some View {
         Path { path in
-            path.move(to: CGPoint(x: 18, y: y))
-            path.addLine(to: CGPoint(x: width - 18, y: y))
+            path.move(to: CGPoint(x: start, y: y))
+            path.addLine(to: CGPoint(x: end, y: y))
         }
-        .stroke(rule.opacity(0.72), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+        .stroke(color, style: StrokeStyle(lineWidth: 1, dash: dash))
+        .accessibilityHidden(true)
     }
 
     private func linePath(positions: [CGPoint]) -> Path {
@@ -140,51 +141,42 @@ struct WeightTrendChartView: View {
     }
 }
 
+/// Figma 그래프 좌표: 최댓값은 y 20, 최솟값은 y 128, 채움 영역은 y 140까지.
 private struct WeightTrendChartLayout {
     let snapshot: WeightTrendSnapshot
     let size: CGSize
 
-    var plotLeft: CGFloat { 22 }
-    var plotRight: CGFloat { size.width - 22 }
-    var topRuleY: CGFloat { 18 }
-    var plotBottom: CGFloat { size.height - 28 }
-    var bottomRuleY: CGFloat { plotBottom }
+    var plotLeft: CGFloat { 4 }
+    var plotRight: CGFloat { size.width - 4 }
+    var plotBottom: CGFloat { 140 }
+
+    // Figma의 6개월 곡선. 5월, 9월, 10월만 체중 값이 있어 그 사이는 모양만 옮겼다.
+    private static let visualCurve: [(x: CGFloat, y: CGFloat)] = [
+        (0, 128), (0.1987, 106), (0.404, 86), (0.6093, 62), (0.8147, 40), (1, 20)
+    ]
 
     var locations: [WeightTrendChartLocation] {
         guard !snapshot.points.isEmpty else { return [] }
         let valueRange = max(snapshot.maximumWeight - snapshot.minimumWeight, 1)
-        let minimum = snapshot.minimumWeight - valueRange * 0.06
-        let maximum = snapshot.maximumWeight + valueRange * 0.06
-        let horizontalDistance = plotRight - plotLeft
 
         return snapshot.points.enumerated().map { index, point in
             let fraction = snapshot.points.count == 1 ? 0.5 : CGFloat(index) / CGFloat(snapshot.points.count - 1)
             let xFraction = CGFloat(point.xFraction ?? Double(fraction))
-            let normalizedWeight = (point.weight - minimum) / max(maximum - minimum, 1)
-            let y = plotBottom - CGFloat(normalizedWeight) * (plotBottom - topRuleY)
+            // 6개월 곡선에서는 점이 선 위에 놓이도록 곡선의 높이를 쓴다.
+            let curveY = snapshot.period == .oneMonth ? nil : Self.visualCurve.first { $0.x == xFraction }?.y
             return WeightTrendChartLocation(
                 point: point,
-                position: CGPoint(x: plotLeft + xFraction * horizontalDistance, y: y)
+                position: CGPoint(
+                    x: plotLeft + xFraction * (plotRight - plotLeft),
+                    y: curveY ?? 128 - CGFloat((point.weight - snapshot.minimumWeight) / valueRange) * 108
+                )
             )
         }
     }
 
     var linePositions: [CGPoint] {
         guard snapshot.period != .oneMonth else { return locations.map(\.position) }
-
-        // Figma shows a continuous six-month trend, but only May, Sep, and Oct
-        // have supplied weights. These intermediate coordinates are visual-only.
-        let visualCurve: [(x: CGFloat, rise: CGFloat)] = [
-            (0, 0.05), (0.2, 0.21), (0.4, 0.38), (0.6, 0.55), (0.8, 0.71), (1, 0.95)
-        ]
-        let plotHeight = plotBottom - topRuleY
-        let horizontalDistance = plotRight - plotLeft
-        return visualCurve.map { coordinate in
-            CGPoint(
-                x: plotLeft + coordinate.x * horizontalDistance,
-                y: plotBottom - coordinate.rise * plotHeight
-            )
-        }
+        return Self.visualCurve.map { CGPoint(x: plotLeft + $0.x * (plotRight - plotLeft), y: $0.y) }
     }
 }
 
