@@ -239,7 +239,7 @@ struct CareCalendarView: View {
                 HStack(spacing: 3) {
                     ForEach(markers, id: \.self) { category in
                         Circle()
-                            .fill(category.color)
+                            .strokeBorder(category.color, lineWidth: category == .planned ? 1 : 2)
                             .frame(width: 4, height: 4)
                     }
                 }
@@ -447,7 +447,7 @@ private struct CareCalendarRecord: Identifiable {
                 date: date,
                 category: .feeding,
                 title: "급여",
-                detail: "귀뚜라미 50마리 · 칼슘",
+                detail: "귀뚜라미 5마리 · 칼슘",
                 time: "09:05",
                 assetName: "icon/feed"
             )
@@ -463,11 +463,12 @@ private struct CareCalendarRecord: Identifiable {
         }
 
         let sample: [Int: [CareCalendarCategory]] = [
-            6: [.weight, .shedding],
-            8: [.feeding, .shedding],
+            3: [.feeding],
+            6: [.feeding, .weight],
+            8: [.shedding, .feeding],
             10: [.feeding],
-            12: [.feeding],
-            14: [.shedding],
+            13: [.weight],
+            14: [.feeding],
             17: [.feeding],
             20: [.feeding, .weight],
             22: [.planned]

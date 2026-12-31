@@ -583,7 +583,7 @@ private struct DetailRecord: Identifiable {
 
     static let previewRecords = [
         DetailRecord(id: "weight-1020", kind: .weight, detail: "53.4g · +1.4g", date: "10.20"),
-        DetailRecord(id: "feeding-1016", kind: .feeding, detail: "귀뚜라미 50마리", date: "10.16"),
+        DetailRecord(id: "feeding-1016", kind: .feeding, detail: "귀뚜라미 5마리", date: "10.16"),
         DetailRecord(id: "weight-1013", kind: .weight, detail: "52.0g · +0.5g", date: "10.13")
     ]
 

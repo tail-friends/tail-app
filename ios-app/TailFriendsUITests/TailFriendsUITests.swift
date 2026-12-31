@@ -672,11 +672,11 @@ final class TailFriendsUITests: XCTestCase {
 
         let calcium = app.buttons["todayTasks.schedule.calcium"]
         XCTAssertTrue(calcium.exists)
-        XCTAssertEqual(calcium.value as? String, "완료")
-        calcium.tap()
         XCTAssertEqual(calcium.value as? String, "미완료")
         calcium.tap()
         XCTAssertEqual(calcium.value as? String, "완료")
+        calcium.tap()
+        XCTAssertEqual(calcium.value as? String, "미완료")
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 10 today tasks iPhone 17e"
@@ -1926,7 +1926,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["feedingEdit.title"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.buttons["feedingEdit.date"].label, "날짜, 10월 17일 (토)")
         XCTAssertEqual(app.buttons["feedingEdit.food.귀뚜라미"].value as? String, "선택됨")
-        XCTAssertEqual(app.staticTexts["feedingEdit.quantity.value"].label, "50")
+        XCTAssertEqual(app.staticTexts["feedingEdit.quantity.value"].label, "5")
 
         let memo = app.descendants(matching: .any)["feedingEdit.memo"]
         XCTAssertEqual(memo.value as? String, "잘 받아먹음")
@@ -1955,7 +1955,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(updatedLabel.contains("잘 받아먹음"), updatedLabel)
 
         feedingRecord.tap()
-        XCTAssertEqual(app.staticTexts["feedingEdit.quantity.value"].label, "51")
+        XCTAssertEqual(app.staticTexts["feedingEdit.quantity.value"].label, "6")
         XCTAssertEqual(app.buttons["feedingEdit.notEaten"].value as? String, "켬")
     }
 
@@ -2037,7 +2037,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(month.label, "2026년 10월")
         XCTAssertEqual(app.staticTexts["careCalendar.selectedDate"].label, "10월 20일 화요일")
         XCTAssertEqual(app.staticTexts["careCalendar.record.weight.detail"].label, "53.4g · +1.4g")
-        XCTAssertEqual(app.staticTexts["careCalendar.record.feeding.detail"].label, "귀뚜라미 50마리 · 칼슘")
+        XCTAssertEqual(app.staticTexts["careCalendar.record.feeding.detail"].label, "귀뚜라미 5마리 · 칼슘")
 
         let selectedDay = app.buttons["careCalendar.day.20"]
         let anotherDay = app.buttons["careCalendar.day.21"]
@@ -3771,7 +3771,7 @@ final class TailFriendsUITests: XCTestCase {
             scrollView.swipeDown()
         }
         notEaten.tap()
-        XCTAssertEqual(app.staticTexts["creatureDetail.quantity.value"].label, "50")
+        XCTAssertEqual(app.staticTexts["creatureDetail.quantity.value"].label, "5")
         XCTAssertEqual(notEaten.value as? String, "끔")
     }
 
@@ -4207,11 +4207,11 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(mealworm.value as? String, "선택됨")
 
         let quantity = app.staticTexts["creatureDetail.quantity.value"]
-        XCTAssertEqual(quantity.label, "50")
+        XCTAssertEqual(quantity.label, "5")
         app.buttons["creatureDetail.quantity.decrease"].tap()
-        XCTAssertEqual(quantity.label, "49")
+        XCTAssertEqual(quantity.label, "4")
         app.buttons["creatureDetail.quantity.increase"].tap()
-        XCTAssertEqual(quantity.label, "50")
+        XCTAssertEqual(quantity.label, "5")
 
         let notEaten = app.buttons["creatureDetail.notEaten"]
         XCTAssertEqual(notEaten.value as? String, "끔")
@@ -4220,7 +4220,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(quantity.label, "0")
         XCTAssertFalse(app.buttons["creatureDetail.quantity.increase"].isEnabled)
         notEaten.tap()
-        XCTAssertEqual(quantity.label, "50")
+        XCTAssertEqual(quantity.label, "5")
 
         let memo = app.textFields["creatureDetail.memo"]
         for _ in 0..<5 where !memo.isHittable {
@@ -4260,7 +4260,7 @@ final class TailFriendsUITests: XCTestCase {
         }
         XCTAssertTrue(cancel.isHittable)
         cancel.tap()
-        XCTAssertEqual(quantity.label, "50")
+        XCTAssertEqual(quantity.label, "5")
         XCTAssertEqual(app.buttons["creatureDetail.food.귀뚜라미"].value as? String, "선택됨")
     }
 
