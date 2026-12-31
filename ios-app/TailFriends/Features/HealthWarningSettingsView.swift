@@ -14,268 +14,131 @@ struct HealthWarningSettingsView: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            VStack(spacing: 0) {
-                navigationHeader
-                    .padding(.top, 10)
-                    .padding(.bottom, 30)
-
-                VStack(alignment: .leading, spacing: 26) {
-                    section(title: "건강 경고 기준", spacing: 18) {
-                        glassCard {
-                            VStack(spacing: 0) {
-                                thresholdRow(
-                                    title: "거식 경고",
-                                    subtitle: "연속 안 먹음 횟수",
-                                    value: anorexiaCount,
-                                    suffix: "번",
-                                    identifier: "healthWarning.anorexia",
-                                    decrement: { anorexiaCount = max(0, anorexiaCount - 1) },
-                                    increment: { anorexiaCount += 1 }
-                                )
-                                rowDivider
-                                thresholdRow(
-                                    title: "체중 감소 경고",
-                                    subtitle: "최근 30일 기준",
-                                    value: weightLossPercent,
-                                    suffix: "%",
-                                    identifier: "healthWarning.weightLoss",
-                                    decrement: { weightLossPercent = max(0, weightLossPercent - 1) },
-                                    increment: { weightLossPercent += 1 }
-                                )
-                                rowDivider
-                                thresholdRow(
-                                    title: "묽은 변 경고",
-                                    subtitle: "연속 횟수",
-                                    value: looseStoolCount,
-                                    suffix: "번",
-                                    identifier: "healthWarning.looseStool",
-                                    decrement: { looseStoolCount = max(0, looseStoolCount - 1) },
-                                    increment: { looseStoolCount += 1 }
-                                )
-                            }
-                        }
-                    }
-
-                    section(title: "단위", spacing: 23) {
-                        glassCard {
-                            HStack(spacing: 12) {
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text("온도 단위")
-                                        .font(.custom("Jua", size: 14, relativeTo: .body))
-                                        .foregroundStyle(WarningSettingsPalette.title)
-                                    Text("서버에는 °C로 저장돼요")
-                                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                                        .foregroundStyle(WarningSettingsPalette.secondary)
-                                }
-
-                                Spacer(minLength: 0)
-
-                                temperaturePicker
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(height: 76)
-                        }
-                    }
-                }
-
-                Spacer(minLength: 0)
+        FigmaScreen(title: "경고 기준 · 단위", idPrefix: "healthWarning", onBack: { if let onBack { onBack() } else { dismiss() } }) {
+            EmptyView()
+        } content: {
+            sectionTitle("건강 경고 기준")
+            card {
+                thresholdRow(
+                    title: "거식 경고",
+                    subtitle: "연속 안 먹음 횟수",
+                    value: $anorexiaCount,
+                    suffix: "번",
+                    identifier: "healthWarning.anorexia"
+                )
+                rowDivider
+                thresholdRow(
+                    title: "체중 감소 경고",
+                    subtitle: "최근 30일 기준",
+                    value: $weightLossPercent,
+                    suffix: "%",
+                    identifier: "healthWarning.weightLoss"
+                )
+                rowDivider
+                thresholdRow(
+                    title: "묽은 변 경고",
+                    subtitle: "연속 횟수",
+                    value: $looseStoolCount,
+                    suffix: "번",
+                    identifier: "healthWarning.looseStool"
+                )
             }
-            .padding(.horizontal, 24)
-            .frame(maxWidth: 390)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .frame(width: geometry.size.width, height: geometry.size.height)
-        }
-        .background {
-            Image("warning_units_background")
-                .resizable()
-                .scaledToFill()
-                .ignoresSafeArea()
-                .accessibilityHidden(true)
-        }
-        .preferredColorScheme(.light)
-    }
-
-    private var navigationHeader: some View {
-        ZStack {
-            Text("경고 기준 · 단위")
-                .font(.custom("Jua", size: 14, relativeTo: .headline))
-                .foregroundStyle(WarningSettingsPalette.title)
-                .accessibilityIdentifier("healthWarning.title")
-
-            HStack {
-                Button {
-                    if let onBack { onBack() } else { dismiss() }
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(WarningSettingsPalette.title)
-                        .frame(width: 36, height: 36)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .overlay(Circle().stroke(.white.opacity(0.9), lineWidth: 1))
-                        .shadow(color: WarningSettingsPalette.shadow, radius: 8, x: 0, y: 3)
-                        .frame(width: 44, height: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("뒤로")
-                .accessibilityIdentifier("healthWarning.back")
-
-                Spacer(minLength: 0)
-            }
-        }
-        .frame(height: 44)
-    }
-
-    private func section<Content: View>(
-        title: String,
-        spacing: CGFloat,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: spacing) {
-            Text(title)
-                .font(.custom("Jua", size: 12, relativeTo: .caption))
-                .foregroundStyle(WarningSettingsPalette.secondary)
-                .accessibilityAddTraits(.isHeader)
-            content()
-        }
-    }
-
-    private func glassCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        content()
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [.white.opacity(0.78), .white.opacity(0.40)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
+            sectionTitle("단위")
+            card {
+                row(title: "온도 단위", subtitle: "서버에는 °C로 저장돼요") {
+                    FigmaSegmentedControl(
+                        options: TemperatureUnit.allCases.map { ($0, $0.title, "healthWarning.temperatureUnit.\($0.rawValue)") },
+                        selection: $temperatureUnit,
+                        isOnWhite: false
                     )
+                    .frame(width: 140)
+                }
             }
-            .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .stroke(.white.opacity(0.9), lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
-            .shadow(color: WarningSettingsPalette.shadow, radius: 16, x: 0, y: 6)
+        } bottom: {
+            EmptyView()
+        }
+    }
+
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.custom("Jua", size: 13, relativeTo: .body))
+            .tracking(-0.1)
+            .foregroundStyle(CreatureDetailStyle.secondary)
+            .frame(minHeight: 19)
+            .padding(.top, 4)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(spacing: 0, content: content)
+            .padding(.horizontal, 17)
+            .padding(.vertical, 3)
+            .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
             .accessibilityElement(children: .contain)
     }
 
-    private func thresholdRow(
-        title: String,
-        subtitle: String,
-        value: Int,
-        suffix: String,
-        identifier: String,
-        decrement: @escaping () -> Void,
-        increment: @escaping () -> Void
+    private func row<Trailing: View>(
+        title: String, subtitle: String, @ViewBuilder trailing: () -> Trailing
     ) -> some View {
-        HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 3) {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.custom("Jua", size: 13, relativeTo: .body))
-                    .foregroundStyle(WarningSettingsPalette.title)
+                    .tracking(-0.1)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .frame(minHeight: 19)
                 Text(subtitle)
-                    .font(.custom("Jua", size: 10, relativeTo: .caption2))
-                    .foregroundStyle(WarningSettingsPalette.secondary)
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(CreatureDetailStyle.tertiary)
+                    .frame(minHeight: 14)
             }
-
-            Spacer(minLength: 4)
-
-            stepperButton(
-                symbol: "minus",
-                accessibilityLabel: "\(title) 줄이기",
-                identifier: "\(identifier).decrement",
-                isEnabled: value > 0,
-                action: decrement
-            )
-
-            Text("\(value)\(suffix)")
-                .font(.custom("Jua", size: 13, relativeTo: .body))
-                .foregroundStyle(WarningSettingsPalette.title)
-                .frame(minWidth: 36)
-                .accessibilityIdentifier("\(identifier).value")
-
-            stepperButton(
-                symbol: "plus",
-                accessibilityLabel: "\(title) 늘리기",
-                identifier: "\(identifier).increment",
-                isEnabled: true,
-                action: increment
-            )
+            Spacer(minLength: 0)
+            trailing()
         }
-        .padding(.horizontal, 16)
-        .frame(height: 65)
+        .padding(.vertical, 14)
+    }
+
+    private func thresholdRow(
+        title: String, subtitle: String, value: Binding<Int>, suffix: String, identifier: String
+    ) -> some View {
+        row(title: title, subtitle: subtitle) {
+            HStack(spacing: 10) {
+                stepperButton("−", label: "\(title) 줄이기", identifier: "\(identifier).decrement") {
+                    value.wrappedValue = max(0, value.wrappedValue - 1)
+                }
+                .disabled(value.wrappedValue == 0)
+
+                Text(verbatim: "\(value.wrappedValue)\(suffix)")
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .tracking(-0.1)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .accessibilityIdentifier("\(identifier).value")
+
+                stepperButton("+", label: "\(title) 늘리기", identifier: "\(identifier).increment") {
+                    value.wrappedValue += 1
+                }
+            }
+        }
     }
 
     private func stepperButton(
-        symbol: String,
-        accessibilityLabel: String,
-        identifier: String,
-        isEnabled: Bool,
-        action: @escaping () -> Void
+        _ symbol: String, label: String, identifier: String, action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(WarningSettingsPalette.title)
+            Text(symbol)
+                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .foregroundStyle(CreatureDetailStyle.ink)
                 .frame(width: 28, height: 28)
-                .background(.white.opacity(0.92), in: Circle())
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+                .figmaGlass(in: Circle(), from: 0.94, to: 0.64)
+                .contentShape(Rectangle().inset(by: -8))
         }
         .buttonStyle(.plain)
-        .disabled(!isEnabled)
-        .accessibilityLabel(accessibilityLabel)
+        .accessibilityLabel(label)
         .accessibilityIdentifier(identifier)
     }
 
     private var rowDivider: some View {
-        Rectangle()
-            .fill(WarningSettingsPalette.divider)
-            .frame(height: 1)
-            .padding(.horizontal, 16)
-            .accessibilityHidden(true)
-    }
-
-    private var temperaturePicker: some View {
-        HStack(spacing: 0) {
-            ForEach(TemperatureUnit.allCases) { unit in
-                Button {
-                    temperatureUnit = unit
-                } label: {
-                    Text(unit.title)
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(WarningSettingsPalette.title)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 34)
-                        .background {
-                            if temperatureUnit == unit {
-                                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    .fill(.white)
-                                    .overlay {
-                                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                            .stroke(WarningSettingsPalette.divider, lineWidth: 1)
-                                    }
-                                    .shadow(color: WarningSettingsPalette.shadow, radius: 4, x: 0, y: 2)
-                            }
-                        }
-                        .frame(height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(unit.title)
-                .accessibilityValue(temperatureUnit == unit ? "선택됨" : "선택 안 됨")
-                .accessibilityIdentifier("healthWarning.temperatureUnit.\(unit.rawValue)")
-            }
-        }
-        .padding(.horizontal, 4)
-        .frame(width: 140, height: 44)
-        .background(.white.opacity(0.58), in: Capsule())
-        .overlay(Capsule().stroke(.white.opacity(0.82), lineWidth: 1))
-        .accessibilityElement(children: .contain)
+        CreatureDetailStyle.line.frame(height: 1).accessibilityHidden(true)
     }
 }
 
@@ -291,13 +154,6 @@ private enum TemperatureUnit: String, CaseIterable, Identifiable {
         case .fahrenheit: "°F"
         }
     }
-}
-
-private enum WarningSettingsPalette {
-    static let title = Color(red: 0x2B / 255.0, green: 0x2A / 255.0, blue: 0x26 / 255.0)
-    static let secondary = Color(red: 0x6B / 255.0, green: 0x67 / 255.0, blue: 0x5E / 255.0)
-    static let divider = Color(red: 0xD9 / 255.0, green: 0xD4 / 255.0, blue: 0xC8 / 255.0).opacity(0.72)
-    static let shadow = Color(red: 0x3D / 255.0, green: 0x33 / 255.0, blue: 0x29 / 255.0).opacity(0.08)
 }
 
 #Preview {
