@@ -9,6 +9,7 @@ enum CreatureDetailStyle {
     static let green = Color(red: 47 / 255, green: 107 / 255, blue: 87 / 255)
     static let warning = Color(red: 150 / 255, green: 87 / 255, blue: 12 / 255)
     static let clay = Color(red: 178 / 255, green: 59 / 255, blue: 48 / 255)
+    static let danger = Color(red: 192 / 255, green: 70 / 255, blue: 58 / 255)
     static let line = Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255)
     static let amber = Color(red: 243 / 255, green: 226 / 255, blue: 194 / 255)
     static let badge = Color(red: 243 / 255, green: 239 / 255, blue: 230 / 255)

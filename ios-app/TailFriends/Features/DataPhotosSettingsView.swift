@@ -70,7 +70,7 @@ struct DataPhotosSettingsView: View {
                     showsPreviewNotice = true
                 } label: {
                     confirmationLabel("삭제", color: .white)
-                        .background(Color(red: 192 / 255, green: 70 / 255, blue: 58 / 255), in: Capsule())
+                        .background(CreatureDetailStyle.danger, in: Capsule())
                         .overlay { Capsule().strokeBorder(CreatureDetailStyle.line, lineWidth: 1) }
                 }
                 .accessibilityIdentifier("dataPhotos.delete.confirm")
