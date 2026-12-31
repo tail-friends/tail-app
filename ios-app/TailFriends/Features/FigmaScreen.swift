@@ -4,6 +4,8 @@ import SwiftUI
 struct FigmaScreen<Trailing: View, Content: View, Bottom: View>: View {
     let title: String
     let idPrefix: String
+    /// 제목 식별자가 `idPrefix.title`이 아닌 화면만 넘긴다.
+    var titleIdentifier: String?
     var warmY: CGFloat = 500
     var spacing: CGFloat = 18
     let onBack: () -> Void
@@ -46,7 +48,7 @@ struct FigmaScreen<Trailing: View, Content: View, Bottom: View>: View {
                 .tracking(-0.2)
                 .foregroundStyle(CreatureDetailStyle.ink)
                 .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("\(idPrefix).title")
+                .accessibilityIdentifier(titleIdentifier ?? "\(idPrefix).title")
 
             HStack {
                 FigmaBackButton(identifier: "\(idPrefix).back", action: onBack)
@@ -94,6 +96,88 @@ struct FigmaGlassButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
+    }
+}
+
+/// 화면 가운데에 뜨는 Figma 확인 창(폭 310, 높이 148).
+struct FigmaConfirmationDialog: View {
+    let title: String
+    let message: String
+    let idPrefix: String
+    let confirmTitle: String
+    /// 되돌릴 수 없는 동작은 확인 버튼이 빨간색이다.
+    var isDestructive = false
+    let onCancel: () -> Void
+    let onConfirm: () -> Void
+
+    var body: some View {
+        ZStack {
+            CreatureDetailStyle.green.opacity(0.28)
+                .accessibilityHidden(true)
+
+            card
+                .frame(maxWidth: 310)
+                .padding(.horizontal, 24)
+        }
+        // Figma처럼 안전 영역이 아니라 화면 전체의 가운데에 놓는다.
+        .ignoresSafeArea()
+        .preferredColorScheme(.light)
+    }
+
+    private var card: some View {
+        VStack(spacing: 16) {
+            VStack(spacing: 6) {
+                Text(title)
+                    .font(.custom("Jua", size: 16, relativeTo: .headline))
+                    .tracking(-0.3)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .frame(minHeight: 22)
+                    .accessibilityIdentifier("\(idPrefix).title")
+
+                Text(message)
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(CreatureDetailStyle.secondary)
+                    .frame(minHeight: 14)
+                    .accessibilityIdentifier("\(idPrefix).message")
+            }
+
+            HStack(spacing: 8) {
+                Button(action: onCancel) {
+                    label("취소", color: CreatureDetailStyle.ink)
+                        .figmaGlass(in: Capsule(), from: 0.7, to: 0.35, isOnWhite: true)
+                }
+                .accessibilityIdentifier("\(idPrefix).cancel")
+
+                Button(action: onConfirm) {
+                    label(confirmTitle, color: isDestructive ? .white : CreatureDetailStyle.ink)
+                        .background {
+                            Capsule()
+                                .fill(isDestructive ? CreatureDetailStyle.danger : CreatureDetailStyle.amber)
+                                .overlay { Capsule().strokeBorder(CreatureDetailStyle.line, lineWidth: 1) }
+                                .shadow(color: Color(red: 128 / 255, green: 77 / 255, blue: 64 / 255).opacity(0.1), radius: 4, y: 2)
+                        }
+                }
+                .accessibilityIdentifier("\(idPrefix).confirm")
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 21)
+        .padding(.top, 25)
+        .padding(.bottom, 17)
+        .background {
+            RoundedRectangle(cornerRadius: 28)
+                .fill(.white)
+                .shadow(color: Color(red: 31 / 255, green: 28 / 255, blue: 26 / 255).opacity(0.16), radius: 20, y: 20)
+        }
+    }
+
+    private func label(_ title: String, color: Color) -> some View {
+        Text(title)
+            .font(.custom("Jua", size: 14, relativeTo: .body))
+            .tracking(-0.2)
+            .foregroundStyle(color)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Capsule())
     }
 }
 
