@@ -504,13 +504,13 @@ private struct RecordListGroup: Identifiable {
                 RecordListRecord(
                     id: "feeding-1020",
                     kind: .feeding,
-                    detail: "귀뚜라미 50마리 · 칼슘",
+                    detail: "귀뚜라미 5마리 · 칼슘",
                     time: "09:05",
                     hasMemo: false,
                     feedingData: FeedingRecordEditData(
                         date: sampleDate(day: 20),
                         food: "귀뚜라미",
-                        quantity: 50,
+                        quantity: 5,
                         didNotEat: false,
                         memo: "칼슘"
                     )
@@ -525,13 +525,13 @@ private struct RecordListGroup: Identifiable {
                 RecordListRecord(
                     id: "feeding-1017",
                     kind: .feeding,
-                    detail: "귀뚜라미 50마리 · 잘 받아먹음",
+                    detail: "귀뚜라미 5마리 · 잘 받아먹음",
                     time: "20:30",
                     hasMemo: true,
                     feedingData: FeedingRecordEditData(
                         date: sampleDate(day: 17),
                         food: "귀뚜라미",
-                        quantity: 50,
+                        quantity: 5,
                         didNotEat: false,
                         memo: "잘 받아먹음"
                     )

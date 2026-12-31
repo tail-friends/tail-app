@@ -115,12 +115,12 @@ struct TailFriendsApp: App {
                 FeedingRecordEditView(
                     initialData: FeedingRecordEditData(
                         date: Calendar.current.date(
-                            from: DateComponents(year: 2026, month: 10, day: 17)
+                            from: DateComponents(year: 2026, month: 10, day: 16)
                         ) ?? .now,
                         food: "귀뚜라미",
-                        quantity: 50,
+                        quantity: 5,
                         didNotEat: false,
-                        memo: "잘 받아먹음"
+                        memo: "첫 마리부터 바로 사냥"
                     ),
                     onBack: {},
                     onSave: { _ in }

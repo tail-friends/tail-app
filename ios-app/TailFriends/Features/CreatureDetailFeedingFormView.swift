@@ -7,8 +7,8 @@ struct CreatureDetailFeedingFormView: View {
     private let creatureAgeDescription: String
 
     @State private var selectedFood = "귀뚜라미"
-    @State private var quantity = 50
-    @State private var quantityBeforeRefusal = 50
+    @State private var quantity = 5
+    @State private var quantityBeforeRefusal = 5
     @State private var didNotEat = false
     @State private var memo = "잘 받아먹음"
     @State private var selectedDate = Calendar.current.date(from: DateComponents(year: 2025, month: 10, day: 20)) ?? .now
@@ -46,7 +46,7 @@ struct CreatureDetailFeedingFormView: View {
         _isCleaningRecordPresented = State(initialValue: startsWithCleaningRecord)
         _isEnvironmentRecordPresented = State(initialValue: startsWithEnvironmentRecord)
         _didNotEat = State(initialValue: startsWithRefusal)
-        _quantity = State(initialValue: startsWithRefusal ? 0 : 50)
+        _quantity = State(initialValue: startsWithRefusal ? 0 : 5)
         _memo = State(initialValue: startsWithRefusal ? "" : "잘 받아먹음")
     }
 
@@ -884,8 +884,8 @@ struct CreatureDetailFeedingFormView: View {
 
     private func resetForm() {
         selectedFood = "귀뚜라미"
-        quantity = 50
-        quantityBeforeRefusal = 50
+        quantity = 5
+        quantityBeforeRefusal = 5
         didNotEat = false
         memo = "잘 받아먹음"
         selectedDate = Calendar.current.date(from: DateComponents(year: 2025, month: 10, day: 20)) ?? .now
