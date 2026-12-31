@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Figma 공통 화면 틀: 고정 머리글, 스크롤 내용, 화면 아래에서 34pt에 놓이는 버튼.
 struct FigmaScreen<Trailing: View, Content: View, Bottom: View>: View {
+    /// 머리글 가운데가 글자가 아닌 화면은 비워 두고 `trailing`에 직접 넣는다.
     let title: String
     let idPrefix: String
     /// 제목 식별자가 `idPrefix.title`이 아닌 화면만 넘긴다.
@@ -43,12 +44,14 @@ struct FigmaScreen<Trailing: View, Content: View, Bottom: View>: View {
 
     private var header: some View {
         ZStack {
-            Text(title)
-                .font(.custom("Jua", size: 14, relativeTo: .headline))
-                .tracking(-0.2)
-                .foregroundStyle(CreatureDetailStyle.ink)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier(titleIdentifier ?? "\(idPrefix).title")
+            if !title.isEmpty {
+                Text(title)
+                    .font(.custom("Jua", size: 14, relativeTo: .headline))
+                    .tracking(-0.2)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier(titleIdentifier ?? "\(idPrefix).title")
+            }
 
             HStack {
                 FigmaBackButton(identifier: "\(idPrefix).back", action: onBack)
