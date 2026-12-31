@@ -101,16 +101,192 @@ struct DialRing: View {
 private struct DialArc: Shape {
     let startAngle: Double
     let endAngle: Double
+    var radius = DialRing.radius
 
     func path(in rect: CGRect) -> Path {
         Path { path in
             path.addArc(
                 center: CGPoint(x: rect.midX, y: rect.midY),
-                radius: DialRing.radius,
+                radius: radius,
                 startAngle: .degrees(startAngle - 90),
                 endAngle: .degrees(endAngle - 90),
                 clockwise: false
             )
         }
+    }
+}
+
+/// 07, 07-1, 07-6이 함께 쓰는 상단 기간 선택과 캘린더 버튼.
+struct CareTopControls: View {
+    let isWeekSelected: Bool
+    let todayIdentifier: String
+    let weekIdentifier: String
+    let calendarIdentifier: String
+    var onToday: (() -> Void)?
+    var onWeek: (() -> Void)?
+    let onCalendar: () -> Void
+
+    var body: some View {
+        HStack {
+            HStack(spacing: 0) {
+                period("오늘", isSelected: !isWeekSelected, identifier: todayIdentifier, action: onToday)
+                period("주간", isSelected: isWeekSelected, identifier: weekIdentifier, action: onWeek)
+            }
+            .padding(4)
+            .figmaGlass(in: Capsule())
+
+            Spacer()
+
+            Button(action: onCalendar) {
+                Image("care_dial_saved_calendar")
+                    .resizable()
+                    .frame(width: 16, height: 16)
+                    .frame(width: 36, height: 36)
+                    .figmaGlass(in: Circle(), from: 0.94, to: 0.64)
+                    .contentShape(Rectangle().inset(by: -4))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("캘린더")
+            .accessibilityIdentifier(calendarIdentifier)
+        }
+        .frame(height: 36)
+    }
+
+    private func period(
+        _ title: String, isSelected: Bool, identifier: String, action: (() -> Void)?
+    ) -> some View {
+        Button { action?() } label: {
+            Text(title)
+                .font(.custom("Jua", size: 12))
+                .foregroundStyle(isSelected ? CreatureDetailStyle.ink : CreatureDetailStyle.tertiary)
+                .padding(.horizontal, isSelected ? 13 : 12)
+                .frame(height: isSelected ? 28 : 26)
+                .background {
+                    if isSelected { Color.clear.figmaSelectedSurface(in: Capsule()) }
+                }
+                .contentShape(Rectangle().inset(by: -8))
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier(identifier)
+    }
+}
+
+/// 점과 이름으로 된 기록 종류 안내.
+struct CareLegendItem: View {
+    let title: String
+    let color: Color
+    var isOutlined = false
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Circle()
+                .strokeBorder(color, lineWidth: isOutlined ? 1 : 3)
+                .frame(width: 6, height: 6)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.custom("Jua", size: 11))
+                .foregroundStyle(CreatureDetailStyle.secondary)
+        }
+        .frame(height: 14)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// 다음 급여까지 남은 시간을 보여 주는 다이얼. 342×340 영역의 중심이 Figma 다이얼 중심(195, 388)과 같다.
+struct CareDialFace: View {
+    let ring: String
+    let value: String
+    let unit: String
+    /// 진행 호가 끝나는 각도. 자산 카탈로그가 그리지 않는 호와 손잡이의 그림자를 채운다.
+    var elapsedAngle: Double?
+
+    var body: some View {
+        ZStack {
+            DialDisc(style: .glass, diameter: 300)
+            if let elapsedAngle {
+                DialArc(startAngle: 0, endAngle: elapsedAngle, radius: 110)
+                    .stroke(CreatureDetailStyle.green, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                    .shadow(color: CreatureDetailStyle.green.opacity(0.35), radius: 6, y: 4)
+                    .frame(width: 300, height: 300)
+            }
+            Image(ring)
+                .resizable()
+                .frame(width: 300, height: 300)
+            if let elapsedAngle {
+                knobShadow
+                    .offset(y: -110)
+                    .rotationEffect(.degrees(elapsedAngle))
+            }
+            DialDisc(style: .core, diameter: 176)
+
+            VStack(spacing: 4) {
+                Text("다음 급여까지")
+                    .font(.custom("Jua", size: 15))
+                    .foregroundStyle(CreatureDetailStyle.tertiary)
+                    .frame(height: 19)
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    Text(value)
+                        .font(.custom("Jua", size: 28))
+                        .foregroundStyle(CreatureDetailStyle.ink)
+                    Text(unit)
+                        .font(.custom("Jua", size: 12))
+                        .foregroundStyle(CreatureDetailStyle.secondary)
+                }
+                .frame(height: 32)
+            }
+
+            label("0", x: 168, y: 8)
+            label("1일", x: 335, y: 170)
+            label("2일", x: 169, y: 332)
+            label("3일", x: 3, y: 170)
+        }
+        .frame(width: 342, height: 340)
+    }
+
+    private var knobShadow: some View {
+        Circle()
+            .fill(Color(red: 47 / 255, green: 38 / 255, blue: 32 / 255).opacity(0.22))
+            .blur(radius: 5)
+            .mask {
+                Rectangle()
+                    .padding(-20)
+                    .overlay { Circle().blendMode(.destinationOut) }
+                    .compositingGroup()
+            }
+            .frame(width: 24, height: 24)
+    }
+
+    private func label(_ text: String, x: CGFloat, y: CGFloat) -> some View {
+        Text(text)
+            .font(.custom("Jua", size: 11))
+            .foregroundStyle(CreatureDetailStyle.tertiary)
+            .fixedSize()
+            .position(x: x, y: y)
+    }
+}
+
+/// 다이얼 아래의 정보 카드(높이 51).
+struct CareInfoCard: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(title)
+                .font(.custom("Jua", size: 11))
+                .foregroundStyle(CreatureDetailStyle.tertiary)
+                .frame(height: 14)
+            Text(value)
+                .font(.custom("Jua", size: 13))
+                .tracking(-0.1)
+                .foregroundStyle(CreatureDetailStyle.ink)
+                .frame(height: 19)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 51)
+        .figmaGlass(in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .combine)
     }
 }
