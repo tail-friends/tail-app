@@ -14,12 +14,19 @@ private struct FigmaBottomSheet<SheetContent: View>: ViewModifier {
     @Binding var isPresented: Bool
     @ViewBuilder let sheetContent: () -> SheetContent
     @State private var dragOffset: CGFloat = 0
+    @State private var presentationCount = 0
 
     private let shape = UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32)
 
     func body(content: Content) -> some View {
         content
             .accessibilityHidden(isPresented)
+            .onChange(of: isPresented) { _, isOpening in
+                if isOpening {
+                    dragOffset = 0
+                    presentationCount += 1
+                }
+            }
             .overlay {
                 ZStack(alignment: .bottom) {
                     if isPresented {
@@ -54,7 +61,9 @@ private struct FigmaBottomSheet<SheetContent: View>: ViewModifier {
                 )
                 .accessibilityHidden(true)
 
-            sheetContent()
+            // 닫히는 도중 다시 열어도 이전 입력이 남지 않게 열 때마다 새로 만든다.
+            VStack(spacing: 20, content: sheetContent)
+                .id(presentationCount)
         }
         .padding(.top, 11)
         .padding(.horizontal, 25)
@@ -70,10 +79,185 @@ private struct FigmaBottomSheet<SheetContent: View>: ViewModifier {
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape, dismiss)
-        .onDisappear { dragOffset = 0 }
     }
 
     private func dismiss() {
         isPresented = false
+    }
+}
+
+/// Figma 하단 시트 공통 제목 줄.
+struct FigmaSheetHeader: View {
+    let title: String
+    let subtitle: String
+    let idPrefix: String
+    let onClose: () -> Void
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title)
+                    .font(.custom("Jua", size: 16, relativeTo: .headline))
+                    .tracking(-0.3)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .frame(minHeight: 22)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("\(idPrefix).title")
+                Text(subtitle)
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(CreatureDetailStyle.tertiary)
+                    .frame(minHeight: 14)
+                    .accessibilityIdentifier("\(idPrefix).subtitle")
+            }
+
+            Spacer(minLength: 8)
+
+            Button(action: onClose) {
+                Image("icon_close_16")
+                    .frame(width: 36, height: 36)
+                    .figmaGlass(in: Circle(), from: 0.94, to: 0.64, isOnWhite: true)
+                    .contentShape(Rectangle().inset(by: -4))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("닫기")
+            .accessibilityIdentifier("\(idPrefix).close")
+        }
+    }
+}
+
+/// Figma 공통 초록 버튼.
+struct FigmaPrimaryButton: View {
+    let title: String
+    let identifier: String
+    var height: CGFloat = 48
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.custom("Jua", size: 14, relativeTo: .body))
+                .tracking(-0.2)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: height)
+                .background {
+                    Capsule()
+                        .fill(Color(red: 47 / 255, green: 107 / 255, blue: 87 / 255))
+                        .shadow(color: Color(red: 20 / 255, green: 18 / 255, blue: 15 / 255).opacity(0.18), radius: 10, y: 8)
+                }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+    }
+}
+
+/// 흰 시트 위에 놓는 Figma 선택 바.
+struct FigmaSegmentedControl<Value: Hashable>: View {
+    let options: [(value: Value, title: String, identifier: String)]
+    @Binding var selection: Value
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(options, id: \.value) { option in
+                let isSelected = option.value == selection
+
+                Button { selection = option.value } label: {
+                    Text(option.title)
+                        .font(.custom("Jua", size: 12, relativeTo: .caption))
+                        .foregroundStyle(isSelected ? CreatureDetailStyle.ink : CreatureDetailStyle.tertiary)
+                        .frame(maxWidth: .infinity, minHeight: 16)
+                        .padding(.vertical, isSelected ? 9 : 8)
+                        .background {
+                            if isSelected { Color.clear.figmaSelectedSurface(in: Capsule()) }
+                        }
+                        .contentShape(Rectangle().inset(by: -5))
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityIdentifier(option.identifier)
+            }
+        }
+        .padding(4)
+        .figmaGlass(in: Capsule(), isOnWhite: true)
+    }
+}
+
+/// Figma 공통 선택 휠. 가운데 값이 선택된 값이고, 위아래로 밀거나 눌러 바꾼다.
+struct FigmaWheel<Value: Hashable>: View {
+    let identifier: String
+    let optionPrefix: String
+    @Binding var selection: Value
+    let values: [Value]
+    var rowHeight: CGFloat = 48
+    /// 가운데에서 위아래로 보이는 줄 수.
+    var reach = 2
+    let title: (Value) -> String
+
+    private var selectedIndex: Int {
+        values.firstIndex(of: selection) ?? 0
+    }
+
+    var body: some View {
+        ZStack {
+            Color.clear
+                .frame(height: 41)
+                .figmaSelectedSurface(in: Capsule())
+                .allowsHitTesting(false)
+
+            VStack(spacing: 0) {
+                ForEach(-reach...reach, id: \.self) { offset in
+                    let index = selectedIndex + offset
+                    if values.indices.contains(index) {
+                        row(values[index], offset: offset)
+                    } else {
+                        Color.clear
+                            .frame(height: rowHeight)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+        }
+        .frame(height: 275)
+        .contentShape(Rectangle())
+        .highPriorityGesture(
+            DragGesture(minimumDistance: 10)
+                .onEnded { value in
+                    moveSelection(by: Int((-value.translation.height / rowHeight).rounded()))
+                }
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(identifier)
+        .accessibilityValue(title(selection))
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: moveSelection(by: 1)
+            case .decrement: moveSelection(by: -1)
+            @unknown default: break
+            }
+        }
+    }
+
+    private func row(_ value: Value, offset: Int) -> some View {
+        Button { selection = value } label: {
+            Text(title(value))
+                .font(.custom("Jua", size: 13, relativeTo: .caption))
+                .tracking(-0.1)
+                .foregroundStyle(offset == 0 ? CreatureDetailStyle.ink : CreatureDetailStyle.secondary)
+                .opacity([1, 0.6, 0.35, 0.2][min(abs(offset), 3)])
+                .frame(maxWidth: .infinity)
+                .frame(height: rowHeight)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title(value))
+        .accessibilityValue(value == selection ? "선택됨" : "선택 안 됨")
+        .accessibilityAddTraits(value == selection ? .isSelected : [])
+        .accessibilityIdentifier("\(optionPrefix).\(String(describing: value))")
+    }
+
+    private func moveSelection(by steps: Int) {
+        guard steps != 0 else { return }
+        selection = values[min(max(selectedIndex + steps, values.startIndex), values.index(before: values.endIndex))]
     }
 }

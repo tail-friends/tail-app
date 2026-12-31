@@ -48,7 +48,9 @@ struct FriendSelectionSheet: View {
     let onClose: () -> Void
 
     var body: some View {
-        header
+        FigmaSheetHeader(
+            title: "친구 선택", subtitle: "기록을 볼 친구를 골라 주세요", idPrefix: "friendSelection", onClose: onClose
+        )
 
         ScrollView(showsIndicators: false) {
             VStack(spacing: 0) {
@@ -61,38 +63,6 @@ struct FriendSelectionSheet: View {
         .frame(maxHeight: 352)
         .padding(.bottom, 1)
         .accessibilityIdentifier("friendSelection.scroll")
-    }
-
-    private var header: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("친구 선택")
-                    .font(.custom("Jua", size: 16, relativeTo: .headline))
-                    .tracking(-0.3)
-                    .foregroundStyle(CreatureDetailStyle.ink)
-                    .frame(minHeight: 22)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("friendSelection.title")
-
-                Text("기록을 볼 친구를 골라 주세요")
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(CreatureDetailStyle.tertiary)
-                    .frame(minHeight: 14)
-                    .accessibilityIdentifier("friendSelection.subtitle")
-            }
-
-            Spacer(minLength: 8)
-
-            Button(action: onClose) {
-                Image("icon_close_16")
-                    .frame(width: 36, height: 36)
-                    .figmaGlass(in: Circle(), from: 0.94, to: 0.64, isOnWhite: true)
-                    .contentShape(Rectangle().inset(by: -4))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("닫기")
-            .accessibilityIdentifier("friendSelection.close")
-        }
     }
 
     private var allFriendsRow: some View {
