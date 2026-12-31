@@ -46,51 +46,39 @@ struct FeedingRecordEditView: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                EditPalette.canvas
-                    .ignoresSafeArea()
+        ZStack {
+            FigmaBackground()
+                .ignoresSafeArea()
 
-                Image("home_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-                    .ignoresSafeArea()
-                    .accessibilityHidden(true)
+            VStack(spacing: 0) {
+                navigationHeader
+                    .padding(.horizontal, 24)
+                    .padding(.top, 11)
+                    .frame(maxWidth: 390)
 
-                VStack(spacing: 0) {
-                    navigationHeader
-                        .padding(.horizontal, 16)
-                        .padding(.top, 4)
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 20) {
+                        recordTypePill
+                        formCard
 
-                    recordTypePill
-                        .padding(.horizontal, 24)
-                        .padding(.top, 16)
-
-                    ScrollView(showsIndicators: false) {
-                        VStack(alignment: .leading, spacing: 12) {
-                            formCard
-
-                            Text("저장하면 다음 급여일과 경고를 다시 계산해요")
-                                .font(.custom("Jua", size: 10, relativeTo: .caption))
-                                .foregroundStyle(EditPalette.tertiary)
-                                .frame(maxWidth: .infinity, alignment: .center)
-                                .accessibilityIdentifier("feedingEdit.helper")
-                        }
-                        .frame(maxWidth: 342)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 18)
-                        .padding(.bottom, 84)
-                        .frame(maxWidth: .infinity)
+                        Text("저장하면 다음 급여일과 경고를 다시 계산해요")
+                            .font(.custom("Jua", size: 11, relativeTo: .caption))
+                            .foregroundStyle(CreatureDetailStyle.tertiary)
+                            .frame(minHeight: 14)
+                            .accessibilityIdentifier("feedingEdit.helper")
                     }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 20)
+                    .padding(.bottom, 84)
+                    .frame(maxWidth: 390)
+                    .frame(maxWidth: .infinity)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .bottom) {
-                saveButton
-                    .padding(.horizontal, 24)
-            }
+        }
+        .overlay(alignment: .bottom) {
+            saveButton
+                .padding(.horizontal, 24)
+                .frame(maxWidth: 390)
         }
         .preferredColorScheme(.light)
         .toolbar {
@@ -111,92 +99,65 @@ struct FeedingRecordEditView: View {
         ZStack {
             Text("기록 수정")
                 .font(.custom("Jua", size: 14, relativeTo: .subheadline))
-                .foregroundStyle(EditPalette.primary)
+                .tracking(-0.2)
+                .foregroundStyle(CreatureDetailStyle.ink)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("feedingEdit.title")
 
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(EditPalette.primary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("뒤로")
-                .accessibilityIdentifier("feedingEdit.back")
-
-                Spacer()
-            }
+            FigmaBackButton(identifier: "feedingEdit.back", action: onBack)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(height: 44)
     }
 
     private var recordTypePill: some View {
         HStack(spacing: 8) {
-            Image("icon/feed")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 16, height: 16)
+            Image("creature_detail_recent_feeding")
                 .accessibilityHidden(true)
-
-            Text("급여")
-                .font(.custom("Jua", size: 11, relativeTo: .caption))
-                .foregroundStyle(EditPalette.primary)
-
+            formText("급여", color: CreatureDetailStyle.ink)
             Text("· 기록 종류는 바꿀 수 없어요")
-                .font(.custom("Jua", size: 10, relativeTo: .caption))
-                .foregroundStyle(EditPalette.secondary)
-
-            Spacer(minLength: 0)
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.tertiary)
         }
-        .padding(.horizontal, 14)
-        .frame(maxWidth: .infinity, minHeight: 42)
-        .background(.white.opacity(0.78), in: Capsule())
-        .overlay {
-            Capsule()
-                .strokeBorder(EditPalette.border.opacity(0.55), lineWidth: 1)
-        }
+        .padding(.horizontal, 17)
+        .padding(.vertical, 13)
+        .figmaGlass(in: Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("feedingEdit.recordType")
     }
 
+    private func formText(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.custom("Jua", size: 13, relativeTo: .body))
+            .tracking(-0.1)
+            .foregroundStyle(color)
+            .frame(minHeight: 19)
+    }
+
     private var formCard: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: 14) {
             Button {
                 isMemoFocused = false
                 isDatePickerPresented = true
             } label: {
                 HStack {
-                    Text("날짜")
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(EditPalette.secondary)
-
+                    formText("날짜", color: CreatureDetailStyle.secondary)
                     Spacer()
-
-                    Text(dateLabel)
-                        .font(.custom("Jua", size: 12, relativeTo: .subheadline))
-                        .foregroundStyle(EditPalette.primary)
-
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(EditPalette.tertiary)
-                        .accessibilityHidden(true)
+                    formText(dateLabel, color: CreatureDetailStyle.ink)
                 }
-                .frame(minHeight: 40)
-                .contentShape(Rectangle())
+                .contentShape(Rectangle().inset(by: -7))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("날짜, \(dateLabel)")
             .accessibilityIdentifier("feedingEdit.date")
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("먹이 종류")
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(EditPalette.secondary)
+                    .foregroundStyle(CreatureDetailStyle.secondary)
+                    .frame(minHeight: 14)
 
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     ForEach(foodOptions, id: \.self) { food in
                         let isSelected = selectedFood == food
 
@@ -204,27 +165,8 @@ struct FeedingRecordEditView: View {
                             isMemoFocused = false
                             selectedFood = food
                         } label: {
-                            Text(food)
-                                .font(.custom("Jua", size: 10, relativeTo: .caption))
-                                .foregroundStyle(isSelected ? EditPalette.forest : EditPalette.secondary)
-                                .padding(.horizontal, 10)
-                                .frame(minHeight: 34)
-                                .background(isSelected ? .white : EditPalette.chip, in: Capsule())
-                                .overlay {
-                                    Capsule()
-                                        .strokeBorder(
-                                            isSelected ? EditPalette.border.opacity(0.56) : .clear,
-                                            lineWidth: 1
-                                        )
-                                }
-                                .shadow(
-                                    color: isSelected ? EditPalette.shadow : .clear,
-                                    radius: 4,
-                                    x: 0,
-                                    y: 2
-                                )
-                                .frame(minWidth: 44, minHeight: 44)
-                                .contentShape(Rectangle())
+                            FigmaChoicePill(title: food, isSelected: isSelected)
+                                .contentShape(Rectangle().inset(by: -6))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(food)
@@ -241,113 +183,79 @@ struct FeedingRecordEditView: View {
                 isMemoFocused = false
                 didNotEat.toggle()
             } label: {
-                HStack(spacing: 9) {
-                    Image(systemName: didNotEat ? "checkmark.square.fill" : "square")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(didNotEat ? EditPalette.forest : EditPalette.tertiary)
+                HStack(spacing: 8) {
+                    Image(didNotEat ? "batch_record_selection_selected" : "batch_record_selection_unselected")
                         .accessibilityHidden(true)
-
-                    Text("안 먹음")
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(EditPalette.primary)
-
-                    Spacer()
+                    formText("안 먹음", color: CreatureDetailStyle.ink)
+                    Spacer(minLength: 0)
                 }
-                .frame(maxWidth: .infinity, minHeight: 32)
-                .contentShape(Rectangle())
+                .contentShape(Rectangle().inset(by: -7))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("안 먹음")
             .accessibilityValue(didNotEat ? "켬" : "끔")
             .accessibilityIdentifier("feedingEdit.notEaten")
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text("메모")
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(EditPalette.secondary)
-
-                TextField("메모를 입력해 주세요", text: $memo, axis: .vertical)
-                    .lineLimit(1...2)
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(EditPalette.primary)
-                    .textInputAutocapitalization(.never)
-                    .submitLabel(.done)
-                    .focused($isMemoFocused)
-                    .onSubmit { isMemoFocused = false }
-                    .accessibilityLabel("메모")
-                    .accessibilityIdentifier("feedingEdit.memo")
-                    .padding(.horizontal, 11)
-                    .frame(maxWidth: .infinity, minHeight: 38)
-                    .background(.white.opacity(0.84), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(EditPalette.border.opacity(0.72), lineWidth: 1)
-                    }
-                    .onChange(of: memo) { _, value in
-                        if value.count > 300 { memo = String(value.prefix(300)) }
-                    }
-            }
+            TextField("메모를 입력해 주세요", text: $memo, axis: .vertical)
+                .lineLimit(1...2)
+                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .tracking(-0.1)
+                .foregroundStyle(CreatureDetailStyle.ink)
+                .textInputAutocapitalization(.never)
+                .submitLabel(.done)
+                .focused($isMemoFocused)
+                .onSubmit { isMemoFocused = false }
+                .accessibilityLabel("메모")
+                .accessibilityIdentifier("feedingEdit.memo")
+                .frame(minHeight: 19)
+                .padding(.horizontal, 15)
+                .padding(.vertical, 14)
+                .figmaGlass(in: RoundedRectangle(cornerRadius: 12), from: 0.94, to: 0.64)
+                .onChange(of: memo) { _, value in
+                    if value.count > 300 { memo = String(value.prefix(300)) }
+                }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white.opacity(0.80), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(EditPalette.border.opacity(0.54), lineWidth: 1)
-        }
-        .shadow(color: EditPalette.shadow, radius: 14, x: 0, y: 5)
+        .padding(19)
+        .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("feedingEdit.form")
     }
 
     private var quantityControl: some View {
-        HStack(spacing: 8) {
-            Text("개수")
-                .font(.custom("Jua", size: 11, relativeTo: .caption))
-                .foregroundStyle(EditPalette.secondary)
-
+        HStack(spacing: 14) {
+            formText("개수", color: CreatureDetailStyle.secondary)
             Spacer()
 
-            quantityButton(symbol: "minus", label: "개수 줄이기", identifier: "feedingEdit.quantity.decrease") {
+            quantityButton("feeding_quantity_minus", label: "개수 줄이기", identifier: "feedingEdit.quantity.decrease") {
                 quantity = max(0, quantity - 1)
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text("\(quantity)")
-                    .font(.custom("Jua", size: 12, relativeTo: .subheadline))
-                    .foregroundStyle(EditPalette.primary)
+                    .font(.custom("Jua", size: 16, relativeTo: .headline))
+                    .tracking(-0.3)
+                    .foregroundStyle(CreatureDetailStyle.ink)
                     .accessibilityIdentifier("feedingEdit.quantity.value")
-
                 Text("마리")
-                    .font(.custom("Jua", size: 10, relativeTo: .caption))
-                    .foregroundStyle(EditPalette.secondary)
+                    .font(.custom("Jua", size: 12, relativeTo: .caption))
+                    .foregroundStyle(CreatureDetailStyle.secondary)
             }
             .fixedSize()
-            .frame(minWidth: 52)
 
-            quantityButton(symbol: "plus", label: "개수 늘리기", identifier: "feedingEdit.quantity.increase") {
+            quantityButton("feeding_quantity_plus", label: "개수 늘리기", identifier: "feedingEdit.quantity.increase") {
                 quantity += 1
             }
         }
-        .padding(.horizontal, 12)
-        .frame(maxWidth: .infinity, minHeight: 40)
-        .background(EditPalette.control, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func quantityButton(
-        symbol: String,
-        label: String,
-        identifier: String,
-        action: @escaping () -> Void
+        _ asset: String, label: String, identifier: String, action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(EditPalette.secondary)
-                .frame(width: 32, height: 32)
-                .background(.white.opacity(0.85), in: Circle())
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
+            Image(asset)
+                .frame(width: 30, height: 30)
+                .background(.white, in: Circle())
+                .contentShape(Rectangle().inset(by: -7))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -368,11 +276,16 @@ struct FeedingRecordEditView: View {
             )
         } label: {
             Text("저장")
-                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .font(.custom("Jua", size: 14, relativeTo: .body))
+                .tracking(-0.2)
                 .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 49)
-                .background(EditPalette.forest, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
-                .contentShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background {
+                    Capsule()
+                        .fill(EditPalette.forest)
+                        .shadow(color: Color(red: 20 / 255, green: 18 / 255, blue: 15 / 255).opacity(0.18), radius: 10, y: 8)
+                }
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("feedingEdit.save")
@@ -383,7 +296,7 @@ struct FeedingRecordEditView: View {
             HStack {
                 Text("날짜 선택")
                     .font(.custom("Jua", size: 16, relativeTo: .headline))
-                    .foregroundStyle(EditPalette.primary)
+                    .foregroundStyle(CreatureDetailStyle.ink)
 
                 Spacer()
 
@@ -415,12 +328,5 @@ struct FeedingRecordEditView: View {
 
 private enum EditPalette {
     static let canvas = Color(red: 250 / 255, green: 247 / 255, blue: 240 / 255)
-    static let primary = Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255)
-    static let secondary = Color(red: 107 / 255, green: 103 / 255, blue: 94 / 255)
-    static let tertiary = Color(red: 115 / 255, green: 110 / 255, blue: 101 / 255)
-    static let border = Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255)
     static let forest = Color(red: 47 / 255, green: 107 / 255, blue: 87 / 255)
-    static let chip = Color(red: 242 / 255, green: 239 / 255, blue: 231 / 255)
-    static let control = Color(red: 245 / 255, green: 242 / 255, blue: 235 / 255)
-    static let shadow = Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255).opacity(0.07)
 }
