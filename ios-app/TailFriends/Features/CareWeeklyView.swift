@@ -9,189 +9,97 @@ struct CareWeeklyView: View {
     private let days = CareWeeklyDay.week
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                CareWeeklyPalette.canvas
-                    .ignoresSafeArea()
-
-                Image("home_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-                    .ignoresSafeArea()
-                    .accessibilityHidden(true)
+        GeometryReader { _ in
+            ZStack(alignment: .top) {
+                FigmaBackground()
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 0) {
-                        topControls
-                            .frame(height: 36)
-                            .offset(y: 15)
-                            .padding(.bottom, 35)
-
-                        Text("이번 주 욱이는\n잘 지냈어요")
-                            .font(.custom("Jua", size: 21, relativeTo: .title2))
-                            .foregroundStyle(CareWeeklyPalette.primary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                            .accessibilityIdentifier("careWeekly.headline")
-
-                        Text("10월 14일 – 10월 20일")
-                            .font(.custom("Jua", size: 12, relativeTo: .caption))
-                            .foregroundStyle(CareWeeklyPalette.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 26)
-                            .padding(.bottom, 22)
-                            .accessibilityIdentifier("careWeekly.dateRange")
-
-                        weeklyCalendar
-                            .padding(.bottom, 20)
-
-                        summaryCards
-                            .frame(height: 68)
-                            .padding(.bottom, 16)
-
-                        sheddingNotice
-                            .frame(height: 62)
-                            .offset(y: 5)
-                    }
-                    .frame(maxWidth: 342)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 5)
-                    .padding(.bottom, 116)
-                    .frame(maxWidth: .infinity)
+                    content
+                        .frame(width: 342)
+                        .padding(.top, 62)
+                        .padding(.bottom, 96)
+                        .frame(maxWidth: .infinity)
                 }
+                .scrollBounceBehavior(.basedOnSize)
             }
         }
+        .ignoresSafeArea()
         .preferredColorScheme(.light)
     }
 
-    private var topControls: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 2) {
-                periodButton(title: "오늘", selected: false, identifier: "today", action: onTodayTap)
-                periodButton(title: "주간", selected: true, identifier: "week", action: {})
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            CareTopControls(
+                isWeekSelected: true,
+                todayIdentifier: "careWeekly.period.today",
+                weekIdentifier: "careWeekly.period.week",
+                calendarIdentifier: "careWeekly.calendar",
+                onToday: onTodayTap,
+                onCalendar: onCalendarTap
+            )
+
+            // Figma 줄 높이 26에 맞춘 간격.
+            Text("이번 주 욱이는\n잘 지냈어요")
+                .font(.custom("Jua", size: 19))
+                .tracking(-0.4)
+                .lineSpacing(7)
+                .foregroundStyle(CreatureDetailStyle.ink)
+                .frame(height: 52)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("careWeekly.headline")
+
+            Text("10월 14일 – 10월 20일")
+                .font(.custom("Jua", size: 11))
+                .foregroundStyle(CreatureDetailStyle.tertiary)
+                .frame(height: 14)
+                .accessibilityIdentifier("careWeekly.dateRange")
+
+            weeklyCalendar
+
+            HStack(spacing: 8) {
+                summaryCard(title: "급여", value: "3", unit: "회", identifier: "feeding")
+                summaryCard(title: "체중", value: "+1.4", unit: "g", identifier: "weight")
+                summaryCard(title: "탈피", value: "0", unit: "회", identifier: "shedding")
             }
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("careWeekly.periodSwitch")
 
-            Spacer(minLength: 0)
-
-            Button(action: onCalendarTap) {
-                Image(systemName: "calendar")
-                    .font(.system(size: 15, weight: .regular))
-                    .foregroundStyle(CareWeeklyPalette.primary)
-                    .frame(width: 36, height: 36)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .overlay {
-                        Circle()
-                            .strokeBorder(.white.opacity(0.86), lineWidth: 1)
-                    }
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("캘린더")
-            .accessibilityIdentifier("careWeekly.calendar")
+            sheddingNotice
         }
-    }
-
-    private func periodButton(
-        title: String,
-        selected: Bool,
-        identifier: String,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.custom("Jua", size: 12, relativeTo: .caption))
-                .foregroundStyle(selected ? CareWeeklyPalette.forest : CareWeeklyPalette.secondary)
-                .frame(width: 44, height: selected ? 30 : 36)
-                .frame(maxHeight: .infinity)
-                .background {
-                    if selected {
-                        Capsule()
-                            .fill(.white.opacity(0.88))
-                    }
-                }
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .frame(width: 44, height: 36)
-        .accessibilityLabel(title)
-        .accessibilityValue(selected ? "선택됨" : "선택 안 됨")
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityIdentifier("careWeekly.period.\(identifier)")
     }
 
     private var weeklyCalendar: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 0) {
                 rowLabels
-                    .frame(width: 37)
-
-                HStack(spacing: 2) {
-                    ForEach(days) { day in
-                        dayColumn(day)
-                    }
-                }
+                ForEach(days, content: dayColumn)
             }
-            .frame(height: 142)
 
-            HStack(alignment: .firstTextBaseline) {
+            HStack {
                 Text("기록한 날 4일 / 7일")
+                    .foregroundStyle(CreatureDetailStyle.tertiary)
                     .accessibilityIdentifier("careWeekly.recordedDays")
-
                 Spacer(minLength: 6)
-
                 Text("탈피 예정 · 10월 29일")
-                    .multilineTextAlignment(.trailing)
+                    .foregroundStyle(CreatureDetailStyle.ink)
                     .accessibilityIdentifier("careWeekly.nextShedding")
             }
-            .font(.custom("Jua", size: 10, relativeTo: .caption))
-            .foregroundStyle(CareWeeklyPalette.secondary)
-            .padding(.horizontal, 5)
+            .font(.custom("Jua", size: 11))
+            .frame(height: 15)
         }
-        .padding(.horizontal, 12)
-        .padding(.top, 15)
-        .padding(.bottom, 15)
-        .background {
-            RoundedRectangle(cornerRadius: 24)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 24)
-                        .fill(
-                            LinearGradient(
-                                colors: [.white.opacity(0.72), .white.opacity(0.34)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                }
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 24)
-                .strokeBorder(.white.opacity(0.84), lineWidth: 1)
-        }
-        .shadow(color: CareWeeklyPalette.shadow, radius: 12, x: 0, y: 6)
+        .padding(19)
+        .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("careWeekly.calendarGrid")
     }
 
     private var rowLabels: some View {
-        VStack(spacing: 0) {
-            Spacer()
-                .frame(height: 43)
-
-            Text("급여")
-                .frame(height: 31)
-            Text("체중")
-                .frame(height: 31)
-            Text("탈피")
-                .frame(height: 31)
+        VStack(alignment: .leading, spacing: 2) {
+            Color.clear.frame(width: 48, height: 36)
+            ForEach(["급여", "체중", "탈피"], id: \.self) { title in
+                Text(title).frame(height: 30)
+            }
         }
-        .font(.custom("Jua", size: 9, relativeTo: .caption2))
-        .foregroundStyle(CareWeeklyPalette.secondary)
-        .frame(maxHeight: .infinity)
+        .font(.custom("Jua", size: 11))
+        .foregroundStyle(CreatureDetailStyle.tertiary)
         .accessibilityHidden(true)
     }
 
@@ -201,31 +109,26 @@ struct CareWeeklyView: View {
         return Button {
             selectedDate = day.date
         } label: {
-            VStack(spacing: 0) {
-                Text(day.weekday)
-                    .font(.custom("Jua", size: 9, relativeTo: .caption2))
-                    .foregroundStyle(CareWeeklyPalette.secondary)
-                    .frame(height: 17)
-
-                Text("\(day.date)")
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(CareWeeklyPalette.primary)
-                    .frame(height: 26)
-
-                careDot(day.hasFeeding, color: CareWeeklyPalette.primary)
-                careDot(day.hasWeight, color: CareWeeklyPalette.primary)
-                careDot(false, color: CareWeeklyPalette.muted.opacity(0.66))
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 142)
-            .background {
-                if isSelected {
-                    RoundedRectangle(cornerRadius: 18)
-                        .fill(.white.opacity(0.84))
-                        .shadow(color: CareWeeklyPalette.shadow, radius: 5, x: 0, y: 2)
+            VStack(spacing: 2) {
+                VStack(spacing: 1) {
+                    Text(day.weekday)
+                        .font(.custom("Jua", size: 10))
+                        .frame(height: 14)
+                    Text(verbatim: "\(day.date)")
+                        .font(.custom("Jua", size: 12))
+                        .frame(height: 16)
                 }
+                .foregroundStyle(isSelected ? CreatureDetailStyle.ink : CreatureDetailStyle.tertiary)
+                .frame(width: 36, height: 36)
+
+                careDot(day.hasFeeding)
+                careDot(day.hasWeight)
+                careDot(false)
             }
-            .contentShape(RoundedRectangle(cornerRadius: 18))
+            .background(alignment: .topLeading) {
+                if isSelected { selectedColumn.offset(y: -4) }
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(day.weekday)요일 \(day.date)일")
@@ -234,74 +137,70 @@ struct CareWeeklyView: View {
         .accessibilityIdentifier("careWeekly.day.\(day.date)")
     }
 
-    private func careDot(_ isRecorded: Bool, color: Color) -> some View {
+    private var selectedColumn: some View {
+        RoundedRectangle(cornerRadius: 14)
+            .fill(LinearGradient(
+                colors: [.white.opacity(0.95), .white.opacity(0.7)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ))
+            .overlay {
+                RoundedRectangle(cornerRadius: 14).strokeBorder(CreatureDetailStyle.line.opacity(0.9), lineWidth: 1)
+            }
+            .shadow(color: Color(red: 61 / 255, green: 46 / 255, blue: 31 / 255).opacity(0.1), radius: 4, y: 2)
+            .frame(width: 34, height: 138)
+    }
+
+    private func careDot(_ isRecorded: Bool) -> some View {
         Circle()
-            .fill(color.opacity(isRecorded ? 1 : 0.3))
-            .frame(width: isRecorded ? 11 : 6, height: isRecorded ? 11 : 6)
-            .frame(maxWidth: .infinity)
-            .frame(height: 31)
+            .fill(isRecorded ? CreatureDetailStyle.ink : Color(red: 211 / 255, green: 204 / 255, blue: 190 / 255).opacity(0.55))
+            .frame(width: isRecorded ? 12 : 6, height: isRecorded ? 12 : 6)
+            .shadow(color: .black.opacity(isRecorded ? 0.15 : 0), radius: 1, y: 1)
+            .frame(width: 36, height: 30)
             .accessibilityHidden(true)
     }
 
-    private var summaryCards: some View {
-        HStack(spacing: 8) {
-            summaryCard(title: "급여", value: "3회", identifier: "feeding")
-            summaryCard(title: "체중", value: "+1.4 g", identifier: "weight")
-            summaryCard(title: "탈피", value: "0회", identifier: "shedding")
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("careWeekly.summaryCards")
-    }
-
-    private func summaryCard(title: String, value: String, identifier: String) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
+    private func summaryCard(title: String, value: String, unit: String, identifier: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .font(.custom("Jua", size: 10, relativeTo: .caption))
-                .foregroundStyle(CareWeeklyPalette.secondary)
+                .font(.custom("Jua", size: 11))
+                .foregroundStyle(CreatureDetailStyle.tertiary)
+                .frame(height: 14)
 
-            Text(value)
-                .font(.custom("Jua", size: 15, relativeTo: .body))
-                .foregroundStyle(CareWeeklyPalette.primary)
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(value)
+                    .font(.custom("Jua", size: 16))
+                    .tracking(-0.3)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                Text(unit)
+                    .font(.custom("Jua", size: 12))
+                    .foregroundStyle(CreatureDetailStyle.secondary)
+            }
+            .frame(height: 22)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .multilineTextAlignment(.leading)
-        .padding(.leading, 13)
-        .background {
-            RoundedRectangle(cornerRadius: 18)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 18)
-                        .fill(.white.opacity(0.42))
-                }
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(.white.opacity(0.82), lineWidth: 1)
-        }
-        .shadow(color: CareWeeklyPalette.shadow, radius: 8, x: 0, y: 4)
+        .padding(.horizontal, 17)
+        .padding(.vertical, 15)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .figmaGlass(in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("careWeekly.summary.\(identifier)")
     }
 
     private var sheddingNotice: some View {
-        HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text("다음 주쯤 탈피가 예상돼요")
-                    .font(.custom("Jua", size: 14, relativeTo: .subheadline))
-                    .foregroundStyle(.white)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Text("습식 은신처를 준비하고 습도를 60%로 맞춰 주세요")
-                    .font(.custom("Jua", size: 10, relativeTo: .caption))
-                    .foregroundStyle(.white.opacity(0.84))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 2) {
+            Text("다음 주쯤 탈피가 예상돼요")
+                .font(.custom("Jua", size: 13))
+                .tracking(-0.1)
+                .foregroundStyle(.white)
+                .frame(height: 19)
+            Text("습식 은신처를 준비하고 습도를 60%로 맞춰 주세요")
+                .font(.custom("Jua", size: 11))
+                .foregroundStyle(Color(red: 215 / 255, green: 230 / 255, blue: 220 / 255))
+                .frame(height: 14)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .padding(.horizontal, 13)
-        .background(CareWeeklyPalette.forest, in: RoundedRectangle(cornerRadius: 22))
-        .shadow(color: CareWeeklyPalette.shadow, radius: 10, x: 0, y: 5)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(CreatureDetailStyle.green, in: CreatureDetailStyle.card)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("careWeekly.sheddingNotice")
     }
@@ -324,13 +223,4 @@ private struct CareWeeklyDay: Identifiable {
         CareWeeklyDay(weekday: "월", date: 19, hasFeeding: false, hasWeight: false),
         CareWeeklyDay(weekday: "화", date: 20, hasFeeding: true, hasWeight: true)
     ]
-}
-
-private enum CareWeeklyPalette {
-    static let canvas = Color(.sRGB, red: 250 / 255, green: 247 / 255, blue: 240 / 255, opacity: 1)
-    static let forest = Color(.sRGB, red: 47 / 255, green: 107 / 255, blue: 87 / 255, opacity: 1)
-    static let primary = Color(.sRGB, red: 43 / 255, green: 42 / 255, blue: 38 / 255, opacity: 1)
-    static let secondary = Color(.sRGB, red: 107 / 255, green: 103 / 255, blue: 94 / 255, opacity: 1)
-    static let muted = Color(.sRGB, red: 171 / 255, green: 164 / 255, blue: 152 / 255, opacity: 1)
-    static let shadow = Color(.sRGB, red: 61 / 255, green: 51 / 255, blue: 41 / 255, opacity: 0.08)
 }
