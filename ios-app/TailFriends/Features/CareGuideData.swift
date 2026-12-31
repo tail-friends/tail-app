@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 struct CareGuideSection: Identifiable {
     let title: String
@@ -26,12 +26,4 @@ enum CareGuideExamples {
             detail: "거식이 길어지거나 꼬리가 가늘어지면 특수동물 병원 진료를 권해요."
         )
     ]
-}
-
-enum CareGuidePalette {
-    static let ink = Color(red: 43 / 255.0, green: 42 / 255.0, blue: 38 / 255.0)
-    static let secondary = Color(red: 107 / 255.0, green: 103 / 255.0, blue: 94 / 255.0)
-    static let tertiary = Color(red: 115 / 255.0, green: 110 / 255.0, blue: 101 / 255.0)
-    static let forest = Color(red: 47 / 255.0, green: 107 / 255.0, blue: 87 / 255.0)
-    static let shadow = Color(red: 61 / 255.0, green: 51 / 255.0, blue: 41 / 255.0).opacity(0.08)
 }
