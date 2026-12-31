@@ -28,6 +28,11 @@ final class PrivacyPolicyUITests: XCTestCase {
         screenshot.lifetime = .keepAlways
         add(screenshot)
 
+        XCTAssertEqual(
+            app.staticTexts["privacyPolicy.article.2.title"].frame.midY - app.staticTexts["privacyPolicy.article.1.title"].frame.midY,
+            79, accuracy: 1
+        )
+
         for index in 1...4 {
             XCTAssertTrue(app.staticTexts["privacyPolicy.article.\(index).title"].exists)
             XCTAssertTrue(app.staticTexts["privacyPolicy.article.\(index).body"].exists)

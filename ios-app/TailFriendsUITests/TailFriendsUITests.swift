@@ -8,6 +8,12 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 5))
         XCTAssertEqual(name.value as? String, "욱이")
         XCTAssertEqual(app.staticTexts["creatureEdit.morph.count"].label, "9/40")
+        // Figma 05-1: 저장 버튼은 화면 아래에서 24pt 위, 종 칸은 성별 선택 바보다 190pt 위에 있다.
+        XCTAssertEqual(app.buttons["creatureEdit.save"].frame.maxY, app.frame.maxY - 24, accuracy: 1)
+        XCTAssertEqual(
+            app.buttons["creatureEdit.sex.male"].frame.midY - app.buttons["creatureEdit.species"].frame.midY,
+            187, accuracy: 2
+        )
 
         let initialScreenshot = XCTAttachment(screenshot: app.screenshot())
         initialScreenshot.name = "Figma 05-1 creature edit initial iPhone 17e"
@@ -178,6 +184,15 @@ final class TailFriendsUITests: XCTestCase {
         app.buttons["creatureEdit.delete"].tap()
         XCTAssertTrue(app.staticTexts["creatureEdit.delete.title"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["creatureEdit.delete.message"].label, "사진과 일정도 함께 지워지고 되돌릴 수 없어요")
+        // Figma 05-2: 제목 중심에서 버튼 중심까지 59.5pt.
+        XCTAssertEqual(
+            app.buttons["creatureEdit.delete.confirm"].frame.midY - app.staticTexts["creatureEdit.delete.title"].frame.midY,
+            59.5, accuracy: 1
+        )
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 05-2 creature delete confirm"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
 
         app.buttons["creatureEdit.delete.cancel"].tap()
         XCTAssertTrue(app.buttons["creatureEdit.delete"].waitForExistence(timeout: 3))
@@ -1212,6 +1227,13 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.otherElements["noticeDetail.cover"].exists)
         XCTAssertTrue(app.staticTexts["noticeDetail.body.intro"].exists)
         XCTAssertTrue(app.staticTexts["noticeDetail.body.features"].exists)
+        let cover = app.otherElements["noticeDetail.cover"].frame
+        XCTAssertEqual(cover.height, 150, accuracy: 1)
+        XCTAssertEqual(cover.width, min(app.frame.width, 390) - 90, accuracy: 1)
+        XCTAssertEqual(
+            app.staticTexts["noticeDetail.body.features"].frame.midY - app.staticTexts["noticeDetail.body.intro"].frame.midY,
+            50, accuracy: 1
+        )
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 09-13 iPhone 17e"
@@ -2814,6 +2836,12 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["myProfile.settings.terms"].exists)
         XCTAssertTrue(app.staticTexts["myProfile.version.value"].exists)
         XCTAssertTrue(app.buttons["myProfile.bottomNavigation.profile"].isSelected)
+        XCTAssertEqual(app.otherElements["myProfile.profileCard"].frame.height, 90, accuracy: 1)
+        XCTAssertEqual(
+            app.staticTexts["myProfile.stats.friends.value"].frame.midY - app.staticTexts["myProfile.title"].frame.midY,
+            165.5, accuracy: 1
+        )
+        XCTAssertEqual(app.buttons["myProfile.settings.terms"].frame.height, 47, accuracy: 1)
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "09 my profile on iPhone 17e"
