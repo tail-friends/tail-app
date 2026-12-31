@@ -1797,6 +1797,11 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["recordList.record.weight-1020"].exists)
         XCTAssertTrue(app.buttons["recordList.record.feeding-1020"].exists)
 
+        XCTAssertEqual(app.buttons["recordList.record.weight-1020"].frame.height, 64, accuracy: 1)
+        XCTAssertEqual(
+            app.buttons["recordList.back"].frame.minX, app.buttons["recordList.filter.all"].frame.minX, accuracy: 7
+        )
+
         app.buttons["recordList.filter.weight"].tap()
         XCTAssertTrue(app.buttons["recordList.record.weight-1020"].exists)
         XCTAssertFalse(app.buttons["recordList.record.feeding-1020"].exists)
@@ -1829,6 +1834,10 @@ final class TailFriendsUITests: XCTestCase {
             accuracy: 1
         )
         XCTAssertEqual(app.buttons["friendSelection.friend.yukyi"].value as? String, "선택됨")
+        // 시트는 가장자리까지 닿고, 열린 동안 뒤 화면은 누를 수 없다.
+        XCTAssertFalse(petSelector.isHittable)
+        XCTAssertEqual(app.scrollViews["friendSelection.scroll"].frame.midX, app.frame.midX, accuracy: 1)
+        XCTAssertGreaterThan(app.scrollViews["friendSelection.scroll"].frame.maxY, app.frame.maxY - 40)
 
         let chito = app.buttons["friendSelection.friend.chito"]
         XCTAssertTrue(chito.isHittable)
@@ -1934,6 +1943,10 @@ final class TailFriendsUITests: XCTestCase {
         app.buttons["feedingEdit.date"].tap()
         XCTAssertTrue(app.buttons["feedingEdit.date.done"].waitForExistence(timeout: 3))
         app.buttons["feedingEdit.date.done"].tap()
+
+        XCTAssertEqual(
+            app.staticTexts["feedingEdit.helper"].frame.minX, app.buttons["feedingEdit.save"].frame.minX, accuracy: 1
+        )
 
         app.buttons["feedingEdit.food.밀웜"].tap()
         app.buttons["feedingEdit.quantity.increase"].tap()
