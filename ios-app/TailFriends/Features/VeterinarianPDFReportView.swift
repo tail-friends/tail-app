@@ -10,94 +10,41 @@ struct VeterinarianPDFReportView: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                Image("VetReportBackground")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-                    .ignoresSafeArea()
-
-                VStack(spacing: 18) {
-                    header
-                    reportCard
-                    Spacer(minLength: 0)
-                    Button { notice = .save } label: {
-                        Text("PDF 저장")
-                            .font(.custom("Jua", size: 16))
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(Color(red: 49.0 / 255.0, green: 118.0 / 255.0, blue: 99.0 / 255.0), in: Capsule())
-                            .shadow(color: Color(red: 49.0 / 255.0, green: 118.0 / 255.0, blue: 99.0 / 255.0).opacity(0.18), radius: 10, x: 0, y: 4)
-                    }
-                    .accessibilityIdentifier("vetPDF.save")
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 58)
-                .padding(.bottom, 24)
-            }
-            .ignoresSafeArea()
+        FigmaScreen(title: "PDF 리포트", idPrefix: "vetPDF", onBack: { if let onBack { onBack() } else { dismiss() } }) {
+            Button { notice = .share } label: { FigmaAccentPill(title: "공유", isSelected: false) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("vetPDF.share")
+        } content: {
+            reportCard
+        } bottom: {
+            FigmaPrimaryButton(title: "PDF 저장", identifier: "vetPDF.save", height: 50) { notice = .save }
         }
-        .preferredColorScheme(.light)
         .alert(item: $notice) { item in
             Alert(title: Text("미리보기"), message: Text(item.message), dismissButton: .default(Text("확인")))
         }
     }
 
-    private var header: some View {
-        HStack {
-            Button {
-                if let onBack {
-                    onBack()
-                } else {
-                    dismiss()
-                }
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color(red: 0.17, green: 0.16, blue: 0.14))
-                    .frame(width: 36, height: 36)
-                    .background(.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 18))
-            }
-            .accessibilityIdentifier("vetPDF.back")
-            .accessibilityLabel("뒤로 가기")
-            Spacer()
-            Text("PDF 리포트")
-                .font(.custom("Jua", size: 14))
-                .foregroundStyle(Color(red: 0.17, green: 0.16, blue: 0.14))
-                .accessibilityIdentifier("vetPDF.title")
-            Spacer()
-            Button { notice = .share } label: {
-                Text("공유")
-                    .font(.custom("Jua", size: 12))
-                    .foregroundStyle(Color(red: 0.42, green: 0.40, blue: 0.37))
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(.white.opacity(0.85), in: Capsule())
-            }
-            .accessibilityIdentifier("vetPDF.share")
-        }
-        .frame(height: 44)
-    }
-
     private var reportCard: some View {
-        VStack(spacing: 14) {
-            HStack(alignment: .center) {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("욱이 건강 리포트")
-                        .font(.custom("Jua", size: 16))
-                        .foregroundStyle(ink)
+                        .font(.custom("Jua", size: 16, relativeTo: .headline))
+                        .tracking(-0.3)
+                        .foregroundStyle(CreatureDetailStyle.ink)
+                        .frame(minHeight: 23)
                     Text("레오파드 게코 · 수컷 · 2024.07.12 해칭")
-                        .font(.custom("Jua", size: 11))
-                        .foregroundStyle(muted)
+                        .font(.custom("Jua", size: 11, relativeTo: .caption))
+                        .foregroundStyle(CreatureDetailStyle.tertiary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
+                        .frame(minHeight: 16)
                 }
                 Spacer(minLength: 8)
                 Text("2026.07–10")
-                    .font(.custom("Jua", size: 11))
-                    .foregroundStyle(muted)
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(CreatureDetailStyle.tertiary)
+                    .fixedSize()
             }
 
             chart
@@ -107,55 +54,44 @@ struct VeterinarianPDFReportView: View {
             metric("진료", "없음")
 
             Text("꼬리친구에서 생성 · 참고용 자료예요")
-                .font(.custom("Jua", size: 10))
-                .foregroundStyle(muted)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 2)
+                .font(.custom("Jua", size: 10, relativeTo: .caption2))
+                .foregroundStyle(CreatureDetailStyle.tertiary)
+                .frame(minHeight: 14)
         }
         .padding(.horizontal, 22)
         .padding(.vertical, 24)
-        .background(.white, in: RoundedRectangle(cornerRadius: 10))
-        .shadow(color: Color(red: 0.20, green: 0.16, blue: 0.12).opacity(0.12), radius: 15, x: 0, y: 8)
+        .background {
+            RoundedRectangle(cornerRadius: 10)
+                .fill(.white)
+                .shadow(color: Color(red: 51 / 255, green: 41 / 255, blue: 31 / 255).opacity(0.12), radius: 15, y: 12)
+        }
     }
 
     private var chart: some View {
-        GeometryReader { proxy in
-            ZStack {
-                Image("VetReportGrid")
-                    .resizable()
-                    .frame(width: 298, height: 61)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .padding(.top, 10)
-                Image("VetReportLine")
-                    .resizable()
-                    .frame(width: 291.391, height: 51.5)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .padding(.leading, 3.3)
-                    .padding(.top, 11.25)
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
+        ZStack(alignment: .topLeading) {
+            Image("VetReportGrid").offset(y: 9.5)
+            Image("VetReportLine").offset(x: 3.3, y: 11.25)
         }
-        .frame(height: 80)
+        .frame(width: 298, height: 80, alignment: .topLeading)
         .accessibilityElement()
         .accessibilityLabel("기간별 체중 변화 그래프")
         .accessibilityIdentifier("vetPDF.weightChart")
     }
 
     private func metric(_ title: String, _ value: String) -> some View {
-        HStack(alignment: .top) {
-            Text(title).foregroundStyle(muted)
+        HStack {
+            Text(title).foregroundStyle(CreatureDetailStyle.secondary)
             Spacer()
-            Text(value).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.75)
+            Text(value).foregroundStyle(CreatureDetailStyle.ink).lineLimit(1).minimumScaleFactor(0.75)
         }
-        .font(.custom("Jua", size: 12))
-        .padding(.top, 8)
-        .overlay(alignment: .top) { Rectangle().fill(Color(red: 0.90, green: 0.88, blue: 0.84)).frame(height: 0.7) }
+        .font(.custom("Jua", size: 12, relativeTo: .caption))
+        .frame(minHeight: 17)
+        .padding(.vertical, 8)
+        .padding(.top, 1)
+        .overlay(alignment: .top) { CreatureDetailStyle.line.frame(height: 1) }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("vetPDF.metric.\(title)")
     }
-
-    private var ink: Color { Color(red: 0.17, green: 0.16, blue: 0.14) }
-    private var muted: Color { Color(red: 0.42, green: 0.40, blue: 0.37) }
 
     private enum ReportNotice: String, Identifiable {
         case share, save
