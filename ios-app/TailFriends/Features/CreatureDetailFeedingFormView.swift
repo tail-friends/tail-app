@@ -77,6 +77,12 @@ struct CreatureDetailFeedingFormView: View {
             CreatureDetailManagement(idPrefix: id) { showNotice(title: "준비 중", message: "\($0)은 준비 중이에요.") }
         }
         .preferredColorScheme(.light)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // iOS 26부터 키보드 '완료' 버튼이 화면 위에 떠서 메모 지우기 버튼을 가린다.
+            if #available(iOS 26, *), isMemoFocused {
+                Color.clear.frame(height: 52)
+            }
+        }
         .toolbar {
             // 시트의 메모를 쓸 때는 이 화면의 완료 줄이 시트 버튼을 가리지 않게 숨긴다.
             if !isCleaningRecordPresented {
