@@ -453,20 +453,7 @@ struct CreatureEditPreviewView: View {
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top, spacing: 3) {
-                // Figma에서 필수 항목 이름만 12pt다.
-                Text(title)
-                    .font(.custom("Jua", size: required ? 12 : 11, relativeTo: .caption))
-                    .foregroundStyle(secondary)
-                    .frame(minHeight: required ? 16 : 14)
-                if required {
-                    Text("필수")
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .tracking(-0.1)
-                        .foregroundStyle(ink)
-                        .frame(minHeight: 14)
-                }
-            }
+            FigmaFieldLabel(title: title, isRequired: required)
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
