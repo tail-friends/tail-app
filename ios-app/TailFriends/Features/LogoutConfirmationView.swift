@@ -5,68 +5,73 @@ struct LogoutConfirmationView: View {
     let onLogout: () -> Void
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                Color(red: 0.24, green: 0.48, blue: 0.38)
-                    .opacity(0.27)
-                    .ignoresSafeArea()
-                    .accessibilityHidden(true)
+        ZStack {
+            CreatureDetailStyle.green.opacity(0.28)
+                .accessibilityHidden(true)
 
-                confirmationCard
-                    .frame(width: min(310, geometry.size.width - 48), height: 148)
-                    .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
-            }
-            .frame(width: geometry.size.width, height: geometry.size.height)
+            confirmationCard
+                .frame(maxWidth: 310)
+                .padding(.horizontal, 24)
         }
+        // Figma처럼 안전 영역이 아니라 화면 전체의 가운데에 놓는다.
+        .ignoresSafeArea()
         .preferredColorScheme(.light)
     }
 
     private var confirmationCard: some View {
-        VStack(spacing: 0) {
-            Text("로그아웃할까요?")
-                .font(.custom("Jua", size: 15, relativeTo: .headline))
-                .foregroundStyle(Color(red: 0.16, green: 0.16, blue: 0.14))
-                .accessibilityIdentifier("logoutConfirmation.title")
-                .padding(.top, 25)
+        VStack(spacing: 16) {
+            VStack(spacing: 6) {
+                Text("로그아웃할까요?")
+                    .font(.custom("Jua", size: 16, relativeTo: .headline))
+                    .tracking(-0.3)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .frame(minHeight: 22)
+                    .accessibilityIdentifier("logoutConfirmation.title")
 
-            Text("기록은 계정에 안전하게 보관돼요.")
-                .font(.custom("Jua", size: 10, relativeTo: .caption))
-                .foregroundStyle(Color(red: 0.42, green: 0.40, blue: 0.37))
-                .accessibilityIdentifier("logoutConfirmation.message")
-                .padding(.top, 7)
+                Text("기록은 계정에 안전하게 보관돼요.")
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(CreatureDetailStyle.secondary)
+                    .frame(minHeight: 14)
+                    .accessibilityIdentifier("logoutConfirmation.message")
+            }
 
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Button(action: onCancel) {
-                    Text("취소")
-                        .font(.custom("Jua", size: 13, relativeTo: .body))
-                        .foregroundStyle(Color(red: 0.16, green: 0.16, blue: 0.14))
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .contentShape(Rectangle())
+                    label("취소")
+                        .figmaGlass(in: Capsule(), from: 0.7, to: 0.35, isOnWhite: true)
                 }
-                .buttonStyle(.plain)
                 .accessibilityIdentifier("logoutConfirmation.cancel")
 
                 Button(action: onLogout) {
-                    Text("로그아웃")
-                        .font(.custom("Jua", size: 13, relativeTo: .body))
-                        .foregroundStyle(Color(red: 0.16, green: 0.16, blue: 0.14))
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(
-                            Color(red: 0.96, green: 0.89, blue: 0.76),
-                            in: Capsule()
-                        )
-                        .contentShape(Capsule())
+                    label("로그아웃")
+                        .background {
+                            Capsule()
+                                .fill(CreatureDetailStyle.amber)
+                                .overlay { Capsule().strokeBorder(CreatureDetailStyle.line, lineWidth: 1) }
+                                .shadow(color: Color(red: 128 / 255, green: 77 / 255, blue: 64 / 255).opacity(0.1), radius: 4, y: 2)
+                        }
                 }
-                .buttonStyle(.plain)
                 .accessibilityIdentifier("logoutConfirmation.confirm")
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 11)
-            .padding(.bottom, 8)
+            .buttonStyle(.plain)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(.white, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
-        .shadow(color: Color(red: 0.17, green: 0.30, blue: 0.23).opacity(0.20), radius: 18, x: 0, y: 10)
+        .padding(.horizontal, 21)
+        .padding(.top, 25)
+        .padding(.bottom, 17)
+        .background {
+            RoundedRectangle(cornerRadius: 28)
+                .fill(.white)
+                .shadow(color: Color(red: 31 / 255, green: 28 / 255, blue: 26 / 255).opacity(0.16), radius: 20, y: 20)
+        }
+    }
+
+    private func label(_ title: String) -> some View {
+        Text(title)
+            .font(.custom("Jua", size: 14, relativeTo: .body))
+            .tracking(-0.2)
+            .foregroundStyle(CreatureDetailStyle.ink)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Capsule())
     }
 }
 
