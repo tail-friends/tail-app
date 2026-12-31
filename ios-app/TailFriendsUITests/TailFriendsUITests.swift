@@ -1019,6 +1019,8 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["healthWarning.anorexia.value"].label, "3번")
         XCTAssertEqual(app.staticTexts["healthWarning.weightLoss.value"].label, "10%")
         XCTAssertEqual(app.staticTexts["healthWarning.looseStool.value"].label, "2번")
+        // 보이는 버튼은 28pt, 누르는 영역은 44pt다.
+        XCTAssertEqual(app.buttons["healthWarning.anorexia.increment"].frame.height, 44, accuracy: 1)
         XCTAssertEqual(app.buttons["healthWarning.temperatureUnit.celsius"].value as? String, "선택됨")
         XCTAssertEqual(app.buttons["healthWarning.temperatureUnit.fahrenheit"].value as? String, "선택 안 됨")
 
@@ -1073,7 +1075,8 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.textViews["inquiry.message"].exists)
         XCTAssertTrue(app.buttons["inquiry.attach"].exists)
         XCTAssertTrue(app.staticTexts["inquiry.replyEmailNote"].exists)
-        XCTAssertTrue(app.buttons["inquiry.send"].exists)
+        assertFigmaBottomButton(app.buttons["inquiry.send"], in: app)
+        XCTAssertEqual(app.buttons["inquiry.attach"].frame.height, 46, accuracy: 1)
         XCTAssertEqual(app.buttons["inquiry.type.appError"].value as? String, "선택됨")
     }
 
@@ -1216,6 +1219,10 @@ final class TailFriendsUITests: XCTestCase {
         app.launchArguments.append("--preview-withdrawal-final-confirmation")
         app.launch()
 
+        let confirm = app.buttons["withdrawalFinalConfirmation.confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        XCTAssertEqual(confirm.frame.maxY, app.frame.midY + 57, accuracy: 2)
+
         XCTAssertTrue(app.staticTexts["withdrawalFinalConfirmation.title"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["withdrawalFinalConfirmation.message"].exists)
         XCTAssertTrue(app.buttons["withdrawalFinalConfirmation.cancel"].exists)
@@ -1261,7 +1268,9 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["친구 7마리와 캐릭터가 모두 삭제돼요"].exists)
         XCTAssertTrue(app.buttons["accountWithdrawal.reason.stoppedKeepingReptiles"].exists)
         XCTAssertTrue(app.buttons["accountWithdrawal.acknowledgement"].exists)
-        XCTAssertTrue(app.buttons["accountWithdrawal.submit"].exists)
+        let submit = app.buttons["accountWithdrawal.submit"]
+        XCTAssertEqual(submit.frame.height, 48, accuracy: 1)
+        XCTAssertEqual(app.frame.maxY - submit.frame.maxY, 34, accuracy: 2)
     }
 
     func testAccountWithdrawalPreviewStartsWithFigmaDefaults() {
@@ -5868,6 +5877,8 @@ final class TailFriendsUITests: XCTestCase {
     func testProfileEditValidSaveRunsLocalSaveCallbackThenReturns() {
         let app = launchProfileEditPreview()
         XCTAssertEqual(app.textFields["profileEdit.nickname"].value as? String, "민준")
+
+        assertFigmaBottomButton(app.buttons["profileEdit.save"], in: app)
 
         app.buttons["profileEdit.save"].tap()
 
