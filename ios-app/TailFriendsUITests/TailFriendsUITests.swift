@@ -672,6 +672,14 @@ final class TailFriendsUITests: XCTestCase {
 
         let calcium = app.buttons["todayTasks.schedule.calcium"]
         XCTAssertTrue(calcium.exists)
+        // Figma 10: 머리글 높이 33, 행 높이 64, 탭 바는 화면 아래에서 24pt 위.
+        XCTAssertEqual(
+            app.staticTexts["todayTasks.section.지난 급여"].frame.minY - app.staticTexts["todayTasks.date"].frame.minY,
+            53, accuracy: 4
+        )
+        XCTAssertEqual(calcium.frame.height, 64, accuracy: 1)
+        let tab = app.buttons["todayTasks.tab.habitat"].frame
+        XCTAssertEqual(app.frame.maxY - tab.midY, 51, accuracy: 2)
         XCTAssertEqual(calcium.value as? String, "미완료")
         calcium.tap()
         XCTAssertEqual(calcium.value as? String, "완료")
@@ -4922,6 +4930,13 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["healthOverview.warning.치토.title"].exists)
         XCTAssertTrue(app.staticTexts["healthOverview.warning.레오.title"].exists)
         XCTAssertTrue(app.staticTexts["healthOverview.past.title"].exists)
+        // Figma 11: "준비 중" 배지는 탭 묶음의 위쪽에 놓이고 높이는 42다.
+        let selectedTab = app.buttons["healthOverview.tab.경고"].frame
+        XCTAssertLessThan(app.staticTexts["healthOverview.tab.vet.badge"].frame.midY, selectedTab.midY)
+        XCTAssertEqual(
+            app.staticTexts["healthOverview.past.title"].frame.minY - app.buttons["healthOverview.back"].frame.minY,
+            335, accuracy: 4
+        )
         XCTAssertFalse(app.buttons["healthOverview.leo.confirm"].exists)
         XCTAssertTrue(app.staticTexts["healthOverview.leo.confirm"].exists)
 
@@ -5129,6 +5144,11 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.otherElements["cohabitation.habitat"].exists)
         XCTAssertTrue(app.images["cohabitation.habitat.placeholder"].exists)
         XCTAssertTrue(app.staticTexts["cohabitation.limit"].exists)
+        XCTAssertEqual(app.staticTexts["cohabitation.limit"].label, "최대 4마리까지 함께 볼 수 있어요")
+        // Figma 12-3: 사육장 342×300.
+        let habitat = app.otherElements["cohabitation.habitat"].frame
+        XCTAssertEqual(habitat.width, 342, accuracy: 1)
+        XCTAssertEqual(habitat.height, 300, accuracy: 1)
         XCTAssertEqual(
             app.staticTexts["cohabitation.disclaimer"].label,
             "실제 합사를 권하는 것은 아니에요 · 화면에서만 함께 보여요"
@@ -5253,6 +5273,11 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["growthAlbum.entry.3.weight"].label, "4.1g")
         XCTAssertEqual(app.staticTexts["growthAlbum.entry.3.stage"].label, "해칭")
         XCTAssertTrue(app.staticTexts["growthAlbum.graphHint"].exists)
+        // Figma 13: 카드 높이 114, 카드 사이 18.
+        XCTAssertEqual(
+            app.staticTexts["growthAlbum.entry.1.date"].frame.minY - app.staticTexts["growthAlbum.entry.0.date"].frame.minY,
+            132, accuracy: 1
+        )
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 13 growth album iPhone 17e"
@@ -5271,6 +5296,12 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["scheduleInventory.schedules.uvbLamp.status"].label, "D-42")
         XCTAssertTrue(app.staticTexts["scheduleInventory.inventory.crickets.title"].exists)
         XCTAssertEqual(app.staticTexts["scheduleInventory.inventory.mealworms.status"].label, "140마리")
+        // Figma 14: 행 간격은 64다.
+        XCTAssertEqual(
+            app.staticTexts["scheduleInventory.schedules.multivitamin.title"].frame.minY
+                - app.staticTexts["scheduleInventory.schedules.calciumDusting.title"].frame.minY,
+            64, accuracy: 1
+        )
     }
 
     func testScheduleInventoryTabsChangeLocalSelectionAndKeepBothLists() {
