@@ -103,117 +103,50 @@ private struct NoticeDetailView: View {
     let notice: Notice
 
     var body: some View {
-        ZStack {
-            GeometryReader { geometry in
-                Image("privacy_policy_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
+        FigmaScreen(title: "", idPrefix: "noticeDetail", spacing: 20, onBack: { dismiss() }) {
+            EmptyView()
+        } content: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(notice.title)
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .tracking(-0.1)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .frame(minHeight: 19)
+                    .accessibilityIdentifier("noticeDetail.title")
+                Text(notice.date)
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(CreatureDetailStyle.tertiary)
+                    .frame(minHeight: 14)
+                    .accessibilityIdentifier("noticeDetail.date")
             }
-            .ignoresSafeArea()
-            .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 20) {
-                navigationHeader
+            VStack(alignment: .leading, spacing: 12) {
+                FigmaDiagonalGradient(stops: [
+                    .init(color: CreatureDetailStyle.amber, location: 0.25),
+                    .init(color: CreatureDetailStyle.line, location: 0.75)
+                ])
+                .frame(height: 150)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .accessibilityElement()
+                .accessibilityLabel("공지 이미지 자리")
+                .accessibilityIdentifier("noticeDetail.cover")
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(notice.title)
-                        .font(.custom("Jua", size: 13, relativeTo: .body))
-                        .tracking(-0.1)
-                        .foregroundStyle(NoticePalette.title)
-                        .accessibilityIdentifier("noticeDetail.title")
-                    Text(notice.date)
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(NoticePalette.tertiary)
-                        .accessibilityIdentifier("noticeDetail.date")
-                }
-                .fixedSize(horizontal: false, vertical: true)
+                FigmaBodyText(
+                    text: "안녕하세요, 꼬리친구 팀이에요. 우리 아이의 하루를 기록하고, 사진 한 장으로 캐릭터를 만드는 꼬리친구가 정식 출시됐어요.",
+                    identifier: "noticeDetail.body.intro"
+                )
 
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [
-                                        Color(red: 0xF3 / 255.0, green: 0xE2 / 255.0, blue: 0xC2 / 255.0),
-                                        Color(red: 0xE6 / 255.0, green: 0xE1 / 255.0, blue: 0xD6 / 255.0)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .frame(height: 150)
-                            .accessibilityLabel("공지 이미지 자리")
-                            .accessibilityIdentifier("noticeDetail.cover")
-
-                        Text("안녕하세요, 꼬리친구 팀이에요. 우리 아이의 하루를 기록하고, 사진 한 장으로 캐릭터를 만드는 꼬리친구가 정식 출시됐어요.")
-                            .font(.custom("Jua", size: 13, relativeTo: .body))
-                            .lineSpacing(2)
-                            .tracking(-0.1)
-                            .foregroundStyle(NoticePalette.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("noticeDetail.body.intro")
-
-                        Text("급여·탈피·체중 기록, 돌봄 주기 알림, 사진 기반 캐릭터를 지금 바로 사용해 보세요. 의견은 마이 › 문의하기로 보내주세요.")
-                            .font(.custom("Jua", size: 13, relativeTo: .body))
-                            .lineSpacing(2)
-                            .tracking(-0.1)
-                            .foregroundStyle(NoticePalette.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("noticeDetail.body.features")
-                    }
-                    .padding(20)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.ultraThinMaterial)
-                    .background(.white.opacity(0.42))
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .strokeBorder(.white.opacity(0.88), lineWidth: 1)
-                            .allowsHitTesting(false)
-                    }
-                    .shadow(color: NoticePalette.shadow, radius: 16, x: 0, y: 8)
-                }
+                FigmaBodyText(
+                    text: "급여·탈피·체중 기록, 돌봄 주기 알림, 사진 기반 캐릭터를 지금 바로 사용해 보세요. 의견은 마이 › 문의하기로 보내주세요.",
+                    identifier: "noticeDetail.body.features"
+                )
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 4)
-            .frame(maxWidth: 390, maxHeight: .infinity, alignment: .top)
+            .padding(21)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
+        } bottom: {
+            EmptyView()
         }
         .toolbar(.hidden, for: .navigationBar)
-        .preferredColorScheme(.light)
     }
-
-    private var navigationHeader: some View {
-        HStack {
-            Button {
-                dismiss()
-            } label: {
-                Image("privacy_policy_back")
-                    .resizable()
-                    .frame(width: 16, height: 16)
-                    .frame(width: 36, height: 36)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .overlay(Circle().stroke(.white.opacity(0.9), lineWidth: 1))
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("뒤로")
-            .accessibilityIdentifier("noticeDetail.back")
-
-            Spacer(minLength: 0)
-            Color.clear
-                .frame(width: 44, height: 44)
-                .accessibilityHidden(true)
-        }
-        .frame(height: 44)
-    }
-}
-
-private enum NoticePalette {
-    static let title = Color(red: 0.16, green: 0.16, blue: 0.14)
-    static let secondary = Color(red: 0.48, green: 0.47, blue: 0.42)
-    static let tertiary = Color(red: 0x73 / 255.0, green: 0x6E / 255.0, blue: 0x65 / 255.0)
-    static let shadow = Color(red: 0x3D / 255.0, green: 0x33 / 255.0, blue: 0x29 / 255.0).opacity(0.08)
 }
