@@ -188,6 +188,7 @@ struct FigmaSegmentedControl<Value: Hashable>: View {
 /// Figma 공통 선택 휠. 가운데 값이 선택된 값이고, 위아래로 밀거나 눌러 바꾼다.
 struct FigmaWheel<Value: Hashable>: View {
     let identifier: String
+    let label: String
     let optionPrefix: String
     @Binding var selection: Value
     let values: [Value]
@@ -229,7 +230,8 @@ struct FigmaWheel<Value: Hashable>: View {
                 }
         )
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(identifier)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(identifier)
         .accessibilityValue(title(selection))
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -261,5 +263,33 @@ struct FigmaWheel<Value: Hashable>: View {
     private func moveSelection(by steps: Int) {
         guard steps != 0 else { return }
         selection = values[min(max(selectedIndex + steps, values.startIndex), values.index(before: values.endIndex))]
+    }
+}
+
+/// Figma 공통 스위치(40×24). 누르는 영역은 44pt이고 VoiceOver에는 기본 스위치로 읽힌다.
+struct FigmaSwitch: View {
+    let title: String
+    @Binding var isOn: Bool
+    let identifier: String
+    var isDisabled = false
+
+    var body: some View {
+        Group {
+            if isDisabled {
+                Image(isOn ? "notification_permission_switch_on" : "notification_permission_switch_off")
+            } else {
+                Button { isOn.toggle() } label: {
+                    Image(isOn ? "batch_feeding_confirmation_switch_on" : "notification_permission_switch_off")
+                        .contentShape(Rectangle().inset(by: -10))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(width: 40, height: 24)
+        .accessibilityRepresentation {
+            Toggle(title, isOn: $isOn)
+                .disabled(isDisabled)
+                .accessibilityIdentifier(identifier)
+        }
     }
 }

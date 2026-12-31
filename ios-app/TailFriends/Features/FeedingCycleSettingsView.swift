@@ -17,6 +17,7 @@ struct FeedingCycleSettingsView: View {
 
         FigmaWheel(
             identifier: "cycleSettings.wheel",
+            label: "급여 주기",
             optionPrefix: "cycleSettings.day",
             selection: $cycleDays,
             values: Array(1...21),

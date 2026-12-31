@@ -716,6 +716,7 @@ private struct HatchDateSelectionSheet: View {
     ) -> some View {
         FigmaWheel(
             identifier: "registration.hatchDate.\(name)",
+            label: ["year": "연도", "month": "월", "day": "일"][name] ?? "",
             optionPrefix: "registration.hatchDate.\(name).option",
             selection: selection,
             values: values,
