@@ -1511,6 +1511,8 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["habitatTheme.desert"].exists)
         XCTAssertTrue(app.buttons["habitatTheme.rainforest"].exists)
         XCTAssertEqual(app.buttons["habitatTheme.desert"].label, "사막, 사용 중")
+        XCTAssertEqual(app.buttons["habitatTheme.desert"].frame.height, 145, accuracy: 2)
+        XCTAssertEqual(app.buttons["habitatTheme.rockyCanyon"].frame.height, 149, accuracy: 2)
 
         app.buttons["habitatTheme.rainforest"].tap()
         let toast = app.buttons["habitatTheme.toast"]
@@ -5052,7 +5054,7 @@ final class TailFriendsUITests: XCTestCase {
         let app = launchHabitatItemPurchasePreview()
 
         XCTAssertEqual(app.staticTexts["habitatItemPurchase.title"].label, "사육장 꾸미기")
-        XCTAssertTrue(app.otherElements["habitatItemPurchase.habitat"].exists)
+        XCTAssertTrue(app.otherElements["habitatItemPurchase.canvas"].exists)
         XCTAssertTrue(app.staticTexts["habitatItemPurchase.points"].exists)
         XCTAssertEqual(app.staticTexts["habitatItemPurchase.sheet.title"].label, "코르크 은신처")
         XCTAssertEqual(app.staticTexts["habitatItemPurchase.price"].label, "300P")
@@ -5060,6 +5062,9 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["habitatItemPurchase.remainingPoints"].label, "940P")
         XCTAssertTrue(app.buttons["habitatItemPurchase.cancel"].exists)
         XCTAssertTrue(app.buttons["habitatItemPurchase.buy"].exists)
+        let sheet = app.otherElements["habitatItemPurchase.sheet"]
+        XCTAssertEqual(sheet.frame.maxY, app.frame.maxY, accuracy: 1)
+        XCTAssertEqual(sheet.frame.height, 469, accuracy: 3)
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 12-4 item purchase iPhone 17e"
@@ -5074,7 +5079,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["habitatItemPurchase.title"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.staticTexts["habitatItemPurchase.sheet.title"].exists)
         XCTAssertEqual(app.staticTexts["habitatItemPurchase.points"].label, "1,240P")
-        XCTAssertTrue(app.staticTexts["코르크 은신처"].exists)
+        XCTAssertTrue(app.buttons["habitatItemPurchase.item.cork"].exists)
     }
 
     func testHabitatItemPurchaseBuyIsPreviewOnlyAndReturnsToStore() {
@@ -5084,7 +5089,16 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["habitatItemPurchase.title"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.staticTexts["habitatItemPurchase.sheet.title"].exists)
         XCTAssertEqual(app.staticTexts["habitatItemPurchase.points"].label, "1,240P")
-        XCTAssertTrue(app.staticTexts["코르크 은신처"].exists)
+        XCTAssertTrue(app.buttons["habitatItemPurchase.item.cork"].exists)
+    }
+
+    func testHabitatItemPurchaseCloseThenCorkReopensSheet() {
+        let app = launchHabitatItemPurchasePreview()
+        app.buttons["habitatItemPurchase.close"].tap()
+        XCTAssertTrue(app.staticTexts["habitatItemPurchase.sheet.title"].waitForNonExistence(timeout: 3))
+
+        app.buttons["habitatItemPurchase.item.cork"].tap()
+        XCTAssertTrue(app.staticTexts["habitatItemPurchase.sheet.title"].waitForExistence(timeout: 3))
     }
 
     func testHabitatItemPurchaseBackReturnsToPreviewDisclosureAndCanReopen() {
@@ -5337,12 +5351,14 @@ final class TailFriendsUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["habitatDecorate.title"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.otherElements["habitatDecorate.canvas"].exists)
-        XCTAssertFalse(app.staticTexts["habitatDecorate.points"].exists)
+        XCTAssertEqual(app.staticTexts["habitatDecorate.points"].label, "1,240P")
         XCTAssertTrue(app.staticTexts["habitatDecorate.decorationCount"].exists)
         XCTAssertTrue(app.buttons["habitatDecorate.environment.사막 · 평소"].exists)
         XCTAssertTrue(app.buttons["habitatDecorate.category.은신처"].exists)
         XCTAssertTrue(app.buttons["habitatDecorate.item.cork"].exists)
-        XCTAssertTrue(app.buttons["habitatDecorate.setDefault"].exists)
+        let setDefault = app.buttons["habitatDecorate.setDefault"]
+        XCTAssertEqual(setDefault.frame.midX, app.frame.midX, accuracy: 1)
+        XCTAssertEqual(app.otherElements["habitatDecorate.canvas"].frame.minX, setDefault.frame.minX, accuracy: 1)
 
         let rainforest = app.buttons["habitatDecorate.environment.열대우림"]
         XCTAssertTrue(app.buttons["habitatDecorate.environment.사막 · 평소"].isSelected)
