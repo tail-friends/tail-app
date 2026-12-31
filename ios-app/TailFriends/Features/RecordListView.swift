@@ -76,64 +76,53 @@ struct RecordListView: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                RecordListPalette.canvas
-                    .ignoresSafeArea()
+        ZStack {
+            FigmaBackground()
+                .ignoresSafeArea()
 
-                Image("home_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-                    .ignoresSafeArea()
-                    .accessibilityHidden(true)
+            VStack(spacing: 18) {
+                navigationHeader
+                    .padding(.horizontal, 24)
+                    .frame(maxWidth: 390)
 
-                VStack(spacing: 0) {
-                    navigationHeader
-                        .padding(.horizontal, 16)
+                filterBar
+                    .padding(.horizontal, 24)
+                    .frame(maxWidth: 390)
 
-                    filterBar
-                        .padding(.horizontal, 24)
-                        .padding(.top, 16)
-                        .padding(.bottom, 22)
-
-                    ScrollView(showsIndicators: false) {
-                        LazyVStack(alignment: .leading, spacing: 20) {
-                            ForEach(visibleGroups) { group in
-                                dateGroup(group)
-                            }
-
-                            if visibleGroups.isEmpty {
-                                Text(emptyRecordMessage)
-                                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                                    .foregroundStyle(RecordListPalette.tertiary)
-                                    .frame(maxWidth: .infinity, minHeight: 96)
-                                    .accessibilityIdentifier("recordList.empty")
-                            }
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(alignment: .leading, spacing: 18) {
+                        ForEach(visibleGroups) { group in
+                            dateGroup(group)
                         }
-                        .frame(maxWidth: 342)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 12)
-                        .padding(.bottom, 28)
-                        .frame(maxWidth: .infinity)
+
+                        if visibleGroups.isEmpty {
+                            Text(emptyRecordMessage)
+                                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                                .foregroundStyle(CreatureDetailStyle.tertiary)
+                                .frame(maxWidth: .infinity, minHeight: 96)
+                                .accessibilityIdentifier("recordList.empty")
+                        }
                     }
-                    .accessibilityIdentifier("recordList.scroll")
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 28)
+                    .frame(maxWidth: 390)
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(.top, 10)
-                .accessibilityHidden(editSession != nil)
+                .accessibilityIdentifier("recordList.scroll")
+            }
+            .padding(.top, 11)
+            .accessibilityHidden(editSession != nil)
 
-                if let editSession {
-                    FeedingRecordEditView(
-                        initialData: editSession.data,
-                        onBack: cancelEditing,
-                        onSave: { updatedData in
-                            saveEditedRecord(updatedData, id: editSession.recordID)
-                        }
-                    )
-                    .transition(.move(edge: .trailing))
-                    .zIndex(1)
-                }
+            if let editSession {
+                FeedingRecordEditView(
+                    initialData: editSession.data,
+                    onBack: cancelEditing,
+                    onSave: { updatedData in
+                        saveEditedRecord(updatedData, id: editSession.recordID)
+                    }
+                )
+                .transition(.move(edge: .trailing))
+                .zIndex(1)
             }
         }
         .preferredColorScheme(.light)
@@ -142,58 +131,42 @@ struct RecordListView: View {
         } message: {
             Text(noticeMessage)
         }
-        .sheet(isPresented: $isFriendSelectionPresented) {
-            FriendSelectionSheet(selectionState: $friendSelection)
-                .presentationDetents([.height(479)])
-                .presentationCornerRadius(28)
-                .presentationDragIndicator(.hidden)
-                .presentationBackground(.white)
+        .figmaBottomSheet(isPresented: $isFriendSelectionPresented) {
+            FriendSelectionSheet(selectionState: $friendSelection) { isFriendSelectionPresented = false }
         }
     }
 
     private var navigationHeader: some View {
         ZStack {
             Text("기록 전체")
-                .font(.custom("Jua", size: 12, relativeTo: .subheadline))
-                .foregroundStyle(RecordListPalette.primary)
+                .font(.custom("Jua", size: 14, relativeTo: .subheadline))
+                .tracking(-0.2)
+                .foregroundStyle(CreatureDetailStyle.ink)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("recordList.title")
 
             HStack(spacing: 0) {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(RecordListPalette.primary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("뒤로")
-                .accessibilityIdentifier("recordList.back")
+                FigmaBackButton(identifier: "recordList.back", action: onBack)
 
                 Spacer(minLength: 8)
 
                 Button {
                     isFriendSelectionPresented = true
                 } label: {
-                    HStack(spacing: 5) {
+                    HStack(spacing: 4) {
                         Text(selectedFriendName)
-                            .font(.custom("Jua", size: 10, relativeTo: .caption))
-                            .foregroundStyle(RecordListPalette.secondary)
+                            .font(.custom("Jua", size: 13, relativeTo: .body))
+                            .tracking(-0.1)
+                            .foregroundStyle(CreatureDetailStyle.ink)
+                            .frame(minHeight: 19)
 
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 8, weight: .semibold))
-                            .foregroundStyle(RecordListPalette.tertiary)
+                        Image("record_list_chevron_down")
                             .accessibilityHidden(true)
                     }
-                    .padding(.horizontal, 12)
-                    .frame(minWidth: 64, minHeight: 34)
-                    .background(.white.opacity(0.76), in: Capsule())
-                    .overlay {
-                        Capsule()
-                            .strokeBorder(RecordListPalette.border.opacity(0.82), lineWidth: 1)
-                    }
-                    .contentShape(Capsule())
+                    .padding(.horizontal, 15)
+                    .padding(.vertical, 8)
+                    .figmaGlass(in: Capsule(), from: 0.94, to: 0.64)
+                    .contentShape(Rectangle().inset(by: -5))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(petSelectorAccessibilityLabel)
@@ -204,36 +177,15 @@ struct RecordListView: View {
     }
 
     private var filterBar: some View {
-        HStack(spacing: 7) {
+        HStack(spacing: 8) {
             ForEach(RecordListFilter.allCases) { filter in
                 let isSelected = selectedFilter == filter
 
                 Button {
                     selectedFilter = filter
                 } label: {
-                    Text(filter.title)
-                        .font(.custom("Jua", size: 9, relativeTo: .caption))
-                        .foregroundStyle(isSelected ? RecordListPalette.primary : RecordListPalette.secondary)
-                        .padding(.horizontal, 11)
-                        .frame(minHeight: 32)
-                        .background {
-                            Capsule()
-                                .fill(.white.opacity(0.82))
-                        }
-                        .overlay {
-                            Capsule()
-                                .strokeBorder(
-                                    isSelected ? RecordListPalette.border.opacity(0.48) : RecordListPalette.border.opacity(0.76),
-                                    lineWidth: 1
-                                )
-                        }
-                        .shadow(
-                            color: isSelected ? RecordListPalette.shadow : .clear,
-                            radius: 5,
-                            x: 0,
-                            y: 2
-                        )
-                        .contentShape(Capsule())
+                    FigmaChoicePill(title: filter.title, isSelected: isSelected)
+                        .contentShape(Rectangle().inset(by: -6))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(filter.title)
@@ -248,40 +200,33 @@ struct RecordListView: View {
     }
 
     private func dateGroup(_ group: RecordListGroup) -> some View {
-        VStack(alignment: .leading, spacing: 11) {
+        // Figma는 첫 날짜만 12pt, 나머지는 11pt다.
+        let isFirst = group.id == visibleGroups.first?.id
+
+        return VStack(alignment: .leading, spacing: 18) {
             Text(group.dateTitle)
-                .font(.custom("Jua", size: 10, relativeTo: .caption))
-                .foregroundStyle(RecordListPalette.secondary)
+                .font(.custom("Jua", size: isFirst ? 12 : 11, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.secondary)
+                .frame(minHeight: isFirst ? 16 : 14)
                 .accessibilityIdentifier("recordList.date.\(group.id)")
 
             VStack(spacing: 0) {
-                ForEach(Array(group.records.enumerated()), id: \.element.id) { index, record in
-                    recordRow(record, minimumHeight: group.records.count == 1 ? 76 : 68.5)
-
-                    if index < group.records.count - 1 {
-                        Rectangle()
-                            .fill(RecordListPalette.border.opacity(0.66))
-                            .frame(height: 1)
-                            .padding(.leading, 60)
-                            .padding(.trailing, 12)
+                ForEach(group.records) { record in
+                    if record.id != group.records.first?.id {
+                        CreatureDetailStyle.line.frame(height: 1).accessibilityHidden(true)
                     }
+                    recordRow(record)
                 }
             }
-            .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(.white.opacity(0.70))
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(RecordListPalette.border.opacity(0.52), lineWidth: 1)
-            }
-            .shadow(color: RecordListPalette.shadow, radius: 16, x: 0, y: 5)
+            .padding(.horizontal, 17)
+            .padding(.vertical, 5)
+            .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("recordList.group.\(group.id)")
         }
     }
 
-    private func recordRow(_ record: RecordListRecord, minimumHeight: CGFloat) -> some View {
+    private func recordRow(_ record: RecordListRecord) -> some View {
         Button {
             if let feedingData = record.feedingData {
                 withAnimation(.easeInOut(duration: 0.2)) {
@@ -291,55 +236,9 @@ struct RecordListView: View {
                 showNotice("이 기록의 상세 화면은 준비 중이에요.")
             }
         } label: {
-            HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(.white.opacity(0.88))
-                        .frame(width: 36, height: 36)
-
-                    switch record.kind {
-                    case .weight:
-                        Image("icon/weight")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 16, height: 16)
-                    case .feeding:
-                        Image("icon/feed")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 16, height: 16)
-                    case .shedding:
-                        StackedSheddingLayers()
-                            .stroke(
-                                RecordListPalette.primary,
-                                style: StrokeStyle(lineWidth: 4 / 3, lineCap: .round, lineJoin: .round)
-                            )
-                            .frame(width: 16, height: 16)
-                    }
-                }
-                .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(record.kind.title)
-                        .font(.custom("Jua", size: 10, relativeTo: .caption))
-                        .foregroundStyle(RecordListPalette.primary)
-
-                    Text(record.detail)
-                        .font(.custom("Jua", size: 9, relativeTo: .caption2))
-                        .foregroundStyle(RecordListPalette.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
-                }
-
-                Spacer(minLength: 8)
-
-                Text(record.time)
-                    .font(.custom("Jua", size: 9, relativeTo: .caption))
-                    .foregroundStyle(RecordListPalette.tertiary)
-            }
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: minimumHeight, alignment: .leading)
-            .contentShape(Rectangle())
+            CreatureRecordRow(
+                asset: record.kind.asset, title: record.kind.title, detail: record.detail, time: record.time
+            )
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(record.kind.title), \(record.detail), \(record.time)")
@@ -450,6 +349,14 @@ private enum RecordListKind {
         case .feeding: "급여"
         case .shedding: "탈피"
         case .weight: "체중"
+        }
+    }
+
+    var asset: String {
+        switch self {
+        case .feeding: "creature_detail_recent_feeding"
+        case .shedding: "record_list_shed"
+        case .weight: "creature_detail_recent_weight"
         }
     }
 }
@@ -569,40 +476,4 @@ private struct RecordListGroup: Identifiable {
             ]
         )
     ]
-}
-
-private struct StackedSheddingLayers: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let scaleX = rect.width / 24
-        let scaleY = rect.height / 24
-        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-            CGPoint(x: rect.minX + x * scaleX, y: rect.minY + y * scaleY)
-        }
-
-        path.move(to: point(12, 2))
-        path.addLine(to: point(22, 7))
-        path.addLine(to: point(12, 12))
-        path.addLine(to: point(2, 7))
-        path.closeSubpath()
-
-        path.move(to: point(2, 17))
-        path.addLine(to: point(12, 22))
-        path.addLine(to: point(22, 17))
-
-        path.move(to: point(2, 12))
-        path.addLine(to: point(12, 17))
-        path.addLine(to: point(22, 12))
-
-        return path
-    }
-}
-
-private enum RecordListPalette {
-    static let canvas = Color(red: 250 / 255, green: 247 / 255, blue: 240 / 255)
-    static let primary = Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255)
-    static let secondary = Color(red: 107 / 255, green: 103 / 255, blue: 94 / 255)
-    static let tertiary = Color(red: 115 / 255, green: 110 / 255, blue: 101 / 255)
-    static let border = Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255)
-    static let shadow = Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255).opacity(0.055)
 }
