@@ -59,11 +59,8 @@ struct GrowthAlbumView: View {
             .padding(.bottom, 24)
         }
         .background {
-            Image("growth_album_background")
-                .resizable()
-                .scaledToFill()
+            FigmaBackground(warmY: 552)
                 .ignoresSafeArea()
-                .accessibilityHidden(true)
         }
         .preferredColorScheme(.light)
         .alert("사진 추가", isPresented: $isShowingPhotoNotice) {

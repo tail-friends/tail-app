@@ -44,10 +44,9 @@ struct CreatureWheelView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .topLeading) {
-                Image("creature_wheel_background")
-                    .resizable()
+                // 오른쪽으로 넘치는 호 때문에 배경이 함께 늘어나지 않게 화면 크기로 고정한다.
+                FigmaBackground()
                     .frame(width: geometry.size.width, height: geometry.size.height)
-                    .accessibilityHidden(true)
 
                 Image("creature_wheel_arc")
                     .frame(width: 580, height: 580)

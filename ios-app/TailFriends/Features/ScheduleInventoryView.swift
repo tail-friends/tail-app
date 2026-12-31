@@ -32,11 +32,8 @@ struct ScheduleInventoryView: View {
             .padding(.bottom, 24)
         }
         .background {
-            Image("schedule_inventory_background")
-                .resizable()
-                .scaledToFill()
+            FigmaBackground()
                 .ignoresSafeArea()
-                .accessibilityHidden(true)
         }
         .preferredColorScheme(.light)
         .fullScreenCover(isPresented: $isShowingScheduleAdd) {
@@ -130,10 +127,8 @@ private struct ScheduleAddView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
-                Image("schedule_inventory_background")
-                    .resizable().scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped().ignoresSafeArea()
+                FigmaBackground()
+                    .ignoresSafeArea()
 
                 VStack(spacing: 0) {
                     ScrollView(showsIndicators: false) {

@@ -30,13 +30,8 @@ struct HealthCareVisitListView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                Image("health_care_list_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
+                FigmaBackground()
                     .ignoresSafeArea()
-                    .accessibilityHidden(true)
 
                 VStack(spacing: 18) {
                     navigationHeader
@@ -373,13 +368,8 @@ struct HealthCareTemperatureHumidityView: View {
                     .ignoresSafeArea()
                     .accessibilityHidden(true)
 
-                Image("health_care_temperature_humidity_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
+                FigmaBackground()
                     .ignoresSafeArea()
-                    .accessibilityHidden(true)
 
                 VStack(spacing: 18) {
                     header

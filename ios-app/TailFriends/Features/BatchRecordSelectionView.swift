@@ -16,13 +16,8 @@ struct BatchRecordSelectionView: View {
                 BatchRecordSelectionPalette.canvas
                     .ignoresSafeArea()
 
-                Image("batch_record_selection_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
+                FigmaBackground(warmY: 570)
                     .ignoresSafeArea()
-                    .accessibilityHidden(true)
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {

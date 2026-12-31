@@ -14,15 +14,8 @@ struct CohabitationPreviewView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                Image("photo_theme_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .opacity(0.62)
-                    .blur(radius: 14)
-                    .clipped()
+                FigmaBackground()
                     .ignoresSafeArea()
-                    .accessibilityHidden(true)
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {

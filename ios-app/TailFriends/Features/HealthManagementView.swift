@@ -14,10 +14,8 @@ struct HealthManagementView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                Image("health_management_background")
-                    .resizable().scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped().ignoresSafeArea().accessibilityHidden(true)
+                FigmaBackground()
+                    .ignoresSafeArea()
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 18) {
