@@ -2358,6 +2358,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["creatureList.sortCount"].label, "등록순 · 7마리")
         XCTAssertTrue(app.staticTexts["creatureList.empty.title"].exists)
         XCTAssertTrue(app.staticTexts["creatureList.empty.subtitle"].exists)
+        assertCreatureListLayout(idPrefix: "creatureList", buttonIdentifier: "creatureList.empty.register", in: app)
 
         let listMode = app.buttons["creatureList.mode.list"]
         XCTAssertTrue(listMode.exists)
@@ -2386,6 +2387,35 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["새 친구 등록"].waitForExistence(timeout: 5))
     }
 
+    func testCreatureListErrorPreviewShowsFigmaLayoutAndRegistration() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-list-error")
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["creatureListError.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["creatureListError.message.title"].label, "목록을 불러오지 못했어요")
+        XCTAssertEqual(app.staticTexts["creatureListError.message.subtitle"].label, "잠시 후 다시 시도해 주세요")
+        assertCreatureListLayout(idPrefix: "creatureListError", buttonIdentifier: "creatureListError.retry", in: app)
+
+        let toast = app.staticTexts["creatureListError.connectionToast"]
+        XCTAssertEqual(toast.label, "인터넷 연결을 확인해 주세요")
+        XCTAssertEqual(app.frame.maxY - toast.frame.maxY, 104, accuracy: 1)
+
+        app.buttons["creatureListError.registration.plus"].tap()
+        XCTAssertTrue(app.staticTexts["새 친구 등록"].waitForExistence(timeout: 5))
+    }
+
+    /// 머리글에서 버튼까지의 거리와 버튼 크기를 Figma 값으로 확인한다.
+    private func assertCreatureListLayout(idPrefix: String, buttonIdentifier: String, in app: XCUIApplication) {
+        let title = app.staticTexts["\(idPrefix).title"].frame
+        let button = app.buttons[buttonIdentifier].frame
+        XCTAssertEqual(title.minX, app.frame.midX - 171, accuracy: 1)
+        XCTAssertEqual(button.width, 200, accuracy: 1)
+        XCTAssertEqual(button.height, 48, accuracy: 1)
+        // Figma: 머리글 중심 y 80, 버튼 중심 y 414.
+        XCTAssertEqual(button.midY - app.buttons["\(idPrefix).registration.plus"].frame.midY, 334, accuracy: 3)
+    }
+
     func testCreatureListLoadingPreviewShowsSixSkeletonCards() {
         let app = XCUIApplication()
         app.launchArguments = [
@@ -2399,7 +2429,10 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["creatureListLoading.skeletonList"].exists)
 
         for index in 0..<6 {
-            XCTAssertTrue(app.descendants(matching: .any)["creatureListLoading.skeleton.\(index)"].exists)
+            let card = app.descendants(matching: .any)["creatureListLoading.skeleton.\(index)"]
+            XCTAssertTrue(card.exists)
+            XCTAssertEqual(card.frame.width, 342, accuracy: 1)
+            XCTAssertEqual(card.frame.height, 78, accuracy: 1)
         }
 
         let wheelMode = app.buttons["creatureListLoading.mode.wheel"]
