@@ -19,19 +19,19 @@ struct MyProfileView: View {
                         customerSupportSection
                         legalSection
                     }
-                    .frame(width: min(342, geometry.size.width - 48))
-                    .padding(.top, 0)
-                    .padding(.bottom, 112)
+                    .frame(maxWidth: 342)
+                    .padding(.horizontal, 24)
+                    // Figma에서 머리글은 화면 위에서 62pt 아래에 있다.
+                    .padding(.top, max(0, 62 - geometry.safeAreaInsets.top))
+                    .padding(.bottom, 102)
                     .frame(maxWidth: .infinity)
-                    .background(alignment: .top) {
-                        FigmaBackground(warmY: 628.5)
-                            .frame(width: geometry.size.width, height: 844)
+                    .background {
+                        FigmaBackground(warmY: 628.5, figmaHeight: 1124)
+                            .padding(.top, -geometry.safeAreaInsets.top)
                     }
                 }
-                .scrollIndicators(.hidden)
                 .accessibilityIdentifier("myProfile.scroll")
             }
-            .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .fullScreenCover(item: $destination) { route in
             destinationView(route)
@@ -75,11 +75,13 @@ struct MyProfileView: View {
                     .font(.custom("Jua", size: 13, relativeTo: .body))
                     .tracking(-0.1)
                     .foregroundStyle(MyProfilePalette.ink)
+                    .frame(minHeight: 19)
                     .accessibilityIdentifier("myProfile.name")
 
                 Text("카카오 계정으로 로그인 중")
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
                     .foregroundStyle(MyProfilePalette.tertiary)
+                    .frame(minHeight: 14)
                     .accessibilityIdentifier("myProfile.loginLabel")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -87,22 +89,15 @@ struct MyProfileView: View {
             Button {
                 destination = .profileEdit
             } label: {
-                Text("프로필 편집")
-                    .font(.custom("Jua", size: 12, relativeTo: .caption))
-                    .foregroundStyle(MyProfilePalette.secondary)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .overlay(Capsule().fill(MyProfilePalette.glassPill))
-                    .overlay(Capsule().strokeBorder(.white, lineWidth: 1))
-                    .contentShape(Capsule())
+                CreatureDetailPill(title: "프로필 편집", color: MyProfilePalette.secondary)
+                    .contentShape(Rectangle().inset(by: -6))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("myProfile.profileEdit")
         }
-        .padding(18)
+        .padding(19)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(MyProfileCardBackground(cornerRadius: 24))
+        .figmaGlass(in: RoundedRectangle(cornerRadius: 24), isElevated: true)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("myProfile.profileCard")
     }
@@ -123,15 +118,17 @@ struct MyProfileView: View {
                 .font(.custom("Jua", size: 16, relativeTo: .headline))
                 .tracking(-0.3)
                 .foregroundStyle(MyProfilePalette.ink)
+                .frame(minHeight: 22)
                 .accessibilityIdentifier("myProfile.stats.\(id).value")
             Text(label)
                 .font(.custom("Jua", size: 11, relativeTo: .caption))
                 .foregroundStyle(MyProfilePalette.tertiary)
+                .frame(minHeight: 14)
                 .accessibilityIdentifier("myProfile.stats.\(id).label")
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
-        .background(MyProfileCardBackground(cornerRadius: 12))
+        .padding(.vertical, 15)
+        .figmaGlass(in: RoundedRectangle(cornerRadius: 12))
     }
 
     private var settingsSection: some View {
@@ -139,7 +136,7 @@ struct MyProfileView: View {
             VStack(spacing: 0) {
                 notificationRow
                 divider
-                profileRow("사육장 테마", id: "theme", trailingText: "사막") {
+                profileRow("사육장 테마", id: "theme", icon: "creature_detail_manage_home", trailingText: "사막") {
                     destination = .habitatTheme
                 }
                 divider
@@ -171,10 +168,9 @@ struct MyProfileView: View {
             } label: {
                 Image("my_profile_bell")
                     .resizable()
-                    .scaledToFit()
                     .frame(width: 18, height: 18)
-                    .frame(width: 24, height: 44)
-                    .contentShape(Rectangle())
+                    .frame(minHeight: 47)
+                    .contentShape(Rectangle().inset(by: -5))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("알림")
@@ -187,7 +183,7 @@ struct MyProfileView: View {
                     .font(.custom("Jua", size: 13, relativeTo: .body))
                     .tracking(-0.1)
                     .foregroundStyle(MyProfilePalette.ink)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: 47, alignment: .leading)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -204,11 +200,11 @@ struct MyProfileView: View {
     private var customerSupportSection: some View {
         section(title: "고객센터", id: "customerSupport", titleSize: 11) {
             VStack(spacing: 0) {
-                profileRow("공지사항", id: "notices", icon: .notice) {
+                profileRow("공지사항", id: "notices", icon: "my_profile_notice") {
                     destination = .notices
                 }
                 divider
-                profileRow("문의하기", id: "inquiry", icon: .person) {
+                profileRow("문의하기", id: "inquiry", icon: "my_profile_inquiry") {
                     destination = .inquiry
                 }
             }
@@ -265,13 +261,14 @@ struct MyProfileView: View {
             Text(title)
                 .font(.custom("Jua", size: titleSize, relativeTo: .caption))
                 .foregroundStyle(MyProfilePalette.secondary)
+                .frame(minHeight: titleSize == 12 ? 16 : 14)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("myProfile.\(id).title")
 
             content()
                 .frame(maxWidth: .infinity)
-                .background(MyProfileCardBackground(cornerRadius: 22))
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .padding(1)
+                .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("myProfile.\(id).card")
         }
@@ -282,7 +279,7 @@ struct MyProfileView: View {
     private func profileRow(
         _ title: String,
         id: String,
-        icon: MyProfileRowIcon? = nil,
+        icon: String? = nil,
         trailingText: String? = nil,
         badge: String? = nil,
         action: @escaping () -> Void
@@ -290,9 +287,8 @@ struct MyProfileView: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 if let icon {
-                    Image(systemName: icon.symbol)
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(MyProfilePalette.ink)
+                    Image(icon)
+                        .resizable()
                         .frame(width: 18, height: 18)
                         .accessibilityHidden(true)
                 }
@@ -416,52 +412,10 @@ private enum MyProfileDestination: String, Identifiable {
     var id: String { rawValue }
 }
 
-private enum MyProfileRowIcon {
-    case notice
-    case person
-
-    var symbol: String {
-        switch self {
-        case .notice: "doc.text"
-        case .person: "person"
-        }
-    }
-}
-
 private struct MyProfileNotice: Identifiable {
     let id = UUID()
     let title: String
     let message: String
-}
-
-private struct MyProfileCardBackground: View {
-    let cornerRadius: CGFloat
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            .fill(.ultraThinMaterial)
-            .overlay {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [.white.opacity(0.78), .white.opacity(0.40)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(.white.opacity(0.9), lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
-            .shadow(
-                color: Color(red: 61.0 / 255, green: 51.0 / 255, blue: 41.0 / 255).opacity(0.08),
-                radius: 32,
-                x: 0,
-                y: 12
-            )
-    }
 }
 
 private enum MyProfilePalette {
@@ -472,9 +426,4 @@ private enum MyProfilePalette {
     static let tertiary = Color(red: 115.0 / 255, green: 110.0 / 255, blue: 101.0 / 255)
     static let divider = Color(red: 230.0 / 255, green: 225.0 / 255, blue: 214.0 / 255)
     static let badge = Color(red: 243.0 / 255, green: 239.0 / 255, blue: 230.0 / 255)
-    static let glassPill = LinearGradient(
-        colors: [.white.opacity(0.94), .white.opacity(0.64)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
 }
