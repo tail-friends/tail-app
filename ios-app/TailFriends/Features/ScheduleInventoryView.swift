@@ -7,94 +7,32 @@ struct ScheduleInventoryView: View {
     @State private var isShowingScheduleAdd = false
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 0) {
-                header
-                    .padding(.bottom, 18)
-
-                ScheduleInventorySegmentedControl(selection: $selectedTab)
-                    .padding(.bottom, 18)
-
-                ScheduleInventoryListCard(rows: ScheduleInventoryExamples.schedules, sectionID: "schedules")
-
-                Text("먹이 재고")
-                    .font(.custom("Jua", size: 13, relativeTo: .body))
-                    .foregroundStyle(ScheduleInventoryPalette.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 18)
-                    .padding(.bottom, 16)
-                    .accessibilityIdentifier("scheduleInventory.inventory.title")
-
-                ScheduleInventoryListCard(rows: ScheduleInventoryExamples.inventory, sectionID: "inventory")
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 4)
-            .padding(.bottom, 24)
-        }
-        .background {
-            FigmaBackground()
-                .ignoresSafeArea()
-        }
-        .preferredColorScheme(.light)
-        .fullScreenCover(isPresented: $isShowingScheduleAdd) {
-            ScheduleAddView(onBack: { isShowingScheduleAdd = false }, onSave: { isShowingScheduleAdd = false })
-        }
-    }
-
-    private var header: some View {
-        HStack {
-            Button(action: onBack) {
-                Image("growth_album_back")
-                    .resizable()
-                    .frame(width: 16, height: 16)
-                    .frame(width: 36, height: 36)
-                    .background(glassPill(radius: 18))
-                    .overlay(Circle().stroke(.white.opacity(0.9), lineWidth: 1))
-                    .frame(width: 44, height: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("뒤로가기")
-            .accessibilityIdentifier("scheduleInventory.back")
-
-            Spacer(minLength: 0)
-
-            Button {
-                isShowingScheduleAdd = true
-            } label: {
-                Text("추가")
-                    .font(.custom("Jua", size: 12, relativeTo: .caption))
-                    .foregroundStyle(ScheduleInventoryPalette.secondary)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .background(glassPill(radius: 20))
-                    .overlay(Capsule().stroke(.white.opacity(0.9), lineWidth: 1))
-                    .frame(minWidth: 44, minHeight: 44)
+        FigmaScreen(title: "일정 · 재고", idPrefix: "scheduleInventory", onBack: onBack) {
+            Button { isShowingScheduleAdd = true } label: {
+                CreatureDetailPill(title: "추가", color: CreatureDetailStyle.secondary)
+                    .contentShape(Rectangle().inset(by: -6))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("scheduleInventory.add")
-        }
-        .frame(height: 44)
-        .overlay {
-            Text("일정 · 재고")
-                .font(.custom("Jua", size: 14, relativeTo: .subheadline))
-                .foregroundStyle(ScheduleInventoryPalette.ink)
-                .accessibilityIdentifier("scheduleInventory.title")
-                .allowsHitTesting(false)
-        }
-    }
+        } content: {
+            FigmaSegmentedControl(
+                options: [
+                    (.recurring, ScheduleInventoryTab.recurring.rawValue, "scheduleInventory.tab.recurring"),
+                    (.foodInventory, ScheduleInventoryTab.foodInventory.rawValue, "scheduleInventory.tab.inventory")
+                ],
+                selection: $selectedTab,
+                isOnWhite: false
+            )
 
-    private func glassPill(radius: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(.ultraThinMaterial)
-            .overlay {
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .fill(LinearGradient(
-                        colors: [.white.opacity(0.94), .white.opacity(0.64)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ))
-            }
+            ScheduleInventoryListCard(rows: ScheduleInventoryExamples.schedules, sectionID: "schedules")
+
+            FigmaSectionTitle(title: "먹이 재고", identifier: "scheduleInventory.inventory.title")
+
+            ScheduleInventoryListCard(rows: ScheduleInventoryExamples.inventory, sectionID: "inventory")
+        } bottom: {}
+        .fullScreenCover(isPresented: $isShowingScheduleAdd) {
+            ScheduleAddView(onBack: { isShowingScheduleAdd = false }, onSave: { isShowingScheduleAdd = false })
+        }
     }
 }
 
@@ -332,11 +270,11 @@ struct ScheduleInventoryPreviewHost: View {
                 VStack(spacing: 12) {
                     Text("14 · 일정 · 재고")
                         .font(.custom("Jua", size: 18))
-                        .foregroundStyle(ScheduleInventoryPalette.ink)
+                        .foregroundStyle(CreatureDetailStyle.ink)
 
                     Text("일정과 수량은 Figma 예시예요. 일정 추가, 알림, 재고 차감은 아직 연결되지 않았어요.")
                         .font(.custom("Jua", size: 12))
-                        .foregroundStyle(ScheduleInventoryPalette.tertiary)
+                        .foregroundStyle(CreatureDetailStyle.tertiary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
                         .accessibilityIdentifier("scheduleInventory.preview.disclosure")

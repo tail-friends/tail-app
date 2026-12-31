@@ -78,14 +78,3 @@ enum ScheduleInventoryExamples {
         )
     ]
 }
-
-enum ScheduleInventoryPalette {
-    static let ink = Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255)
-    static let secondary = Color(red: 107 / 255, green: 103 / 255, blue: 94 / 255)
-    static let tertiary = Color(red: 115 / 255, green: 110 / 255, blue: 101 / 255)
-    static let border = Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255)
-    static let warning = Color(red: 150 / 255, green: 87 / 255, blue: 12 / 255)
-    static let warningBackground = Color(red: 251 / 255, green: 235 / 255, blue: 211 / 255)
-    static let success = Color(red: 51 / 255, green: 107 / 255, blue: 65 / 255)
-    static let successBackground = Color(red: 228 / 255, green: 238 / 255, blue: 223 / 255)
-}
