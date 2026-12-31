@@ -6,6 +6,7 @@ enum CreatureDetailStyle {
     static let sand = Color(red: 85 / 255, green: 81 / 255, blue: 73 / 255)
     static let secondary = Color(red: 107 / 255, green: 103 / 255, blue: 94 / 255)
     static let tertiary = Color(red: 115 / 255, green: 110 / 255, blue: 101 / 255)
+    static let green = Color(red: 47 / 255, green: 107 / 255, blue: 87 / 255)
     static let warning = Color(red: 150 / 255, green: 87 / 255, blue: 12 / 255)
     static let clay = Color(red: 178 / 255, green: 59 / 255, blue: 48 / 255)
     static let line = Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255)

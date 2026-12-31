@@ -33,19 +33,40 @@ extension View {
         }
     }
 
-    /// Figma의 선택된 표면: 흰 바탕, 옅은 베이지 테두리, 두 겹 그림자.
+    /// Figma의 선택된 표면: 흰(또는 강조색) 바탕, 옅은 베이지 테두리, 두 겹 그림자.
     func figmaSelectedSurface<S: InsettableShape>(
-        in shape: S, shadowY: CGFloat = 2, shadowBlur: CGFloat = 8, shadowOpacity: Double = 0.1
+        in shape: S, fill: Color = .white, shadowY: CGFloat = 2, shadowBlur: CGFloat = 8, shadowOpacity: Double = 0.1
     ) -> some View {
         let shadow = Color(red: 61 / 255, green: 46 / 255, blue: 31 / 255)
         return background {
             shape
-                .fill(.white)
+                .fill(fill)
                 .overlay {
                     shape.strokeBorder(Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255).opacity(0.9), lineWidth: 1)
                 }
                 .shadow(color: shadow.opacity(0.06), radius: 1, x: 0, y: 1)
                 .shadow(color: shadow.opacity(shadowOpacity), radius: shadowBlur / 2, x: 0, y: shadowY)
+        }
+    }
+}
+
+extension View {
+    /// Figma의 안내 카드: 흰색에서 호박색으로 이어지는 유리 표면.
+    func figmaAmberGlass(shadowOpacity: Double = 0) -> some View {
+        background {
+            CreatureDetailStyle.card
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    CreatureDetailStyle.card.fill(
+                        LinearGradient(
+                            colors: [.white.opacity(0.88), CreatureDetailStyle.amber.opacity(0.75)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                }
+                .overlay { CreatureDetailStyle.card.strokeBorder(.white, lineWidth: 1) }
+                .shadow(color: Color(red: 61 / 255, green: 46 / 255, blue: 31 / 255).opacity(shadowOpacity), radius: 12, y: 8)
         }
     }
 }
