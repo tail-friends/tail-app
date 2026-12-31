@@ -6,7 +6,7 @@ struct TodayTasksView: View {
     let onCompleted: () -> Void
     let onTabSelected: (MainTab) -> Void
 
-    @State private var completedSchedules: Set<TodaySchedule.ID> = [.calcium]
+    @State private var completedSchedules: Set<TodaySchedule.ID> = []
 
     var body: some View {
         GeometryReader { geometry in
