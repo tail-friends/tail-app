@@ -11,9 +11,6 @@ struct TodayTasksView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                TodayTasksHomePalette.canvas
-                    .ignoresSafeArea()
-
                 FigmaBackground(warmY: 570)
                     .ignoresSafeArea()
 
@@ -70,18 +67,22 @@ struct TodayTasksView: View {
                         }
                     }
                     .padding(.horizontal, 24)
-                    .padding(.top, 11)
+                    // Figma에서 머리글은 화면 위에서 62pt 아래에 있다.
+                    .padding(.top, max(3, 62 - geometry.safeAreaInsets.top))
                     .padding(.bottom, 24)
+                    .frame(maxWidth: 390)
+                    .frame(maxWidth: .infinity)
                 }
                 .scrollIndicators(.hidden)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     tabBar
                         .padding(.horizontal, 24)
                         .padding(.top, 6)
-                        .padding(.bottom, 6)
+                        // Figma의 탭 바는 화면 아래에서 24pt 위에 있다.
+                        .padding(.bottom, 24 - geometry.safeAreaInsets.bottom)
                         .background {
                             LinearGradient(
-                                colors: [TodayTasksHomePalette.canvas.opacity(0), TodayTasksHomePalette.canvas.opacity(0.94)],
+                                colors: [Color(red: 250 / 255, green: 247 / 255, blue: 240 / 255).opacity(0), Color(red: 250 / 255, green: 247 / 255, blue: 240 / 255).opacity(0.94)],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
@@ -98,40 +99,26 @@ struct TodayTasksView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text("10월 20일 화요일")
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(TodayTasksHomePalette.tertiary)
+                    .foregroundStyle(CreatureDetailStyle.tertiary)
+                    .frame(minHeight: 14)
                     .accessibilityIdentifier("todayTasks.date")
 
                 Text("오늘 할 일")
-                    .offset(y: 3)
                     .font(.custom("Jua", size: 13, relativeTo: .body))
-                    .foregroundStyle(TodayTasksHomePalette.ink)
+                    .tracking(-0.1)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .frame(minHeight: 19)
+                    .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("todayTasks.title")
             }
 
             Spacer(minLength: 8)
 
             Button(action: onMultiSelect) {
-                Text("여러 개 선택")
-                    .font(.custom("Jua", size: 12, relativeTo: .caption))
-                    .foregroundStyle(TodayTasksHomePalette.secondary)
-                    .padding(.horizontal, 14)
-                    .frame(height: 32)
-                    .background {
-                        Capsule()
-                            .fill(.ultraThinMaterial)
-                            .overlay {
-                                Capsule().fill(LinearGradient(
-                                    colors: [.white.opacity(0.94), .white.opacity(0.64)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ))
-                            }
-                    }
-                    .overlay(Capsule().strokeBorder(.white.opacity(0.9), lineWidth: 1))
-                    .contentShape(Capsule())
+                CreatureDetailPill(title: "여러 개 선택", color: CreatureDetailStyle.secondary)
+                    .contentShape(Rectangle().inset(by: -6))
             }
             .buttonStyle(.plain)
-            .frame(minWidth: 44, minHeight: 44)
             .accessibilityLabel("여러 개 선택")
             .accessibilityIdentifier("todayTasks.multiSelect")
         }
@@ -149,92 +136,51 @@ struct TodayTasksView: View {
             HStack(alignment: .center) {
                 if let action {
                     Button(action: action) {
-                        Text(title)
-                            .font(.custom("Jua", size: 13, relativeTo: .body))
-                            .foregroundStyle(TodayTasksHomePalette.secondary)
-                            .contentShape(Rectangle())
-                            .accessibilityIdentifier("todayTasks.section.\(title)")
+                        FigmaSectionTitle(title: title, identifier: "todayTasks.section.\(title)")
+                            .contentShape(Rectangle().inset(by: -10))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier(actionIdentifier ?? "todayTasks.section.\(title)")
                 } else {
-                    Text(title)
-                        .font(.custom("Jua", size: 13, relativeTo: .body))
-                        .foregroundStyle(TodayTasksHomePalette.secondary)
-                        .accessibilityIdentifier("todayTasks.section.\(title)")
+                    FigmaSectionTitle(title: title, identifier: "todayTasks.section.\(title)")
                 }
 
                 Spacer()
 
                 Text(count)
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(TodayTasksHomePalette.tertiary)
+                    .foregroundStyle(CreatureDetailStyle.tertiary)
+                    .padding(.top, 4)
                     .accessibilityIdentifier("todayTasks.sectionCount.\(title)")
             }
-            .padding(.top, 4)
-            .frame(height: 23)
 
             content()
         }
     }
 
     private func taskCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        taskCardContent(content: content)
-    }
-
-    private func taskCardContent<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         VStack(spacing: 0, content: content)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 2)
-            .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(.ultraThinMaterial)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(LinearGradient(
-                                colors: [.white.opacity(0.78), .white.opacity(0.4)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ))
-                    }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(.white.opacity(0.9), lineWidth: 1)
-            }
-            .shadow(color: Color(red: 61 / 255.0, green: 51 / 255.0, blue: 41 / 255.0).opacity(0.08), radius: 16, x: 0, y: 12)
+            .padding(.horizontal, 17)
+            .padding(.vertical, 3)
+            .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
     }
 
     private var rowDivider: some View {
         Rectangle()
-            .fill(TodayTasksHomePalette.separator)
+            .fill(CreatureDetailStyle.line)
             .frame(height: 1)
             .accessibilityHidden(true)
     }
 
     private func taskRow(_ task: TodayTaskSample, status: TodayTaskStatus? = nil, isComplete: Bool = false) -> some View {
         HStack(spacing: 12) {
-            Text(task.initial)
-                .font(.custom("Jua", size: 10, relativeTo: .caption))
-                .foregroundStyle(isComplete ? TodayTasksHomePalette.tertiary : .white)
-                .frame(width: 36, height: 36)
-                .background(isComplete ? Color.white.opacity(0.86) : TodayTasksHomePalette.forest, in: Circle())
-                .overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 1))
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(task.name)
-                    .font(.custom("Jua", size: 13, relativeTo: .body))
-                    .foregroundStyle(TodayTasksHomePalette.ink)
-                    .accessibilityIdentifier("todayTasks.row.\(task.id).name")
-
-                Text(task.detail)
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(TodayTasksHomePalette.tertiary)
-                    .accessibilityIdentifier("todayTasks.row.\(task.id).detail")
-            }
-
-            Spacer(minLength: 8)
+            FigmaPetAvatar(initial: task.initial, isPlain: isComplete)
+            FigmaRowText(
+                title: task.name,
+                detail: task.detail,
+                titleIdentifier: "todayTasks.row.\(task.id).name",
+                detailIdentifier: "todayTasks.row.\(task.id).detail"
+            )
 
             if isComplete {
                 Image("today_tasks_done")
@@ -242,17 +188,11 @@ struct TodayTasksView: View {
                     .frame(width: 20, height: 20)
                     .accessibilityHidden(true)
             } else if let status {
-                Text(status.title)
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(status.foreground)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(status.background, in: Capsule())
+                FigmaStatusBadge(title: status.title, tone: status.tone)
                     .accessibilityIdentifier("todayTasks.row.\(task.id).status")
             }
         }
         .padding(.vertical, 14)
-        .frame(maxWidth: .infinity, minHeight: 64)
         .opacity(isComplete ? 0.55 : 1)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("todayTasks.row.\(task.id)")
@@ -269,25 +209,8 @@ struct TodayTasksView: View {
             }
         } label: {
             HStack(spacing: 12) {
-                Text(schedule.initial)
-                    .font(.custom("Jua", size: 10, relativeTo: .caption))
-                    .foregroundStyle(.white)
-                    .frame(width: 36, height: 36)
-                    .background(TodayTasksHomePalette.forest, in: Circle())
-                    .overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 1))
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(schedule.title)
-                        .font(.custom("Jua", size: 13, relativeTo: .body))
-                        .foregroundStyle(TodayTasksHomePalette.ink)
-
-                    Text(schedule.detail)
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(TodayTasksHomePalette.tertiary)
-                }
-
-                Spacer(minLength: 8)
+                FigmaPetAvatar(initial: schedule.initial)
+                FigmaRowText(title: schedule.title, detail: schedule.detail)
 
                 Image(isCompleted ? "today_tasks_done" : "batch_record_selection_unselected")
                     .resizable()
@@ -295,8 +218,7 @@ struct TodayTasksView: View {
                     .accessibilityHidden(true)
             }
             .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, minHeight: 64)
-            .contentShape(Rectangle())
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(schedule.title), \(schedule.detail)")
@@ -350,7 +272,7 @@ struct TodayTasksView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .foregroundStyle(selected ? TodayTasksHomePalette.ink : TodayTasksHomePalette.tertiary)
+            .foregroundStyle(selected ? CreatureDetailStyle.ink : CreatureDetailStyle.tertiary)
             .frame(maxWidth: .infinity)
             .frame(height: 38)
             .background {
@@ -383,17 +305,10 @@ private enum TodayTaskStatus {
         }
     }
 
-    var foreground: Color {
+    var tone: FigmaStatusBadge.Tone {
         switch self {
-        case .overdue, .warning: Color(red: 178 / 255.0, green: 59 / 255.0, blue: 48 / 255.0)
-        case .due: Color(red: 150 / 255.0, green: 87 / 255.0, blue: 12 / 255.0)
-        }
-    }
-
-    var background: Color {
-        switch self {
-        case .overdue, .warning: Color(red: 251 / 255.0, green: 227 / 255.0, blue: 223 / 255.0)
-        case .due: Color(red: 251 / 255.0, green: 235 / 255.0, blue: 211 / 255.0)
+        case .overdue, .warning: .danger
+        case .due: .warning
         }
     }
 }
@@ -424,13 +339,4 @@ private struct TodaySchedule: Identifiable {
 
     static let calcium = TodaySchedule(id: .calcium, initial: "욱", title: "칼슘 더스팅", detail: "욱이 · 하루 · 매주 월·목")
     static let uvb = TodaySchedule(id: .uvb, initial: "치", title: "UVB 램프 점검", detail: "치토 · 180일마다")
-}
-
-private enum TodayTasksHomePalette {
-    static let canvas = Color(red: 250 / 255.0, green: 247 / 255.0, blue: 240 / 255.0)
-    static let ink = Color(red: 43 / 255.0, green: 42 / 255.0, blue: 38 / 255.0)
-    static let secondary = Color(red: 107 / 255.0, green: 103 / 255.0, blue: 94 / 255.0)
-    static let tertiary = Color(red: 115 / 255.0, green: 110 / 255.0, blue: 101 / 255.0)
-    static let forest = Color(red: 47 / 255.0, green: 107 / 255.0, blue: 87 / 255.0)
-    static let separator = Color(red: 230 / 255.0, green: 225 / 255.0, blue: 214 / 255.0)
 }
