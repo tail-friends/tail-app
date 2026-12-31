@@ -35,9 +35,6 @@ struct CharacterNotFoundPreview: View {
             ZStack {
                 FigmaBackground()
 
-                statusBar
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-
                 VStack(spacing: 0) {
                     header
                         .padding(.horizontal, 24)
@@ -65,26 +62,7 @@ struct CharacterNotFoundPreview: View {
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .ignoresSafeArea()
-        .statusBarHidden()
         .preferredColorScheme(.light)
-    }
-
-    private var statusBar: some View {
-        HStack {
-            Text("9:41")
-                .font(.custom("Jua", size: 16, relativeTo: .body))
-                .foregroundStyle(ink)
-            Spacer()
-            Image("character_generation_indicators")
-                .resizable()
-                .frame(width: 68, height: 13)
-        }
-        .padding(.leading, 36)
-        .padding(.trailing, 28)
-        .padding(.top, 19)
-        .frame(height: 54, alignment: .top)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("오전 9시 41분, 상태 표시")
     }
 
     private var header: some View {

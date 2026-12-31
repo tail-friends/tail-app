@@ -124,6 +124,36 @@ final class TailFriendsUITests: XCTestCase {
         }
     }
 
+    func testScreensUseSystemStatusBarInsteadOfDrawnOne() {
+        for (argument, element) in [
+            ("--preview-character-generation", "generation.close"),
+            ("--preview-character-result", "characterResult.close"),
+            ("--preview-character-not-found", "characterNotFound.close"),
+            ("--preview-health-management", "healthOverview.back")
+        ] {
+            let app = XCUIApplication()
+            app.launchArguments.append(argument)
+            app.launch()
+            XCTAssertTrue(app.buttons[element].waitForExistence(timeout: 5), argument)
+            assertNoDrawnStatusBar(in: app, argument)
+            app.terminate()
+        }
+
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+        app.buttons["registration.save"].tap()
+        XCTAssertTrue(app.staticTexts["registration.complete.title"].waitForExistence(timeout: 5))
+        assertNoDrawnStatusBar(in: app, "registration complete")
+    }
+
+    private func assertNoDrawnStatusBar(in app: XCUIApplication, _ message: String) {
+        let drawn = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS '9:41' OR label CONTAINS '9시 41분'")
+        )
+        XCTAssertEqual(drawn.count, 0, message)
+    }
+
     private func backgroundColor(in image: CGImage, x: CGFloat, y: CGFloat) throws -> [Int] {
         let point = CGRect(x: Int(CGFloat(image.width) * x), y: Int(CGFloat(image.height) * y), width: 1, height: 1)
         let pixel = try XCTUnwrap(image.cropping(to: point))

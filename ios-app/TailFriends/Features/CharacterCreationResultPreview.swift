@@ -20,9 +20,6 @@ struct CharacterCreationResultPreview: View {
                 FigmaBackground(warmY: 552)
                     .ignoresSafeArea()
 
-                statusBar
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-
                 VStack(spacing: 20) {
                     navigationBar
                     previewCard
@@ -41,7 +38,6 @@ struct CharacterCreationResultPreview: View {
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .ignoresSafeArea()
-        .statusBarHidden()
         .preferredColorScheme(.light)
     }
 
@@ -66,23 +62,6 @@ struct CharacterCreationResultPreview: View {
             Color.clear.frame(width: 36, height: 36)
         }
         .frame(height: 44)
-    }
-
-    private var statusBar: some View {
-        HStack {
-            Text("9:41")
-                .font(.custom("Jua", size: 16, relativeTo: .body))
-                .foregroundStyle(ink)
-            Spacer()
-            Image("character_result_indicators")
-                .resizable()
-                .frame(width: 68, height: 13)
-        }
-        .padding(.leading, 36)
-        .padding(.trailing, 28)
-        .padding(.top, 19)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("오전 9시 41분, 상태 표시")
     }
 
     private var previewCard: some View {

@@ -35,8 +35,6 @@ struct HealthManagementView: View {
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .preferredColorScheme(.light)
-        .statusBarHidden(true)
-        .overlay(alignment: .top) { statusBar.offset(y: -38) }
         .overlay(alignment: .bottom) {
             if isShowingUnavailableNotice {
                 Button(action: dismissUnavailableNotice) {
@@ -53,20 +51,6 @@ struct HealthManagementView: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-    }
-
-    private var statusBar: some View {
-        HStack {
-            Text("9:41").font(.custom("Jua", size: 16)).foregroundStyle(HealthOverviewPalette.ink)
-            Spacer()
-            Image("health_management_indicators").resizable().frame(width: 68, height: 13)
-                .accessibilityHidden(true)
-        }
-        .padding(.horizontal, 38)
-        .padding(.top, 8)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("9:41")
-        .accessibilityIdentifier("healthOverview.statusBar")
     }
 
     private var header: some View {

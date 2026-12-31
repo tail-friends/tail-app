@@ -23,22 +23,6 @@ struct RegistrationCompleteView: View {
                 FigmaBackground()
                     .ignoresSafeArea()
 
-                HStack {
-                    Text("9:41")
-                    Spacer()
-                    Image("registration_complete_indicators")
-                        .resizable()
-                        .frame(width: 68, height: 13)
-                        .accessibilityHidden(true)
-                }
-                .font(.custom("Jua", size: 16, relativeTo: .caption))
-                .foregroundStyle(ink)
-                .padding(.horizontal, 36)
-                .frame(width: geometry.size.width, height: 54)
-                .position(x: geometry.size.width / 2, y: 27)
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("registration.complete.statusBar")
-
                 completionContent
                     .frame(width: min(342, max(0, geometry.size.width - 48)))
                     .position(x: geometry.size.width / 2, y: 334)
@@ -52,7 +36,6 @@ struct RegistrationCompleteView: View {
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .ignoresSafeArea()
-        .statusBarHidden()
         .preferredColorScheme(.light)
     }
 

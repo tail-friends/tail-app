@@ -17,19 +17,6 @@ struct CharacterGenerationPreview: View {
                     .ignoresSafeArea()
 
                 HStack {
-                    Text("9:41")
-                    Spacer()
-                    Image("character_generation_indicators")
-                        .resizable()
-                        .frame(width: 68, height: 13)
-                }
-                .font(.custom("Jua", size: 16, relativeTo: .caption))
-                .foregroundStyle(ink)
-                .padding(.horizontal, 36)
-                .frame(width: geometry.size.width, height: 54)
-                .position(x: geometry.size.width / 2, y: 27)
-
-                HStack {
                     Button(action: onClose) {
                         Image("character_generation_close")
                             .resizable()
@@ -82,7 +69,6 @@ struct CharacterGenerationPreview: View {
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .ignoresSafeArea()
-        .statusBarHidden()
         .preferredColorScheme(.light)
     }
 
