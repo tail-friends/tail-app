@@ -138,7 +138,7 @@ struct RegistrationView: View {
                 }
             }
         }
-        .sheet(isPresented: $isDatePickerPresented) {
+        .figmaBottomSheet(isPresented: $isDatePickerPresented) {
             hatchDatePicker
         }
         .fullScreenCover(item: $photoPreviewDestination) { destination in
@@ -547,10 +547,6 @@ struct RegistrationView: View {
                 isDatePickerPresented = false
             }
         )
-        .presentationDetents([.height(484)])
-        .presentationDragIndicator(.hidden)
-        .presentationCornerRadius(32)
-        .presentationBackground(.white.opacity(0.96))
     }
 
     private var formattedHatchDate: String {
@@ -673,200 +669,62 @@ private struct HatchDateSelectionSheet: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            Capsule()
-                .fill(Color(registrationHex: 0xE6E1D6))
-                .frame(width: 40, height: 4)
-                .padding(.top, 14)
+        FigmaSheetHeader(
+            title: "해칭일", subtitle: "정확하지 않아도 괜찮아요", idPrefix: "registration.hatchDate", onClose: onClose
+        )
 
-            header
-                .padding(.top, 22)
-
-            HStack(spacing: 4) {
-                HatchDateWheel(identifier: "registration.hatchDate.year", selection: $selectedYear, values: years) {
-                    "\($0)년"
-                }
+        HStack(spacing: 6) {
+            wheel("year", selection: $selectedYear, values: years) { "\($0)년" }
                 .frame(width: 110)
-
-                HatchDateWheel(identifier: "registration.hatchDate.month", selection: $selectedMonth, values: Array(1...12)) {
-                    "\($0)월"
-                }
+            wheel("month", selection: $selectedMonth, values: Array(1...12)) { "\($0)월" }
                 .frame(width: 80)
-
-                HatchDateWheel(identifier: "registration.hatchDate.day", selection: $selectedDay, values: Array(1...daysInSelectedMonth)) {
-                    "\($0)일"
-                }
+            wheel("day", selection: $selectedDay, values: Array(1...daysInSelectedMonth)) { "\($0)일" }
                 .frame(width: 80)
                 .disabled(isMonthOnly)
                 .opacity(isMonthOnly ? 0.45 : 1)
-            }
-            .frame(height: 275)
-            .padding(.top, 12)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("registration.hatchDate.wheels")
-
-            Button {
-                isMonthOnly.toggle()
-            } label: {
-                HStack(spacing: 8) {
-                    Image(isMonthOnly ? "character_generation_check_on" : "character_generation_check_off")
-                        .resizable()
-                        .frame(width: 18, height: 18)
-                        .accessibilityHidden(true)
-                    Text("정확한 날짜를 몰라요 (월까지만)")
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(RegistrationPalette.secondary)
-                    Spacer(minLength: 0)
-                }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("정확한 날짜를 몰라요 (월까지만)")
-            .accessibilityValue(isMonthOnly ? "선택됨" : "선택 안 됨")
-            .accessibilityIdentifier("registration.hatchDate.monthOnly")
-            .padding(.top, 8)
-
-            Button {
-                onConfirm(selectedDate, isMonthOnly)
-            } label: {
-                Text("확인")
-                    .font(.custom("Jua", size: 14, relativeTo: .body))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(RegistrationPalette.action, in: Capsule())
-                    .shadow(color: RegistrationPalette.shadow, radius: 5, x: 0, y: 4)
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("registration.hatchDate.confirm")
-            .padding(.top, 9)
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 22)
-        .padding(.bottom, 24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color.white.opacity(0.96))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("registration.hatchDate.wheels")
         .onChange(of: selectedYear) { _, _ in clampSelectedDay() }
         .onChange(of: selectedMonth) { _, _ in clampSelectedDay() }
+
+        Button {
+            isMonthOnly.toggle()
+        } label: {
+            HStack(spacing: 8) {
+                Image(isMonthOnly ? "character_generation_check_on" : "character_generation_check_off")
+                    .accessibilityHidden(true)
+                Text("정확한 날짜를 몰라요 (월까지만)")
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(CreatureDetailStyle.secondary)
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle().inset(by: -10))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("정확한 날짜를 몰라요 (월까지만)")
+        .accessibilityValue(isMonthOnly ? "선택됨" : "선택 안 됨")
+        .accessibilityIdentifier("registration.hatchDate.monthOnly")
+
+        FigmaPrimaryButton(title: "확인", identifier: "registration.hatchDate.confirm") {
+            onConfirm(selectedDate, isMonthOnly)
+        }
     }
 
-    private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("해칭일")
-                    .font(.custom("Jua", size: 14, relativeTo: .headline))
-                    .foregroundStyle(RegistrationPalette.primary)
-                Text("정확하지 않아도 괜찮아요")
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(RegistrationPalette.secondary)
-            }
-            Spacer(minLength: 0)
-            Button(action: onClose) {
-                Image("character_generation_close")
-                    .resizable()
-                    .frame(width: 18, height: 18)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("닫기")
-            .accessibilityIdentifier("registration.hatchDate.close")
-        }
-        .frame(height: 44)
+    private func wheel(
+        _ name: String, selection: Binding<Int>, values: [Int], title: @escaping (Int) -> String
+    ) -> some View {
+        FigmaWheel(
+            identifier: "registration.hatchDate.\(name)",
+            optionPrefix: "registration.hatchDate.\(name).option",
+            selection: selection,
+            values: values,
+            title: title
+        )
     }
 
     private func clampSelectedDay() {
         selectedDay = min(selectedDay, daysInSelectedMonth)
-    }
-}
-
-private struct HatchDateWheel<Value: Hashable>: View {
-    let identifier: String
-    @Binding var selection: Value
-    let values: [Value]
-    let title: (Value) -> String
-
-    private var selectedIndex: Int {
-        values.firstIndex(of: selection) ?? 0
-    }
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(Color.white.opacity(0.97))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .stroke(Color(registrationHex: 0xE6E1D6).opacity(0.9), lineWidth: 1)
-                }
-                .shadow(color: Color(registrationHex: 0x3D2E1F).opacity(0.1), radius: 6, x: 0, y: 3)
-                .frame(height: 41)
-                .allowsHitTesting(false)
-
-            VStack(spacing: 0) {
-                ForEach(-2...2, id: \.self) { offset in
-                    let index = selectedIndex + offset
-                    if values.indices.contains(index) {
-                        let value = values[index]
-                        Button {
-                            selection = value
-                        } label: {
-                            Text(title(value))
-                                .font(.custom("Jua", size: 13, relativeTo: .caption))
-                                .foregroundStyle(rowColor(at: offset))
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 48)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(title(value))
-                        .accessibilityValue(value == selection ? "선택됨" : "선택 안 됨")
-                        .accessibilityAddTraits(value == selection ? .isSelected : [])
-                        .accessibilityIdentifier(optionIdentifier(for: value))
-                    } else {
-                        Color.clear
-                            .frame(height: 48)
-                            .accessibilityHidden(true)
-                    }
-                }
-            }
-            .frame(height: 240)
-        }
-        .frame(height: 275)
-        .contentShape(Rectangle())
-        .highPriorityGesture(
-            DragGesture(minimumDistance: 10)
-                .onEnded { value in
-                    let steps = Int((-value.translation.height / 48).rounded())
-                    moveSelection(by: steps)
-                }
-        )
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(identifier)
-        .accessibilityValue(title(selection))
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: moveSelection(by: 1)
-            case .decrement: moveSelection(by: -1)
-            @unknown default: break
-            }
-        }
-    }
-
-    private func rowColor(at offset: Int) -> Color {
-        if offset == 0 { return RegistrationPalette.primary }
-        if abs(offset) == 1 { return RegistrationPalette.secondary.opacity(0.72) }
-        return RegistrationPalette.secondary.opacity(0.42)
-    }
-
-    private func moveSelection(by steps: Int) {
-        guard steps != 0 else { return }
-        let nextIndex = min(max(selectedIndex + steps, values.startIndex), values.index(before: values.endIndex))
-        selection = values[nextIndex]
-    }
-
-    private func optionIdentifier(for value: Value) -> String {
-        "\(identifier).option.\(String(describing: value))"
     }
 }
 
