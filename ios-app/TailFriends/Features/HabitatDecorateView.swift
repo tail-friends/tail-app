@@ -72,6 +72,7 @@ struct HabitatDecorateView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("\(idPrefix).setDefault")
                     .padding(.horizontal, 24)
+                    .frame(maxWidth: 390)
                     .padding(.bottom, 34)
                 }
             }
