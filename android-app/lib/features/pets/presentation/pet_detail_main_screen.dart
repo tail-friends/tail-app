@@ -8,6 +8,7 @@ import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
 import '../../auth/presentation/login_screen.dart';
 import '../domain/animal_detail.dart';
+import 'animal_weight_card.dart';
 import '../domain/animal_home_selection.dart';
 
 TextStyle _text(double size, {Color color = const Color(0xFF2B2A26)}) =>
@@ -728,15 +729,7 @@ class PetDetailMainScreen extends StatelessWidget {
                     _quick(context),
                     const SizedBox(height: 20),
                     _service
-                        ? _glass(
-                            const SizedBox(
-                              height: 120,
-                              child: Center(
-                                child: Text('체중 그래프는 아직 조회하지 않았어요'),
-                              ),
-                            ),
-                            padding: const EdgeInsets.all(18),
-                          )
+                        ? AnimalWeightCard(animalId: detail!.id)
                         : _chart(),
                     const SizedBox(height: 20),
                     Row(

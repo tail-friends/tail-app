@@ -153,3 +153,13 @@ PR #338의 develop Merge를 확인하고 origin/develop `133f5dbe79f3b3517325003
 보호된 요청 없이 Swagger 문서와 Controller/DTO/Service를 비교했다. 기본 테마는 home
 enum으로 독립 구현할 수 있지만 카탈로그의 사육장 목록 의존성은 전체 사진 선택 경로에 남는다.
 사육장 목록 GET은 최초 기본 사육장 생성 부작용이 있어 실제 검증 시 승인된 계정을 사용한다.
+
+## 체중 추이 조회 — API-WEIGHT-GET-WEIGHTS
+
+백엔드 develop `0857be6cb5e8d0d219e583cf29a139b12f6b8e04`의 WeightController,
+WeightGraphResponse, WeightPoint 계약을 기준으로 구현했다. 실제 개체 상세의
+그래프 영역에서 인증된 `GET /api/v1/animals/{animalId}/weights`를 사용한다.
+선택 `from`·`to` 날짜를 Repository에서 지원하며 화면은 서버 기본 최근 1년을
+사용한다. 같은 날 여러 측정치를 보존하고 서버가 반환한 점만 그래프에 그린다.
+기존 체중 디자인 미리보기와 분리한다. 실서버 및 승인된 인증 사용자 동선,
+기간 경계와 세션 만료 재시도는 추가 검증이 필요하며 completed:false를 유지한다.
