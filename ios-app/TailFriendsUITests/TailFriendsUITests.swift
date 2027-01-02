@@ -751,7 +751,7 @@ final class TailFriendsUITests: XCTestCase {
         mainTabsApp.launch()
 
         mainTabsApp.buttons["todayTasks.tab.habitat"].tap()
-        XCTAssertTrue(mainTabsApp.staticTexts["오늘의 사육장"].waitForExistence(timeout: 4))
+        XCTAssertTrue(mainTabsApp.staticTexts["home.header.title"].waitForExistence(timeout: 4))
         mainTabsApp.buttons["home.bottomNavigation.records"].tap()
         XCTAssertTrue(mainTabsApp.staticTexts["careDial.headline"].waitForExistence(timeout: 4))
         mainTabsApp.buttons["feeding.bottomNavigation.pets"].tap()
@@ -1882,7 +1882,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["recordList.record.weight-1020"].exists)
 
         app.buttons["recordList.back"].tap()
-        XCTAssertTrue(app.staticTexts["오늘의 사육장"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["home.header.title"].waitForExistence(timeout: 5))
     }
 
     func testRecordListFriendSelectionOpensAndUpdatesTemporarySelection() {
@@ -2296,8 +2296,8 @@ final class TailFriendsUITests: XCTestCase {
         let scrollView = app.scrollViews["home.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
 
-        let emptyRecords = app.descendants(matching: .any)
-            .matching(identifier: "home.records.empty")
+        let recentRecords = app.descendants(matching: .any)
+            .matching(identifier: "home.records.card")
             .firstMatch
         let bottomNavigation = app.descendants(matching: .any)
             .matching(identifier: "home.bottomNavigation")
@@ -2311,13 +2311,13 @@ final class TailFriendsUITests: XCTestCase {
             window.frame.contains(initialNavigationFrame),
             "Bottom navigation must be visible inside the window: \(initialNavigationFrame) vs \(window.frame)"
         )
-        XCTAssertTrue(emptyRecords.waitForExistence(timeout: 5))
+        XCTAssertTrue(recentRecords.waitForExistence(timeout: 5))
 
-        for _ in 0..<8 where !emptyRecords.isHittable {
+        for _ in 0..<8 where !recentRecords.isHittable {
             scrollView.swipeUp()
         }
 
-        XCTAssertTrue(emptyRecords.isHittable)
+        XCTAssertTrue(recentRecords.isHittable)
         XCTAssertTrue(bottomNavigation.exists)
         let finalNavigationFrame = bottomNavigation.frame
         XCTAssertTrue(
@@ -2326,6 +2326,32 @@ final class TailFriendsUITests: XCTestCase {
         )
         XCTAssertEqual(finalNavigationFrame.minY, initialNavigationFrame.minY, accuracy: 1)
         XCTAssertEqual(finalNavigationFrame.maxY, initialNavigationFrame.maxY, accuracy: 1)
+    }
+
+    func testHomePreviewShowsFigmaSampleAndSpacing() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-home")
+        app.launch()
+
+        func frame(_ identifier: String) -> CGRect {
+            app.descendants(matching: .any).matching(identifier: identifier).firstMatch.frame
+        }
+
+        XCTAssertTrue(app.staticTexts["home.header.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["home.header.title"].label, "욱이의 하루")
+        XCTAssertEqual(app.staticTexts["home.bubble"].label, "배고파요")
+
+        let hero = frame("home.hero")
+        XCTAssertEqual(hero.height, 214, accuracy: 1)
+        XCTAssertEqual(frame("home.feeding.notice").minY - hero.minY, 238, accuracy: 1)
+        XCTAssertEqual(frame("home.weight").minY - hero.minY, 321, accuracy: 1)
+        XCTAssertEqual(frame("home.weight").height, 140, accuracy: 1)
+        XCTAssertEqual(frame("home.molting").height, 140, accuracy: 1)
+        XCTAssertEqual(frame("home.records.card").minY - hero.minY, 515, accuracy: 1)
+        XCTAssertEqual(frame("home.records.card").height, 139, accuracy: 1)
+
+        let window = app.windows.firstMatch.frame
+        XCTAssertEqual(window.maxY - frame("home.bottomNavigation").maxY, 24, accuracy: 1)
     }
 
     func testFirstVisitHomePreviewShowsFigmaContentAndOpensRegistration() {
@@ -2362,7 +2388,7 @@ final class TailFriendsUITests: XCTestCase {
         app.launch()
 
         XCTAssertTrue(app.scrollViews["home.scroll"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["home.records.empty"].exists)
+        XCTAssertTrue(app.staticTexts["home.header.title"].exists)
         XCTAssertFalse(app.staticTexts["home.firstVisit.greeting"].exists)
     }
 
@@ -2386,6 +2412,9 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(bottomNavigation.exists)
         XCTAssertEqual(emptyCard.frame.minX, 24, accuracy: 3)
         XCTAssertEqual(emptyCard.frame.width, 342, accuracy: 3)
+        XCTAssertEqual(emptyCard.frame.height, 266, accuracy: 1)
+        XCTAssertEqual(featuresCard.frame.height, 174, accuracy: 1)
+        XCTAssertEqual(featuresCard.frame.minY - emptyCard.frame.minY, 284, accuracy: 1)
         XCTAssertEqual(emptyCard.frame.minY, 130, accuracy: 12)
         XCTAssertEqual(featuresCard.frame.minY, 414, accuracy: 12)
         XCTAssertEqual(bottomNavigation.frame.minY, 766, accuracy: 12)
@@ -2703,7 +2732,7 @@ final class TailFriendsUITests: XCTestCase {
         app.launch()
 
         app.buttons["creatureList.bottomNavigation.habitat"].tap()
-        XCTAssertTrue(app.staticTexts["오늘의 사육장"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["home.header.title"].waitForExistence(timeout: 5))
 
         app.buttons["home.bottomNavigation.records"].tap()
         XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
@@ -2811,7 +2840,7 @@ final class TailFriendsUITests: XCTestCase {
         app.launch()
 
         app.buttons["creatureWheel.bottomNavigation.habitat"].tap()
-        XCTAssertTrue(app.staticTexts["오늘의 사육장"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["home.header.title"].waitForExistence(timeout: 5))
 
         app.buttons["home.bottomNavigation.records"].tap()
         XCTAssertTrue(app.staticTexts["careDial.headline"].waitForExistence(timeout: 5))
@@ -3977,6 +4006,12 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(molting.waitForExistence(timeout: 5))
         molting.tap()
         XCTAssertEqual(molting.value as? String, "선택됨")
+        XCTAssertEqual(app.buttons["feeding.molting.date"].frame.height, 49, accuracy: 1)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Figma 04-1 molting record"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
 
         let complete = app.buttons["feeding.molting.status.complete"]
         let scrollView = app.scrollViews["feeding.scroll"]
@@ -4024,6 +4059,10 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.otherElements["home.moltSavePreview.header"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["home.moltSavePreview.disclosure"].exists)
         XCTAssertTrue(app.otherElements["home.moltSavePreview.records"].exists)
+        let saved = XCTAttachment(screenshot: app.screenshot())
+        saved.name = "Figma 04-3 after molting save"
+        saved.lifetime = .keepAlways
+        add(saved)
         app.buttons["home.moltSavePreview.undo"].tap()
         XCTAssertTrue(app.staticTexts["기록 추가"].waitForExistence(timeout: 3))
         XCTAssertEqual(partial.value as? String, "선택됨")
@@ -4158,6 +4197,13 @@ final class TailFriendsUITests: XCTestCase {
             "실제 기록은 저장되지 않았어요"
         )
         XCTAssertTrue(app.otherElements["home.moltSavePreview.header"].exists)
+        XCTAssertEqual(app.staticTexts["home.moltSavePreview.bubble"].label, "냠냠, 잘 먹었어요")
+
+        let hero = app.descendants(matching: .any).matching(identifier: "home.moltSavePreview.hero").firstMatch.frame
+        let weight = app.descendants(matching: .any).matching(identifier: "home.moltSavePreview.weight").firstMatch.frame
+        XCTAssertEqual(hero.height, 232, accuracy: 1)
+        XCTAssertEqual(weight.minY - hero.minY, 327, accuracy: 1)
+        XCTAssertEqual(weight.height, 138.5, accuracy: 1)
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 04-3 feeding saved preview iPhone 17e"
@@ -4670,7 +4716,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(detailScroll.waitForExistence(timeout: 5))
         app.buttons["creatureDetail.back"].tap()
 
-        XCTAssertTrue(app.staticTexts["오늘의 사육장"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["home.header.title"].waitForExistence(timeout: 5))
         XCTAssertFalse(detailScroll.exists)
     }
 
@@ -4758,7 +4804,7 @@ final class TailFriendsUITests: XCTestCase {
             scrollView.swipeDown()
         }
         back.tap()
-        XCTAssertTrue(app.staticTexts["오늘의 사육장"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["home.header.title"].waitForExistence(timeout: 5))
     }
 
     func testCreatureDetailSamplePreviewShowsFigmaMetricsChartAndRecentRecords() {
@@ -5440,6 +5486,11 @@ final class TailFriendsUITests: XCTestCase {
         let healthDetail = app.staticTexts["careGuide.section.건강.detail"]
         XCTAssertEqual(healthDetail.label, "거식이 길어지거나 꼬리가 가늘어지면 특수동물 병원 진료를 권해요.")
         XCTAssertTrue(healthDetail.isHittable, "The fourth guide card should remain visible on iPhone 17e.")
+
+        let habit = app.descendants(matching: .any).matching(identifier: "careGuide.section.습성").firstMatch.frame
+        let food = app.descendants(matching: .any).matching(identifier: "careGuide.section.먹이").firstMatch.frame
+        XCTAssertEqual(habit.height, 101, accuracy: 1)
+        XCTAssertEqual(food.minY - habit.minY, 119, accuracy: 1)
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 15 care guide iPhone 17e"

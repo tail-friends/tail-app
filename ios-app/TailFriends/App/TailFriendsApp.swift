@@ -900,11 +900,41 @@ private struct MainTabHostView: View {
     }
 }
 
-private struct MainTabBar: View {
-    private static let selectedLabel = Color(red: 0x2B / 255, green: 0x2A / 255, blue: 0x26 / 255)
-    private static let selectedIcon = Color(red: 0x6B / 255, green: 0x67 / 255, blue: 0x5E / 255)
-    private static let unselectedIcon = Color(red: 0x73 / 255, green: 0x6E / 255, blue: 0x65 / 255)
+/// Figma 하단 탭 한 칸의 아이콘과 글자.
+struct MainTabLabel: View {
+    let tab: MainTab
+    let isSelected: Bool
 
+    private static let selectedIcon = Color(red: 0x6B / 255, green: 0x67 / 255, blue: 0x5E / 255)
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Image(tab.icon)
+                .resizable()
+                .renderingMode(.template)
+                .scaledToFit()
+                .frame(width: 16, height: 16)
+                .foregroundStyle(isSelected ? Self.selectedIcon : Color(red: 0x73 / 255, green: 0x6E / 255, blue: 0x65 / 255))
+                .accessibilityHidden(true)
+
+            Text(tab.title)
+                .font(.custom("Jua", size: 10, relativeTo: .caption))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(isSelected ? Color(red: 0x2B / 255, green: 0x2A / 255, blue: 0x26 / 255) : Self.selectedIcon)
+        .frame(maxWidth: .infinity, minHeight: 38)
+        .background {
+            if isSelected {
+                Capsule()
+                    .fill(.white)
+                    .shadow(color: .black.opacity(0.2), radius: 1.5, x: 1, y: 2)
+            }
+        }
+    }
+}
+
+private struct MainTabBar: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Binding var selectedTab: MainTab
     let accessibilityPrefix: String
@@ -954,29 +984,7 @@ private struct MainTabBar: View {
                 onUnavailableTabTap(tab)
             }
         } label: {
-            VStack(spacing: 0) {
-                Image(tab.icon)
-                    .resizable()
-                    .renderingMode(.template)
-                    .scaledToFit()
-                    .frame(width: 16, height: 16)
-                    .foregroundStyle(isSelected ? Self.selectedIcon : Self.unselectedIcon)
-                    .accessibilityHidden(true)
-
-                Text(tab.title)
-                    .font(.custom("Jua", size: 10, relativeTo: .caption))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .foregroundStyle(isSelected ? Self.selectedLabel : Self.selectedIcon)
-            .frame(maxWidth: .infinity, minHeight: 38)
-            .background {
-                if isSelected {
-                    Capsule()
-                        .fill(.white)
-                        .shadow(color: .black.opacity(0.2), radius: 1.5, x: 1, y: 2)
-                }
-            }
+            MainTabLabel(tab: tab, isSelected: isSelected)
             .frame(minHeight: 44)
             .contentShape(RoundedRectangle(cornerRadius: 22))
         }
