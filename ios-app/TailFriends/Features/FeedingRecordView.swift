@@ -786,7 +786,7 @@ struct FeedingRecordView: View {
                             .frame(minWidth: 45, minHeight: 44)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(FigmaButtonStyle())
                     .padding(.vertical, -7)
                     .accessibilityLabel(food.title)
                     .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
@@ -797,6 +797,8 @@ struct FeedingRecordView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .disabled(didNotEat)
+        // 겹친 그림자가 흰 바탕에 비치지 않게 한 장으로 합친 뒤 흐리게 한다.
+        .compositingGroup()
         .opacity(didNotEat ? 0.4 : 1)
     }
 
@@ -820,7 +822,7 @@ struct FeedingRecordView: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(FigmaButtonStyle())
             .padding(-7)
             .accessibilityLabel("수량 줄이기")
             .accessibilityIdentifier("feeding.quantity.decrease")
@@ -848,7 +850,7 @@ struct FeedingRecordView: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(FigmaButtonStyle())
             .padding(-7)
             .accessibilityLabel("수량 늘리기")
             .accessibilityIdentifier("feeding.quantity.increase")
@@ -860,6 +862,8 @@ struct FeedingRecordView: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("feeding.quantity")
         .disabled(didNotEat)
+        // 겹친 그림자가 흰 바탕에 비치지 않게 한 장으로 합친 뒤 흐리게 한다.
+        .compositingGroup()
         .opacity(didNotEat ? 0.4 : 1)
     }
 

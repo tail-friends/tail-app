@@ -145,10 +145,8 @@ struct PhotoAddSheetView: View {
                         .scaledToFit()
                         .frame(width: 22, height: 22)
                 } else {
-                    Image("icon/egg")
+                    Image("creature_detail_manage_egg")
                         .resizable()
-                        .renderingMode(.template)
-                        .foregroundStyle(Color(red: 0.17, green: 0.16, blue: 0.14))
                         .scaledToFit()
                         .frame(width: 22, height: 22)
                 }
