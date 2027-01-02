@@ -89,20 +89,21 @@ struct FigmaDiagonalGradient: View {
     }
 }
 
-/// Figma 공통 뒤로 버튼(지름 36). 누르는 영역은 44pt다.
+/// Figma 공통 뒤로(또는 닫기) 버튼(지름 36). 누르는 영역은 44pt다.
 struct FigmaBackButton: View {
     let identifier: String
+    var isClose = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Image("health_care_temperature_humidity_back")
+            Image(isClose ? "icon_close_16" : "health_care_temperature_humidity_back")
                 .frame(width: 36, height: 36)
                 .figmaGlass(in: Circle(), from: 0.94, to: 0.64)
                 .contentShape(Rectangle().inset(by: -4))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("뒤로")
+        .accessibilityLabel(isClose ? "닫기" : "뒤로")
         .accessibilityIdentifier(identifier)
     }
 }

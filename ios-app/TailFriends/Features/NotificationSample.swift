@@ -15,7 +15,7 @@ struct NotificationSample: Identifiable {
     static let today = [
         NotificationSample(
             id: "feeding",
-            iconName: "notification_feed",
+            iconName: "icon/feed",
             title: "욱이 급여할 시간이에요",
             subtitle: "마지막 급여 후 4일이 지났어요",
             timestamp: "오전 9:00",
@@ -23,7 +23,7 @@ struct NotificationSample: Identifiable {
         ),
         NotificationSample(
             id: "shedding",
-            iconName: "notification_shed",
+            iconName: "icon/shed",
             title: "치토 탈피 예정일이 다가와요",
             subtitle: "습도를 평소보다 높여 주세요",
             timestamp: "오전 8:30",
@@ -31,7 +31,7 @@ struct NotificationSample: Identifiable {
         ),
         NotificationSample(
             id: "weight",
-            iconName: "notification_weight",
+            iconName: "icon/weight",
             title: "레오 체중을 재 볼까요?",
             subtitle: "마지막 측정 후 7일 지났어요",
             timestamp: "오전 8:00",
@@ -50,7 +50,7 @@ struct NotificationSample: Identifiable {
         ),
         NotificationSample(
             id: "saved-feeding",
-            iconName: "notification_feed",
+            iconName: "icon/feed",
             title: "루비 급여 기록이 저장됐어요",
             subtitle: "냉동 마우스 1마리",
             timestamp: "10월 17일",

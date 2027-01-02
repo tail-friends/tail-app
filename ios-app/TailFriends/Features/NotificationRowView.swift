@@ -8,38 +8,23 @@ struct NotificationRowView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            iconBadge
+            Image(sample.iconName)
+                .frame(width: 34, height: 34)
+                .figmaGlass(in: RoundedRectangle(cornerRadius: 12), from: 0.94, to: 0.64)
 
             VStack(alignment: .leading, spacing: 2) {
                 if dynamicTypeSize.isAccessibilitySize {
-                    Text(sample.title)
-                        .font(.custom("Jua", size: 13, relativeTo: .body))
-                        .foregroundStyle(isRead ? NotificationsPalette.secondary : NotificationsPalette.primary)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    Text(sample.timestamp)
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(NotificationsPalette.tertiary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    title.fixedSize(horizontal: false, vertical: true)
+                    timestamp
                 } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(sample.title)
-                            .font(.custom("Jua", size: 13, relativeTo: .body))
-                            .foregroundStyle(isRead ? NotificationsPalette.secondary : NotificationsPalette.primary)
+                    HStack(alignment: .top, spacing: 8) {
+                        title
                             .lineLimit(1)
                             .minimumScaleFactor(0.82)
-
-                        Spacer(minLength: 4)
-
-                        Text(sample.timestamp)
-                            .font(.custom("Jua", size: 11, relativeTo: .caption))
-                            .foregroundStyle(NotificationsPalette.tertiary)
-                            .fixedSize()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        timestamp.fixedSize()
                     }
-
-                    Text(sample.subtitle)
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(NotificationsPalette.tertiary)
+                    caption(sample.subtitle)
                         .lineLimit(1)
                         .minimumScaleFactor(0.82)
                 }
@@ -50,8 +35,6 @@ struct NotificationRowView: View {
                 Image("notification_unread")
                     .resizable()
                     .frame(width: 6, height: 6)
-                    .padding(.top, 5)
-                    .accessibilityHidden(true)
             }
         }
         .padding(.vertical, 14)
@@ -61,21 +44,20 @@ struct NotificationRowView: View {
         .accessibilityIdentifier("notifications.row.\(sample.id)")
     }
 
-    private var iconBadge: some View {
-        Image(sample.iconName)
-            .resizable()
-            .scaledToFit()
-            .frame(width: 16, height: 16)
-            .frame(width: 34, height: 34)
-            .background {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(.ultraThinMaterial)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(NotificationsPalette.glassGradient)
-                    }
-            }
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white, lineWidth: 1))
-            .accessibilityHidden(true)
+    private var title: some View {
+        Text(sample.title)
+            .font(.custom("Jua", size: 13, relativeTo: .body))
+            .tracking(-0.1)
+            .foregroundStyle(isRead ? CreatureDetailStyle.secondary : CreatureDetailStyle.ink)
+            .frame(minHeight: 19)
+    }
+
+    private var timestamp: some View { caption(sample.timestamp) }
+
+    private func caption(_ text: String) -> some View {
+        Text(text)
+            .font(.custom("Jua", size: 11, relativeTo: .caption))
+            .foregroundStyle(CreatureDetailStyle.tertiary)
+            .frame(minHeight: 14)
     }
 }

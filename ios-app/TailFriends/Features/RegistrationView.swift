@@ -531,8 +531,8 @@ struct RegistrationView: View {
     }
 
     private func sectionLabel(_ title: String, required: Bool = false) -> some View {
-        // Figma 03은 이름과 종의 "필수"만 빨간색이고 03-0은 모두 검은색이다.
-        let isRed = !startsWithInputError && title != "급여 주기"
+        // Figma 03은 이름과 종의 "필수"만 빨간색이고 03-0과 사진 시트 뒤(03-1)는 모두 검은색이다.
+        let isRed = !startsWithInputError && !isPhotoSheetPresented && title != "급여 주기"
         return FigmaFieldLabel(
             title: title,
             isRequired: required,

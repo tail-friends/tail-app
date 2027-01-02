@@ -57,6 +57,9 @@ struct LoginView: View {
                         .padding(.horizontal, 24)
                     }
                     .accessibilityIdentifier("login.scroll")
+#if DEBUG
+                    .accessibilityHidden(isConsentPresented)
+#endif
 
                     if showsLoginFailure {
                         FailureToast(
@@ -71,38 +74,21 @@ struct LoginView: View {
 
 #if DEBUG
                 if isConsentPresented {
-                    Color(hex: 0x2F6B57)
-                        .opacity(0.2)
+                    FigmaBackground()
+                        .overlay(alignment: .topLeading) {
+                            Color.clear
+                                .frame(width: 160, height: 180)
+                                .figmaGlass(in: RoundedRectangle(cornerRadius: 32), isElevated: true)
+                                .frame(maxWidth: .infinity)
+                                .padding(.top, 218)
+                        }
+                        .overlay { CreatureDetailStyle.green.opacity(0.2) }
                         .ignoresSafeArea()
                         .contentShape(Rectangle())
                         .onTapGesture { }
+                        .accessibilityHidden(true)
                         .transition(.opacity)
                         .zIndex(1)
-
-                    RoundedRectangle(cornerRadius: 32, style: .continuous)
-                        .fill(.ultraThinMaterial)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 32, style: .continuous)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [.white.opacity(0.76), .white.opacity(0.24)],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
-                        }
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 32, style: .continuous)
-                                .strokeBorder(.white.opacity(0.7), lineWidth: 1)
-                        }
-                        .shadow(color: .black.opacity(0.06), radius: 12, x: 0, y: 6)
-                        .frame(width: 160, height: 180)
-                        .padding(.leading, 115)
-                        .padding(.top, max(0, 218 - geometry.safeAreaInsets.top))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                        .zIndex(1.5)
 
                     VStack(spacing: 0) {
                         Spacer(minLength: 0)
@@ -113,27 +99,7 @@ struct LoginView: View {
                                 isFirstVisitHomePresented = true
                             }
                         }
-                        .frame(height: 517)
-                        .background(
-                            .white,
-                            in: UnevenRoundedRectangle(
-                                topLeadingRadius: 32,
-                                bottomLeadingRadius: 0,
-                                bottomTrailingRadius: 0,
-                                topTrailingRadius: 32,
-                                style: .continuous
-                            )
-                        )
-                        .overlay {
-                            UnevenRoundedRectangle(
-                                topLeadingRadius: 32,
-                                bottomLeadingRadius: 0,
-                                bottomTrailingRadius: 0,
-                                topTrailingRadius: 32,
-                                style: .continuous
-                            )
-                            .strokeBorder(.white.opacity(0.75), lineWidth: 1)
-                        }
+                        .background(.white, in: UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32))
                         .contentShape(Rectangle())
                         .gesture(
                             DragGesture(minimumDistance: 18)
@@ -328,73 +294,55 @@ private struct ConsentPreviewSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 20) {
             Capsule()
-                .fill(Color(hex: 0xE5E0D7))
+                .fill(CreatureDetailStyle.line)
                 .frame(width: 32, height: 4)
                 .frame(maxWidth: .infinity)
-                .padding(.top, 10)
-                .padding(.bottom, 20)
                 .accessibilityHidden(true)
 
-            Text("개인정보 동의")
-                .font(.custom("Jua", size: 13, relativeTo: .headline))
-                .foregroundStyle(Color(hex: 0x2B2A26))
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("consent.title")
+            VStack(alignment: .leading, spacing: 2) {
+                Text("개인정보 동의")
+                    .font(.custom("Jua", size: 13, relativeTo: .headline))
+                    .tracking(-0.1)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .frame(minHeight: 19)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("consent.title")
 
-            Text("꼬리친구를 시작하려면 필수 항목에 동의해 주세요")
-                .font(.custom("Jua", size: 11, relativeTo: .caption))
-                .foregroundStyle(Color(hex: 0x6B675E))
-                .lineSpacing(1)
-                .padding(.top, 4)
-                .padding(.bottom, 20)
+                Text("꼬리친구를 시작하려면 필수 항목에 동의해 주세요")
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(CreatureDetailStyle.tertiary)
+                    .frame(minHeight: 14)
+            }
 
-            consentControl(
-                title: "전체 동의",
-                kind: nil,
-                detail: nil
-            )
-            .padding(.bottom, 20)
+            consentControl(title: "전체 동의", kind: nil)
+                .padding(.horizontal, 17)
+                .padding(.vertical, 15)
+                .figmaGlass(in: CreatureDetailStyle.card, isOnWhite: true)
 
-            Rectangle()
-                .fill(Color(hex: 0xE6E0D6))
+            CreatureDetailStyle.line
                 .frame(height: 1)
-                .padding(.bottom, 20)
                 .accessibilityHidden(true)
 
             VStack(spacing: 20) {
                 ForEach(ConsentKind.allCases) { kind in
-                    consentControl(title: kind.title, kind: kind, detail: kind.detail)
+                    consentControl(title: kind.title, kind: kind)
                 }
             }
             .padding(.horizontal, 16)
 
+            FigmaPrimaryButton(title: "동의하고 시작하기", identifier: "consent.continue", action: onContinue)
+                .disabled(!canContinue)
+                .opacity(canContinue ? 1 : 0.45)
         }
-        .padding(.horizontal, 24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.white)
-        .overlay(alignment: .bottom) {
-            Button(action: onContinue) {
-                Text("동의하고 시작하기")
-                    .font(.custom("Jua", size: 14, relativeTo: .body))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(
-                        canContinue ? Color(hex: 0x2F6B57) : Color(hex: 0xBDD3CA),
-                        in: Capsule()
-                    )
-            }
-            .buttonStyle(.plain)
-            .disabled(!canContinue)
-            .accessibilityIdentifier("consent.continue")
-            .padding(.horizontal, 24)
-            .padding(.bottom, 34)
-            .shadow(color: Color(hex: 0x14120F).opacity(0.18), radius: 10, x: 0, y: 8)
-        }
+        .padding(.top, 11)
+        .padding(.horizontal, 25)
+        .padding(.bottom, 34)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
-    private func consentControl(title: String, kind: ConsentKind?, detail: String?) -> some View {
+    private func consentControl(title: String, kind: ConsentKind?) -> some View {
         let isSelected = kind.map(selectedConsents.contains) ?? allSelected
         return Button {
             if let kind {
@@ -410,48 +358,28 @@ private struct ConsentPreviewSheet: View {
             }
         } label: {
             HStack(alignment: .top, spacing: 10) {
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(isSelected ? Color(hex: 0x2F6B57) : .white)
-                    .frame(width: 20, height: 20)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .strokeBorder(isSelected ? Color(hex: 0x2F6B57) : Color(hex: 0xD9D2C7), lineWidth: 1)
-                    }
-                    .overlay {
-                        if isSelected {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 11, weight: .bold))
-                                .foregroundStyle(.white)
-                        }
-                    }
-                    .padding(.top, 1)
-                    .accessibilityHidden(true)
+                Image(isSelected ? "consent_checkbox_on" : "consent_checkbox_off")
 
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 7) {
-                        if let kind {
-                            Text(kind.isRequired ? "필수" : "선택")
-                                .font(.custom("Jua", size: 11, relativeTo: .caption2))
-                                .foregroundStyle(kind.isRequired ? Color(hex: 0x2F6B57) : Color(hex: 0x6B675E))
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(kind.isRequired ? Color(hex: 0xE8F1EC) : Color(hex: 0xF1EEE8), in: Capsule())
-                        }
+                    HStack(spacing: 6) {
+                        if let kind { badge(isRequired: kind.isRequired) }
 
                         Text(title)
                             .font(.custom("Jua", size: 13, relativeTo: .body))
-                            .lineSpacing(2)
-                            .foregroundStyle(Color(hex: 0x2B2A26))
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .tracking(-0.1)
+                            .foregroundStyle(CreatureDetailStyle.ink)
+                            .frame(maxWidth: .infinity, minHeight: 19, alignment: .leading)
                     }
 
-                    if let detail {
-                        Text(detail)
+                    if let kind {
+                        Text(kind.detail)
                             .font(.custom("Jua", size: 12, relativeTo: .caption))
-                            .foregroundStyle(Color(hex: 0x6B675E))
-                            .lineSpacing(2)
+                            .tracking(-0.1)
+                            .lineSpacing(5)
+                            .foregroundStyle(CreatureDetailStyle.tertiary)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
+                            .padding(.vertical, 2.5)
                     }
                 }
             }
@@ -459,26 +387,23 @@ private struct ConsentPreviewSheet: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, kind == nil ? 16 : 0)
-        .padding(.vertical, kind == nil ? 14 : 0)
-        .background {
-            if kind == nil {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(.ultraThinMaterial)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(Color.white.opacity(0.36))
-                    }
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .strokeBorder(.white.opacity(0.72), lineWidth: 1)
-                    }
-            }
-        }
         .accessibilityLabel(title)
         .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
         .accessibilityIdentifier(kind?.accessibilityID ?? "consent.selectAll")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func badge(isRequired: Bool) -> some View {
+        Text(isRequired ? "필수" : "선택")
+            .font(.custom("Jua", size: 11, relativeTo: .caption2))
+            .foregroundStyle(isRequired ? CreatureDetailStyle.green : CreatureDetailStyle.secondary)
+            .frame(minHeight: 14)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(
+                isRequired ? Color(red: 228 / 255, green: 238 / 255, blue: 223 / 255) : CreatureDetailStyle.badge,
+                in: Capsule()
+            )
     }
 }
 
