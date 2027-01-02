@@ -12,6 +12,7 @@ class LogAuthenticationRequired implements Exception {
 abstract interface class LogRepository {
   bool get canCreate;
   bool get canRead;
+  Future<void> deleteLog(int logId, {CancelToken? cancelToken});
   Future<LogCreateResult> createFeed(
     LogCreateRequest request, {
     CancelToken? cancelToken,
@@ -44,6 +45,23 @@ final class ApiLogRepository implements LogRepository {
 
   @override
   bool get canRead => isAuthenticated();
+
+  @override
+  Future<void> deleteLog(int logId, {CancelToken? cancelToken}) async {
+    if (logId <= 0) throw ArgumentError.value(logId, 'logId');
+    if (!canRead) throw const LogAuthenticationRequired();
+    final session = sessionIdentity?.call();
+    await client.request<void>(
+      '/api/v1/logs/$logId',
+      method: 'DELETE',
+      expectedStatusCode: 204,
+      cancelToken: cancelToken,
+      decodeData: (_) {},
+    );
+    if (!canRead || !identical(session, sessionIdentity?.call())) {
+      throw const LogAuthenticationRequired();
+    }
+  }
 
   @override
   Future<LogListPage> loadLogs({
