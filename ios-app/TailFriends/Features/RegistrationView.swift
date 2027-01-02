@@ -276,14 +276,15 @@ struct RegistrationView: View {
         }
     }
 
+    /// 평소에는 화면 아래에 붙고, 키보드가 뜨면 그 위에서 위쪽 60pt만 남기고 줄어든다(Figma 03-4, 03-4a).
     private var speciesSelectionOverlay: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .top) {
-                Rectangle()
-                    .fill(Color(red: 47 / 255, green: 107 / 255, blue: 87 / 255).opacity(0.2))
-                    .ignoresSafeArea()
-                    .accessibilityHidden(true)
+        ZStack(alignment: .bottom) {
+            Rectangle()
+                .fill(Color(red: 47 / 255, green: 107 / 255, blue: 87 / 255).opacity(0.2))
+                .ignoresSafeArea()
+                .accessibilityHidden(true)
 
+            GeometryReader { geometry in
                 SpeciesSelectionSheet(
                     initialSelection: SpeciesSelection(id: speciesID, name: species),
                     onClose: { isSpeciesSelectionPresented = false },
@@ -294,15 +295,11 @@ struct RegistrationView: View {
                         isSpeciesSelectionPresented = false
                     }
                 )
-                .frame(height: 493)
-                .frame(maxWidth: .infinity)
-                .offset(y: 60 - geometry.frame(in: .global).minY)
+                .frame(height: max(0, min(SpeciesSelectionSheet.contentHeight, geometry.size.height - 60)))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .ignoresSafeArea(.container)
         }
-        .frame(height: 553)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .ignoresSafeArea()
     }
 
     private var morphSection: some View {
