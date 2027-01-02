@@ -57,17 +57,35 @@ extension View {
             CreatureDetailStyle.card
                 .fill(.ultraThinMaterial)
                 .overlay {
-                    CreatureDetailStyle.card.fill(
-                        LinearGradient(
-                            colors: [.white.opacity(0.88), CreatureDetailStyle.amber.opacity(0.75)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                    FigmaDiagonalGradient(stops: [
+                        .init(color: .white.opacity(0.88), location: 0),
+                        .init(color: CreatureDetailStyle.amber.opacity(0.75), location: 1)
+                    ])
+                    .clipShape(CreatureDetailStyle.card)
                 }
                 .overlay { CreatureDetailStyle.card.strokeBorder(.white, lineWidth: 1) }
                 .shadow(color: Color(red: 61 / 255, green: 46 / 255, blue: 31 / 255).opacity(shadowOpacity), radius: 12, y: 8)
         }
+    }
+}
+
+/// Figma의 대각선 그라데이션. SwiftUI와 달리 같은 색 띠가 반대쪽 대각선과 나란하다.
+struct FigmaDiagonalGradient: View {
+    let stops: [Gradient.Stop]
+
+    var body: some View {
+        GeometryReader { geometry in
+            let width = geometry.size.width * geometry.size.width
+            let height = geometry.size.height * geometry.size.height
+            let ratio = width / max(1, width + height)
+
+            LinearGradient(
+                stops: stops,
+                startPoint: UnitPoint(x: ratio - 0.5, y: 0.5 - ratio),
+                endPoint: UnitPoint(x: 1.5 - ratio, y: 0.5 + ratio)
+            )
+        }
+        .accessibilityHidden(true)
     }
 }
 
