@@ -14,54 +14,23 @@ struct AccountWithdrawalView: View {
     }
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 0) {
-                navigationHeader
-
-                characterPlaceholder
-                    .padding(.top, 33)
-
-                Text("정말 떠나시나요?")
-                    .font(.custom("Jua", size: 16, relativeTo: .headline))
-                    .foregroundStyle(WithdrawalPalette.primary)
-                    .accessibilityIdentifier("accountWithdrawal.title")
-                    .padding(.top, 16)
-
-                Text("탈퇴 전에 아래 내용을 꼭 확인해 주세요")
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(WithdrawalPalette.secondary)
-                    .accessibilityIdentifier("accountWithdrawal.subtitle")
-                    .padding(.top, 9)
-
-                noticeCard
-                    .padding(.top, 23)
-
-                Text("떠나는 이유를 알려주세요 (선택)")
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(WithdrawalPalette.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("accountWithdrawal.reason.title")
-                    .padding(.top, 25)
-                    .padding(.bottom, 23)
-
-                reasonPicker
-                    .padding(.bottom, 18)
-            }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 8)
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        FigmaScreen(
+            title: "회원 탈퇴", idPrefix: "accountWithdrawal", titleIdentifier: "accountWithdrawal.navigationTitle",
+            spacing: 22, onBack: { if let onBack { onBack() } else { dismiss() } }
+        ) {
+            EmptyView()
+        } content: {
+            introduction
+            noticeCard
+            Text("떠나는 이유를 알려주세요 (선택)")
+                .font(.custom("Jua", size: 12, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.secondary)
+                .frame(minHeight: 16)
+                .accessibilityIdentifier("accountWithdrawal.reason.title")
+            reasonPicker
+        } bottom: {
             bottomActions
         }
-        .background {
-            LinearGradient(
-                colors: [WithdrawalPalette.canvas, WithdrawalPalette.canvasHighlight, WithdrawalPalette.canvas],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
-        }
-        .preferredColorScheme(.light)
         .accessibilityHidden(isFinalConfirmationPresented)
         .overlay {
             if isFinalConfirmationPresented {
@@ -87,164 +56,98 @@ struct AccountWithdrawalView: View {
         }
     }
 
-    private var navigationHeader: some View {
-        ZStack {
-            Text("회원 탈퇴")
-                .font(.custom("Jua", size: 16, relativeTo: .headline))
-                .foregroundStyle(WithdrawalPalette.primary)
-                .accessibilityIdentifier("accountWithdrawal.navigationTitle")
+    private var introduction: some View {
+        VStack(spacing: 12) {
+            // 캐릭터 이미지가 들어갈 자리. Figma에서도 비어 있다.
+            Color.clear
+                .frame(width: 88, height: 88)
+                .figmaGlass(in: Circle(), isElevated: true)
+                .accessibilityElement()
+                .accessibilityLabel("캐릭터")
+                .accessibilityIdentifier("accountWithdrawal.character")
 
-            HStack {
-                Button {
-                    if let onBack {
-                        onBack()
-                    } else {
-                        dismiss()
-                    }
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(WithdrawalPalette.primary)
-                        .frame(width: 44, height: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("뒤로")
-                .accessibilityIdentifier("accountWithdrawal.back")
-
-                Spacer()
+            VStack(spacing: 4) {
+                Text("정말 떠나시나요?")
+                    .font(.custom("Jua", size: 16, relativeTo: .headline))
+                    .tracking(-0.3)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .frame(minHeight: 22)
+                    .accessibilityIdentifier("accountWithdrawal.title")
+                Text("탈퇴 전에 아래 내용을 꼭 확인해 주세요")
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(CreatureDetailStyle.secondary)
+                    .frame(minHeight: 14)
+                    .accessibilityIdentifier("accountWithdrawal.subtitle")
             }
         }
-        .frame(height: 48)
-        .padding(.top, 7)
-    }
-
-    private var characterPlaceholder: some View {
-        Circle()
-            .fill(
-                LinearGradient(
-                    colors: [.white, Color(red: 0.99, green: 0.98, blue: 0.96)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
-            .overlay {
-                Circle()
-                    .strokeBorder(.white.opacity(0.9), lineWidth: 1)
-            }
-            .shadow(color: WithdrawalPalette.shadow, radius: 12, x: 0, y: 6)
-            .frame(width: 88, height: 88)
-            .accessibilityLabel("캐릭터")
-            .accessibilityIdentifier("accountWithdrawal.character")
+        .padding(.top, 12)
+        .frame(maxWidth: .infinity)
     }
 
     private var noticeCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 10) {
             noticeRow("친구 7마리와 캐릭터가 모두 삭제돼요")
             noticeRow("기록 128개는 복구할 수 없어요")
             noticeRow("같은 계정으로 다시 가입해도 이전 기록은 없어요")
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 25)
+        .padding(19)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white.opacity(0.70), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(.white.opacity(0.88), lineWidth: 1)
-                .allowsHitTesting(false)
-        }
+        .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
         .accessibilityIdentifier("accountWithdrawal.noticeCard")
     }
 
     private func noticeRow(_ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 9) {
+        HStack(alignment: .top, spacing: 8) {
             Circle()
-                .fill(WithdrawalPalette.secondary)
+                .fill(CreatureDetailStyle.secondary)
                 .frame(width: 4, height: 4)
+                .padding(.top, 8)
                 .accessibilityHidden(true)
 
             Text(text)
-                .font(.custom("Jua", size: 12, relativeTo: .caption))
-                .foregroundStyle(WithdrawalPalette.primary)
+                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .tracking(-0.1)
+                .foregroundStyle(CreatureDetailStyle.ink)
                 .fixedSize(horizontal: false, vertical: true)
-
-            Spacer(minLength: 0)
+                .frame(minHeight: 19)
         }
     }
 
     private var reasonPicker: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(WithdrawalReason.allCases.enumerated()), id: \.element.id) { index, reason in
-                Button {
-                    selectedReason = reason
-                } label: {
-                    HStack(spacing: 10) {
-                        radioMark(isSelected: selectedReason == reason)
-
-                        Text(reason.title)
-                            .font(.custom("Jua", size: 11, relativeTo: .body))
-                            .foregroundStyle(WithdrawalPalette.primary)
-
-                        Spacer(minLength: 0)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+        FigmaListCard(items: WithdrawalReason.allCases) { reason in
+            Button { selectedReason = reason } label: {
+                checkLabel(reason.title, isSelected: selectedReason == reason, spacing: 10)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 11)
                     .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(reason.title)
-                .accessibilityValue(selectedReason == reason ? "선택됨" : "선택 안 됨")
-                .accessibilityIdentifier("accountWithdrawal.reason.\(reason.id)")
-
-                if index < WithdrawalReason.allCases.count - 1 {
-                    Rectangle()
-                        .fill(WithdrawalPalette.divider)
-                        .frame(height: 1)
-                        .padding(.leading, 28)
-                        .accessibilityHidden(true)
-                }
             }
-        }
-        .padding(.horizontal, 16)
-        .background(.white.opacity(0.76), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(.white.opacity(0.88), lineWidth: 1)
-                .allowsHitTesting(false)
+            .buttonStyle(.plain)
+            .accessibilityLabel(reason.title)
+            .accessibilityValue(selectedReason == reason ? "선택됨" : "선택 안 됨")
+            .accessibilityIdentifier("accountWithdrawal.reason.\(reason.id)")
         }
     }
 
-    private func radioMark(isSelected: Bool) -> some View {
-        ZStack {
-            Circle()
-                .strokeBorder(isSelected ? WithdrawalPalette.forest : WithdrawalPalette.radioBorder, lineWidth: 1)
-                .background(Circle().fill(isSelected ? WithdrawalPalette.forest : .clear))
-
-            if isSelected {
-                Image(systemName: "checkmark")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(.white)
-            }
+    private func checkLabel(_ title: String, isSelected: Bool, spacing: CGFloat) -> some View {
+        HStack(spacing: spacing) {
+            Image(isSelected ? "character_generation_check_on" : "character_generation_check_off")
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .tracking(-0.1)
+                .foregroundStyle(CreatureDetailStyle.ink)
+                .frame(minHeight: 19)
+            Spacer(minLength: 0)
         }
-        .frame(width: 18, height: 18)
-        .accessibilityHidden(true)
     }
 
     private var bottomActions: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 16) {
             Button {
                 hasAcknowledgedGuidance.toggle()
             } label: {
-                HStack(spacing: 9) {
-                    radioMark(isSelected: hasAcknowledgedGuidance)
-
-                    Text("안내 사항을 모두 확인했어요")
-                        .font(.custom("Jua", size: 11, relativeTo: .body))
-                        .foregroundStyle(WithdrawalPalette.primary)
-
-                    Spacer(minLength: 0)
-                }
-                .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
-                .contentShape(Rectangle())
+                checkLabel("안내 사항을 모두 확인했어요", isSelected: hasAcknowledgedGuidance, spacing: 8)
+                    .contentShape(Rectangle().inset(by: -8))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("안내 사항을 모두 확인했어요")
@@ -257,18 +160,21 @@ struct AccountWithdrawalView: View {
                 }
             } label: {
                 Text("탈퇴하기")
-                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .font(.custom("Jua", size: 14, relativeTo: .body))
+                    .tracking(-0.2)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(
-                        LinearGradient(
-                            colors: [WithdrawalPalette.destructiveHighlight, WithdrawalPalette.destructive],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        in: Capsule()
-                    )
-                    .shadow(color: WithdrawalPalette.destructive.opacity(0.18), radius: 9, x: 0, y: 5)
+                    .background {
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: [CreatureDetailStyle.danger, Color(red: 168 / 255, green: 58 / 255, blue: 48 / 255)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .shadow(color: Color(red: 115 / 255, green: 64 / 255, blue: 51 / 255).opacity(0.22), radius: 10, y: 8)
+                    }
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
@@ -276,11 +182,7 @@ struct AccountWithdrawalView: View {
             .opacity(hasAcknowledgedGuidance ? 1 : 0.45)
             .accessibilityIdentifier("accountWithdrawal.submit")
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 6)
-        .padding(.bottom, 2)
     }
-
 }
 
 private enum WithdrawalReason: String, CaseIterable, Identifiable {
@@ -299,19 +201,6 @@ private enum WithdrawalReason: String, CaseIterable, Identifiable {
         case .other: "기타"
         }
     }
-}
-
-private enum WithdrawalPalette {
-    static let canvas = Color(red: 250 / 255, green: 247 / 255, blue: 240 / 255)
-    static let canvasHighlight = Color(red: 252 / 255, green: 250 / 255, blue: 246 / 255)
-    static let primary = Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255)
-    static let secondary = Color(red: 107 / 255, green: 103 / 255, blue: 94 / 255)
-    static let forest = Color(red: 47 / 255, green: 107 / 255, blue: 87 / 255)
-    static let divider = Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255).opacity(0.78)
-    static let radioBorder = Color(red: 211 / 255, green: 207 / 255, blue: 195 / 255)
-    static let destructive = Color(red: 185 / 255, green: 61 / 255, blue: 52 / 255)
-    static let destructiveHighlight = Color(red: 194 / 255, green: 73 / 255, blue: 63 / 255)
-    static let shadow = Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255).opacity(0.08)
 }
 
 #if DEBUG

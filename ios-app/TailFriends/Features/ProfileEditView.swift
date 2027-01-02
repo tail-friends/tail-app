@@ -8,11 +8,6 @@ struct ProfileEditView: View {
     @State private var nickname: String
     @State private var isPhotoNoticePresented = false
 
-    private let ink = Color(red: 0x2B / 255.0, green: 0x2A / 255.0, blue: 0x26 / 255.0)
-    private let secondary = Color(red: 0x6B / 255.0, green: 0x67 / 255.0, blue: 0x5E / 255.0)
-    private let tertiary = Color(red: 0x73 / 255.0, green: 0x6E / 255.0, blue: 0x65 / 255.0)
-    private let forest = Color(red: 0x2F / 255.0, green: 0x6B / 255.0, blue: 0x57 / 255.0)
-
     init(
         initialNickname: String = "민준",
         onBack: @escaping () -> Void = {},
@@ -29,39 +24,20 @@ struct ProfileEditView: View {
     }
 
     var body: some View {
-        ZStack {
-            GeometryReader { geometry in
-                Image("privacy_policy_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
+        FigmaScreen(title: "프로필 편집", idPrefix: "profileEdit", spacing: 22, onBack: onBack) {
+            EmptyView()
+        } content: {
+            profilePhoto
+            nicknameField
+        } bottom: {
+            FigmaPrimaryButton(title: "저장", identifier: "profileEdit.save", height: 50) {
+                guard isNicknameValid else { return }
+                onSave(nickname)
+                onBack()
             }
-            .ignoresSafeArea()
-                .accessibilityHidden(true)
-
-            VStack(spacing: 0) {
-                navigationHeader
-                    .padding(.horizontal, 24)
-
-                VStack(spacing: 22) {
-                    profilePhoto
-                    nicknameField
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 22)
-                .frame(maxWidth: 390, alignment: .center)
-
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .disabled(!isNicknameValid)
+            .opacity(isNicknameValid ? 1 : 0.55)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            saveButton
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
-        }
-        .preferredColorScheme(.light)
         .alert("사진 변경 안내", isPresented: $isPhotoNoticePresented) {
             Button("확인", role: .cancel) { }
         } message: {
@@ -69,60 +45,22 @@ struct ProfileEditView: View {
         }
     }
 
-    private var navigationHeader: some View {
-        ZStack {
-            Text("프로필 편집")
-                .font(.custom("Jua", size: 14, relativeTo: .headline))
-                .tracking(-0.2)
-                .foregroundStyle(ink)
-                .accessibilityIdentifier("profileEdit.title")
-
-            HStack {
-                Button(action: onBack) {
-                    Image("privacy_policy_back")
-                        .resizable()
-                        .frame(width: 16, height: 16)
-                        .frame(width: 36, height: 36)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .overlay(Circle().stroke(.white.opacity(0.9), lineWidth: 1))
-                        .frame(width: 44, height: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("뒤로")
-                .accessibilityIdentifier("profileEdit.back")
-
-                Spacer(minLength: 0)
-                Color.clear
-                    .frame(width: 36, height: 36)
-                    .accessibilityHidden(true)
-            }
-        }
-        .frame(height: 44)
-    }
-
     private var profilePhoto: some View {
         VStack(spacing: 8) {
             Text(String(initialNickname.prefix(1)))
-                .font(.custom("Jua", size: 24, relativeTo: .title2))
-                .foregroundStyle(ink)
+                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .tracking(-0.1)
+                .foregroundStyle(CreatureDetailStyle.ink)
                 .frame(width: 84, height: 84)
-                .background(.white.opacity(0.88), in: Circle())
-                .overlay(Circle().stroke(.white.opacity(0.92), lineWidth: 1))
+                .background(.white, in: Circle())
                 .accessibilityLabel("프로필 사진 없음")
                 .accessibilityIdentifier("profileEdit.avatar")
 
             Button {
                 isPhotoNoticePresented = true
             } label: {
-                Text("사진 변경")
-                    .font(.custom("Jua", size: 12, relativeTo: .caption))
-                    .foregroundStyle(secondary)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 36)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .overlay(Capsule().stroke(.white.opacity(0.9), lineWidth: 1))
-                    .contentShape(Capsule())
+                CreatureDetailPill(title: "사진 변경", color: CreatureDetailStyle.secondary)
+                    .contentShape(Rectangle().inset(by: -6))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("profileEdit.changePhoto")
@@ -136,24 +74,20 @@ struct ProfileEditView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("닉네임")
                     .font(.custom("Jua", size: 12, relativeTo: .caption))
-                    .foregroundStyle(secondary)
+                    .foregroundStyle(CreatureDetailStyle.secondary)
+                    .frame(minHeight: 16)
                     .accessibilityIdentifier("profileEdit.nickname.label")
 
                 TextField("", text: $nickname)
                     .font(.custom("Jua", size: 13, relativeTo: .body))
                     .tracking(-0.1)
-                    .foregroundStyle(ink)
+                    .foregroundStyle(CreatureDetailStyle.ink)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .submitLabel(.done)
-                    .padding(.horizontal, 16)
-                    .frame(height: 48)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(.white.opacity(0.9), lineWidth: 1)
-                            .allowsHitTesting(false)
-                    }
+                    .padding(.horizontal, 17)
+                    .frame(minHeight: 48)
+                    .figmaGlass(in: RoundedRectangle(cornerRadius: 12), from: 0.94, to: 0.64)
                     .onChange(of: nickname) { _, value in
                         let limited = ProfileNickname.limited(value)
                         if limited != value { nickname = limited }
@@ -165,32 +99,11 @@ struct ProfileEditView: View {
 
             Text(isNicknameValid ? "2–10자, 한글·영문·숫자" : "2–10자, 한글·영문·숫자만 입력할 수 있어요")
                 .font(.custom("Jua", size: 11, relativeTo: .caption2))
-                .foregroundStyle(isNicknameValid ? tertiary : Color(red: 0xB0 / 255.0, green: 0x70 / 255.0, blue: 0x5F / 255.0))
+                .foregroundStyle(isNicknameValid ? CreatureDetailStyle.tertiary : CreatureDetailStyle.clay)
+                .frame(minHeight: 14)
                 .accessibilityIdentifier("profileEdit.nickname.hint")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var saveButton: some View {
-        Button {
-            guard isNicknameValid else { return }
-            onSave(nickname)
-            onBack()
-        } label: {
-            Text("저장")
-                .font(.custom("Jua", size: 14, relativeTo: .headline))
-                .tracking(-0.2)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 50)
-                .background(forest, in: Capsule())
-                .shadow(color: .black.opacity(0.16), radius: 10, x: 0, y: 8)
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .disabled(!isNicknameValid)
-        .opacity(isNicknameValid ? 1 : 0.55)
-        .accessibilityIdentifier("profileEdit.save")
     }
 }
 
