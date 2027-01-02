@@ -10,6 +10,7 @@ import 'package:tail_friends/core/network/api_exception.dart';
 import 'package:tail_friends/features/records/data/log_create_request.dart';
 import 'package:tail_friends/features/records/data/log_list_response.dart';
 import 'package:tail_friends/features/records/data/log_repository.dart';
+import 'package:tail_friends/features/records/data/log_feed_update.dart';
 
 class Adapter implements HttpClientAdapter {
   Adapter(this.results);
@@ -61,6 +62,51 @@ ApiClient client(Adapter adapter) => ApiClient(
 );
 
 void main() {
+  test('PATCH uses exact log ID and only changed fields', () async {
+    const original = LogRecord(
+      id: 7,
+      type: LogRecordType.feed,
+      date: '2026-12-30',
+      memo: '',
+      food: 'cricket',
+      count: 5,
+      refused: false,
+      dusted: false,
+    );
+    final adapter = Adapter([
+      (
+        200,
+        {
+          'success': true,
+          'error': null,
+          'data': {
+            'id': 7,
+            'type': 'FEED',
+            'date': '2026-12-30',
+            'memo': '',
+            'food': 'cricket',
+            'count': 6,
+            'refused': false,
+            'dusted': false,
+          },
+        },
+      ),
+    ]);
+    final api = client(adapter);
+    addTearDown(() => api.close(force: true));
+    final repo = ApiLogRepository(api, isAuthenticated: () => true);
+    final request = LogFeedUpdate(
+      original: original,
+      food: 'cricket',
+      count: 6,
+      refused: false,
+      memo: '',
+    );
+    expect((await repo.updateFeed(7, request)).count, 6);
+    expect(adapter.lastRequest!.method, 'PATCH');
+    expect(adapter.lastRequest!.path, '/api/v1/logs/7');
+    expect(adapter.lastRequest!.data, {'count': 6});
+  });
   test('POSTs exact endpoint and decodes the 201 response', () async {
     final adapter = Adapter([
       (

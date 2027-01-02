@@ -5,9 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tail_friends/features/records/data/log_create_request.dart';
 import 'package:tail_friends/features/records/data/log_list_response.dart';
 import 'package:tail_friends/features/records/data/log_repository.dart';
+import 'package:tail_friends/features/records/data/log_feed_update.dart';
 import 'package:tail_friends/features/records/presentation/log_list_controller.dart';
 
 class FakeLogRepository implements LogRepository {
+  @override
+  Future<LogRecord> updateFeed(
+    int logId,
+    LogFeedUpdate request, {
+    CancelToken? cancelToken,
+  }) async => throw UnimplementedError();
   @override
   bool canCreate = true;
   @override

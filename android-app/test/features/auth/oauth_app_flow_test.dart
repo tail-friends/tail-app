@@ -20,6 +20,7 @@ import 'package:tail_friends/features/pets/domain/animal_summary.dart';
 import 'package:tail_friends/features/records/data/log_create_request.dart';
 import 'package:tail_friends/features/records/data/log_list_response.dart';
 import 'package:tail_friends/features/records/data/log_repository.dart';
+import 'package:tail_friends/features/records/data/log_feed_update.dart';
 import 'package:tail_friends/features/records/presentation/records_list_screen.dart';
 import 'package:tail_friends/features/profile/presentation/account_management_screen.dart';
 import '../../core/auth/auth_session_test.dart' as foundation;
@@ -197,6 +198,12 @@ Future<void> host(
 }
 
 class TestLogRepository implements LogRepository {
+  @override
+  Future<LogRecord> updateFeed(
+    int logId,
+    LogFeedUpdate request, {
+    CancelToken? cancelToken,
+  }) async => throw UnimplementedError();
   @override
   bool get canCreate => true;
   @override
