@@ -16,6 +16,11 @@ import 'package:tail_friends/features/auth/presentation/login_screen.dart';
 import 'package:tail_friends/features/auth/presentation/privacy_consent_sheet.dart';
 import 'package:tail_friends/features/home/presentation/home_screen.dart';
 import 'package:tail_friends/features/pets/presentation/animal_list_controller.dart';
+import 'package:tail_friends/features/pets/domain/animal_summary.dart';
+import 'package:tail_friends/features/records/data/log_create_request.dart';
+import 'package:tail_friends/features/records/data/log_list_response.dart';
+import 'package:tail_friends/features/records/data/log_repository.dart';
+import 'package:tail_friends/features/records/presentation/records_list_screen.dart';
 import 'package:tail_friends/features/profile/presentation/account_management_screen.dart';
 import '../../core/auth/auth_session_test.dart' as foundation;
 import '../pets/animal_list_api_test.dart' as animals;
@@ -157,10 +162,12 @@ Future<void> host(
   Harness h, {
   Size size = const Size(390, 844),
   double scale = 1,
+  List<AnimalSummary> animalRows = const [],
+  LogRepository? logs,
 }) async {
   await t.binding.setSurfaceSize(size);
   addTearDown(() => t.binding.setSurfaceSize(null));
-  final list = AnimalListController(animals.Repo()..values = []);
+  final list = AnimalListController(animals.Repo()..values = animalRows);
   addTearDown(list.dispose);
   void sync() => list.setSession(
     h.controller.canUseApis ? h.controller.sessionIdentity : null,
@@ -173,6 +180,7 @@ Future<void> host(
       auth: h.controller,
       animalRepository: list.repository,
       animalListController: list,
+      logRepository: logs,
       child: MaterialApp(
         theme: AppTheme.mist,
         builder: (context, child) => MediaQuery(
@@ -186,6 +194,49 @@ Future<void> host(
     ),
   );
   await t.pumpAndSettle();
+}
+
+class TestLogRepository implements LogRepository {
+  @override
+  bool get canCreate => true;
+  @override
+  bool get canRead => true;
+  final calls = <(int, LogRecordType?, int?)>[];
+
+  @override
+  Future<LogCreateResult> createFeed(
+    LogCreateRequest request, {
+    CancelToken? cancelToken,
+  }) async => const LogCreateResult(id: 1);
+
+  @override
+  Future<LogListPage> loadLogs({
+    required int animalId,
+    LogRecordType? type,
+    int? cursor,
+    int size = 20,
+    CancelToken? cancelToken,
+  }) async {
+    calls.add((animalId, type, cursor));
+    if ((type == null || type == LogRecordType.feed) && animalId == 42) {
+      return LogListPage(
+        logs: [
+          LogRecord(
+            id: 105,
+            type: LogRecordType.feed,
+            date: '2026-12-30',
+            food: '귀뚜라미',
+            count: 5,
+            refused: false,
+            dusted: false,
+            memo: '',
+          ),
+        ],
+        nextCursor: null,
+      );
+    }
+    return const LogListPage(logs: [], nextCursor: null);
+  }
 }
 
 void main() {
@@ -521,6 +572,50 @@ void main() {
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       expect(find.byType(AccountManagementScreen), findsNothing);
+    },
+  );
+  testWidgets(
+    'ordinary Records tab opens authenticated server-backed list and filters actual pet',
+    (t) async {
+      final h = Harness(stored: true);
+      final logs = TestLogRepository();
+      const pets = [
+        AnimalSummary(
+          id: 42,
+          name: '욱이',
+          species: '레오파드 게코',
+          feed: AnimalFeed(status: AnimalFeedStatus.upcoming),
+          alertCount: 0,
+        ),
+        AnimalSummary(
+          id: 43,
+          name: '치토',
+          species: '비어디드 드래곤',
+          feed: AnimalFeed(status: AnimalFeedStatus.noRecord),
+          alertCount: 0,
+        ),
+      ];
+      await host(t, h, animalRows: pets, logs: logs);
+
+      await t.tap(find.text('기록'));
+      await t.pumpAndSettle();
+      expect(find.byType(RecordsListScreen), findsOneWidget);
+      expect(find.text('욱이'), findsOneWidget);
+      expect(find.text('귀뚜라미 5마리'), findsOneWidget);
+      expect(logs.calls.first, (42, null, null));
+
+      await t.tap(find.byKey(const ValueKey('records_filter_weight')));
+      await t.pumpAndSettle();
+      expect(logs.calls.last, (42, LogRecordType.weight, null));
+      expect(find.text('아직 기록이 없어요'), findsOneWidget);
+
+      await t.tap(find.byKey(const ValueKey('records_pet_filter')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('records_animal_option_43')));
+      await t.pumpAndSettle();
+      expect(logs.calls.last, (43, LogRecordType.weight, null));
+      expect(find.text('치토'), findsOneWidget);
+      expect(find.text('전체 친구'), findsNothing);
     },
   );
   for (final size in [

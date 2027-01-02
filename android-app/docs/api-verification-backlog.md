@@ -163,3 +163,14 @@ WeightGraphResponse, WeightPoint 계약을 기준으로 구현했다. 실제 개
 사용한다. 같은 날 여러 측정치를 보존하고 서버가 반환한 점만 그래프에 그린다.
 기존 체중 디자인 미리보기와 분리한다. 실서버 및 승인된 인증 사용자 동선,
 기간 경계와 세션 만료 재시도는 추가 검증이 필요하며 completed:false를 유지한다.
+
+## 기록 목록 조회 — API-LOG-GET-LOGS
+
+Android `feat/android-record-log-list-api`에서 `GET /api/v1/logs`를 기존 기록 목록
+화면에 연결했다. 백엔드 develop 계약상 `animalId`는 필수이고 `type`, `cursor`는
+선택, `size`는 기본 20이며 1–100 범위다. 응답은 `logs`와 다음 페이지가 없을 때
+null인 `nextCursor`를 포함한다. 전체 유형은 `type`을 생략하며, 서버 계약에
+다중 개체 통합 조회는 없다. 기록 목록의 실제 조회는 인증이 필요하므로 승인된
+인증 세션과 테스트 계정으로 일반 사용자 화면을 검증하기 전까지 실서버 요청,
+HTTP 결과 및 API 완료 판정은 보류한다. 계약 Fixture 기반 테스트는 실제 서버
+검증으로 간주하지 않는다.
