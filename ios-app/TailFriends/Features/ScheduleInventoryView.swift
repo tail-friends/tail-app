@@ -115,9 +115,9 @@ private struct ScheduleAddView: View {
 
     private let weekdays = ["월", "화", "수", "목", "금", "토", "일"]
     private let pets = ["욱이", "하루", "레오", "치토"]
-    private let ink = ScheduleInventoryPalette.ink
-    private let secondary = ScheduleInventoryPalette.secondary
-    private let green = Color(red: 47 / 255, green: 107 / 255, blue: 87 / 255)
+    private let ink = CreatureDetailStyle.ink
+    private let secondary = CreatureDetailStyle.secondary
+    private let green = CreatureDetailStyle.green
 
     private enum Recurrence: String, CaseIterable {
         case interval = "n일마다"
@@ -125,41 +125,16 @@ private struct ScheduleAddView: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .top) {
-                FigmaBackground()
-                    .ignoresSafeArea()
-
-                VStack(spacing: 0) {
-                    ScrollView(showsIndicators: false) {
-                        VStack(alignment: .leading, spacing: 18) {
-                            header
-                            nameField
-                            recurrenceField
-                            petField
-                            optionsCard
-                        }
-                        .padding(.horizontal, 24)
-                        .padding(.top, 4)
-                        .padding(.bottom, 20)
-                    }
-                    Button(action: save) {
-                        Text("저장")
-                            .font(.custom("Jua", size: 14, relativeTo: .body))
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity).frame(height: 50)
-                            .background(green, in: Capsule())
-                            .overlay(Capsule().stroke(.white.opacity(0.15), lineWidth: 1))
-                            .shadow(color: ink.opacity(0.18), radius: 6, x: 0, y: 4)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("scheduleAdd.save")
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, max(geometry.safeAreaInsets.bottom, 34))
-                }
-            }
+        FigmaScreen(title: "반복 일정 추가", idPrefix: "scheduleAdd", onBack: onBack) {
+            EmptyView()
+        } content: {
+            nameField
+            recurrenceField
+            petField
+            optionsCard
+        } bottom: {
+            FigmaPrimaryButton(title: "저장", identifier: "scheduleAdd.save", height: 50, action: save)
         }
-        .preferredColorScheme(.light)
         .sheet(isPresented: $isChoosingTime) {
             timePicker
                 .presentationDetents([.height(300)])
@@ -172,32 +147,13 @@ private struct ScheduleAddView: View {
         }
     }
 
-    private var header: some View {
-        HStack {
-            Button(action: onBack) {
-                Image("growth_album_back").resizable().frame(width: 16, height: 16)
-                    .frame(width: 36, height: 36).background(glass(radius: 18))
-                    .overlay(Circle().stroke(.white.opacity(0.9), lineWidth: 1))
-                    .frame(width: 44, height: 44, alignment: .leading)
-            }
-            .buttonStyle(.plain).accessibilityLabel("뒤로가기")
-            .accessibilityIdentifier("scheduleAdd.back")
-            Spacer()
-            Text("반복 일정 추가")
-                .font(.custom("Jua", size: 14, relativeTo: .subheadline)).foregroundStyle(ink)
-            Spacer()
-            Color.clear.frame(width: 36, height: 36)
-        }
-        .frame(height: 44)
-    }
-
     private var nameField: some View {
         VStack(alignment: .leading, spacing: 8) {
             label("일정 이름")
             TextField("일정 이름", text: $name)
                 .font(.custom("Jua", size: 13, relativeTo: .body)).foregroundStyle(ink)
-                .padding(.horizontal, 16).frame(height: 46)
-                .background(glass(radius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(.white, lineWidth: 1))
+                .padding(.horizontal, 17).frame(minHeight: 48)
+                .figmaGlass(in: RoundedRectangle(cornerRadius: 14), from: 0.94, to: 0.64)
                 .focused($isNameFocused).submitLabel(.done)
                 .accessibilityIdentifier("scheduleAdd.name")
             if hasAttemptedSave && name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -215,16 +171,19 @@ private struct ScheduleAddView: View {
                     Button { recurrence = option } label: {
                         Text(option.rawValue)
                             .font(.custom("Jua", size: 12, relativeTo: .caption))
-                            .foregroundStyle(recurrence == option ? .white : secondary)
-                            .frame(maxWidth: .infinity).frame(height: 35)
+                            .foregroundStyle(recurrence == option ? .white : CreatureDetailStyle.tertiary)
+                            .frame(maxWidth: .infinity, minHeight: 37)
                             .background {
-                                if recurrence == option { Capsule().fill(green).shadow(color: ink.opacity(0.1), radius: 4, x: 0, y: 2) }
+                                if recurrence == option { Color.clear.figmaSelectedSurface(in: Capsule(), fill: green) }
                             }
+                            .contentShape(Rectangle().inset(by: -4))
                     }.buttonStyle(.plain)
+                    .accessibilityAddTraits(recurrence == option ? .isSelected : [])
                     .accessibilityIdentifier("scheduleAdd.recurrence.\(option.rawValue)")
                 }
             }
-            .padding(3).background(glass(radius: 22)).overlay(Capsule().stroke(.white, lineWidth: 1))
+            .padding(4)
+            .figmaGlass(in: Capsule())
             if recurrence == .weekdays {
                 HStack(spacing: 6) {
                     ForEach(weekdays.indices, id: \.self) { index in
@@ -235,10 +194,10 @@ private struct ScheduleAddView: View {
                             Text(weekdays[index]).font(.custom("Jua", size: 12, relativeTo: .caption))
                                 .foregroundStyle(selected ? .white : secondary)
                                 .frame(width: 40, height: 40)
-                                .background(selected ? green : Color.clear, in: RoundedRectangle(cornerRadius: 20))
-                                .background { if !selected { glass(radius: 20) } }
-                                .overlay(RoundedRectangle(cornerRadius: 20).stroke(.white.opacity(0.9), lineWidth: 1))
+                                .figmaAccentSurface(in: Circle(), isSelected: selected)
+                                .contentShape(Rectangle().inset(by: -3))
                         }.buttonStyle(.plain)
+                            .accessibilityAddTraits(selected ? .isSelected : [])
                             .accessibilityIdentifier("scheduleAdd.weekday.\(index)")
                     }
                 }
@@ -250,7 +209,7 @@ private struct ScheduleAddView: View {
                     Text("\(intervalDays)일마다")
                 }
                 .font(.custom("Jua", size: 12, relativeTo: .caption)).foregroundStyle(secondary)
-                .padding(10).background(glass(radius: 14))
+                .padding(10).figmaGlass(in: RoundedRectangle(cornerRadius: 14), from: 0.94, to: 0.64)
             }
         }
     }
@@ -266,45 +225,64 @@ private struct ScheduleAddView: View {
                     Button {
                         if selected { selectedPets.remove(pet) } else { selectedPets.insert(pet) }
                     } label: {
-                        Text(pet).font(.custom("Jua", size: 12, relativeTo: .caption))
-                            .foregroundStyle(selected ? .white : secondary)
-                            .padding(.horizontal, 14).padding(.vertical, 8)
-                            .background(selected ? green : Color.clear, in: Capsule())
-                            .background { if !selected { glass(radius: 999) } }
-                            .overlay(Capsule().stroke(.white, lineWidth: 1))
+                        FigmaAccentPill(title: pet, isSelected: selected)
                     }.buttonStyle(.plain)
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                         .accessibilityIdentifier("scheduleAdd.pet.\(pet)")
                 }
             }
             Text(selectedPets.isEmpty ? "모든 개체 공통 일정이에요" : "고르지 않으면 모든 개체 공통 일정이 돼요")
-                .font(.custom("Jua", size: 11, relativeTo: .caption)).foregroundStyle(secondary)
+                .font(.custom("Jua", size: 11, relativeTo: .caption)).foregroundStyle(CreatureDetailStyle.tertiary)
+                .frame(minHeight: 16)
         }
     }
 
     private var optionsCard: some View {
         VStack(spacing: 0) {
             Button { isChoosingTime = true } label: {
-                HStack {
-                    Text("알림 시간").foregroundStyle(ink)
-                    Spacer()
-                    Text(notificationTime.formatted(date: .omitted, time: .shortened)).foregroundStyle(secondary)
-                }.font(.custom("Jua", size: 13, relativeTo: .body)).padding(.vertical, 14)
+                optionRow(
+                    title: "알림 시간",
+                    value: notificationTime.formatted(
+                        .dateTime.hour(.defaultDigits(amPM: .abbreviated)).minute(.twoDigits)
+                            .locale(Locale(identifier: "ko_KR"))
+                    )
+                )
             }.buttonStyle(.plain).accessibilityIdentifier("scheduleAdd.notificationTime")
-            Rectangle().fill(ScheduleInventoryPalette.border).frame(height: 1)
+            CreatureDetailStyle.line.frame(height: 1).accessibilityHidden(true)
             Button { isChoosingEndDate = true } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("종료일").foregroundStyle(ink)
-                        Text("지나면 자동으로 끝나요").font(.custom("Jua", size: 11, relativeTo: .caption)).foregroundStyle(secondary)
-                    }
-                    Spacer()
-                    Text(endDate?.formatted(date: .numeric, time: .omitted) ?? "없음").foregroundStyle(secondary)
-                }.font(.custom("Jua", size: 13, relativeTo: .body)).padding(.vertical, 14)
+                optionRow(
+                    title: "종료일",
+                    subtitle: "지나면 자동으로 끝나요",
+                    value: endDate?.formatted(
+                        .verbatim(
+                            "\(year: .defaultDigits).\(month: .twoDigits).\(day: .twoDigits)",
+                            timeZone: .current, calendar: Calendar(identifier: .gregorian)
+                        )
+                    ) ?? "없음"
+                )
             }.buttonStyle(.plain).accessibilityIdentifier("scheduleAdd.endDate")
         }
-        .padding(.horizontal, 16).padding(.vertical, 4)
-        .background(glass(radius: 22)).overlay(RoundedRectangle(cornerRadius: 22).stroke(.white, lineWidth: 1))
-        .shadow(color: ink.opacity(0.08), radius: 12, x: 0, y: 8)
+        .padding(.horizontal, 17).padding(.vertical, 5)
+        .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
+    }
+
+    private func optionRow(title: String, subtitle: String? = nil, value: String) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).foregroundStyle(ink).frame(minHeight: 18)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.custom("Jua", size: 11, relativeTo: .caption))
+                        .foregroundStyle(CreatureDetailStyle.tertiary)
+                        .frame(minHeight: 16)
+                }
+            }
+            Spacer()
+            Text(value).foregroundStyle(secondary)
+        }
+        .font(.custom("Jua", size: 13, relativeTo: .body))
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
     }
 
     private var timePicker: some View {
@@ -332,12 +310,7 @@ private struct ScheduleAddView: View {
 
     private func label(_ text: String) -> some View {
         Text(text).font(.custom("Jua", size: 12, relativeTo: .caption)).foregroundStyle(secondary)
-    }
-
-    private func glass(radius: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: radius, style: .continuous).fill(.ultraThinMaterial)
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(LinearGradient(colors: [.white.opacity(0.94), .white.opacity(0.64)], startPoint: .topLeading, endPoint: .bottomTrailing)))
+            .frame(minHeight: 17)
     }
 
     private func save() {

@@ -199,28 +199,7 @@ struct NotificationSettingsView: View {
         }
         .padding(19)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    .white.opacity(0.88),
-                                    Color(red: 243 / 255, green: 226 / 255, blue: 194 / 255).opacity(0.75)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .strokeBorder(.white, lineWidth: 1)
-                        .allowsHitTesting(false)
-                }
-        }
+        .figmaAmberGlass()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("notificationPermissionOff.banner")
     }

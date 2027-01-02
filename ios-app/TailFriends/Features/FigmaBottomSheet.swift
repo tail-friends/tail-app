@@ -4,14 +4,16 @@ extension View {
     /// Figma 하단 시트: 초록색 배경막 위에 화면 가장자리까지 닿는 흰 시트를 올린다.
     /// 시스템 시트는 iOS 26부터 가장자리에서 떨어져 떠 있어 쓰지 않는다.
     func figmaBottomSheet<Content: View>(
-        isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> Content
+        isPresented: Binding<Bool>, isGlass: Bool = false, @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        modifier(FigmaBottomSheet(isPresented: isPresented, sheetContent: content))
+        modifier(FigmaBottomSheet(isPresented: isPresented, isGlass: isGlass, sheetContent: content))
     }
 }
 
 private struct FigmaBottomSheet<SheetContent: View>: ViewModifier {
     @Binding var isPresented: Bool
+    /// 뒤 화면이 흐리게 비치는 시트. 기본은 불투명한 흰 시트다.
+    let isGlass: Bool
     @ViewBuilder let sheetContent: () -> SheetContent
     @State private var dragOffset: CGFloat = 0
     @State private var presentationCount = 0
@@ -73,10 +75,16 @@ private struct FigmaBottomSheet<SheetContent: View>: ViewModifier {
         .frame(maxWidth: .infinity)
         .padding(.bottom, 1)
         .background {
-            shape
-                .fill(.white)
-                .shadow(color: Color(red: 31 / 255, green: 28 / 255, blue: 26 / 255).opacity(0.05), radius: 12, y: 8)
-                .ignoresSafeArea(edges: .bottom)
+            if isGlass {
+                Color.clear
+                    .figmaGlass(in: shape, from: 0.94, to: 0.64)
+                    .ignoresSafeArea(edges: .bottom)
+            } else {
+                shape
+                    .fill(.white)
+                    .shadow(color: Color(red: 31 / 255, green: 28 / 255, blue: 26 / 255).opacity(0.05), radius: 12, y: 8)
+                    .ignoresSafeArea(edges: .bottom)
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
@@ -93,22 +101,24 @@ struct FigmaSheetHeader: View {
     let title: String
     let subtitle: String
     let idPrefix: String
+    /// 09-16처럼 줄 높이가 넉넉한 시트.
+    var isLoose = false
     let onClose: () -> Void
 
     var body: some View {
         HStack {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: isLoose ? 2 : 0) {
                 Text(title)
                     .font(.custom("Jua", size: 16, relativeTo: .headline))
                     .tracking(-0.3)
                     .foregroundStyle(CreatureDetailStyle.ink)
-                    .frame(minHeight: 22)
+                    .frame(minHeight: isLoose ? 23 : 22)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("\(idPrefix).title")
                 Text(subtitle)
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
                     .foregroundStyle(CreatureDetailStyle.tertiary)
-                    .frame(minHeight: 14)
+                    .frame(minHeight: isLoose ? 16 : 14)
                     .accessibilityIdentifier("\(idPrefix).subtitle")
             }
 

@@ -35,7 +35,6 @@ enum BreedingRecordPalette {
     static let secondary = Color(red: 107 / 255.0, green: 103 / 255.0, blue: 94 / 255.0)
     static let tertiary = Color(red: 115 / 255.0, green: 110 / 255.0, blue: 101 / 255.0)
     static let border = Color(red: 230 / 255.0, green: 225 / 255.0, blue: 214 / 255.0)
-    static let forest = Color(red: 47 / 255.0, green: 107 / 255.0, blue: 87 / 255.0)
+    static let success = Color(red: 51 / 255.0, green: 107 / 255.0, blue: 65 / 255.0)
     static let successBackground = Color(red: 228 / 255.0, green: 238 / 255.0, blue: 223 / 255.0)
-    static let shadow = Color(red: 61 / 255.0, green: 51 / 255.0, blue: 41 / 255.0).opacity(0.08)
 }
