@@ -9,6 +9,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
 import '../../auth/presentation/login_screen.dart';
+import '../data/today_repository.dart';
 
 const todayTasksPreviewNotice =
     '이 화면은 Figma 디자인 미리보기입니다. 10월 20일 일정, 개체 정보, 건강 경고와 완료 상태는 예시이며 실제 기록 조회나 저장은 실행되지 않습니다.';
@@ -142,7 +143,9 @@ const _sections = <({String id, String title, List<_TaskPreview> tasks})>[
 
 /// Figma 10 only. No record, schedule, health calculation or storage service.
 class TodayTasksScreen extends StatefulWidget {
-  const TodayTasksScreen.preview({super.key});
+  const TodayTasksScreen.preview({super.key}) : snapshot = null;
+  const TodayTasksScreen.data(this.snapshot, {super.key});
+  final TodaySnapshot? snapshot;
   @override
   State<TodayTasksScreen> createState() => _TodayTasksScreenState();
 }
@@ -162,6 +165,33 @@ class _TodayTasksScreenState extends State<TodayTasksScreen> {
         color: color,
         letterSpacing: size == 13 || size == 10 ? -0.1 : 0,
       );
+
+  List<({String id, String title, List<_TaskPreview> tasks})>
+  get _visibleSections {
+    final data = widget.snapshot;
+    if (data == null) return _sections;
+    const titles = ['지난 급여', '오늘 급여', '일정', '건강 경고', '완료'];
+    return [
+      for (final category in TodayCategory.values)
+        if (data.tasks.any((task) => task.category == category))
+          (
+            id: category.name,
+            title: titles[category.index],
+            tasks: [
+              for (final task in data.tasks.where(
+                (task) => task.category == category,
+              ))
+                _TaskPreview(
+                  task.key,
+                  task.title,
+                  task.description,
+                  task.title.characters.first,
+                  _Treatment.values[category.index],
+                ),
+            ],
+          ),
+    ];
+  }
 
   void _notice(String message) {
     final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
@@ -196,7 +226,7 @@ class _TodayTasksScreenState extends State<TodayTasksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!kDebugMode) return const LoginScreen();
+    if (!kDebugMode && widget.snapshot == null) return const LoginScreen();
     return PopScope(
       canPop: Navigator.of(context).canPop(),
       onPopInvokedWithResult: (didPop, _) {
@@ -248,9 +278,15 @@ class _TodayTasksScreenState extends State<TodayTasksScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               _header(),
+                              if (widget.snapshot != null &&
+                                  widget.snapshot!.tasks.isEmpty)
+                                const Padding(
+                                  padding: EdgeInsets.all(24),
+                                  child: Text('오늘 할 일이 없어요.'),
+                                ),
                               const SizedBox(height: 10.5),
                               for (final (index, section)
-                                  in _sections.indexed) ...[
+                                  in _visibleSections.indexed) ...[
                                 if (index > 0) const SizedBox(height: 16),
                                 Padding(
                                   padding: const EdgeInsets.only(top: 4),
@@ -360,7 +396,10 @@ class _TodayTasksScreenState extends State<TodayTasksScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('10월 20일 화요일', style: _style(11, 14, _muted)),
+              Text(
+                widget.snapshot?.date ?? '10월 20일 화요일',
+                style: _style(11, 14, _muted),
+              ),
               Semantics(
                 header: true,
                 child: Text('오늘 할 일', style: _style(13, 19)),
@@ -409,12 +448,18 @@ class _TodayTasksScreenState extends State<TodayTasksScreen> {
       label:
           '${task.title}, ${task.description}, ${task.status ?? (done ? '완료 예시' : '일정 예시')}',
       excludeSemantics: true,
-      onTap: () => _notice(_previewActionNotice),
+      onTap: () => _notice(
+        widget.snapshot == null ? _previewActionNotice : '이 동작은 아직 연결되지 않았습니다.',
+      ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           key: ValueKey('today_tasks_row_${task.id}'),
-          onTap: () => _notice(_previewActionNotice),
+          onTap: () => _notice(
+            widget.snapshot == null
+                ? _previewActionNotice
+                : '이 동작은 아직 연결되지 않았습니다.',
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 14),
             child: Opacity(
