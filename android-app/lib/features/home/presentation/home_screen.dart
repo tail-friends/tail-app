@@ -20,6 +20,7 @@ import '../../pets/presentation/animal_detail_screen.dart';
 import '../../profile/presentation/account_management_screen.dart';
 import '../../records/presentation/feeding_record_sheet.dart';
 import '../../records/presentation/records_list_screen.dart';
+import 'today_tasks_service.dart';
 
 part 'home_first_visit_content.dart';
 
@@ -399,6 +400,17 @@ class HomeScreen extends StatelessWidget {
                                 );
                                 return;
                               }
+                            }
+                            if (tab == AppTab.habitat &&
+                                _phase != null &&
+                                AppApiScope.authOf(context)?.canUseApis ==
+                                    true) {
+                              Navigator.of(context).push<void>(
+                                MaterialPageRoute(
+                                  builder: (_) => const TodayTasksService(),
+                                ),
+                              );
+                              return;
                             }
                             if (tab == AppTab.records && _phase != null) {
                               final auth = AppApiScope.authOf(context);
