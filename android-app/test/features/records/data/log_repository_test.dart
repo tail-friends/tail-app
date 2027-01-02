@@ -8,6 +8,7 @@ import 'package:tail_friends/core/network/api_client.dart';
 import 'package:tail_friends/core/network/api_configuration.dart';
 import 'package:tail_friends/core/network/api_exception.dart';
 import 'package:tail_friends/features/records/data/log_create_request.dart';
+import 'package:tail_friends/features/records/data/log_list_response.dart';
 import 'package:tail_friends/features/records/data/log_repository.dart';
 
 class Adapter implements HttpClientAdapter {
@@ -223,4 +224,145 @@ void main() {
       );
     },
   );
+
+  test('GETs exact log query and parses cursor page', () async {
+    final adapter = Adapter([
+      (
+        200,
+        {
+          'success': true,
+          'data': {
+            'logs': [
+              {
+                'id': 14,
+                'type': 'FEED',
+                'date': '2026-12-30',
+                'food': '귀뚜라미',
+                'count': 5,
+                'refused': false,
+                'dusted': false,
+                'memo': '',
+              },
+            ],
+            'nextCursor': 14,
+          },
+          'error': null,
+        },
+      ),
+    ]);
+    final api = client(adapter);
+    addTearDown(() => api.close(force: true));
+    final page = await ApiLogRepository(
+      api,
+      isAuthenticated: () => true,
+    ).loadLogs(animalId: 42, type: LogRecordType.feed, cursor: 18, size: 20);
+
+    expect(adapter.calls, 1);
+    expect(adapter.lastRequest!.method, 'GET');
+    expect(adapter.lastRequest!.path, '/api/v1/logs');
+    expect(adapter.lastRequest!.queryParameters, {
+      'animalId': 42,
+      'type': 'FEED',
+      'cursor': 18,
+      'size': 20,
+    });
+    expect(page.logs.single.id, 14);
+    expect(page.nextCursor, 14);
+  });
+
+  test('omits type and cursor for all records first page', () async {
+    final adapter = Adapter([
+      (
+        200,
+        {
+          'success': true,
+          'data': {'logs': [], 'nextCursor': null},
+          'error': null,
+        },
+      ),
+    ]);
+    final api = client(adapter);
+    addTearDown(() => api.close(force: true));
+    final page = await ApiLogRepository(
+      api,
+      isAuthenticated: () => true,
+    ).loadLogs(animalId: 42);
+
+    expect(page.logs, isEmpty);
+    expect(adapter.lastRequest!.queryParameters, {'animalId': 42, 'size': 20});
+  });
+
+  test('blocks unauthenticated log reads before transport', () async {
+    final adapter = Adapter([]);
+    final api = client(adapter);
+    addTearDown(() => api.close(force: true));
+    final repo = ApiLogRepository(api, isAuthenticated: () => false);
+
+    await expectLater(
+      repo.loadLogs(animalId: 42),
+      throwsA(isA<LogAuthenticationRequired>()),
+    );
+    expect(adapter.calls, 0);
+  });
+
+  test('rejects server page sizes outside the controller contract', () async {
+    final adapter = Adapter([]);
+    final api = client(adapter);
+    addTearDown(() => api.close(force: true));
+    final repo = ApiLogRepository(api, isAuthenticated: () => true);
+
+    await expectLater(
+      repo.loadLogs(animalId: 42, size: 101),
+      throwsArgumentError,
+    );
+    await expectLater(repo.loadLogs(animalId: 0), throwsArgumentError);
+    expect(adapter.calls, 0);
+  });
+
+  test('maps HTTP 401 and timeout without exposing response details', () async {
+    final unauthorizedAdapter = Adapter([
+      (
+        401,
+        {
+          'success': false,
+          'data': null,
+          'error': {'code': 'UNAUTHORIZED', 'message': 'expired'},
+        },
+      ),
+    ]);
+    final unauthorizedClient = client(unauthorizedAdapter);
+    addTearDown(() => unauthorizedClient.close(force: true));
+    final repo = ApiLogRepository(
+      unauthorizedClient,
+      isAuthenticated: () => true,
+    );
+    await expectLater(
+      repo.loadLogs(animalId: 42),
+      throwsA(
+        isA<ApiException>().having((error) => error.statusCode, 'status', 401),
+      ),
+    );
+
+    final timeoutAdapter = Adapter([
+      DioException(
+        requestOptions: RequestOptions(path: '/api/v1/logs'),
+        type: DioExceptionType.receiveTimeout,
+      ),
+    ]);
+    final timeoutClient = client(timeoutAdapter);
+    addTearDown(() => timeoutClient.close(force: true));
+    await expectLater(
+      ApiLogRepository(
+        timeoutClient,
+        isAuthenticated: () => true,
+      ).loadLogs(animalId: 42),
+      throwsA(
+        isA<ApiException>().having(
+          (error) => error.kind,
+          'kind',
+          ApiFailureKind.timeout,
+        ),
+      ),
+    );
+  });
 }
