@@ -166,6 +166,14 @@ WeightGraphResponse, WeightPoint 계약을 기준으로 구현했다. 실제 개
 
 ## 기록 목록 조회 — API-LOG-GET-LOGS
 
+기록 삭제 `API-LOG-DELETE`는 기존 목록의 실제 기록 ID와 확인 창을 연결했다.
+정상 응답은 DELETE /api/v1/logs/{logId}의 본문 없는 HTTP 204이며,
+실제 개발 서버 삭제 요청은 보내지 않았다. 계약 기반 테스트의 204와 실서버
+응답을 구분한다. 타임아웃·응답 유실은 결과 불명으로 유지하고 동일 화면에서
+자동·중복 삭제를 차단한다. 목록을 재조회해 확인하며, 실제 인증 계정과 승인된
+삭제용 데이터로 일반 사용자 동선 및 연관 정보 갱신을 추가 검증해야 한다.
+completed:false를 유지한다.
+
 Android `feat/android-record-log-list-api`에서 `GET /api/v1/logs`를 기존 기록 목록
 화면에 연결했다. 백엔드 develop 계약상 `animalId`는 필수이고 `type`, `cursor`는
 선택, `size`는 기본 20이며 1–100 범위다. 응답은 `logs`와 다음 페이지가 없을 때

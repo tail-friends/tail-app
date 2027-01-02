@@ -10,6 +10,9 @@ import 'package:tail_friends/features/records/presentation/log_list_controller.d
 
 class FakeLogRepository implements LogRepository {
   @override
+  Future<void> deleteLog(int logId, {CancelToken? cancelToken}) async {}
+
+  @override
   Future<LogRecord> updateFeed(
     int logId,
     LogFeedUpdate request, {
