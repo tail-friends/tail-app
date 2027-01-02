@@ -66,6 +66,7 @@ struct CreatureDetailHabitatCard: View {
     let idPrefix: String
     var bubble: String?
     var bubbleOpacity = 1.0
+    var themeOpacity = 0.45
     let onBack: () -> Void
     let onEdit: () -> Void
     var onBubble: (() -> Void)?
@@ -105,7 +106,7 @@ struct CreatureDetailHabitatCard: View {
             .padding(12)
 
             tappable(onTheme) { CreatureDetailPill(title: "사막 · 평소") }
-                .opacity(0.45)
+                .opacity(themeOpacity)
                 .offset(x: 12, y: 186)
         }
         .frame(height: 230)

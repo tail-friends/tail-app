@@ -488,7 +488,14 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.buttons["batchCleaning.save"].frame.minY, 760, accuracy: 12)
         XCTAssertEqual(app.buttons["batchCleaning.mode.partial"].value as? String, "선택됨")
         XCTAssertEqual(app.buttons["batchCleaning.mode.full"].value as? String, "선택 안 됨")
-        XCTAssertTrue(app.staticTexts["batchCleaning.sampleCopy"].label.hasPrefix("미리보기 ·"))
+        XCTAssertEqual(
+            app.staticTexts["batchCleaning.sampleCopy"].label,
+            "저장 후 5초 동안 되돌릴 수 있어요 · 하나라도 실패하면 전부 저장하지 않아요"
+        )
+        // Figma 10-4: 행 높이 65 + 구분선 1, 상태 버튼 높이 35, 버튼 사이 6.
+        let normal = app.buttons["batchCleaning.condition.0.normal"].frame
+        XCTAssertEqual(app.buttons["batchCleaning.condition.1.normal"].frame.minY - normal.minY, 66, accuracy: 1)
+        XCTAssertEqual(app.buttons["batchCleaning.condition.0.soft"].frame.midX - normal.midX, 54, accuracy: 4)
         XCTAssertTrue(app.buttons["batchCleaning.save"].exists)
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
@@ -524,7 +531,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["batchCleaning.preview.disclosure"].exists)
     }
 
-    func testBatchFeedingConfirmationPreviewUsesSampleStateAndNeverClaimsSaved() {
+    func testBatchFeedingConfirmationPreviewUsesSampleStateAndExplainsSaveIsNotConnected() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-batch-feeding-confirmation")
         app.launch()
@@ -532,15 +539,23 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["batchFeeding.title"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["batchFeeding.title"].label, "3마리 급여 완료")
         XCTAssertTrue(app.staticTexts["batchFeeding.hint"].exists)
-        XCTAssertTrue(app.staticTexts["batchFeeding.sampleCopy"].label.hasPrefix("안내 시안 ·"))
-        XCTAssertTrue(app.descendants(matching: .any)["batchFeeding.staticToastPreview"].exists)
+        XCTAssertEqual(app.staticTexts["batchFeeding.sampleCopy"].label, "하나라도 저장에 실패하면 전부 저장하지 않아요")
+        let toast = app.descendants(matching: .any)["batchFeeding.staticToastPreview"]
+        XCTAssertTrue(toast.label.contains("실제 기록은 저장되지 않았어요"))
+        // Figma 10-3: 토스트 높이 44, 저장 버튼까지 12, 행 높이 107.
+        XCTAssertEqual(toast.frame.height, 44, accuracy: 1)
+        XCTAssertEqual(app.buttons["batchFeeding.save"].frame.minY - toast.frame.maxY, 12, accuracy: 1)
+        XCTAssertEqual(
+            app.staticTexts["batchFeeding.name.1"].frame.midY - app.staticTexts["batchFeeding.name.0"].frame.midY,
+            107, accuracy: 1
+        )
         XCTAssertEqual(app.buttons["batchFeeding.back"].frame.minY, 62, accuracy: 8)
         XCTAssertEqual(app.staticTexts["batchFeeding.hint"].frame.minY, 120, accuracy: 8)
 
-        let leoSwitch = app.buttons["batchFeeding.didNotEat.0"]
-        let haruSwitch = app.buttons["batchFeeding.didNotEat.2"]
-        XCTAssertEqual(leoSwitch.value as? String, "꺼짐")
-        XCTAssertEqual(haruSwitch.value as? String, "켜짐")
+        let leoSwitch = app.switches["batchFeeding.didNotEat.0"]
+        let haruSwitch = app.switches["batchFeeding.didNotEat.2"]
+        XCTAssertEqual(leoSwitch.value as? String, "0")
+        XCTAssertEqual(haruSwitch.value as? String, "1")
         XCTAssertEqual(app.buttons["batchFeeding.save"].frame.minY, 760, accuracy: 12)
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
@@ -549,9 +564,9 @@ final class TailFriendsUITests: XCTestCase {
         add(screenshot)
 
         leoSwitch.tap()
-        XCTAssertEqual(leoSwitch.value as? String, "켜짐")
+        XCTAssertEqual(leoSwitch.value as? String, "1")
         leoSwitch.tap()
-        XCTAssertEqual(leoSwitch.value as? String, "꺼짐")
+        XCTAssertEqual(leoSwitch.value as? String, "0")
 
         let leoFood = app.buttons["batchFeeding.food.0"]
         XCTAssertEqual(leoFood.label, "귀뚜라미")
@@ -583,6 +598,11 @@ final class TailFriendsUITests: XCTestCase {
             NSPredicate(format: "label BEGINSWITH %@", "레오, 크레스티드 게코")
         ).firstMatch
         XCTAssertTrue(overdueRow.exists)
+        // Figma 10-2: 행 높이 64, 아래 막대 높이 49이며 화면 아래에서 24 위.
+        XCTAssertEqual(overdueRow.frame.height, 64, accuracy: 1)
+        let bar = app.otherElements["batchRecord.batchBar"].frame
+        XCTAssertEqual(bar.height, 49, accuracy: 1)
+        XCTAssertEqual(app.frame.maxY - bar.maxY, 24, accuracy: 2)
         overdueRow.tap()
         XCTAssertEqual(app.staticTexts["batchRecord.selectedCount"].label, "2마리 선택")
 
@@ -639,7 +659,16 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["todayTasks.multiSelect"].exists)
         XCTAssertTrue(app.staticTexts["todayTasks.allDone"].exists)
         XCTAssertTrue(app.staticTexts["todayTasks.dormantNotice"].exists)
-        XCTAssertEqual(app.staticTexts["todayTasks.completedCount"].label, "4")
+        XCTAssertEqual(app.staticTexts["todayTasks.sectionCount.완료"].label, "4")
+        // Figma 10-1: 행 높이 64 + 구분선 1, 안내 문구까지 14.
+        XCTAssertEqual(
+            app.staticTexts["todayTasks.row.leo.name"].frame.midY - app.staticTexts["todayTasks.row.wook.name"].frame.midY,
+            65, accuracy: 1
+        )
+        XCTAssertEqual(
+            app.staticTexts["todayTasks.dormantNotice"].frame.midY - app.staticTexts["todayTasks.allDone"].frame.midY,
+            32, accuracy: 1
+        )
 
         let expectedRows = [
             ("wook", "욱이", "급여 · 귀뚜라미 5마리"),
@@ -663,7 +692,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(actionNotice.staticTexts["여러 개 선택은 화면 미리보기용 버튼이며 아직 연결되지 않았어요."].exists)
         actionNotice.buttons["확인"].tap()
 
-        app.buttons["todayTasks.tab.기록"].tap()
+        app.buttons["todayTasks.tab.records"].tap()
         XCTAssertTrue(app.alerts["미리보기"].waitForExistence(timeout: 2))
         app.alerts.buttons["확인"].tap()
 
@@ -3984,6 +4013,11 @@ final class TailFriendsUITests: XCTestCase {
             "캐릭터는 은신처에서 잠들고, 종료일에 깨어나요"
         )
         XCTAssertEqual(app.staticTexts["coolingMode.preview.disclaimer"].label, "중간에 끄면 바로 일반 상태로 돌아가요")
+        // Figma 05-g: 제목은 화면 아래에서 351, 시작 버튼은 높이 48에 아래 여백 34.
+        XCTAssertEqual(app.frame.maxY - app.staticTexts["coolingMode.title"].frame.minY, 350, accuracy: 4)
+        let start = app.buttons["coolingMode.start"].frame
+        XCTAssertEqual(start.height, 48, accuracy: 1)
+        XCTAssertEqual(app.frame.maxY - start.maxY, 34, accuracy: 2)
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 05-g cooling mode preview"

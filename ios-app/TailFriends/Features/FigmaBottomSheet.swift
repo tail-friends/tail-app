@@ -175,6 +175,8 @@ struct FigmaSegmentedControl<Value: Hashable>: View {
     let options: [(value: Value, title: String, identifier: String)]
     @Binding var selection: Value
     var isOnWhite = true
+    /// 선택한 칸이 초록색인 선택 바. 줄 높이가 1pt 더 높다.
+    var isAccent = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
@@ -184,11 +186,15 @@ struct FigmaSegmentedControl<Value: Hashable>: View {
                 Button { selection = option.value } label: {
                     Text(option.title)
                         .font(.custom("Jua", size: 12, relativeTo: .caption))
-                        .foregroundStyle(isSelected ? CreatureDetailStyle.ink : CreatureDetailStyle.tertiary)
-                        .frame(maxWidth: .infinity, minHeight: 16)
-                        .padding(.vertical, isSelected ? 9 : 8)
+                        .foregroundStyle(
+                            !isSelected ? CreatureDetailStyle.tertiary : isAccent ? .white : CreatureDetailStyle.ink
+                        )
+                        .frame(maxWidth: .infinity, minHeight: isAccent ? 17 : 16)
+                        .padding(.vertical, (isSelected ? 9 : 8) + (isAccent ? 1 : 0))
                         .background {
-                            if isSelected { Color.clear.figmaSelectedSurface(in: Capsule()) }
+                            if isSelected {
+                                Color.clear.figmaSelectedSurface(in: Capsule(), fill: isAccent ? CreatureDetailStyle.green : .white)
+                            }
                         }
                         .contentShape(Rectangle().inset(by: -5))
                 }

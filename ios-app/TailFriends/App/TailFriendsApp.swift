@@ -1145,36 +1145,11 @@ private struct CoolingModePreviewHost: View {
     @State private var isCoolingPreviewPresented = true
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .bottom) {
-                CreatureDetailFeedingFormView(startsWithRefusal: true)
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-
-                if isCoolingPreviewPresented {
-                    Color(red: 47.0 / 255, green: 107.0 / 255, blue: 87.0 / 255)
-                        .opacity(0.2)
-                        .ignoresSafeArea()
-
-                    Color.white
-                        .frame(height: 34)
-                        .frame(maxHeight: .infinity, alignment: .bottom)
-                        .allowsHitTesting(false)
-
-                    CoolingModePreviewView {
-                        withAnimation(.easeInOut(duration: 0.18)) {
-                            isCoolingPreviewPresented = false
-                        }
-                    }
-                    .frame(width: geometry.size.width, height: 385, alignment: .top)
-                    .transition(.move(edge: .bottom))
-                }
+        CreatureDetailFeedingFormView(startsWithRefusal: true, isBehindCoolingSheet: true)
+            .figmaBottomSheet(isPresented: $isCoolingPreviewPresented) {
+                CoolingModePreviewView { isCoolingPreviewPresented = false }
             }
-            .frame(width: geometry.size.width, height: geometry.size.height)
-        }
-        .ignoresSafeArea(edges: .bottom)
-        .animation(.easeInOut(duration: 0.18), value: isCoolingPreviewPresented)
-        .preferredColorScheme(.light)
+            .preferredColorScheme(.light)
     }
 }
 
