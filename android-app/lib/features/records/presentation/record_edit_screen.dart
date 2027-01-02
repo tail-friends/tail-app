@@ -9,6 +9,11 @@ import '../../../core/design_system/design_system.dart';
 import '../../../core/design_system/widgets/app_glass_surface.dart';
 import '../../auth/presentation/login_screen.dart';
 import 'record_sheet_controls.dart';
+import 'package:dio/dio.dart';
+import '../data/log_list_response.dart';
+import '../data/log_feed_update.dart';
+import '../../../core/network/api_exception.dart';
+import '../data/log_repository.dart';
 
 TextStyle _text(double size, {Color color = const Color(0xFF2B2A26)}) =>
     AppTypography.bodyRegular.copyWith(
@@ -37,24 +42,99 @@ TextStyle _text(double size, {Color color = const Color(0xFF2B2A26)}) =>
 
 /// Debug-only editor fixture. No record repository, date math or persistence.
 class RecordEditScreen extends StatefulWidget {
-  const RecordEditScreen.preview({super.key});
+  const RecordEditScreen.preview({super.key}) : record = null, onSave = null;
+  const RecordEditScreen.service({
+    required this.record,
+    required this.onSave,
+    super.key,
+  });
+  final LogRecord? record;
+  final Future<LogRecord> Function(LogFeedUpdate request, CancelToken token)?
+  onSave;
   @override
   State<RecordEditScreen> createState() => _RecordEditScreenState();
 }
 
 class _RecordEditScreenState extends State<RecordEditScreen> {
-  static const _foods = ['귀뚜라미', '밀웜', '듀비아'];
+  late final List<String> _foods;
+  bool _saving = false, _uncertain = false;
+  CancelToken? _request;
+  @override
+  void initState() {
+    super.initState();
+    final record = widget.record;
+    _foods = ['귀뚜라미', '밀웜', '듀비아'];
+    if (record != null) {
+      final food = record.food ?? '';
+      if (!_foods.contains(food)) _foods.add(food);
+      _food = _foods.indexOf(food);
+      _quantity = record.count ?? 0;
+      _refused = record.refused ?? false;
+      _memo.text = record.memo ?? '';
+    }
+  }
+
   final _memo = TextEditingController(text: kDebugMode ? '첫 마리부터 바로 사냥' : '');
   final _memoRegion = GlobalKey();
   int _food = 0, _quantity = 5;
   bool _refused = false;
   @override
   void dispose() {
+    _request?.cancel();
     _memo.dispose();
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (widget.record != null) {
+      if (_saving || _uncertain) return;
+      final LogFeedUpdate request;
+      try {
+        request = LogFeedUpdate(
+          original: widget.record!,
+          food: _foods[_food],
+          count: _refused ? 0 : _quantity,
+          refused: _refused,
+          memo: _memo.text,
+        );
+      } on ArgumentError {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('먹이와 메모 입력 길이를 확인해 주세요.')));
+        return;
+      }
+      if (request.isEmpty) {
+        Navigator.pop(context, false);
+        return;
+      }
+      setState(() => _saving = true);
+      final token = CancelToken();
+      _request = token;
+      try {
+        await widget.onSave!(request, token);
+        if (mounted && !token.isCancelled) Navigator.pop(context, true);
+      } catch (error) {
+        if (!mounted || token.isCancelled) return;
+        _uncertain =
+            error is! LogAuthenticationRequired &&
+            !(error is ApiException &&
+                error.statusCode != null &&
+                error.statusCode! < 500);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _uncertain
+                  ? '저장 결과를 확인하지 못했어요. 돌아가서 기록을 다시 확인해 주세요.'
+                  : '기록을 수정하지 못했어요. 로그인 상태와 입력을 확인해 주세요.',
+            ),
+          ),
+        );
+      } finally {
+        if (mounted) setState(() => _saving = false);
+      }
+      return;
+    }
+
     FocusScope.of(context).unfocus();
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -269,7 +349,7 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
           runSpacing: 4,
           children: [
             Text('날짜', style: _text(13, color: const Color(0xFF6B675E))),
-            Text('10월 16일 (금)', style: _text(13)),
+            Text(widget.record?.date ?? '10월 16일 (금)', style: _text(13)),
           ],
         ),
         const SizedBox(height: 14),
@@ -321,7 +401,7 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
   );
   @override
   Widget build(BuildContext context) {
-    if (!kDebugMode) return const LoginScreen();
+    if (!kDebugMode && widget.record == null) return const LoginScreen();
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -388,7 +468,7 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
                       label: '저장',
                       backgroundColor: const Color(0xFF2F6B57),
                       textStyle: _text(14),
-                      onPressed: _save,
+                      onPressed: _saving || _uncertain ? null : _save,
                     ),
                   ),
                 ],
