@@ -9,6 +9,8 @@ struct FigmaScreen<Trailing: View, Content: View, Bottom: View>: View {
     var titleIdentifier: String?
     var warmY: CGFloat = 500
     var spacing: CGFloat = 18
+    /// 뒤로 대신 닫기 버튼을 쓰는 화면. 식별자도 `idPrefix.close`가 된다.
+    var isClose = false
     let onBack: () -> Void
     @ViewBuilder var trailing: () -> Trailing
     @ViewBuilder var content: () -> Content
@@ -54,7 +56,7 @@ struct FigmaScreen<Trailing: View, Content: View, Bottom: View>: View {
             }
 
             HStack {
-                FigmaBackButton(identifier: "\(idPrefix).back", action: onBack)
+                FigmaBackButton(identifier: "\(idPrefix).\(isClose ? "close" : "back")", isClose: isClose, action: onBack)
                 Spacer()
                 trailing()
             }
@@ -85,6 +87,8 @@ struct FigmaListCard<Item: Identifiable, Row: View>: View {
 struct FigmaGlassButton: View {
     let title: String
     let identifier: String
+    /// 화면의 보조 버튼은 더 옅고 그림자가 없다.
+    var isSubtle = false
     let action: () -> Void
 
     var body: some View {
@@ -94,7 +98,7 @@ struct FigmaGlassButton: View {
                 .tracking(-0.2)
                 .foregroundStyle(CreatureDetailStyle.ink)
                 .frame(maxWidth: .infinity, minHeight: 50)
-                .figmaGlass(in: Capsule(), from: 0.94, to: 0.64, isElevated: true)
+                .figmaGlass(in: Capsule(), from: isSubtle ? 0.7 : 0.94, to: isSubtle ? 0.35 : 0.64, isElevated: !isSubtle)
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
