@@ -57,6 +57,9 @@ struct LoginView: View {
                         .padding(.horizontal, 24)
                     }
                     .accessibilityIdentifier("login.scroll")
+#if DEBUG
+                    .accessibilityHidden(isConsentPresented)
+#endif
 
                     if showsLoginFailure {
                         FailureToast(

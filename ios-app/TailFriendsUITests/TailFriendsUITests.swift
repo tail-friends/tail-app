@@ -2254,7 +2254,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(notificationConsent.frame.minY - photoConsent.frame.maxY, 20, accuracy: 1)
         XCTAssertEqual(continueButton.frame.height, 48, accuracy: 1)
         XCTAssertEqual(app.frame.maxY - continueButton.frame.maxY, 34, accuracy: 2)
-        XCTAssertFalse(app.buttons["login.apple.button"].isHittable)
+        XCTAssertFalse(app.buttons["login.apple.button"].exists)
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 01-1 consent preview — iPhone 17e"
