@@ -2247,6 +2247,15 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(notificationConsent.isSelected)
         XCTAssertTrue(continueButton.isEnabled)
 
+        // Figma 01-1: 제목이 화면 위에서 362, 항목 간격 20, 버튼 높이 48이며 아래 여백은 34다.
+        let title = app.staticTexts["consent.title"].frame
+        XCTAssertEqual(app.frame.maxY - title.minY, 482, accuracy: 6)
+        XCTAssertEqual(imageConsent.frame.minY - personalConsent.frame.maxY, 20, accuracy: 1)
+        XCTAssertEqual(notificationConsent.frame.minY - photoConsent.frame.maxY, 20, accuracy: 1)
+        XCTAssertEqual(continueButton.frame.height, 48, accuracy: 1)
+        XCTAssertEqual(app.frame.maxY - continueButton.frame.maxY, 34, accuracy: 2)
+        XCTAssertFalse(app.buttons["login.apple.button"].isHittable)
+
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 01-1 consent preview — iPhone 17e"
         screenshot.lifetime = .keepAlways
@@ -3672,6 +3681,14 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["기기에서 주요 색 추출"].exists)
         XCTAssertTrue(app.staticTexts["AI 분석 (체형·무늬·색 4개)"].exists)
         XCTAssertTrue(app.staticTexts["캐릭터 생성"].exists)
+
+        // Figma 03-2: 단계 행 높이 43 + 구분선 1, 취소 버튼 높이 50, 아래 여백 34.
+        let firstStep = app.staticTexts["기기에서 주요 색 추출"].frame
+        let secondStep = app.staticTexts["AI 분석 (체형·무늬·색 4개)"].frame
+        XCTAssertEqual(secondStep.midY - firstStep.midY, 44, accuracy: 1)
+        let cancel = app.buttons["generation.cancel"].frame
+        XCTAssertEqual(cancel.height, 50, accuracy: 1)
+        XCTAssertEqual(app.frame.maxY - cancel.maxY, 34, accuracy: 2)
 
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "Figma 03-2 character generation"
@@ -5654,6 +5671,15 @@ final class TailFriendsUITests: XCTestCase {
         let shape = app.buttons["characterResult.체형.도마뱀"]
         let pattern = app.buttons["characterResult.무늬.가로 밴드"]
         let color = app.buttons["characterResult.color.배"]
+
+        // Figma 03-3: 미리보기 높이 210, 버튼 높이 50, 버튼 사이 8.
+        let preview = app.descendants(matching: .any)["characterResult.previewCard"].frame
+        let save = app.buttons["characterResult.save"].frame
+        let otherPhoto = app.buttons["characterResult.otherPhoto"].frame
+        XCTAssertEqual(preview.height, 210, accuracy: 1)
+        XCTAssertEqual(save.height, 50, accuracy: 1)
+        XCTAssertEqual(otherPhoto.minY - save.maxY, 8, accuracy: 1)
+        XCTAssertEqual(pattern.frame.minY - shape.frame.minY, 80, accuracy: 3)
         shape.tap()
         pattern.tap()
         color.tap()
@@ -5964,6 +5990,10 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["characterNotFound.title"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["characterNotFound.title"].label, "사진에서 파충류를 찾지 못했어요")
         XCTAssertTrue(app.otherElements["characterNotFound.preview"].exists)
+        // Figma 03-7: 미리보기 높이 210, 다음 버튼까지 20.
+        let preview = app.otherElements["characterNotFound.preview"].frame
+        XCTAssertEqual(preview.height, 210, accuracy: 1)
+        XCTAssertEqual(app.buttons["characterNotFound.directEdit"].frame.minY - preview.maxY, 20, accuracy: 1)
         XCTAssertTrue(app.staticTexts["characterNotFound.unsupportedFileToast"].exists)
         XCTAssertTrue(app.buttons["characterNotFound.directEdit"].exists)
         XCTAssertTrue(app.buttons["characterNotFound.directEdit"].isEnabled)
