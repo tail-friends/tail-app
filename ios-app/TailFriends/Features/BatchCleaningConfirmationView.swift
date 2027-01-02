@@ -8,47 +8,32 @@ struct BatchCleaningConfirmationView: View {
     @State private var showsSaveNotice = false
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                CleaningPalette.canvas.ignoresSafeArea()
+        FigmaScreen(title: "3마리 청소 기록", idPrefix: "batchCleaning", onBack: onBack) {
+            EmptyView()
+        } content: {
+            FigmaSegmentedControl(
+                options: CleaningMode.allCases.map {
+                    (value: $0, title: $0.title, identifier: "batchCleaning.mode.\($0.rawValue)")
+                },
+                selection: $selectedMode,
+                isOnWhite: false,
+                isAccent: true
+            )
 
-                FigmaBackground()
-                    .ignoresSafeArea()
+            sampleCard
 
-                VStack(spacing: 0) {
-                    header
-                        .padding(.horizontal, 24)
-
-                    modePicker
-                        .padding(.horizontal, 24)
-                        .padding(.top, 18)
-
-                    sampleCard
-                        .padding(.horizontal, 24)
-                        .padding(.top, 16)
-
-                    Text("미리보기 · 저장과 되돌리기는 아직 연결되지 않았어요")
-                        .font(.custom("Jua", size: 11, relativeTo: .caption2))
-                        .foregroundStyle(CleaningPalette.muted)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .lineLimit(1)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 16)
-                        .accessibilityIdentifier("batchCleaning.sampleCopy")
-
-                    Spacer(minLength: 12)
-                }
-                .padding(.top, 11)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            }
-            .frame(width: geometry.size.width, height: geometry.size.height)
-            .overlay(alignment: .bottom) {
-                saveButton
-                    .padding(.horizontal, 24)
+            Text("저장 후 5초 동안 되돌릴 수 있어요 · 하나라도 실패하면 전부 저장하지 않아요")
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.tertiary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(minHeight: 16)
+                .accessibilityIdentifier("batchCleaning.sampleCopy")
+        } bottom: {
+            FigmaPrimaryButton(title: "3마리 저장", identifier: "batchCleaning.save", height: 50) {
+                showsSaveNotice = true
             }
         }
-        .preferredColorScheme(.light)
         .alert("저장 미리보기", isPresented: $showsSaveNotice) {
             Button("확인", role: .cancel) {}
         } message: {
@@ -56,220 +41,57 @@ struct BatchCleaningConfirmationView: View {
         }
     }
 
-    private var header: some View {
-        HStack(spacing: 12) {
-            Button(action: onBack) {
-                Image("batch_cleaning_confirmation_back")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 6, height: 10)
-                    .frame(width: 36, height: 36)
-                    .background(
-                        LinearGradient(
-                            colors: [.white.opacity(0.94), .white.opacity(0.64)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        in: RoundedRectangle(cornerRadius: 18)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 18)
-                            .strokeBorder(.white, lineWidth: 1)
-                    )
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("뒤로가기")
-            .accessibilityIdentifier("batchCleaning.back")
-
-            Spacer()
-
-            Text("3마리 청소 기록")
-                .font(.custom("Jua", size: 14, relativeTo: .body))
-                .foregroundStyle(CleaningPalette.ink)
-                .accessibilityIdentifier("batchCleaning.title")
-
-            Spacer()
-            Color.clear
-                .frame(width: 36, height: 36)
-                .accessibilityHidden(true)
-        }
-        .frame(height: 44)
-    }
-
-    private var modePicker: some View {
-        HStack(spacing: 0) {
-            ForEach(CleaningMode.allCases) { mode in
-                Button {
-                    selectedMode = mode
-                } label: {
-                    Text(mode.title)
-                        .font(.custom("Jua", size: 12, relativeTo: .caption))
-                        .foregroundStyle(selectedMode == mode ? .white : CleaningPalette.muted)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 38)
-                        .background {
-                            if selectedMode == mode {
-                                Capsule()
-                                    .fill(CleaningPalette.green)
-                                    .shadow(color: CleaningPalette.shadow.opacity(0.65), radius: 4, x: 0, y: 2)
-                            }
-                        }
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("batchCleaning.mode.\(mode.rawValue)")
-                .accessibilityValue(selectedMode == mode ? "선택됨" : "선택 안 됨")
-            }
-        }
-        .padding(3)
-        .background {
-            Capsule()
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    Capsule()
-                        .fill(LinearGradient(
-                            colors: [.white.opacity(0.78), .white.opacity(0.4)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ))
-                }
-                .overlay(Capsule().strokeBorder(.white, lineWidth: 1))
-        }
-    }
-
     private var sampleCard: some View {
         VStack(spacing: 0) {
             ForEach(samples.indices, id: \.self) { index in
                 if index > 0 {
-                    Rectangle()
-                        .fill(CleaningPalette.line)
-                        .frame(height: 1)
-                        .accessibilityHidden(true)
+                    CreatureDetailStyle.line.frame(height: 1).accessibilityHidden(true)
                 }
                 sampleRow(index: index)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 4)
-        .background {
-            RoundedRectangle(cornerRadius: 22)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 22)
-                        .fill(LinearGradient(
-                            colors: [.white.opacity(0.78), .white.opacity(0.4)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ))
-                }
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 22)
-                .strokeBorder(.white, lineWidth: 1)
-                .allowsHitTesting(false)
-        }
-        .shadow(color: CleaningPalette.shadow.opacity(0.2), radius: 16, x: 0, y: 6)
+        .padding(.horizontal, 17)
+        .padding(.vertical, 5)
+        .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("batchCleaning.sampleCard")
     }
 
     private func sampleRow(index: Int) -> some View {
         let sample = samples[index]
         return HStack(spacing: 12) {
-            Text(sample.avatar)
-                .font(.custom("Jua", size: 10, relativeTo: .caption))
-                .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
-                .background(CleaningPalette.green, in: RoundedRectangle(cornerRadius: 18))
-                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(.white, lineWidth: 1))
-                .accessibilityHidden(true)
+            FigmaPetAvatar(initial: sample.avatar)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(sample.name)
                     .font(.custom("Jua", size: 13, relativeTo: .body))
-                    .foregroundStyle(CleaningPalette.ink)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .frame(minHeight: 18)
                     .accessibilityIdentifier("batchCleaning.name.\(index)")
 
                 Text("배변 상태")
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(CleaningPalette.muted)
+                    .foregroundStyle(CreatureDetailStyle.tertiary)
+                    .frame(minHeight: 16)
             }
-
-            Spacer(minLength: 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             HStack(spacing: 6) {
                 ForEach(BowelCondition.allCases) { condition in
-                    conditionButton(index: index, condition: condition)
+                    let isSelected = sample.condition == condition
+
+                    Button { samples[index].condition = condition } label: {
+                        FigmaAccentPill(title: condition.title, isSelected: isSelected)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
+                    .accessibilityIdentifier("batchCleaning.condition.\(index).\(condition.rawValue)")
                 }
             }
         }
         .padding(.vertical, 14)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("batchCleaning.row.\(index)")
-    }
-
-    private func conditionButton(index: Int, condition: BowelCondition) -> some View {
-        let isSelected = samples[index].condition == condition
-
-        return Button {
-            samples[index].condition = condition
-        } label: {
-            Text(condition.title)
-                .font(.custom("Jua", size: 12, relativeTo: .caption))
-                .foregroundStyle(isSelected ? .white : CleaningPalette.secondary)
-                .frame(minWidth: 48)
-                .frame(height: 34)
-                .background {
-                    if isSelected {
-                        Capsule().fill(CleaningPalette.green)
-                    } else {
-                        Capsule().fill(
-                            LinearGradient(
-                                    colors: [.white.opacity(0.78), .white.opacity(0.52)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                        )
-                    }
-                }
-                .overlay {
-                    Capsule()
-                        .strokeBorder(
-                            isSelected ? CleaningPalette.line.opacity(0.9) : .white.opacity(0.62),
-                            lineWidth: 1
-                        )
-                }
-                .shadow(
-                    color: isSelected ? Color(red: 61 / 255.0, green: 46 / 255.0, blue: 31 / 255.0).opacity(0.06) : .clear,
-                    radius: 2,
-                    x: 0,
-                    y: 1
-                )
-                .shadow(
-                    color: isSelected ? Color(red: 61 / 255.0, green: 46 / 255.0, blue: 31 / 255.0).opacity(0.1) : .clear,
-                    radius: 8,
-                    x: 0,
-                    y: 2
-                )
-        }
-        .buttonStyle(.plain)
-        .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
-        .accessibilityIdentifier("batchCleaning.condition.\(index).\(condition.rawValue)")
-    }
-
-    private var saveButton: some View {
-        Button {
-            showsSaveNotice = true
-        } label: {
-            Text("3마리 저장")
-                .font(.custom("Jua", size: 14, relativeTo: .body))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 50)
-                .background(CleaningPalette.green, in: Capsule())
-                .overlay(Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 1))
-                .shadow(color: CleaningPalette.shadow.opacity(0.65), radius: 8, x: 0, y: 6)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("batchCleaning.save")
     }
 }
 
@@ -313,14 +135,4 @@ private struct CleaningSample {
         CleaningSample(name: "욱이", avatar: "욱", condition: .normal),
         CleaningSample(name: "하루", avatar: "하", condition: .normal)
     ]
-}
-
-private enum CleaningPalette {
-    static let canvas = Color(red: 250 / 255.0, green: 247 / 255.0, blue: 240 / 255.0)
-    static let green = Color(red: 47 / 255.0, green: 107 / 255.0, blue: 87 / 255.0)
-    static let ink = Color(red: 43 / 255.0, green: 42 / 255.0, blue: 38 / 255.0)
-    static let secondary = Color(red: 107 / 255.0, green: 103 / 255.0, blue: 94 / 255.0)
-    static let muted = Color(red: 115 / 255.0, green: 110 / 255.0, blue: 101 / 255.0)
-    static let line = Color(red: 230 / 255.0, green: 225 / 255.0, blue: 214 / 255.0)
-    static let shadow = Color(red: 61 / 255.0, green: 51 / 255.0, blue: 41 / 255.0)
 }
