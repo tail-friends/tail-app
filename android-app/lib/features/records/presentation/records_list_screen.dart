@@ -15,6 +15,7 @@ import '../../pets/presentation/animal_list_controller.dart';
 import '../data/log_list_response.dart';
 import '../data/log_repository.dart';
 import 'log_list_controller.dart';
+import 'record_delete_controller.dart';
 import 'record_pet_picker_sheet.dart';
 import 'record_sheet_controls.dart';
 
@@ -549,6 +550,8 @@ class _AuthenticatedRecordsListState extends State<_AuthenticatedRecordsList> {
   late final LogListController _controller;
   _RecordKind _kind = _RecordKind.all;
   bool _selectingAnimal = false;
+  bool _confirmingDelete = false;
+  late final RecordDeleteController _deletion;
 
   LogRecordType? get _queryType => switch (_kind) {
     _RecordKind.feeding => LogRecordType.feed,
@@ -561,6 +564,8 @@ class _AuthenticatedRecordsListState extends State<_AuthenticatedRecordsList> {
   @override
   void initState() {
     super.initState();
+    _deletion = RecordDeleteController(widget.repository)
+      ..setSession(widget.sessionIdentity);
     _controller = LogListController(widget.repository)
       ..addListener(_changed)
       ..setSession(widget.sessionIdentity);
@@ -578,6 +583,7 @@ class _AuthenticatedRecordsListState extends State<_AuthenticatedRecordsList> {
   void didUpdateWidget(covariant _AuthenticatedRecordsList oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.sessionIdentity, widget.sessionIdentity)) {
+      _deletion.setSession(widget.sessionIdentity);
       _controller.setSession(widget.sessionIdentity);
       _load();
     } else if (oldWidget.animal.id != widget.animal.id) {
@@ -588,6 +594,7 @@ class _AuthenticatedRecordsListState extends State<_AuthenticatedRecordsList> {
   @override
   void dispose() {
     _controller.removeListener(_changed);
+    _deletion.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -724,6 +731,69 @@ class _AuthenticatedRecordsListState extends State<_AuthenticatedRecordsList> {
         '${today.day.toString().padLeft(2, '0')}';
     if (date == todayKey) return '오늘';
     return date.replaceAll('-', '.');
+  }
+
+  Future<void> _deleteRecord(LogRecord log) async {
+    if (_confirmingDelete || _deletion.busy) return;
+    _confirmingDelete = true;
+    final session = widget.sessionIdentity;
+    final animalId = widget.animal.id;
+    try {
+      if (_deletion.uncertainIds.contains(log.id)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('삭제 결과를 확인 중이에요. 목록을 다시 확인해 주세요.')),
+        );
+        await _controller.load(refresh: true);
+        return;
+      }
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('기록을 삭제할까요?'),
+          content: Text(
+            '${log.date} · ${_recordTitle(log)}\n삭제한 기록은 되돌릴 수 없어요.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('취소'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('삭제'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted ||
+          accepted != true ||
+          !identical(session, widget.sessionIdentity) ||
+          animalId != widget.animal.id) {
+        return;
+      }
+      final outcome = await _deletion.delete(log.id);
+      if (!mounted || !identical(session, widget.sessionIdentity)) return;
+      if (outcome == RecordDeleteOutcome.success) {
+        await _controller.load(refresh: true);
+        if (!mounted) return;
+        AppApiScope.animalListOf(context)?.load(refresh: true);
+      }
+      if (!mounted) return;
+      final message = switch (outcome) {
+        RecordDeleteOutcome.success => '기록을 삭제했어요.',
+        RecordDeleteOutcome.uncertain => '삭제 결과를 확인하지 못했어요. 목록을 다시 확인해 주세요.',
+        RecordDeleteOutcome.expired => '로그인 상태를 다시 확인해 주세요.',
+        RecordDeleteOutcome.failed => '기록을 삭제하지 못했어요.',
+        RecordDeleteOutcome.ignored => null,
+      };
+      if (message != null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      }
+    } finally {
+      _confirmingDelete = false;
+    }
   }
 
   String _recordTitle(LogRecord log) => switch (log.type) {
@@ -931,6 +1001,7 @@ class _AuthenticatedRecordsListState extends State<_AuthenticatedRecordsList> {
                                     color: Color(0xFFE6E1D6),
                                   ),
                                 AppRecordRow(
+                                  onTap: () => _deleteRecord(log),
                                   title: _recordTitle(log),
                                   meta: _recordMeta(log),
                                   trailing: '',
