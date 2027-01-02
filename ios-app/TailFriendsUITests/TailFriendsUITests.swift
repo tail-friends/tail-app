@@ -1587,6 +1587,11 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(weight.value as? String, "0")
         XCTAssertEqual(growthNews.value as? String, "1")
         XCTAssertEqual(events.value as? String, "0")
+        XCTAssertEqual(feeding.frame.width, 40, accuracy: 1)
+        XCTAssertEqual(feeding.frame.height, 24, accuracy: 1)
+        XCTAssertEqual(app.buttons["notification.feedingTime"].frame.height, 47, accuracy: 1)
+        XCTAssertTrue(app.buttons["notification.feedingTime"].label.contains("오후 8:00"))
+        XCTAssertEqual(app.buttons["notification.quietHours"].label, "방해 금지 시간, 22:00부터 08:00까지")
 
         weight.tap()
         let weightEnabled = expectation(
@@ -1611,9 +1616,10 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["notification.time.feeding.minute.value.00"].exists)
         XCTAssertTrue(app.buttons["notification.time.feeding.minute.value.05"].exists)
         XCTAssertFalse(app.buttons["notification.time.feeding.minute.value.55"].exists)
+        // 보이는 크기는 36pt, 누르는 영역은 44pt다.
         let close = app.buttons["notification.time.feeding.close"]
-        XCTAssertEqual(close.frame.width, 36, accuracy: 1)
-        XCTAssertEqual(close.frame.height, 36, accuracy: 1)
+        XCTAssertEqual(close.frame.width, 44, accuracy: 1)
+        XCTAssertEqual(close.frame.height, 44, accuracy: 1)
         close.tap()
         XCTAssertTrue(app.staticTexts["notification.time.feeding.title"].waitForNonExistence(timeout: 2))
 
@@ -1661,14 +1667,14 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(hourNine.exists)
         XCTAssertTrue(minuteFifteen.exists)
         let confirm = app.buttons["notification.time.feeding.confirm"]
-        XCTAssertEqual(confirm.frame.width, app.frame.width - 48, accuracy: 1)
+        assertSheetReachesBottomEdge(saveButton: confirm, in: app)
         XCTAssertEqual(confirm.frame.height, 48, accuracy: 1)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 09-12 feeding notification time overlay iPhone 17e"
         screenshot.lifetime = .keepAlways
         add(screenshot)
 
-        periodColumn.swipeUp()
+        periodColumn.swipeDown()
         XCTAssertEqual(periodAm.value as? String, "선택됨")
         XCTAssertEqual(confirm.value as? String, "오전, 8:00")
         periodPm.tap()
@@ -1787,6 +1793,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(banner.frame.minX, 24, accuracy: 6)
         XCTAssertEqual(banner.frame.width, 342, accuracy: 8)
         XCTAssertEqual(banner.frame.minY, 122, accuracy: 12)
+        XCTAssertEqual(banner.frame.height, 145, accuracy: 2)
 
         let scroll = app.scrollViews["notificationPermissionOff.scroll"]
         XCTAssertTrue(scroll.exists)
@@ -3239,7 +3246,7 @@ final class TailFriendsUITests: XCTestCase {
         hatchDate.tap()
 
         let yearWheel = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label == %@", "registration.hatchDate.year"))
+            .matching(identifier: "registration.hatchDate.year")
             .firstMatch
         XCTAssertTrue(yearWheel.waitForExistence(timeout: 5))
         XCTAssertEqual(yearWheel.value as? String, "2024년")
