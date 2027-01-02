@@ -29,40 +29,18 @@ struct CreatureListLoadingView: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                if startsLoaded {
-                    Image("home_background")
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: geometry.size.width, height: geometry.size.height)
-                        .clipped()
-                        .ignoresSafeArea()
-                        .accessibilityHidden(true)
-                } else {
-                    CreatureListLoadingPalette.canvas
-                        .ignoresSafeArea()
-                }
-
-                VStack(spacing: 0) {
-                    header
-                        .padding(.horizontal, 24)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 36)
-
-                    if hasLoaded {
-                        loadedList
-                            .transition(.opacity)
-                            .padding(.top, 18)
-                    } else {
-                        skeletonList
-                            .transition(.opacity)
-                            .padding(.top, 18)
-                    }
-
-                    Spacer(minLength: 0)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        CreatureListScaffold(
+            idPrefix: accessibilityPrefix,
+            mode: selectedViewMode,
+            onSelectMode: selectMode,
+            onRegister: { isRegistrationPresented = true }
+        ) {
+            if hasLoaded {
+                loadedList
+                    .transition(.opacity)
+            } else {
+                skeletonList
+                    .transition(.opacity)
             }
         }
         .task {
@@ -94,98 +72,16 @@ struct CreatureListLoadingView: View {
         } message: {
             Text(noticeMessage)
         }
-        .preferredColorScheme(.light)
     }
 
-    private var header: some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("내 아이들")
-                    .font(.custom("Jua", size: 13, relativeTo: .title3))
-                    .foregroundStyle(CreatureListLoadingPalette.primary)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("\(accessibilityPrefix).title")
-
-                Text("등록순 · 7마리")
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(CreatureListLoadingPalette.secondary)
-                    .accessibilityIdentifier("\(accessibilityPrefix).sortCount")
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            viewModeControl
-
-            Button {
-                isRegistrationPresented = true
-            } label: {
-                Image("creature_list_registration_plus")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 16, height: 16)
-                    .frame(width: 36, height: 36)
-                    .background(CreatureListLoadingPalette.forest, in: Circle())
-                    .contentShape(Circle())
-                    .padding(4)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("개체 등록")
-            .accessibilityIdentifier("\(accessibilityPrefix).registration.plus")
+    private func selectMode(_ mode: CreatureListViewMode) {
+        if mode == .wheel, let onWheelTap {
+            onWheelTap()
+        } else if startsLoaded {
+            showNotice(title: "보기 전환", message: "다른 보기 방식은 준비 중이에요.")
+        } else {
+            selectedViewMode = mode
         }
-        .frame(maxWidth: .infinity, minHeight: 36, alignment: .center)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("creatureListLoading.header")
-    }
-
-    private var viewModeControl: some View {
-        HStack(spacing: 2) {
-            viewModeButton(title: "목록", mode: .list, identifier: "list")
-            viewModeButton(title: "휠", mode: .wheel, identifier: "wheel")
-        }
-        .padding(3)
-        .frame(width: 77, height: 34)
-        .background(.white.opacity(0.48), in: Capsule())
-        .overlay {
-            Capsule()
-                .strokeBorder(.white.opacity(0.86), lineWidth: 1)
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("creatureListLoading.mode")
-    }
-
-    private func viewModeButton(
-        title: String,
-        mode: CreatureListViewMode,
-        identifier: String
-    ) -> some View {
-        let isSelected = selectedViewMode == mode
-
-        return Button {
-            if mode == .wheel, let onWheelTap {
-                onWheelTap()
-            } else if startsLoaded {
-                showNotice(title: "보기 전환", message: "다른 보기 방식은 준비 중이에요.")
-            } else {
-                selectedViewMode = mode
-            }
-        } label: {
-            Text(title)
-                .font(.custom("Jua", size: startsLoaded ? 11 : 13, relativeTo: .subheadline))
-                .foregroundStyle(isSelected ? CreatureListLoadingPalette.primary : CreatureListLoadingPalette.tertiary)
-                .frame(maxWidth: .infinity, minHeight: 28)
-                .background {
-                    if isSelected {
-                        Capsule()
-                            .fill(.white.opacity(0.94))
-                            .shadow(color: CreatureListLoadingPalette.shadow, radius: 3, x: 0, y: 2)
-                    }
-                }
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(title) 보기")
-        .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier("\(accessibilityPrefix).mode.\(identifier)")
     }
 
     private var skeletonList: some View {
@@ -195,7 +91,6 @@ struct CreatureListLoadingView: View {
                     .accessibilityIdentifier("\(accessibilityPrefix).skeleton.\(index)")
             }
         }
-        .frame(width: 342, height: 508, alignment: .top)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("\(accessibilityPrefix).skeletonList")
     }
@@ -223,8 +118,11 @@ struct CreatureListLoadingView: View {
                 }
             }
             .frame(width: 342)
+            .frame(maxWidth: .infinity)
             .padding(.bottom, 112)
         }
+        // 카드 그림자가 스크롤 영역 옆에서 잘리지 않게 화면 폭까지 넓힌다.
+        .padding(.horizontal, -24)
         .scrollIndicators(.hidden)
         .accessibilityIdentifier("\(accessibilityPrefix).loadedList")
     }
@@ -245,29 +143,25 @@ private struct CreatureListSkeletonCard: View {
                 .frame(width: 48, height: 48)
                 .opacity(0.6)
 
-            VStack(spacing: 8) {
-                Capsule()
-                    .fill(CreatureListLoadingPalette.skeleton)
-                    .frame(width: 90, height: 10)
-                    .opacity(0.6)
-
-                Capsule()
-                    .fill(CreatureListLoadingPalette.skeleton)
-                    .frame(width: 150, height: 10)
-                    .opacity(0.6)
+            VStack(alignment: .leading, spacing: 8) {
+                bar(width: 90)
+                bar(width: 150)
             }
-            .frame(width: 248, height: 28, alignment: .leading)
+
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .frame(width: 342, height: 78)
-        .background(CreatureListLoadingPalette.canvas, in: RoundedRectangle(cornerRadius: 22))
-        .overlay {
-            RoundedRectangle(cornerRadius: 22)
-                .strokeBorder(CreatureListLoadingPalette.canvas, lineWidth: 1)
-        }
+        .padding(.horizontal, 17)
+        .frame(height: 78)
+        .figmaGlass(in: RoundedRectangle(cornerRadius: 22))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("개체 목록 불러오는 중")
+    }
+
+    private func bar(width: CGFloat) -> some View {
+        Capsule()
+            .fill(CreatureListLoadingPalette.skeleton)
+            .frame(width: width, height: 10)
+            .opacity(0.6)
     }
 }
 
@@ -335,29 +229,10 @@ private struct CreatureListPreviewCard: View {
                     .accessibilityIdentifier("\(accessibilityPrefix).card.\(entry.id).weightLabel")
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 17)
         .padding(.vertical, 14)
         .frame(width: 342, height: 78)
-        .background {
-            RoundedRectangle(cornerRadius: 22)
-                .fill(
-                    LinearGradient(
-                        colors: [.white.opacity(0.78), .white.opacity(0.4)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 22)
-                .strokeBorder(.white.opacity(0.86), lineWidth: 1)
-        }
-        .shadow(
-            color: Color(creatureListHex: 0x3D3329).opacity(20.0 / 255.0),
-            radius: 32,
-            x: 0,
-            y: 12
-        )
+        .figmaGlass(in: RoundedRectangle(cornerRadius: 22), isElevated: true)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("\(accessibilityPrefix).cardContent.\(entry.id)")
     }
@@ -531,19 +406,11 @@ private struct CreatureListStatusStyle {
 }
 
 private enum CreatureListLoadingPalette {
-    static let canvas = Color(creatureListHex: 0xFAF7F0)
     static let forest = Color(creatureListHex: 0x2F6B57)
     static let sand400 = Color(creatureListHex: 0x736E65)
     static let primary = Color(creatureListHex: 0x2B2A26)
-    static let secondary = Color(creatureListHex: 0x736E65)
     static let tertiary = Color(creatureListHex: 0x736E65)
     static let skeleton = Color(creatureListHex: 0xE6E1D6)
-    static let shadow = Color(creatureListHex: 0x3D3329).opacity(0.12)
-}
-
-private enum CreatureListViewMode {
-    case list
-    case wheel
 }
 
 private struct CreatureListSelectedEntry: Identifiable {

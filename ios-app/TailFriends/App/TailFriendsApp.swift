@@ -750,7 +750,7 @@ private struct MainTabHostView: View {
                     } else if showsCreatureListLoadingPreview {
                         CreatureListLoadingView(automaticallyAdvances: automaticallyAdvances)
                     } else {
-                        CreatureListEmptyView(showsBottomNavigation: false)
+                        CreatureListEmptyView()
                     }
                 }
                     .opacity(selectedTab == .pets ? 1 : 0)
@@ -926,25 +926,7 @@ private struct MainTabBar: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
         .frame(maxWidth: 342, minHeight: minimumHeight)
-        .background {
-            RoundedRectangle(cornerRadius: 28)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 28)
-                        .fill(
-                            LinearGradient(
-                                colors: [.white.opacity(0.76), .white.opacity(0.38)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                }
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 28)
-                .strokeBorder(.white.opacity(0.86), lineWidth: 1)
-        }
-        .shadow(color: Color(red: 0.24, green: 0.20, blue: 0.16).opacity(0.12), radius: 16, x: 0, y: 12)
+        .figmaGlass(in: RoundedRectangle(cornerRadius: 28), from: 0.94, to: 0.64, isElevated: true)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(accessibilityPrefix)
     }
