@@ -31,17 +31,7 @@ struct CreatureEditPreviewView: View {
     private let deleteScrollID = "creatureEdit.delete.area"
 
     var body: some View {
-        ZStack {
-            GeometryReader { geometry in
-                Image("privacy_policy_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-                    .accessibilityHidden(true)
-            }
-            .ignoresSafeArea()
-
+        GeometryReader { geometry in
             ScrollViewReader { scrollProxy in
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 20) {
@@ -59,10 +49,15 @@ struct CreatureEditPreviewView: View {
                             .id(deleteScrollID)
                     }
                     .padding(.horizontal, 24)
-                    .padding(.top, 0)
-                    .padding(.bottom, 18)
+                    // Figma에서 머리글은 화면 위에서 58pt 아래에 있다.
+                    .padding(.top, max(4, 58 - geometry.safeAreaInsets.top))
+                    .padding(.bottom, 26)
                     .frame(maxWidth: 390)
                     .frame(maxWidth: .infinity)
+                    .background {
+                        FigmaBackground(warmY: 682.5, figmaHeight: 1159)
+                            .padding(.top, -geometry.safeAreaInsets.top)
+                    }
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .accessibilityIdentifier("creatureEdit.scroll")
@@ -81,12 +76,12 @@ struct CreatureEditPreviewView: View {
                         .frame(maxWidth: 342)
                         .padding(.horizontal, 24)
                         .padding(.top, 8)
-                        .padding(.bottom, 8 + keyboardToolbarClearance)
+                        .padding(.bottom, saveBottomPadding(safeAreaBottom: geometry.safeAreaInsets.bottom))
                         .frame(maxWidth: .infinity)
-                        .background(Color(creatureEditHex: 0xFAF7F0).ignoresSafeArea(edges: .bottom))
                 }
             }
         }
+        .background(Color(creatureEditHex: 0xFAF7F0).ignoresSafeArea())
         .preferredColorScheme(.light)
         .sheet(isPresented: $showsSpeciesPicker) {
             SpeciesSelectionSheet(
@@ -127,6 +122,11 @@ struct CreatureEditPreviewView: View {
         }
     }
 
+    /// Figma에서 저장 버튼은 화면 아래에서 24pt 위에 있다.
+    private func saveBottomPadding(safeAreaBottom: CGFloat) -> CGFloat {
+        focusedInput == nil ? max(-10, 24 - safeAreaBottom) : 8 + keyboardToolbarClearance
+    }
+
     /// iOS 26부터 키보드 도구 막대가 안전 영역 위에 투명하게 떠서 저장 버튼을 덮는다.
     private var keyboardToolbarClearance: CGFloat {
         guard focusedInput != nil else { return 0 }
@@ -144,22 +144,8 @@ struct CreatureEditPreviewView: View {
                 .accessibilityIdentifier("creatureEdit.title")
 
             HStack {
-                Button(action: onBack) {
-                    Image("privacy_policy_back")
-                        .resizable()
-                        .frame(width: 16, height: 16)
-                        .frame(width: 36, height: 36)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .overlay(Circle().stroke(.white.opacity(0.9), lineWidth: 1))
-                        .frame(width: 44, height: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("뒤로")
-                .accessibilityIdentifier("creatureEdit.back")
-
+                FigmaBackButton(identifier: "creatureEdit.back", action: onBack)
                 Spacer(minLength: 0)
-                Color.clear.frame(width: 36, height: 36).accessibilityHidden(true)
             }
         }
         .frame(height: 44)
@@ -178,35 +164,24 @@ struct CreatureEditPreviewView: View {
                 Text("캐릭터")
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
                     .foregroundStyle(tertiary)
+                    .frame(minHeight: 14)
                 Text("게코 · 점박이")
                     .font(.custom("Jua", size: 13, relativeTo: .body))
                     .tracking(-0.1)
                     .foregroundStyle(ink)
+                    .frame(minHeight: 19)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
             Button(action: onCharacterEdit) {
-                Text("캐릭터 수정")
-                    .font(.custom("Jua", size: 12, relativeTo: .caption))
-                    .foregroundStyle(secondary)
-                    .padding(.horizontal, 14)
-                    .frame(height: 30)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .overlay(Capsule().stroke(.white.opacity(0.92), lineWidth: 1))
-                    .contentShape(Capsule())
+                CreatureDetailPill(title: "캐릭터 수정", color: secondary)
+                    .contentShape(Rectangle().inset(by: -6))
             }
             .buttonStyle(.plain)
-            .frame(height: 44)
             .accessibilityIdentifier("creatureEdit.characterEdit")
         }
-        .padding(16)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(.white.opacity(0.92), lineWidth: 1)
-                .allowsHitTesting(false)
-        }
-        .shadow(color: ink.opacity(0.08), radius: 16, y: 8)
+        .padding(17)
+        .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
     }
 
     private var nameField: some View {
@@ -230,14 +205,12 @@ struct CreatureEditPreviewView: View {
                         .tracking(-0.1)
                         .foregroundStyle(ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .regular))
-                        .foregroundStyle(tertiary)
+                    Image("my_profile_chevron")
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 17)
                 .frame(height: fieldHeight)
-                .background(fieldBackground)
-                .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .figmaGlass(in: fieldShape, from: 0.94, to: 0.64)
+                .contentShape(fieldShape)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("종, \(species)")
@@ -259,33 +232,11 @@ struct CreatureEditPreviewView: View {
 
     private var sexField: some View {
         field(title: "성별") {
-            HStack(spacing: 0) {
-                ForEach(Sex.allCases) { option in
-                    Button { sex = option } label: {
-                        Text(option.title)
-                            .font(.custom("Jua", size: 12, relativeTo: .caption))
-                            .foregroundStyle(sex == option ? ink : tertiary)
-                            .frame(maxWidth: .infinity)
-                            .frame(minHeight: 32)
-                            .background {
-                                if sex == option {
-                                    RoundedRectangle(cornerRadius: 999)
-                                        .fill(.white)
-                                        .overlay(RoundedRectangle(cornerRadius: 999).stroke(Color(creatureEditHex: 0xE6E1D6), lineWidth: 1))
-                                        .shadow(color: ink.opacity(0.08), radius: 4, y: 2)
-                                }
-                            }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(option.title)
-                    .accessibilityValue(sex == option ? "선택됨" : "선택 안 됨")
-                    .accessibilityAddTraits(sex == option ? .isSelected : [])
-                    .accessibilityIdentifier("creatureEdit.sex.\(option.rawValue)")
-                }
-            }
-            .padding(3)
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay(Capsule().stroke(.white.opacity(0.92), lineWidth: 1))
+            FigmaSegmentedControl(
+                options: Sex.allCases.map { ($0, $0.title, "creatureEdit.sex.\($0.rawValue)") },
+                selection: $sex,
+                isOnWhite: false
+            )
         }
     }
 
@@ -298,14 +249,12 @@ struct CreatureEditPreviewView: View {
                         .tracking(-0.1)
                         .foregroundStyle(ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .regular))
-                        .foregroundStyle(tertiary)
+                    Image("my_profile_chevron")
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 17)
                 .frame(height: fieldHeight)
-                .background(fieldBackground)
-                .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .figmaGlass(in: fieldShape, from: 0.94, to: 0.64)
+                .contentShape(fieldShape)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("해칭일, \(formattedDate)")
@@ -314,6 +263,7 @@ struct CreatureEditPreviewView: View {
             Text(ageDescription)
                 .font(.custom("Jua", size: 11, relativeTo: .caption))
                 .foregroundStyle(tertiary)
+                .frame(minHeight: 14)
                 .accessibilityIdentifier("creatureEdit.age")
         }
     }
@@ -337,21 +287,21 @@ struct CreatureEditPreviewView: View {
                     .font(.custom("Jua", size: 13, relativeTo: .body))
                     .foregroundStyle(secondary)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 17)
             .frame(height: fieldHeight)
-            .background(fieldBackground)
+            .figmaGlass(in: fieldShape, from: 0.94, to: 0.64)
 
             Text("성체 기준이에요. 해칭 개체나 번식기라면 바꿔 주세요")
                 .font(.custom("Jua", size: 11, relativeTo: .caption))
                 .foregroundStyle(tertiary)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 14)
         }
     }
 
     private var memoField: some View {
         field(title: "메모") {
             ZStack(alignment: .topLeading) {
-                fieldBackground
                 TextEditor(text: $memo)
                     .focused($focusedInput, equals: .memo)
                     .font(.custom("Jua", size: 13, relativeTo: .body))
@@ -367,12 +317,14 @@ struct CreatureEditPreviewView: View {
                     }
             }
             .frame(height: 84)
+            .figmaGlass(in: fieldShape, from: 0.94, to: 0.64)
 
             HStack {
                 Spacer()
                 Text("\(memo.count)/300")
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
                     .foregroundStyle(tertiary)
+                    .frame(minHeight: 14)
                     .accessibilityIdentifier("creatureEdit.memo.count")
             }
         }
@@ -387,8 +339,8 @@ struct CreatureEditPreviewView: View {
                     .font(.custom("Jua", size: 13, relativeTo: .body))
                     .tracking(-0.1)
                     .foregroundStyle(clay)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .contentShape(Rectangle())
+                    .frame(maxWidth: .infinity, minHeight: 35)
+                    .contentShape(Rectangle().inset(by: -5))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("creatureEdit.delete")
@@ -408,20 +360,22 @@ struct CreatureEditPreviewView: View {
                 .font(.custom("Jua", size: 13, relativeTo: .body))
                 .tracking(-0.1)
                 .foregroundStyle(ink)
+                .frame(minHeight: 19)
                 .accessibilityIdentifier("creatureEdit.delete.title")
             Text("사진과 일정도 함께 지워지고 되돌릴 수 없어요")
                 .font(.custom("Jua", size: 11, relativeTo: .caption))
                 .foregroundStyle(secondary)
+                .frame(minHeight: 14)
                 .accessibilityIdentifier("creatureEdit.delete.message")
 
             HStack(spacing: 8) {
                 Button { showsDeleteConfirmation = false } label: {
                     Text("취소")
                         .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .tracking(-0.2)
                         .foregroundStyle(ink)
                         .frame(maxWidth: .infinity, minHeight: 36)
-                        .background(.ultraThinMaterial, in: Capsule())
-                        .overlay(Capsule().stroke(.white.opacity(0.92), lineWidth: 1))
+                        .figmaGlass(in: Capsule(), from: 0.7, to: 0.35)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("creatureEdit.delete.cancel")
@@ -429,43 +383,29 @@ struct CreatureEditPreviewView: View {
                 Button(action: onDeleteConfirmed) {
                     Text("삭제")
                         .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .tracking(-0.2)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 36)
-                        .background(Color(creatureEditHex: 0xC0463A), in: Capsule())
-                        .overlay(Capsule().stroke(Color(creatureEditHex: 0xE6E1D6), lineWidth: 1))
+                        .background {
+                            Capsule()
+                                .fill(CreatureDetailStyle.danger)
+                                .overlay { Capsule().strokeBorder(CreatureDetailStyle.line, lineWidth: 1) }
+                                .shadow(color: Color(creatureEditHex: 0x804D40).opacity(0.1), radius: 4, y: 2)
+                        }
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("creatureEdit.delete.confirm")
             }
             .padding(.top, 10)
         }
-        .padding(16)
-        .background(
-            LinearGradient(
-                colors: [.white.opacity(0.88), Color(creatureEditHex: 0xF3E2C2).opacity(0.75)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            ),
-            in: RoundedRectangle(cornerRadius: 22, style: .continuous)
-        )
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white, lineWidth: 1))
-        .shadow(color: ink.opacity(0.06), radius: 12, y: 5)
+        .padding(17)
+        .figmaAmberGlass(shadowOpacity: 0.06)
     }
 
     private var saveButton: some View {
-        Button(action: onSave) {
-            Text("저장")
-                .font(.custom("Jua", size: 14, relativeTo: .headline))
-                .tracking(-0.2)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .background(forest, in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .disabled(!canSave)
-        .opacity(canSave ? 1 : 0.45)
-        .accessibilityIdentifier("creatureEdit.save")
+        FigmaPrimaryButton(title: "저장", identifier: "creatureEdit.save", height: 50, action: onSave)
+            .disabled(!canSave)
+            .opacity(canSave ? 1 : 0.45)
     }
 
     private var datePickerSheet: some View {
@@ -492,15 +432,7 @@ struct CreatureEditPreviewView: View {
         .padding(.bottom, 12)
     }
 
-    private var fieldBackground: some View {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(.ultraThinMaterial)
-            .overlay {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(.white.opacity(0.92), lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
-    }
+    private let fieldShape = RoundedRectangle(cornerRadius: 12)
 
     private var formattedDate: String {
         let components = Calendar.current.dateComponents([.year, .month, .day], from: hatchDate)
@@ -529,14 +461,18 @@ struct CreatureEditPreviewView: View {
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 3) {
+            HStack(alignment: .top, spacing: 3) {
+                // Figma에서 필수 항목 이름만 12pt다.
                 Text(title)
-                    .font(.custom("Jua", size: 12, relativeTo: .caption))
+                    .font(.custom("Jua", size: required ? 12 : 11, relativeTo: .caption))
                     .foregroundStyle(secondary)
+                    .frame(minHeight: required ? 16 : 14)
                 if required {
                     Text("필수")
-                        .font(.custom("Jua", size: 11, relativeTo: .caption2))
+                        .font(.custom("Jua", size: 11, relativeTo: .caption))
+                        .tracking(-0.1)
                         .foregroundStyle(ink)
+                        .frame(minHeight: 14)
                 }
             }
             content()
@@ -556,15 +492,16 @@ struct CreatureEditPreviewView: View {
                 .font(.custom("Jua", size: 13, relativeTo: .body))
                 .tracking(-0.1)
                 .foregroundStyle(ink)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 17)
                 .frame(height: fieldHeight)
-                .background(fieldBackground)
+                .figmaGlass(in: fieldShape, from: 0.94, to: 0.64)
 
             HStack {
                 Spacer()
                 Text("\(count)/\(limit)")
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
                     .foregroundStyle(tertiary)
+                    .frame(minHeight: 14)
                     .accessibilityIdentifier("creatureEdit.\(title == "이름" ? "name" : "morph").count")
             }
         }

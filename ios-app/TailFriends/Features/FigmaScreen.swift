@@ -311,3 +311,62 @@ struct FigmaPetAvatar: View {
             .accessibilityHidden(true)
     }
 }
+
+/// 줄 높이 19pt인 Figma 본문(13pt).
+struct FigmaBodyText: View {
+    let text: String
+    let identifier: String
+
+    var body: some View {
+        Text(text)
+            .font(.custom("Jua", size: 13, relativeTo: .body))
+            .tracking(-0.1)
+            .lineSpacing(6)
+            .foregroundStyle(CreatureDetailStyle.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 3)
+            .accessibilityIdentifier(identifier)
+    }
+}
+
+/// 이용약관과 개인정보 처리방침이 함께 쓰는 Figma 조항 화면.
+struct FigmaArticleScreen: View {
+    let title: String
+    let effectiveDate: String
+    let idPrefix: String
+    let articles: [(number: Int, title: String, body: String)]
+    let onBack: () -> Void
+
+    var body: some View {
+        FigmaScreen(title: title, idPrefix: idPrefix, warmY: 570, spacing: 20, onBack: onBack) {
+            EmptyView()
+        } content: {
+            Text(effectiveDate)
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.tertiary)
+                .frame(minHeight: 14)
+                .accessibilityIdentifier("\(idPrefix).effectiveDate")
+
+            VStack(alignment: .leading, spacing: 16) {
+                ForEach(articles, id: \.number) { article in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(article.title)
+                            .font(.custom("Jua", size: 13, relativeTo: .body))
+                            .tracking(-0.1)
+                            .foregroundStyle(CreatureDetailStyle.ink)
+                            .frame(minHeight: 19)
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier("\(idPrefix).article.\(article.number).title")
+
+                        FigmaBodyText(text: article.body, identifier: "\(idPrefix).article.\(article.number).body")
+                    }
+                }
+            }
+            .padding(21)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
+        } bottom: {
+            EmptyView()
+        }
+    }
+}
