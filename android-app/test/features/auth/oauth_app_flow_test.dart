@@ -20,6 +20,7 @@ import 'package:tail_friends/features/pets/domain/animal_summary.dart';
 import 'package:tail_friends/features/records/data/log_create_request.dart';
 import 'package:tail_friends/features/records/data/log_list_response.dart';
 import 'package:tail_friends/features/records/data/log_repository.dart';
+import 'package:tail_friends/features/records/data/log_feed_update.dart';
 import 'package:tail_friends/features/records/presentation/records_list_screen.dart';
 import 'package:tail_friends/features/profile/presentation/account_management_screen.dart';
 import '../../core/auth/auth_session_test.dart' as foundation;
@@ -203,6 +204,12 @@ class TestLogRepository implements LogRepository {
     deleted.add(logId);
   }
 
+  @override
+  Future<LogRecord> updateFeed(
+    int logId,
+    LogFeedUpdate request, {
+    CancelToken? cancelToken,
+  }) async => throw UnimplementedError();
   @override
   bool get canCreate => true;
   @override
@@ -614,11 +621,15 @@ void main() {
 
       await t.tap(find.text('귀뚜라미 5마리'));
       await t.pumpAndSettle();
+      await t.tap(find.text('삭제'));
+      await t.pumpAndSettle();
       expect(find.text('기록을 삭제할까요?'), findsOneWidget);
       await t.tap(find.text('취소'));
       await t.pumpAndSettle();
       expect(logs.deleted, isEmpty);
       await t.tap(find.text('귀뚜라미 5마리'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('삭제'));
       await t.pumpAndSettle();
       await t.tap(find.text('삭제'));
       await t.pumpAndSettle();

@@ -12,6 +12,7 @@ import 'package:tail_friends/features/pets/presentation/animal_list_controller.d
 import 'package:tail_friends/features/records/data/log_create_request.dart';
 import 'package:tail_friends/features/records/data/log_list_response.dart';
 import 'package:tail_friends/features/records/data/log_repository.dart';
+import 'package:tail_friends/features/records/data/log_feed_update.dart';
 import 'package:tail_friends/features/records/presentation/feeding_record_sheet.dart';
 import '../../pets/animal_list_api_test.dart' as animal_api;
 
@@ -19,6 +20,12 @@ class FakeLogRepository implements LogRepository {
   @override
   Future<void> deleteLog(int logId, {CancelToken? cancelToken}) async {}
 
+  @override
+  Future<LogRecord> updateFeed(
+    int logId,
+    LogFeedUpdate request, {
+    CancelToken? cancelToken,
+  }) async => throw UnimplementedError();
   @override
   bool canCreate = true;
   @override

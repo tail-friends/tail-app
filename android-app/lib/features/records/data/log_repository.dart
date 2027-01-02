@@ -4,6 +4,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import 'log_create_request.dart';
 import 'log_list_response.dart';
+import 'log_feed_update.dart';
 
 class LogAuthenticationRequired implements Exception {
   const LogAuthenticationRequired();
@@ -13,6 +14,11 @@ abstract interface class LogRepository {
   bool get canCreate;
   bool get canRead;
   Future<void> deleteLog(int logId, {CancelToken? cancelToken});
+  Future<LogRecord> updateFeed(
+    int logId,
+    LogFeedUpdate request, {
+    CancelToken? cancelToken,
+  });
   Future<LogCreateResult> createFeed(
     LogCreateRequest request, {
     CancelToken? cancelToken,
@@ -45,6 +51,35 @@ final class ApiLogRepository implements LogRepository {
 
   @override
   bool get canRead => isAuthenticated();
+
+  @override
+  Future<LogRecord> updateFeed(
+    int logId,
+    LogFeedUpdate request, {
+    CancelToken? cancelToken,
+  }) async {
+    if (logId <= 0 || request.isEmpty) throw ArgumentError('Invalid update.');
+    if (!canRead) throw const LogAuthenticationRequired();
+    final session = sessionIdentity?.call();
+    final response = await client.request<LogRecord>(
+      '/api/v1/logs/$logId',
+      method: 'PATCH',
+      data: request.toJson(),
+      expectedStatusCode: 200,
+      cancelToken: cancelToken,
+      decodeData: LogRecord.fromJson,
+    );
+    if (!canRead || !identical(session, sessionIdentity?.call())) {
+      throw const LogAuthenticationRequired();
+    }
+    final record = response.data;
+    if (record == null ||
+        record.id != logId ||
+        record.type != LogRecordType.feed) {
+      throw const ApiException(ApiFailureKind.invalidResponse);
+    }
+    return record;
+  }
 
   @override
   Future<void> deleteLog(int logId, {CancelToken? cancelToken}) async {

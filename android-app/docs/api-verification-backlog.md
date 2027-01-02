@@ -183,6 +183,16 @@ null인 `nextCursor`를 포함한다. 전체 유형은 `type`을 생략하며, �
 HTTP 결과 및 API 완료 판정은 보류한다. 계약 Fixture 기반 테스트는 실제 서버
 검증으로 간주하지 않는다.
 
+## 급여 기록 수정 — API-LOG-UPDATE
+
+PATCH /api/v1/logs/{logId}의 FEED 편집을 기존 기록 목록과 편집 화면에 연결했다.
+변경한 food/count/refused/memo만 전송하고, type 및 수정하지 않은 dusted/date는
+전송하지 않는다. 서버 null/누락은 유지, 빈 memo는 제거 정책을 따른다.
+날짜·더스팅 및 다른 기록 유형 편집은 후속 범위다. 요청 중 중복 저장을 차단하고
+타임아웃·응답 유실 시 자동 PATCH 재시도를 금지하며 복귀 후 목록을 재조회한다.
+실제 인증된 PATCH와 HTTP 200, 목록·홈 재조회 검증은 대기 상태이며
+completed:false를 유지한다.
+
 ## 오늘 할 일 조회 — API-TODAY-GET-TODAY
 
 GET /api/v1/today의 서버 기본 KST 오늘 날짜를 사용한다. 일반 홈의 선택된

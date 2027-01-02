@@ -15,6 +15,7 @@ import '../../pets/presentation/animal_list_controller.dart';
 import '../data/log_list_response.dart';
 import '../data/log_repository.dart';
 import 'log_list_controller.dart';
+import 'record_edit_screen.dart';
 import 'record_delete_controller.dart';
 import 'record_pet_picker_sheet.dart';
 import 'record_sheet_controls.dart';
@@ -550,7 +551,8 @@ class _AuthenticatedRecordsListState extends State<_AuthenticatedRecordsList> {
   late final LogListController _controller;
   _RecordKind _kind = _RecordKind.all;
   bool _selectingAnimal = false;
-  bool _confirmingDelete = false;
+  bool _editing = false;
+  bool _confirmingDelete = false, _showingActions = false;
   late final RecordDeleteController _deletion;
 
   LogRecordType? get _queryType => switch (_kind) {
@@ -796,6 +798,79 @@ class _AuthenticatedRecordsListState extends State<_AuthenticatedRecordsList> {
     }
   }
 
+  Future<void> _recordActions(LogRecord log) async {
+    if (_showingActions || _editing || _deletion.busy) return;
+    _showingActions = true;
+    final session = widget.sessionIdentity;
+    final animalId = widget.animal.id;
+    try {
+      final action = await showModalBottomSheet<String>(
+        context: context,
+        builder: (context) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (log.type == LogRecordType.feed)
+                ListTile(
+                  title: const Text('수정'),
+                  onTap: () => Navigator.pop(context, 'edit'),
+                ),
+              ListTile(
+                title: const Text('삭제'),
+                onTap: () => Navigator.pop(context, 'delete'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted ||
+          !identical(session, widget.sessionIdentity) ||
+          animalId != widget.animal.id) {
+        return;
+      }
+      if (action == 'edit') await _editRecord(log);
+      if (action == 'delete') await _deleteRecord(log);
+    } finally {
+      _showingActions = false;
+    }
+  }
+
+  Future<void> _editRecord(LogRecord log) async {
+    if (_editing || log.type != LogRecordType.feed) return;
+    _editing = true;
+    final session = widget.sessionIdentity;
+    var attempted = false;
+    try {
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => RecordEditScreen.service(
+            record: log,
+            onSave: (request, token) {
+              if (!mounted || !identical(session, widget.sessionIdentity)) {
+                throw const LogAuthenticationRequired();
+              }
+              attempted = true;
+              return widget.repository.updateFeed(
+                log.id,
+                request,
+                cancelToken: token,
+              );
+            },
+          ),
+        ),
+      );
+      if (!mounted ||
+          !identical(session, widget.sessionIdentity) ||
+          !attempted) {
+        return;
+      }
+      await _controller.load(refresh: true);
+      if (mounted) AppApiScope.animalListOf(context)?.load(refresh: true);
+    } finally {
+      _editing = false;
+    }
+  }
+
   String _recordTitle(LogRecord log) => switch (log.type) {
     LogRecordType.feed => '급여',
     LogRecordType.shed => '탈피',
@@ -1001,7 +1076,7 @@ class _AuthenticatedRecordsListState extends State<_AuthenticatedRecordsList> {
                                     color: Color(0xFFE6E1D6),
                                   ),
                                 AppRecordRow(
-                                  onTap: () => _deleteRecord(log),
+                                  onTap: () => _recordActions(log),
                                   title: _recordTitle(log),
                                   meta: _recordMeta(log),
                                   trailing: '',
