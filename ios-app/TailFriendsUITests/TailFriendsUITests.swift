@@ -179,6 +179,14 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["creatureEdit.delete.title"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["creatureEdit.delete.message"].label, "사진과 일정도 함께 지워지고 되돌릴 수 없어요")
 
+        // 확인 카드의 버튼이 저장 버튼에 가리지 않아야 한다.
+        let save = app.buttons["creatureEdit.save"]
+        let isAboveSave = NSPredicate { _, _ in
+            app.buttons["creatureEdit.delete.confirm"].frame.maxY <= save.frame.minY
+        }
+        expectation(for: isAboveSave, evaluatedWith: nil)
+        waitForExpectations(timeout: 3)
+
         app.buttons["creatureEdit.delete.cancel"].tap()
         XCTAssertTrue(app.buttons["creatureEdit.delete"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.staticTexts["creatureEdit.delete.title"].exists)
@@ -4332,7 +4340,8 @@ final class TailFriendsUITests: XCTestCase {
             scrollView.swipeUp()
         }
         XCTAssertTrue(memo.waitForExistence(timeout: 3))
-        XCTAssertEqual(memo.value as? String, "메모 (선택)")
+        let emptyMemo = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "메모 (선택)"), object: memo)
+        XCTAssertEqual(XCTWaiter.wait(for: [emptyMemo], timeout: 10), .completed)
         memo.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         memo.typeText("memo")
@@ -4350,7 +4359,13 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [memoClearedExpectation], timeout: 5), .completed)
         let memoValueAfterClear = memo.value as? String ?? ""
         XCTAssertTrue(memoValueAfterClear.isEmpty || memoValueAfterClear == "메모 (선택)")
-        memo.tap()
+        // 느린 기기에서는 지우기 직후의 탭이 무시될 수 있어, 커서가 들어갈 때까지 기다렸다가 입력한다.
+        let hasFocus = NSPredicate(format: "hasKeyboardFocus == true")
+        for _ in 0..<3 {
+            let focus = XCTNSPredicateExpectation(predicate: hasFocus, object: memo)
+            if XCTWaiter.wait(for: [focus], timeout: 3) == .completed { break }
+            memo.tap()
+        }
         memo.typeText("잘 먹었어요")
         XCTAssertEqual(memo.value as? String, "잘 먹었어요")
         app.buttons["creatureDetail.memo.done"].tap()
@@ -5726,6 +5741,31 @@ final class TailFriendsUITests: XCTestCase {
 
         XCTAssertEqual(species.value as? String, "레오파드 게코")
         XCTAssertFalse(app.staticTexts["종 선택"].exists)
+    }
+
+    func testRegistrationSpeciesSheetSitsAtBottomAndStaysAboveKeyboard() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-registration")
+        app.launch()
+
+        let species = app.buttons["registration.species"]
+        XCTAssertTrue(species.waitForExistence(timeout: 5))
+        species.tap()
+
+        let select = app.buttons["speciesPicker.select"]
+        XCTAssertTrue(select.waitForExistence(timeout: 3))
+        let screen = app.windows.firstMatch.frame
+        // Figma 03-4: 선택 버튼은 화면 맨 아래에서 약 20pt 위, 검색 칸은 화면 중간 아래쪽에 있다.
+        XCTAssertEqual(screen.maxY - select.frame.maxY, 20, accuracy: 20)
+        let search = app.textFields["speciesPicker.search"]
+        XCTAssertGreaterThan(search.frame.minY, screen.height * 0.35)
+
+        search.tap()
+        search.typeText("레오")
+        let result = app.buttons["speciesPicker.result.레오파드 테일 게코"]
+        XCTAssertTrue(result.waitForExistence(timeout: 3))
+        XCTAssertGreaterThan(search.frame.minY, 60)
+        XCTAssertLessThanOrEqual(result.frame.maxY, app.keyboards.firstMatch.frame.minY)
     }
 
     func testRegistrationSpeciesLeoSearchShowsTwoHighlightedLocalResultsWithKeyboard() {

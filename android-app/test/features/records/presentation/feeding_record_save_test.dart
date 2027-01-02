@@ -10,6 +10,7 @@ import 'package:tail_friends/features/home/presentation/home_screen.dart';
 import 'package:tail_friends/features/pets/presentation/animal_list_controller.dart'
     as list_controller;
 import 'package:tail_friends/features/records/data/log_create_request.dart';
+import 'package:tail_friends/features/records/data/log_list_response.dart';
 import 'package:tail_friends/features/records/data/log_repository.dart';
 import 'package:tail_friends/features/records/presentation/feeding_record_sheet.dart';
 import '../../pets/animal_list_api_test.dart' as animal_api;
@@ -17,11 +18,15 @@ import '../../pets/animal_list_api_test.dart' as animal_api;
 class FakeLogRepository implements LogRepository {
   @override
   bool canCreate = true;
+  @override
+  bool get canRead => canCreate;
   int calls = 0;
   LogCreateRequest? sent;
   CancelToken? token;
   Completer<LogCreateResult>? pending;
   Object? failure;
+  final List<(int, LogRecordType?, int?, int)> listQueries = [];
+  final Map<int?, LogListPage> listPages = {};
 
   @override
   Future<LogCreateResult> createFeed(
@@ -44,6 +49,18 @@ class FakeLogRepository implements LogRepository {
       throw const LogAuthenticationRequired();
     }
     return const LogCreateResult(id: 33);
+  }
+
+  @override
+  Future<LogListPage> loadLogs({
+    required int animalId,
+    LogRecordType? type,
+    int? cursor,
+    int size = 20,
+    CancelToken? cancelToken,
+  }) async {
+    listQueries.add((animalId, type, cursor, size));
+    return listPages[cursor] ?? const LogListPage(logs: [], nextCursor: null);
   }
 }
 
