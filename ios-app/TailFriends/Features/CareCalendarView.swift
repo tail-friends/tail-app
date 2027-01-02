@@ -10,7 +10,7 @@ struct CareCalendarView: View {
 
     init(onBack: @escaping () -> Void) {
         self.onBack = onBack
-        let referenceDate = Self.calendar.date(from: DateComponents(year: 2026, month: 10, day: 20))!
+        let referenceDate = CareCalendarRecord.sampleDate
         _selectedDate = State(initialValue: referenceDate)
         _displayedMonth = State(initialValue: Self.calendar.dateInterval(of: .month, for: referenceDate)!.start)
     }
@@ -58,167 +58,121 @@ struct CareCalendarView: View {
         }
     }
 
-    var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                CareCalendarPalette.canvas
-                    .ignoresSafeArea()
-
-                Image("home_background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-                    .ignoresSafeArea()
-                    .accessibilityHidden(true)
-
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 0) {
-                        navigationHeader
-                            .padding(.bottom, 16)
-
-                        monthCard
-
-                        legend
-                            .padding(.top, 20)
-
-                        Text(selectedDateTitle)
-                            .font(.custom("Jua", size: 12, relativeTo: .caption))
-                            .foregroundStyle(CareCalendarPalette.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 24)
-                            .accessibilityIdentifier("careCalendar.selectedDate")
-
-                        recordList
-                            .padding(.top, 22)
-                    }
-                    .frame(maxWidth: 342)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 11)
-                    .padding(.bottom, 28)
-                    .frame(maxWidth: .infinity)
-                }
-                .accessibilityIdentifier("careCalendar.scroll")
-            }
+    /// 달력을 주 단위로 나누고 마지막 주의 빈 칸을 채운다.
+    private var weeks: [[Int?]] {
+        let days = monthDays
+        return stride(from: 0, to: days.count, by: 7).map { start in
+            let week = Array(days[start..<min(start + 7, days.count)])
+            return week + Array(repeating: nil, count: 7 - week.count)
         }
-        .preferredColorScheme(.light)
     }
 
-    private var navigationHeader: some View {
-        HStack(spacing: 0) {
-            Button(action: onBack) {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(CareCalendarPalette.primary)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("뒤로")
-            .accessibilityIdentifier("careCalendar.back")
+    /// 예시 기록이 있는 달은 Figma의 오늘(10월 20일)을, 다른 달은 실제 오늘을 기준으로 삼는다.
+    private var today: Date {
+        Self.calendar.isDate(displayedMonth, equalTo: CareCalendarRecord.sampleDate, toGranularity: .month)
+            ? CareCalendarRecord.sampleDate
+            : Self.calendar.startOfDay(for: Date())
+    }
 
+    var body: some View {
+        FigmaScreen(title: "", idPrefix: "careCalendar", onBack: onBack) {
+            monthControls
             Spacer(minLength: 0)
+            todayButton
+        } content: {
+            monthCard
 
-            HStack(spacing: 8) {
-                Button {
-                    changeMonth(by: -1)
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(CareCalendarPalette.secondary)
-                        .frame(width: 28, height: 44)
-                        .contentShape(Rectangle())
+            HStack(spacing: 12) {
+                ForEach(CareCalendarCategory.allCases) { category in
+                    CareLegendItem(title: category.title, color: category.color, isOutlined: category == .planned)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("이전 달")
-                .accessibilityIdentifier("careCalendar.month.previous")
-
-                Text(monthTitle)
-                    .font(.custom("Jua", size: 14, relativeTo: .subheadline))
-                    .foregroundStyle(CareCalendarPalette.primary)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .accessibilityIdentifier("careCalendar.month")
-
-                Button {
-                    changeMonth(by: 1)
-                } label: {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(CareCalendarPalette.secondary)
-                        .frame(width: 28, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("다음 달")
-                .accessibilityIdentifier("careCalendar.month.next")
             }
             .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("careCalendar.legend")
 
-            Spacer(minLength: 0)
+            Text(selectedDateTitle)
+                .font(.custom("Jua", size: 12, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.secondary)
+                .frame(minHeight: 16)
+                .accessibilityIdentifier("careCalendar.selectedDate")
 
-            Button(action: selectToday) {
-                Text("오늘")
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(CareCalendarPalette.secondary)
-                    .frame(width: 54, height: 34)
-                    .background(.white.opacity(0.84), in: Capsule())
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("careCalendar.today")
+            recordList
+        } bottom: {}
+    }
+
+    private var monthControls: some View {
+        HStack(spacing: 6) {
+            monthButton("care_calendar_previous", label: "이전 달", identifier: "careCalendar.month.previous", offset: -1)
+
+            Text(monthTitle)
+                .font(.custom("Jua", size: 13, relativeTo: .subheadline))
+                .tracking(-0.1)
+                .foregroundStyle(CreatureDetailStyle.ink)
+                .fixedSize()
+                .accessibilityIdentifier("careCalendar.month")
+
+            monthButton("my_profile_chevron", label: "다음 달", identifier: "careCalendar.month.next", offset: 1)
         }
-        .frame(height: 44)
+    }
+
+    private func monthButton(_ asset: String, label: String, identifier: String, offset: Int) -> some View {
+        Button { changeMonth(by: offset) } label: {
+            Image(asset)
+                .frame(width: 14, height: 14)
+                .contentShape(Rectangle().inset(by: -15))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(identifier)
+    }
+
+    private var todayButton: some View {
+        Button(action: selectToday) {
+            Text("오늘")
+                .font(.custom("Jua", size: 12, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.secondary)
+                .frame(minHeight: 16)
+                .padding(.horizontal, 15)
+                .padding(.vertical, 8)
+                .figmaGlass(in: Capsule(), from: 0.94, to: 0.64)
+                .contentShape(Rectangle().inset(by: -6))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("careCalendar.today")
     }
 
     private var monthCard: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 4) {
             HStack(spacing: 0) {
                 ForEach(["일", "월", "화", "수", "목", "금", "토"], id: \.self) { weekday in
                     Text(weekday)
-                        .font(.custom("Jua", size: 10, relativeTo: .caption))
-                        .foregroundStyle(CareCalendarPalette.secondary)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 20)
+                        .font(.custom("Jua", size: 11, relativeTo: .caption))
+                        .foregroundStyle(CreatureDetailStyle.tertiary)
+                        .frame(maxWidth: .infinity, minHeight: 14)
                 }
             }
+            .padding(.bottom, 6)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("일요일부터 토요일까지")
 
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 2) {
-                ForEach(Array(monthDays.enumerated()), id: \.offset) { _, day in
-                    if let day {
-                        dayButton(day)
-                    } else {
-                        Color.clear
-                            .frame(height: 40)
-                            .accessibilityHidden(true)
+            ForEach(Array(weeks.enumerated()), id: \.offset) { _, week in
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(Array(week.enumerated()), id: \.offset) { _, day in
+                        if let day {
+                            dayButton(day)
+                        } else {
+                            Color.clear
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 26)
+                                .accessibilityHidden(true)
+                        }
                     }
                 }
             }
-            .accessibilityIdentifier("careCalendar.days")
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 13)
-        .background {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [.white.opacity(0.76), .white.opacity(0.38)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                }
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .strokeBorder(.white.opacity(0.86), lineWidth: 1)
-        }
-        .shadow(color: CareCalendarPalette.shadow, radius: 12, x: 0, y: 6)
+        .padding(.horizontal, 13)
+        .padding(.vertical, 17)
+        .figmaGlass(in: RoundedRectangle(cornerRadius: 24), isElevated: true)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("careCalendar.monthCard")
     }
@@ -226,17 +180,20 @@ struct CareCalendarView: View {
     private func dayButton(_ day: Int) -> some View {
         let date = dateInDisplayedMonth(day)
         let isSelected = Self.calendar.isDate(date, inSameDayAs: selectedDate)
+        let isFuture = date > today
         let markers = CareCalendarRecord.categories(for: date)
 
         return Button {
             selectedDate = date
         } label: {
             VStack(spacing: 3) {
-                Text("\(day)")
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(CareCalendarPalette.primary)
+                Text(verbatim: "\(day)")
+                    .font(.custom("Jua", size: isFuture ? 11 : 13, relativeTo: .caption))
+                    .tracking(isFuture ? 0 : -0.1)
+                    .foregroundStyle(isFuture ? CreatureDetailStyle.tertiary : CreatureDetailStyle.ink)
+                    .frame(minHeight: isFuture ? 14 : 19)
 
-                HStack(spacing: 3) {
+                HStack(spacing: 2) {
                     ForEach(markers, id: \.self) { category in
                         Circle()
                             .strokeBorder(category.color, lineWidth: category == .planned ? 1 : 2)
@@ -245,16 +202,12 @@ struct CareCalendarView: View {
                 }
                 .frame(height: 4)
             }
+            .padding(.vertical, isSelected ? 7 : 6)
             .frame(maxWidth: .infinity)
-            .frame(height: 40)
             .background {
-                if isSelected {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(.white.opacity(0.9))
-                        .shadow(color: CareCalendarPalette.shadow, radius: 5, x: 0, y: 2)
-                }
+                if isSelected { Color.clear.figmaSelectedSurface(in: RoundedRectangle(cornerRadius: 12)) }
             }
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(day)일")
@@ -263,111 +216,36 @@ struct CareCalendarView: View {
         .accessibilityIdentifier("careCalendar.day.\(day)")
     }
 
-    private var legend: some View {
-        HStack(spacing: 12) {
-            ForEach(CareCalendarCategory.allCases) { category in
-                HStack(spacing: 4) {
-                    Circle()
-                        .strokeBorder(category.color, lineWidth: category == .planned ? 1 : 0)
-                        .background {
-                            if category != .planned {
-                                Circle().fill(category.color)
-                            }
-                        }
-                        .frame(width: 6, height: 6)
-                        .accessibilityHidden(true)
-
-                    Text(category.title)
-                        .font(.custom("Jua", size: 10, relativeTo: .caption))
-                        .foregroundStyle(CareCalendarPalette.secondary)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("careCalendar.legend")
-    }
-
     @ViewBuilder
     private var recordList: some View {
         if recordsForSelectedDate.isEmpty {
             Text("등록된 기록이 없어요")
                 .font(.custom("Jua", size: 12, relativeTo: .caption))
-                .foregroundStyle(CareCalendarPalette.secondary)
+                .foregroundStyle(CreatureDetailStyle.secondary)
                 .frame(maxWidth: .infinity, minHeight: 62)
                 .accessibilityIdentifier("careCalendar.emptyRecords")
         } else {
             VStack(spacing: 0) {
-                ForEach(Array(recordsForSelectedDate.enumerated()), id: \.element.id) { index, record in
-                    recordRow(record)
-                    if index < recordsForSelectedDate.count - 1 {
-                        Rectangle()
-                            .fill(CareCalendarPalette.divider)
-                            .frame(height: 1)
-                            .padding(.leading, 8)
+                ForEach(recordsForSelectedDate) { record in
+                    if record.id != recordsForSelectedDate.first?.id {
+                        CreatureDetailStyle.line.frame(height: 1).accessibilityHidden(true)
                     }
+                    CreatureRecordRow(
+                        asset: record.assetName,
+                        title: record.title,
+                        detail: record.detail,
+                        time: record.time,
+                        titleIdentifier: "careCalendar.record.\(record.id).title",
+                        detailIdentifier: "careCalendar.record.\(record.id).detail"
+                    )
                 }
             }
-            .padding(.horizontal, 12)
-            .background {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(.ultraThinMaterial)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [.white.opacity(0.76), .white.opacity(0.38)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                    }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(.white.opacity(0.86), lineWidth: 1)
-            }
-            .shadow(color: CareCalendarPalette.shadow, radius: 12, x: 0, y: 6)
+            .padding(.horizontal, 17)
+            .padding(.vertical, 5)
+            .figmaGlass(in: CreatureDetailStyle.card, isElevated: true)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("careCalendar.records")
         }
-    }
-
-    private func recordRow(_ record: CareCalendarRecord) -> some View {
-        HStack(spacing: 12) {
-            Image(record.assetName)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 16, height: 16)
-                .frame(width: 36, height: 36)
-                .background(.white.opacity(0.9), in: Circle())
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text(record.title)
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(CareCalendarPalette.primary)
-                    .accessibilityIdentifier("careCalendar.record.\(record.id).title")
-
-                Text(record.detail)
-                    .font(.custom("Jua", size: 9, relativeTo: .caption2))
-                    .foregroundStyle(CareCalendarPalette.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                    .accessibilityIdentifier("careCalendar.record.\(record.id).detail")
-            }
-
-            Spacer(minLength: 8)
-
-            Text(record.time)
-                .font(.custom("Jua", size: 10, relativeTo: .caption))
-                .foregroundStyle(CareCalendarPalette.secondary)
-                .accessibilityIdentifier("careCalendar.record.\(record.id).time")
-        }
-        .frame(minHeight: 70)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("careCalendar.record.\(record.id)")
     }
 
     private func dateInDisplayedMonth(_ day: Int) -> Date {
@@ -413,10 +291,10 @@ private enum CareCalendarCategory: String, CaseIterable, Hashable, Identifiable 
 
     var color: Color {
         switch self {
-        case .feeding: CareCalendarPalette.primary
-        case .weight: CareCalendarPalette.muted
-        case .shedding: CareCalendarPalette.forest
-        case .planned: CareCalendarPalette.forest
+        case .feeding: CreatureDetailStyle.ink
+        case .weight: CareRecordStyle.weight
+        case .shedding: CreatureDetailStyle.green
+        case .planned: CreatureDetailStyle.green
         }
     }
 }
@@ -430,8 +308,10 @@ private struct CareCalendarRecord: Identifiable {
     let time: String
     let assetName: String
 
+    static let sampleDate = CareCalendarView.calendar.date(from: DateComponents(year: 2026, month: 10, day: 20))!
+
     static let samples: [CareCalendarRecord] = {
-        let date = CareCalendarView.calendar.date(from: DateComponents(year: 2026, month: 10, day: 20))!
+        let date = sampleDate
         return [
             CareCalendarRecord(
                 id: "weight",
@@ -475,14 +355,4 @@ private struct CareCalendarRecord: Identifiable {
         ]
         return sample[calendar.component(.day, from: date)] ?? []
     }
-}
-
-private enum CareCalendarPalette {
-    static let canvas = Color(.sRGB, red: 250 / 255, green: 247 / 255, blue: 240 / 255, opacity: 1)
-    static let forest = Color(.sRGB, red: 47 / 255, green: 107 / 255, blue: 87 / 255, opacity: 1)
-    static let primary = Color(.sRGB, red: 43 / 255, green: 42 / 255, blue: 38 / 255, opacity: 1)
-    static let secondary = Color(.sRGB, red: 107 / 255, green: 103 / 255, blue: 94 / 255, opacity: 1)
-    static let muted = Color(.sRGB, red: 171 / 255, green: 164 / 255, blue: 152 / 255, opacity: 1)
-    static let divider = Color(.sRGB, red: 225 / 255, green: 220 / 255, blue: 211 / 255, opacity: 0.7)
-    static let shadow = Color(.sRGB, red: 61 / 255, green: 51 / 255, blue: 41 / 255, opacity: 0.08)
 }

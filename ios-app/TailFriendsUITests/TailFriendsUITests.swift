@@ -2018,6 +2018,12 @@ final class TailFriendsUITests: XCTestCase {
 
         let weekButton = app.buttons["careDial.period.주간"]
         XCTAssertTrue(weekButton.waitForExistence(timeout: 5))
+        // Figma 07: 제목의 중심은 144pt, 기록 버튼은 670pt에 있다.
+        XCTAssertEqual(app.staticTexts["careDial.headline"].frame.midY, 144, accuracy: 2)
+        let feedingButton = app.buttons["careDial.feedingButton"].frame
+        XCTAssertEqual(feedingButton.minY, 670, accuracy: 2)
+        XCTAssertEqual(feedingButton.width, 342, accuracy: 1)
+        XCTAssertEqual(feedingButton.height, 50, accuracy: 1)
         weekButton.tap()
 
         XCTAssertTrue(app.staticTexts["careWeekly.headline"].waitForExistence(timeout: 5))
@@ -2030,6 +2036,9 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(selectedDay.exists)
         XCTAssertTrue(anotherDay.exists)
         XCTAssertEqual(selectedDay.value as? String, "선택됨")
+        // Figma 07-1: 날짜 칸은 폭 36, 첫 줄은 카드 안쪽 243pt에서 시작한다.
+        XCTAssertEqual(anotherDay.frame.width, 36, accuracy: 1)
+        XCTAssertEqual(anotherDay.frame.minY, 243, accuracy: 2)
 
         anotherDay.tap()
         XCTAssertEqual(anotherDay.value as? String, "선택됨")
@@ -2094,6 +2103,11 @@ final class TailFriendsUITests: XCTestCase {
         let selectedDay = app.buttons["careCalendar.day.20"]
         let anotherDay = app.buttons["careCalendar.day.21"]
         XCTAssertEqual(selectedDay.value as? String, "선택됨")
+        // Figma 07-2: 선택한 날은 높이 40, 오늘 이후의 날은 더 작다.
+        XCTAssertEqual(selectedDay.frame.height, 40, accuracy: 1)
+        XCTAssertEqual(anotherDay.frame.height, 33, accuracy: 1)
+        let backMinY = app.buttons["careCalendar.back"].frame.minY
+        XCTAssertEqual(app.staticTexts["careCalendar.selectedDate"].frame.minY - backMinY, 373, accuracy: 3)
         anotherDay.tap()
         XCTAssertEqual(anotherDay.value as? String, "선택됨")
         XCTAssertEqual(selectedDay.value as? String, "선택 안 됨")
