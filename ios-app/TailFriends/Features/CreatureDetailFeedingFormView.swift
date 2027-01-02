@@ -5,6 +5,7 @@ struct CreatureDetailFeedingFormView: View {
     @FocusState private var isMemoFocused: Bool
     var onBack: (() -> Void)? = nil
     private let creatureAgeDescription: String
+    private let themeOpacity: Double
 
     @State private var selectedFood = "귀뚜라미"
     @State private var quantity = 5
@@ -27,9 +28,12 @@ struct CreatureDetailFeedingFormView: View {
         onBack: (() -> Void)? = nil,
         startsWithCleaningRecord: Bool = false,
         startsWithEnvironmentRecord: Bool = false,
-        startsWithRefusal: Bool = false
+        startsWithRefusal: Bool = false,
+        isBehindCoolingSheet: Bool = false
     ) {
         self.onBack = onBack
+        // Figma 05-e, 05-f, 05-g에서는 시트 뒤의 테마 버튼이 흐리지 않다.
+        themeOpacity = startsWithCleaningRecord || startsWithEnvironmentRecord || isBehindCoolingSheet ? 1 : 0.45
         let isLaterSample = startsWithRefusal || startsWithCleaningRecord || startsWithEnvironmentRecord
         creatureAgeDescription = isLaterSample ? "2년 3개월" : "1년 7개월"
         _isCleaningRecordPresented = State(initialValue: startsWithCleaningRecord)
@@ -46,6 +50,7 @@ struct CreatureDetailFeedingFormView: View {
                 identifier: "\(id).hero",
                 idPrefix: id,
                 bubble: "오늘 밥 먹는 날!",
+                themeOpacity: themeOpacity,
                 onBack: { if let onBack { onBack() } else { dismiss() } },
                 onEdit: { showNotice(title: "수정 미리보기", message: "친구 정보 수정은 준비 중이에요.") },
                 onTheme: { showNotice(title: "테마 미리보기", message: "사육장 테마 선택은 준비 중이에요.") }
@@ -149,6 +154,7 @@ struct CreatureDetailFeedingFormView: View {
             .accessibilityIdentifier("creatureDetail.date")
 
             foodPicker
+                .compositingGroup()
                 .opacity(didNotEat ? 0.4 : 1)
             quantityRow
                 .opacity(didNotEat ? 0.4 : 1)
