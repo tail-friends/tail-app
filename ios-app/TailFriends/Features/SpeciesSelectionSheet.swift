@@ -1,6 +1,9 @@
 import SwiftUI
 
 struct SpeciesSelectionSheet: View {
+    /// Figma 03-4의 시트 높이. 아래쪽 안전 영역 34pt를 포함한다.
+    static let contentHeight: CGFloat = 574
+
     let initialSelection: SpeciesSelection
     let onClose: () -> Void
     let onSelect: (SpeciesSelection) -> Void
