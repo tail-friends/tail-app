@@ -4253,7 +4253,8 @@ final class TailFriendsUITests: XCTestCase {
             scrollView.swipeUp()
         }
         XCTAssertTrue(memo.waitForExistence(timeout: 3))
-        XCTAssertEqual(memo.value as? String, "메모 (선택)")
+        let emptyMemo = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "메모 (선택)"), object: memo)
+        XCTAssertEqual(XCTWaiter.wait(for: [emptyMemo], timeout: 10), .completed)
         memo.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         memo.typeText("memo")
@@ -4271,7 +4272,13 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [memoClearedExpectation], timeout: 5), .completed)
         let memoValueAfterClear = memo.value as? String ?? ""
         XCTAssertTrue(memoValueAfterClear.isEmpty || memoValueAfterClear == "메모 (선택)")
-        memo.tap()
+        // 느린 기기에서는 지우기 직후의 탭이 무시될 수 있어, 커서가 들어갈 때까지 기다렸다가 입력한다.
+        let hasFocus = NSPredicate(format: "hasKeyboardFocus == true")
+        for _ in 0..<3 {
+            let focus = XCTNSPredicateExpectation(predicate: hasFocus, object: memo)
+            if XCTWaiter.wait(for: [focus], timeout: 3) == .completed { break }
+            memo.tap()
+        }
         memo.typeText("잘 먹었어요")
         XCTAssertEqual(memo.value as? String, "잘 먹었어요")
         app.buttons["creatureDetail.memo.done"].tap()
