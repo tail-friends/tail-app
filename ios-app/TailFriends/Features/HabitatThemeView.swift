@@ -8,7 +8,10 @@ struct HabitatThemeView: View {
     @State private var toastTimerID = UUID()
 
     private let themes = HabitatTheme.allCases
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+    private let columns = [
+        GridItem(.flexible(), spacing: 10, alignment: .top),
+        GridItem(.flexible(), spacing: 10, alignment: .top)
+    ]
 
     init(onBack: (() -> Void)? = nil, toastDismissOverride: TimeInterval? = nil) {
         self.onBack = onBack
@@ -17,29 +20,24 @@ struct HabitatThemeView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            HabitatThemePalette.background.ignoresSafeArea()
+            FigmaBackground().ignoresSafeArea()
 
-            VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 20) {
                 navigationHeader
-                    .padding(.top, 4)
 
                 Text("개체 상세 맨 위 사육장 배경이 바뀌어요")
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
                     .foregroundStyle(HabitatThemePalette.tertiary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 17)
-                    .padding(.bottom, 20)
+                    .frame(minHeight: 14)
 
-                LazyVGrid(columns: columns, alignment: .center, spacing: 12) {
+                LazyVGrid(columns: columns, spacing: 10) {
                     ForEach(themes) { theme in
                         themeCard(theme)
                     }
                 }
-
-                Spacer(minLength: 0)
             }
-            .padding(.horizontal, 18)
-
+            .padding(.horizontal, 24)
+            .padding(.top, 11)
         }
         .overlay {
             toastOverlay
@@ -106,33 +104,19 @@ struct HabitatThemeView: View {
 
     private var navigationHeader: some View {
         ZStack {
-            VStack(spacing: 8) {
-                Capsule()
-                    .fill(HabitatThemePalette.pink)
-                    .frame(width: 28, height: 2)
-                Text("사육장 테마")
-                    .font(.custom("Jua", size: 16, relativeTo: .headline))
-                    .foregroundStyle(HabitatThemePalette.title)
-            }
+            Text("사육장 테마")
+                .font(.custom("Jua", size: 14, relativeTo: .headline))
+                .tracking(-0.2)
+                .foregroundStyle(HabitatThemePalette.title)
 
             HStack {
-                Button {
+                FigmaBackButton(identifier: "habitatTheme.back") {
                     if let onBack { onBack() } else { dismiss() }
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(HabitatThemePalette.title)
-                        .frame(width: 44, height: 44, alignment: .leading)
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("뒤로")
-                .accessibilityIdentifier("habitatTheme.back")
-
                 Spacer()
             }
         }
-        .frame(height: 60)
+        .frame(height: 44)
     }
 
     private func themeCard(_ theme: HabitatTheme) -> some View {
@@ -142,42 +126,56 @@ struct HabitatThemeView: View {
                 theme == .rainforest || theme == .customPhoto ? .figmaComingSoon : .legacyUnavailable
             showToast(presentation)
         } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(HabitatThemePalette.imageWell)
-                    Image(systemName: theme == .customPhoto ? "photo" : "photo")
-                        .font(.system(size: 22, weight: .regular))
-                        .foregroundStyle(HabitatThemePalette.imageMark)
-                }
-                .frame(height: 91)
-
-                HStack(spacing: 4) {
-                    Text(theme.title)
-                        .font(.custom("Jua", size: 13, relativeTo: .body))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    Spacer(minLength: 0)
-                    Text(theme.status)
-                        .font(.custom("Jua", size: 10, relativeTo: .caption2))
-                        .fixedSize()
-                }
-                .foregroundStyle(HabitatThemePalette.title)
+            if theme == .desert {
+                themeCardContent(theme)
+                    .padding(11)
+                    .figmaSelectedSurface(
+                        in: RoundedRectangle(cornerRadius: 22), shadowY: 4, shadowBlur: 14, shadowOpacity: 0.12
+                    )
+            } else {
+                themeCardContent(theme)
+                    .padding(13)
+                    .figmaGlass(in: RoundedRectangle(cornerRadius: 22))
+                    .opacity(theme.isFaded ? 0.45 : 1)
             }
-            .padding(10)
-            .frame(maxWidth: .infinity)
-            .background(.white, in: RoundedRectangle(cornerRadius: 22))
-            .overlay {
-                RoundedRectangle(cornerRadius: 22)
-                    .stroke(HabitatThemePalette.border.opacity(theme == .desert ? 0.0 : 0.5), lineWidth: 1)
-            }
-            .opacity(theme.isAvailable ? 1 : 0.45)
-            .frame(height: 145)
-            .contentShape(RoundedRectangle(cornerRadius: 22))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(theme.title), \(theme.status)")
         .accessibilityIdentifier("habitatTheme.\(theme.rawValue)")
+    }
+
+    private func themeCardContent(_ theme: HabitatTheme) -> some View {
+        VStack(spacing: 8) {
+            Image("habitat_purchase_photo_icon")
+                .frame(maxWidth: .infinity)
+                .frame(height: 96)
+                .background(HabitatThemePalette.imageWell, in: RoundedRectangle(cornerRadius: 12))
+                .overlay {
+                    if theme == .customPhoto {
+                        RoundedRectangle(cornerRadius: 12)
+                            .strokeBorder(
+                                HabitatThemePalette.dash, style: StrokeStyle(lineWidth: 1, dash: [4, 4])
+                            )
+                    }
+                }
+
+            HStack(spacing: 4) {
+                Text(theme.title)
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .tracking(-0.1)
+                    .foregroundStyle(theme == .desert ? HabitatThemePalette.title : HabitatThemePalette.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                Text(theme.status)
+                    .font(.custom("Jua", size: theme == .desert ? 13 : 11, relativeTo: .caption))
+                    .tracking(theme == .desert ? -0.1 : 0)
+                    .foregroundStyle(theme == .desert ? HabitatThemePalette.title : HabitatThemePalette.tertiary)
+                    .fixedSize()
+            }
+            .frame(minHeight: 19)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 22))
     }
 
     private func showToast(_ presentation: HabitatThemeToast) {
@@ -247,19 +245,14 @@ private enum HabitatTheme: String, CaseIterable, Identifiable {
         }
     }
 
-    var isAvailable: Bool { self == .desert }
+    /// Figma에서 흐리게 표시한 테마.
+    var isFaded: Bool { self == .rainforest || self == .customPhoto }
 }
 
 private enum HabitatThemePalette {
-    static let background = LinearGradient(
-        colors: [Color(red: 0.99, green: 0.98, blue: 0.95), Color(red: 0.96, green: 0.97, blue: 0.91), Color(red: 0.99, green: 0.98, blue: 0.95)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-    static let title = Color(red: 0.16, green: 0.16, blue: 0.14)
+    static let title = Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255)
+    static let secondary = Color(red: 107 / 255, green: 103 / 255, blue: 94 / 255)
     static let tertiary = Color(red: 115 / 255, green: 110 / 255, blue: 101 / 255)
-    static let imageWell = Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255).opacity(0.9)
-    static let imageMark = Color(red: 0.70, green: 0.67, blue: 0.61)
-    static let border = Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255)
-    static let pink = Color(red: 0.94, green: 0.28, blue: 0.70)
+    static let imageWell = Color(red: 228 / 255, green: 221 / 255, blue: 211 / 255)
+    static let dash = Color(red: 211 / 255, green: 204 / 255, blue: 190 / 255)
 }

@@ -42,77 +42,57 @@ enum FriendSelectionState: Equatable {
     }
 }
 
+/// `figmaBottomSheet` 안에 놓는 친구 선택 내용(Figma 08-3).
 struct FriendSelectionSheet: View {
     @Binding var selectionState: FriendSelectionState
-
-    @Environment(\.dismiss) private var dismiss
+    let onClose: () -> Void
 
     var body: some View {
-        VStack(spacing: 20) {
-            Capsule()
-                .fill(FriendSelectionPalette.handle)
-                .frame(width: 36, height: 4)
-                .accessibilityHidden(true)
+        header
 
-            header
-
-            ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: 0) {
-                    allFriendsRow
-
-                    ForEach(Array(FriendSelectionFriend.samples.enumerated()), id: \.element.id) { index, friend in
-                        friendRow(friend, showsSeparator: index < FriendSelectionFriend.samples.count - 1)
-                    }
-                }
-                .frame(maxWidth: 338)
-                .frame(maxWidth: .infinity)
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 0) {
+                allFriendsRow
+                ForEach(FriendSelectionFriend.samples, content: friendRow)
             }
-            .accessibilityIdentifier("friendSelection.scroll")
+            .padding(1)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .padding(.horizontal, 24)
-        .padding(.top, 10)
-        .padding(.bottom, 34)
-        .background(FriendSelectionPalette.sheet)
-        .overlay {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .strokeBorder(FriendSelectionPalette.sheetBorder, lineWidth: 1)
-                .accessibilityHidden(true)
-        }
-        .preferredColorScheme(.light)
+        // Figma처럼 여섯 줄이 보이고 나머지는 밀어서 본다.
+        .frame(maxHeight: 352)
+        .padding(.bottom, 1)
+        .accessibilityIdentifier("friendSelection.scroll")
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack {
+            VStack(alignment: .leading, spacing: 0) {
                 Text("친구 선택")
                     .font(.custom("Jua", size: 16, relativeTo: .headline))
-                    .foregroundStyle(FriendSelectionPalette.primary)
+                    .tracking(-0.3)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .frame(minHeight: 22)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("friendSelection.title")
 
                 Text("기록을 볼 친구를 골라 주세요")
-                    .font(.custom("Jua", size: 12, relativeTo: .caption))
-                    .foregroundStyle(FriendSelectionPalette.secondary)
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(CreatureDetailStyle.tertiary)
+                    .frame(minHeight: 14)
                     .accessibilityIdentifier("friendSelection.subtitle")
             }
 
             Spacer(minLength: 8)
 
-            Button {
-                dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(FriendSelectionPalette.secondary)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+            Button(action: onClose) {
+                Image("icon_close_16")
+                    .frame(width: 36, height: 36)
+                    .figmaGlass(in: Circle(), from: 0.94, to: 0.64, isOnWhite: true)
+                    .contentShape(Rectangle().inset(by: -4))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("닫기")
             .accessibilityIdentifier("friendSelection.close")
         }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
 
     private var allFriendsRow: some View {
@@ -120,23 +100,12 @@ struct FriendSelectionSheet: View {
             selectionState = selectionState == .all ? .none : .all
         } label: {
             HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("전체 친구")
-                        .font(.custom("Jua", size: 14, relativeTo: .body))
-                        .foregroundStyle(FriendSelectionPalette.primary)
-
-                    Text("7마리")
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(FriendSelectionPalette.tertiary)
-                }
-
-                Spacer(minLength: 8)
-
-                selectionIndicator(isSelected: selectionState == .all)
+                rowText("전체 친구", detail: "7마리")
+                Spacer(minLength: 0)
+                radio(isSelected: selectionState == .all)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 11)
-            .frame(maxWidth: .infinity, minHeight: 55, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -146,110 +115,68 @@ struct FriendSelectionSheet: View {
         .accessibilityIdentifier("friendSelection.all")
     }
 
-    private func friendRow(_ friend: FriendSelectionFriend, showsSeparator: Bool) -> some View {
+    private func friendRow(_ friend: FriendSelectionFriend) -> some View {
         let isSelected = selectionState.isSelected(friendID: friend.id)
 
-        return VStack(spacing: 0) {
-            Button {
-                selectionState = .friend(friend.id)
-            } label: {
-                HStack(spacing: 12) {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(friend.avatarTone == .sand ? FriendSelectionPalette.avatarSand : FriendSelectionPalette.forest)
-                        .frame(width: 44, height: 44)
-                        .overlay {
-                            Text(friend.initial)
-                                .font(.custom("Jua", size: 16, relativeTo: .body))
-                                .foregroundStyle(.white)
-                        }
-                        .accessibilityHidden(true)
+        return Button {
+            selectionState = .friend(friend.id)
+        } label: {
+            HStack(spacing: 12) {
+                Text(friend.initial)
+                    .font(.custom("Jua", size: 10, relativeTo: .caption2))
+                    .tracking(-0.1)
+                    .foregroundStyle(.white)
+                    .frame(width: 36, height: 36)
+                    .background(
+                        friend.avatarTone == .sand
+                            ? CreatureDetailStyle.tertiary
+                            : Color(red: 47 / 255, green: 107 / 255, blue: 87 / 255),
+                        in: RoundedRectangle(cornerRadius: 12)
+                    )
+                    .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.white, lineWidth: 1) }
 
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(friend.name)
-                            .font(.custom("Jua", size: 13, relativeTo: .body))
-                            .foregroundStyle(FriendSelectionPalette.primary)
-                            .accessibilityIdentifier("friendSelection.friend.\(friend.id).name")
-
-                        Text(friend.species)
-                            .font(.custom("Jua", size: 10, relativeTo: .caption))
-                            .foregroundStyle(FriendSelectionPalette.secondary)
-                            .accessibilityIdentifier("friendSelection.friend.\(friend.id).species")
-                    }
-
-                    Spacer(minLength: 8)
-
-                    selectionIndicator(isSelected: isSelected)
-                }
-                .padding(.horizontal, 14)
-                .frame(maxWidth: .infinity, minHeight: 64)
-                .background {
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(FriendSelectionPalette.selectedSurface)
-                    }
-                }
-                .overlay {
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(FriendSelectionPalette.selectedBorder, lineWidth: 1)
-                    }
-                }
-                .shadow(
-                    color: isSelected ? FriendSelectionPalette.selectedShadow : .clear,
-                    radius: 6,
-                    x: 0,
-                    y: 2
-                )
-                .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                rowText(friend.name, detail: friend.species)
+                Spacer(minLength: 0)
+                radio(isSelected: isSelected)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("\(friend.name), \(friend.species)")
-            .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
-            .accessibilityAddTraits(isSelected ? .isSelected : [])
-            .accessibilityIdentifier("friendSelection.friend.\(friend.id)")
-
-            if showsSeparator {
-                Rectangle()
-                    .fill(FriendSelectionPalette.separator)
-                    .frame(height: 1)
+            .padding(.horizontal, isSelected ? 15 : 14)
+            .padding(.top, 12)
+            .padding(.bottom, isSelected ? 12 : 11)
+            .background {
+                if isSelected {
+                    Color.clear.figmaSelectedSurface(in: CreatureDetailStyle.card)
+                } else {
+                    VStack(spacing: 0) {
+                        CreatureDetailStyle.line.frame(height: 1)
+                        Spacer(minLength: 0)
+                    }
+                }
             }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(friend.name), \(friend.species)")
+        .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("friendSelection.friend.\(friend.id)")
+    }
+
+    private func rowText(_ title: String, detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title)
+                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .tracking(-0.1)
+                .foregroundStyle(CreatureDetailStyle.ink)
+                .frame(minHeight: 19)
+            Text(detail)
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.tertiary)
+                .frame(minHeight: 14)
         }
     }
 
-    private func selectionIndicator(isSelected: Bool) -> some View {
-        Circle()
-            .fill(isSelected ? FriendSelectionPalette.forest : .clear)
-            .frame(width: 22, height: 22)
-            .overlay {
-                Circle()
-                    .strokeBorder(
-                        isSelected ? FriendSelectionPalette.forest : FriendSelectionPalette.border,
-                        lineWidth: 1.5
-                    )
-            }
-            .overlay {
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(.white)
-                }
-            }
+    private func radio(isSelected: Bool) -> some View {
+        Image(isSelected ? "character_generation_check_on" : "character_generation_check_off")
             .accessibilityHidden(true)
     }
-}
-
-private enum FriendSelectionPalette {
-    static let sheet = Color.white
-    static let sheetBorder = Color.white.opacity(0.9)
-    static let primary = Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255)
-    static let secondary = Color(red: 107 / 255, green: 103 / 255, blue: 94 / 255)
-    static let tertiary = Color(red: 115 / 255, green: 110 / 255, blue: 101 / 255)
-    static let forest = Color(red: 47 / 255, green: 107 / 255, blue: 87 / 255)
-    static let avatarSand = Color(red: 115 / 255, green: 110 / 255, blue: 101 / 255)
-    static let border = Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255)
-    static let handle = Color(red: 222 / 255, green: 217 / 255, blue: 204 / 255)
-    static let selectedSurface = Color.white
-    static let selectedBorder = Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255).opacity(0.82)
-    static let selectedShadow = Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255).opacity(0.055)
-    static let separator = Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255).opacity(0.82)
 }

@@ -14,6 +14,8 @@
 		A10000000000000000000006 /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* XCTest.framework */; };
 		A10000000000000000000007 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* LoginView.swift */; };
 		A10000000000000000000439 /* FigmaGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000439 /* FigmaGlass.swift */; };
+		A10000000000000000000502 /* CreatureDetailComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000502 /* CreatureDetailComponents.swift */; };
+		A10000000000000000000504 /* FigmaBottomSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000504 /* FigmaBottomSheet.swift */; };
 		A10000000000000000000008 /* login_background.png in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* login_background.png */; };
 		A10000000000000000000009 /* Jua-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* Jua-Regular.ttf */; };
 		A10000000000000000000010 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* HomeView.swift */; };
@@ -160,6 +162,8 @@
 		A20000000000000000000008 /* TailFriendsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TailFriendsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A20000000000000000000009 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		A20000000000000000000439 /* FigmaGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FigmaGlass.swift; sourceTree = "<group>"; };
+		A20000000000000000000502 /* CreatureDetailComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureDetailComponents.swift; sourceTree = "<group>"; };
+		A20000000000000000000504 /* FigmaBottomSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FigmaBottomSheet.swift; sourceTree = "<group>"; };
 		A20000000000000000000010 /* login_background.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = login_background.png; sourceTree = "<group>"; };
 		A20000000000000000000011 /* Jua-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Jua-Regular.ttf; sourceTree = "<group>"; };
 		A20000000000000000000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -298,6 +302,8 @@
 				A20000000000000000000002 /* PlaceholderView.swift */,
 				A20000000000000000000009 /* LoginView.swift */,
 				A20000000000000000000439 /* FigmaGlass.swift */,
+				A20000000000000000000502 /* CreatureDetailComponents.swift */,
+				A20000000000000000000504 /* FigmaBottomSheet.swift */,
 				A20000000000000000000014 /* HomeView.swift */,
 				A20000000000000000000017 /* RegistrationView.swift */,
 				D20000000000000000000001 /* PhotoAddSheetView.swift */,
@@ -462,6 +468,8 @@
 				A10000000000000000000002 /* PlaceholderView.swift in Sources */,
 				A10000000000000000000007 /* LoginView.swift in Sources */,
 				A10000000000000000000439 /* FigmaGlass.swift in Sources */,
+				A10000000000000000000502 /* CreatureDetailComponents.swift in Sources */,
+				A10000000000000000000504 /* FigmaBottomSheet.swift in Sources */,
 				A10000000000000000000010 /* HomeView.swift in Sources */,
 				A10000000000000000000013 /* RegistrationView.swift in Sources */,
 				D10000000000000000000003 /* CharacterGenerationPreview.swift in Sources */,

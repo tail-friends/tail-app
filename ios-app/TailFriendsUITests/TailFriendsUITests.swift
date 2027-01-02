@@ -680,11 +680,11 @@ final class TailFriendsUITests: XCTestCase {
 
         let calcium = app.buttons["todayTasks.schedule.calcium"]
         XCTAssertTrue(calcium.exists)
-        XCTAssertEqual(calcium.value as? String, "완료")
-        calcium.tap()
         XCTAssertEqual(calcium.value as? String, "미완료")
         calcium.tap()
         XCTAssertEqual(calcium.value as? String, "완료")
+        calcium.tap()
+        XCTAssertEqual(calcium.value as? String, "미완료")
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 10 today tasks iPhone 17e"
@@ -1519,6 +1519,8 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["habitatTheme.desert"].exists)
         XCTAssertTrue(app.buttons["habitatTheme.rainforest"].exists)
         XCTAssertEqual(app.buttons["habitatTheme.desert"].label, "사막, 사용 중")
+        XCTAssertEqual(app.buttons["habitatTheme.desert"].frame.height, 145, accuracy: 2)
+        XCTAssertEqual(app.buttons["habitatTheme.rockyCanyon"].frame.height, 149, accuracy: 2)
 
         app.buttons["habitatTheme.rainforest"].tap()
         let toast = app.buttons["habitatTheme.toast"]
@@ -1803,6 +1805,11 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["recordList.record.weight-1020"].exists)
         XCTAssertTrue(app.buttons["recordList.record.feeding-1020"].exists)
 
+        XCTAssertEqual(app.buttons["recordList.record.weight-1020"].frame.height, 64, accuracy: 1)
+        XCTAssertEqual(
+            app.buttons["recordList.back"].frame.minX, app.buttons["recordList.filter.all"].frame.minX, accuracy: 7
+        )
+
         app.buttons["recordList.filter.weight"].tap()
         XCTAssertTrue(app.buttons["recordList.record.weight-1020"].exists)
         XCTAssertFalse(app.buttons["recordList.record.feeding-1020"].exists)
@@ -1835,6 +1842,10 @@ final class TailFriendsUITests: XCTestCase {
             accuracy: 1
         )
         XCTAssertEqual(app.buttons["friendSelection.friend.yukyi"].value as? String, "선택됨")
+        // 시트는 가장자리까지 닿고, 열린 동안 뒤 화면은 누를 수 없다.
+        XCTAssertFalse(petSelector.isHittable)
+        XCTAssertEqual(app.scrollViews["friendSelection.scroll"].frame.midX, app.frame.midX, accuracy: 1)
+        XCTAssertGreaterThan(app.scrollViews["friendSelection.scroll"].frame.maxY, app.frame.maxY - 40)
 
         let chito = app.buttons["friendSelection.friend.chito"]
         XCTAssertTrue(chito.isHittable)
@@ -1932,7 +1943,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["feedingEdit.title"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.buttons["feedingEdit.date"].label, "날짜, 10월 17일 (토)")
         XCTAssertEqual(app.buttons["feedingEdit.food.귀뚜라미"].value as? String, "선택됨")
-        XCTAssertEqual(app.staticTexts["feedingEdit.quantity.value"].label, "50")
+        XCTAssertEqual(app.staticTexts["feedingEdit.quantity.value"].label, "5")
 
         let memo = app.descendants(matching: .any)["feedingEdit.memo"]
         XCTAssertEqual(memo.value as? String, "잘 받아먹음")
@@ -1940,6 +1951,10 @@ final class TailFriendsUITests: XCTestCase {
         app.buttons["feedingEdit.date"].tap()
         XCTAssertTrue(app.buttons["feedingEdit.date.done"].waitForExistence(timeout: 3))
         app.buttons["feedingEdit.date.done"].tap()
+
+        XCTAssertEqual(
+            app.staticTexts["feedingEdit.helper"].frame.minX, app.buttons["feedingEdit.save"].frame.minX, accuracy: 1
+        )
 
         app.buttons["feedingEdit.food.밀웜"].tap()
         app.buttons["feedingEdit.quantity.increase"].tap()
@@ -1961,7 +1976,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(updatedLabel.contains("잘 받아먹음"), updatedLabel)
 
         feedingRecord.tap()
-        XCTAssertEqual(app.staticTexts["feedingEdit.quantity.value"].label, "51")
+        XCTAssertEqual(app.staticTexts["feedingEdit.quantity.value"].label, "6")
         XCTAssertEqual(app.buttons["feedingEdit.notEaten"].value as? String, "켬")
     }
 
@@ -2043,7 +2058,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(month.label, "2026년 10월")
         XCTAssertEqual(app.staticTexts["careCalendar.selectedDate"].label, "10월 20일 화요일")
         XCTAssertEqual(app.staticTexts["careCalendar.record.weight.detail"].label, "53.4g · +1.4g")
-        XCTAssertEqual(app.staticTexts["careCalendar.record.feeding.detail"].label, "귀뚜라미 50마리 · 칼슘")
+        XCTAssertEqual(app.staticTexts["careCalendar.record.feeding.detail"].label, "귀뚜라미 5마리 · 칼슘")
 
         let selectedDay = app.buttons["careCalendar.day.20"]
         let anotherDay = app.buttons["careCalendar.day.21"]
@@ -3777,7 +3792,7 @@ final class TailFriendsUITests: XCTestCase {
             scrollView.swipeDown()
         }
         notEaten.tap()
-        XCTAssertEqual(app.staticTexts["creatureDetail.quantity.value"].label, "50")
+        XCTAssertEqual(app.staticTexts["creatureDetail.quantity.value"].label, "5")
         XCTAssertEqual(notEaten.value as? String, "끔")
     }
 
@@ -4200,7 +4215,9 @@ final class TailFriendsUITests: XCTestCase {
             .firstMatch
         XCTAssertTrue(feedingFormCard.waitForExistence(timeout: 3))
         XCTAssertEqual(feedingFormCard.frame.midX, app.frame.midX, accuracy: 1)
-        XCTAssertEqual(feedingFormCard.frame.width, 342, accuracy: 1)
+        XCTAssertEqual(feedingFormCard.frame.width, min(app.frame.width, 390) - 48, accuracy: 1)
+        XCTAssertEqual(feedingFormCard.frame.height, 347, accuracy: 3)
+        XCTAssertFalse(app.staticTexts["creatureDetail.refusal.helper"].exists)
 
         let feeding = app.buttons["creatureDetail.category.급여"]
         XCTAssertEqual(feeding.value as? String, "선택됨")
@@ -4213,11 +4230,11 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(mealworm.value as? String, "선택됨")
 
         let quantity = app.staticTexts["creatureDetail.quantity.value"]
-        XCTAssertEqual(quantity.label, "50")
+        XCTAssertEqual(quantity.label, "5")
         app.buttons["creatureDetail.quantity.decrease"].tap()
-        XCTAssertEqual(quantity.label, "49")
+        XCTAssertEqual(quantity.label, "4")
         app.buttons["creatureDetail.quantity.increase"].tap()
-        XCTAssertEqual(quantity.label, "50")
+        XCTAssertEqual(quantity.label, "5")
 
         let notEaten = app.buttons["creatureDetail.notEaten"]
         XCTAssertEqual(notEaten.value as? String, "끔")
@@ -4226,16 +4243,17 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(quantity.label, "0")
         XCTAssertFalse(app.buttons["creatureDetail.quantity.increase"].isEnabled)
         notEaten.tap()
-        XCTAssertEqual(quantity.label, "50")
+        XCTAssertEqual(quantity.label, "5")
 
         let memo = app.textFields["creatureDetail.memo"]
         for _ in 0..<5 where !memo.isHittable {
             scrollView.swipeUp()
         }
         XCTAssertTrue(memo.waitForExistence(timeout: 3))
-        XCTAssertEqual(memo.value as? String, "잘 받아먹음")
+        XCTAssertEqual(memo.value as? String, "메모 (선택)")
         memo.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        memo.typeText("memo")
         let clearMemo = app.buttons["creatureDetail.memo.clear"]
         XCTAssertTrue(clearMemo.waitForExistence(timeout: 5))
         clearMemo.tap()
@@ -4266,7 +4284,7 @@ final class TailFriendsUITests: XCTestCase {
         }
         XCTAssertTrue(cancel.isHittable)
         cancel.tap()
-        XCTAssertEqual(quantity.label, "50")
+        XCTAssertEqual(quantity.label, "5")
         XCTAssertEqual(app.buttons["creatureDetail.food.귀뚜라미"].value as? String, "선택됨")
     }
 
@@ -4518,6 +4536,27 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertFalse(detailScroll.exists)
     }
 
+    func testCreatureDetailRecordDeleteConfirmsBeforeRemoving() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--preview-creature-detail-record-delete")
+        app.launch()
+
+        let scrollView = app.scrollViews["creatureDetailRecordDelete.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        let confirm = app.buttons["creatureDetailRecordDelete.record.confirmDelete.feeding-1016"]
+        for _ in 0..<6 where !confirm.isHittable { scrollView.swipeUp() }
+        confirm.tap()
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: 3))
+
+        let weightDelete = app.buttons["creatureDetailRecordDelete.record.delete.weight-1020"]
+        weightDelete.tap()
+        let weightConfirm = app.buttons["creatureDetailRecordDelete.record.confirmDelete.weight-1020"]
+        XCTAssertTrue(weightConfirm.waitForExistence(timeout: 3))
+        weightConfirm.tap()
+        XCTAssertTrue(weightConfirm.waitForNonExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["creatureDetailRecordDelete.record.delete.weight-1013"].exists)
+    }
+
     func testCreatureDetailRecordEmptyPreviewShowsFigmaStateAndInteractions() {
         let app = XCUIApplication()
         app.launchArguments.append("--preview-creature-detail-record-empty")
@@ -4606,16 +4645,16 @@ final class TailFriendsUITests: XCTestCase {
         topScreenshot.lifetime = .keepAlways
         add(topScreenshot)
 
-        let firstRecord = app.buttons["creatureDetailSample.record.0"]
+        let firstRecord = app.buttons["creatureDetailSample.record.weight-1020"]
         for _ in 0..<8 where !firstRecord.isHittable {
             scrollView.swipeUp()
         }
         XCTAssertTrue(firstRecord.waitForExistence(timeout: 3))
         XCTAssertTrue(firstRecord.label.contains("53.4g"))
-        XCTAssertTrue(app.buttons["creatureDetailSample.record.1"].exists)
-        XCTAssertTrue(app.buttons["creatureDetailSample.record.2"].exists)
+        XCTAssertTrue(app.buttons["creatureDetailSample.record.feeding-1016"].exists)
+        XCTAssertTrue(app.buttons["creatureDetailSample.record.weight-1013"].exists)
 
-        let management = app.buttons["creatureDetailSample.management.성장 앨범"]
+        let management = app.buttons["creatureDetailSample.management.0"]
         for _ in 0..<8 where !management.isHittable {
             scrollView.swipeUp()
         }
@@ -4716,7 +4755,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(warningTitle.label, "거식 경고 · 3번 연속 안 먹었어요")
         XCTAssertEqual(
             app.staticTexts["creatureDetailRecordDelete.healthWarning.dates"].label,
-            "10/12 · 10/16 · 10/20"
+            "10/12 · 10/16 · 10/20 안 먹음 기록"
         )
         let feedingMetric = app.staticTexts["creatureDetailRecordDelete.metric.다음 급여"]
         XCTAssertTrue(feedingMetric.label.contains("8일 지남"))
@@ -5060,7 +5099,7 @@ final class TailFriendsUITests: XCTestCase {
         let app = launchHabitatItemPurchasePreview()
 
         XCTAssertEqual(app.staticTexts["habitatItemPurchase.title"].label, "사육장 꾸미기")
-        XCTAssertTrue(app.otherElements["habitatItemPurchase.habitat"].exists)
+        XCTAssertTrue(app.otherElements["habitatItemPurchase.canvas"].exists)
         XCTAssertTrue(app.staticTexts["habitatItemPurchase.points"].exists)
         XCTAssertEqual(app.staticTexts["habitatItemPurchase.sheet.title"].label, "코르크 은신처")
         XCTAssertEqual(app.staticTexts["habitatItemPurchase.price"].label, "300P")
@@ -5068,6 +5107,9 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["habitatItemPurchase.remainingPoints"].label, "940P")
         XCTAssertTrue(app.buttons["habitatItemPurchase.cancel"].exists)
         XCTAssertTrue(app.buttons["habitatItemPurchase.buy"].exists)
+        let sheet = app.otherElements["habitatItemPurchase.sheet"]
+        XCTAssertEqual(sheet.frame.maxY, app.frame.maxY, accuracy: 1)
+        XCTAssertEqual(sheet.frame.height, 469, accuracy: 3)
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 12-4 item purchase iPhone 17e"
@@ -5082,7 +5124,7 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["habitatItemPurchase.title"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.staticTexts["habitatItemPurchase.sheet.title"].exists)
         XCTAssertEqual(app.staticTexts["habitatItemPurchase.points"].label, "1,240P")
-        XCTAssertTrue(app.staticTexts["코르크 은신처"].exists)
+        XCTAssertTrue(app.buttons["habitatItemPurchase.item.cork"].exists)
     }
 
     func testHabitatItemPurchaseBuyIsPreviewOnlyAndReturnsToStore() {
@@ -5092,7 +5134,16 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["habitatItemPurchase.title"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.staticTexts["habitatItemPurchase.sheet.title"].exists)
         XCTAssertEqual(app.staticTexts["habitatItemPurchase.points"].label, "1,240P")
-        XCTAssertTrue(app.staticTexts["코르크 은신처"].exists)
+        XCTAssertTrue(app.buttons["habitatItemPurchase.item.cork"].exists)
+    }
+
+    func testHabitatItemPurchaseCloseThenCorkReopensSheet() {
+        let app = launchHabitatItemPurchasePreview()
+        app.buttons["habitatItemPurchase.close"].tap()
+        XCTAssertTrue(app.staticTexts["habitatItemPurchase.sheet.title"].waitForNonExistence(timeout: 3))
+
+        app.buttons["habitatItemPurchase.item.cork"].tap()
+        XCTAssertTrue(app.staticTexts["habitatItemPurchase.sheet.title"].waitForExistence(timeout: 3))
     }
 
     func testHabitatItemPurchaseBackReturnsToPreviewDisclosureAndCanReopen() {
@@ -5345,12 +5396,14 @@ final class TailFriendsUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["habitatDecorate.title"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.otherElements["habitatDecorate.canvas"].exists)
-        XCTAssertFalse(app.staticTexts["habitatDecorate.points"].exists)
+        XCTAssertEqual(app.staticTexts["habitatDecorate.points"].label, "1,240P")
         XCTAssertTrue(app.staticTexts["habitatDecorate.decorationCount"].exists)
         XCTAssertTrue(app.buttons["habitatDecorate.environment.사막 · 평소"].exists)
         XCTAssertTrue(app.buttons["habitatDecorate.category.은신처"].exists)
         XCTAssertTrue(app.buttons["habitatDecorate.item.cork"].exists)
-        XCTAssertTrue(app.buttons["habitatDecorate.setDefault"].exists)
+        let setDefault = app.buttons["habitatDecorate.setDefault"]
+        XCTAssertEqual(setDefault.frame.midX, app.frame.midX, accuracy: 1)
+        XCTAssertEqual(app.otherElements["habitatDecorate.canvas"].frame.minX, setDefault.frame.minX, accuracy: 1)
 
         let rainforest = app.buttons["habitatDecorate.environment.열대우림"]
         XCTAssertTrue(app.buttons["habitatDecorate.environment.사막 · 평소"].isSelected)

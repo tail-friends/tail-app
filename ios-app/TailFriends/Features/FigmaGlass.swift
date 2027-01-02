@@ -7,11 +7,13 @@ extension View {
         in shape: S,
         from leading: Double = 0.78,
         to trailing: Double = 0.4,
-        isElevated: Bool = false
+        isElevated: Bool = false,
+        isOnWhite: Bool = false
     ) -> some View {
         background {
+            // 흰 카드 위에서는 배경 흐림 재질이 회색으로 보여 흰색을 쓴다.
             shape
-                .fill(.ultraThinMaterial)
+                .fill(isOnWhite ? AnyShapeStyle(.white) : AnyShapeStyle(.ultraThinMaterial))
                 .overlay {
                     shape.fill(
                         LinearGradient(
@@ -30,13 +32,49 @@ extension View {
                 )
         }
     }
+
+    /// Figma의 선택된 표면: 흰 바탕, 옅은 베이지 테두리, 두 겹 그림자.
+    func figmaSelectedSurface<S: InsettableShape>(
+        in shape: S, shadowY: CGFloat = 2, shadowBlur: CGFloat = 8, shadowOpacity: Double = 0.1
+    ) -> some View {
+        let shadow = Color(red: 61 / 255, green: 46 / 255, blue: 31 / 255)
+        return background {
+            shape
+                .fill(.white)
+                .overlay {
+                    shape.strokeBorder(Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255).opacity(0.9), lineWidth: 1)
+                }
+                .shadow(color: shadow.opacity(0.06), radius: 1, x: 0, y: 1)
+                .shadow(color: shadow.opacity(shadowOpacity), radius: shadowBlur / 2, x: 0, y: shadowY)
+        }
+    }
 }
 
-/// Figma 공통 배경(390×844). 자산 카탈로그는 SVG 흐림 필터를 그리지 않아 직접 그린다.
+/// Figma 공통 뒤로 버튼(지름 36). 누르는 영역은 44pt다.
+struct FigmaBackButton: View {
+    let identifier: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image("health_care_temperature_humidity_back")
+                .frame(width: 36, height: 36)
+                .figmaGlass(in: Circle(), from: 0.94, to: 0.64)
+                .contentShape(Rectangle().inset(by: -4))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("뒤로")
+        .accessibilityIdentifier(identifier)
+    }
+}
+
+/// Figma 공통 배경(기본 390×844). 자산 카탈로그는 SVG 흐림 필터를 그리지 않아 직접 그린다.
 struct FigmaBackground: View {
     /// 베이지색 원의 세로 중심. 화면마다 달라 Figma 값을 넘긴다.
     var warmY: CGFloat = 500
     var showsGreen = true
+    /// 스크롤 화면은 Figma 프레임 전체 높이를 넘긴다.
+    var figmaHeight: CGFloat = 844
 
     var body: some View {
         GeometryReader { geometry in
@@ -47,8 +85,8 @@ struct FigmaBackground: View {
                 blob(Color(red: 230 / 255, green: 225 / 255, blue: 214 / 255).opacity(0.35), width: 240, height: 240, x: 320, y: warmY)
                 blob(.white.opacity(0.75), width: 300, height: 220, x: 70, y: 50, blur: 50)
             }
-            .frame(width: 390, height: 844)
-            .scaleEffect(x: geometry.size.width / 390, y: geometry.size.height / 844, anchor: .topLeading)
+            .frame(width: 390, height: figmaHeight)
+            .scaleEffect(x: geometry.size.width / 390, y: geometry.size.height / figmaHeight, anchor: .topLeading)
             .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
         }
         .background(Color(red: 250 / 255, green: 247 / 255, blue: 240 / 255))
