@@ -61,6 +61,28 @@ ApiClient client(Adapter adapter) => ApiClient(
 );
 
 void main() {
+  test('DELETE accepts HTTP 204 with no body and exact ID', () async {
+    final adapter = Adapter([(204, null)]);
+    final api = client(adapter);
+    addTearDown(() => api.close(force: true));
+    final repo = ApiLogRepository(api, isAuthenticated: () => true);
+    await repo.deleteLog(7);
+    expect(adapter.lastRequest!.path, '/api/v1/logs/7');
+    expect(adapter.lastRequest!.method, 'DELETE');
+    expect(adapter.lastRequest!.data, isNull);
+  });
+  test('DELETE blocks missing authentication and invalid IDs', () async {
+    final adapter = Adapter([]);
+    final api = client(adapter);
+    addTearDown(() => api.close(force: true));
+    final repo = ApiLogRepository(api, isAuthenticated: () => false);
+    await expectLater(
+      repo.deleteLog(7),
+      throwsA(isA<LogAuthenticationRequired>()),
+    );
+    await expectLater(repo.deleteLog(0), throwsArgumentError);
+    expect(adapter.calls, 0);
+  });
   test('POSTs exact endpoint and decodes the 201 response', () async {
     final adapter = Adapter([
       (

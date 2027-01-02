@@ -197,6 +197,12 @@ Future<void> host(
 }
 
 class TestLogRepository implements LogRepository {
+  final deleted = <int>[];
+  @override
+  Future<void> deleteLog(int logId, {CancelToken? cancelToken}) async {
+    deleted.add(logId);
+  }
+
   @override
   bool get canCreate => true;
   @override
@@ -218,7 +224,9 @@ class TestLogRepository implements LogRepository {
     CancelToken? cancelToken,
   }) async {
     calls.add((animalId, type, cursor));
-    if ((type == null || type == LogRecordType.feed) && animalId == 42) {
+    if ((type == null || type == LogRecordType.feed) &&
+        animalId == 42 &&
+        !deleted.contains(105)) {
       return LogListPage(
         logs: [
           LogRecord(
@@ -603,6 +611,19 @@ void main() {
       expect(find.text('욱이'), findsOneWidget);
       expect(find.text('귀뚜라미 5마리'), findsOneWidget);
       expect(logs.calls.first, (42, null, null));
+
+      await t.tap(find.text('귀뚜라미 5마리'));
+      await t.pumpAndSettle();
+      expect(find.text('기록을 삭제할까요?'), findsOneWidget);
+      await t.tap(find.text('취소'));
+      await t.pumpAndSettle();
+      expect(logs.deleted, isEmpty);
+      await t.tap(find.text('귀뚜라미 5마리'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('삭제'));
+      await t.pumpAndSettle();
+      expect(logs.deleted, [105]);
+      expect(find.text('귀뚜라미 5마리'), findsNothing);
 
       await t.tap(find.byKey(const ValueKey('records_filter_weight')));
       await t.pumpAndSettle();
