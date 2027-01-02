@@ -1385,9 +1385,8 @@ private struct FeedingCycleSettingsPreviewHost: View {
     ) ?? .now
 
     var body: some View {
-        ZStack {
-            CreatureDetailRecordEmptyView(onBack: {})
-            if isSettingsPresented {
+        CreatureDetailRecordEmptyView(onBack: {})
+            .figmaBottomSheet(isPresented: $isSettingsPresented) {
                 FeedingCycleSettingsView(
                     onClose: { isSettingsPresented = false },
                     onSave: { isSettingsPresented = false },
@@ -1396,7 +1395,6 @@ private struct FeedingCycleSettingsPreviewHost: View {
                     reminderTime: $reminderTime
                 )
             }
-        }
         .sheet(isPresented: $showsTimePicker) {
             VStack(spacing: 8) {
                 HStack {

@@ -30,7 +30,8 @@ struct CreatureDetailFeedingFormView: View {
         startsWithRefusal: Bool = false
     ) {
         self.onBack = onBack
-        creatureAgeDescription = startsWithRefusal ? "2년 3개월" : "1년 7개월"
+        let isLaterSample = startsWithRefusal || startsWithCleaningRecord || startsWithEnvironmentRecord
+        creatureAgeDescription = isLaterSample ? "2년 3개월" : "1년 7개월"
         _isCleaningRecordPresented = State(initialValue: startsWithCleaningRecord)
         _isEnvironmentRecordPresented = State(initialValue: startsWithEnvironmentRecord)
         _didNotEat = State(initialValue: startsWithRefusal)
@@ -83,10 +84,13 @@ struct CreatureDetailFeedingFormView: View {
             }
         }
         .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("완료") { isMemoFocused = false }
-                    .accessibilityIdentifier("creatureDetail.memo.done")
+            // 시트의 메모를 쓸 때는 이 화면의 완료 줄이 시트 버튼을 가리지 않게 숨긴다.
+            if !isCleaningRecordPresented {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("완료") { isMemoFocused = false }
+                        .accessibilityIdentifier("creatureDetail.memo.done")
+                }
             }
         }
         .sheet(isPresented: $isDatePickerPresented) {
@@ -94,26 +98,12 @@ struct CreatureDetailFeedingFormView: View {
                 .presentationDetents([.height(430)])
                 .presentationDragIndicator(.visible)
         }
-        .sheet(isPresented: $isCleaningRecordPresented) {
-            CleaningWasteRecordSheetView {
-                isCleaningRecordPresented = false
-            }
-            .presentationDetents([.height(478)])
-            .presentationCornerRadius(32)
-            .presentationDragIndicator(.hidden)
-            .presentationBackground(.white)
+        .figmaBottomSheet(isPresented: $isCleaningRecordPresented) {
+            CleaningWasteRecordSheetView { isCleaningRecordPresented = false }
         }
-        .sheet(isPresented: $isEnvironmentRecordPresented) {
-            EnvironmentRecordSheetView {
-                isEnvironmentRecordPresented = false
-            }
-            .presentationDetents([.height(360)])
-            .presentationCornerRadius(32)
-            .presentationDragIndicator(.hidden)
-            .presentationBackground(.white)
+        .figmaBottomSheet(isPresented: $isEnvironmentRecordPresented) {
+            EnvironmentRecordSheetView { isEnvironmentRecordPresented = false }
         }
-        .animation(.easeInOut(duration: 0.2), value: isCleaningRecordPresented)
-        .animation(.easeInOut(duration: 0.2), value: isEnvironmentRecordPresented)
         .alert(noticeTitle, isPresented: $isNoticePresented) {
             Button("확인", role: .cancel) { }
         } message: {

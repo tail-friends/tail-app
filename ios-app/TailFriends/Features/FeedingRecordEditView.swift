@@ -263,7 +263,7 @@ struct FeedingRecordEditView: View {
     }
 
     private var saveButton: some View {
-        Button {
+        FigmaPrimaryButton(title: "저장", identifier: "feedingEdit.save", height: 50) {
             isMemoFocused = false
             onSave(
                 FeedingRecordEditData(
@@ -274,21 +274,7 @@ struct FeedingRecordEditView: View {
                     memo: memo
                 )
             )
-        } label: {
-            Text("저장")
-                .font(.custom("Jua", size: 14, relativeTo: .body))
-                .tracking(-0.2)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .background {
-                    Capsule()
-                        .fill(EditPalette.forest)
-                        .shadow(color: Color(red: 20 / 255, green: 18 / 255, blue: 15 / 255).opacity(0.18), radius: 10, y: 8)
-                }
-                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("feedingEdit.save")
     }
 
     private var datePickerSheet: some View {
