@@ -22,19 +22,9 @@ struct BreedingRecordView: View {
     }
 
     private var registrationButton: some View {
-        Button {
+        FigmaGlassButton(title: "아기 개체 등록", identifier: "breedingRecord.registerBaby") {
             isShowingRegistrationNotice = true
-        } label: {
-            Text("아기 개체 등록")
-                .font(.custom("Jua", size: 14, relativeTo: .subheadline))
-                .tracking(-0.2)
-                .foregroundStyle(BreedingRecordPalette.ink)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .figmaGlass(in: Capsule(), from: 0.94, to: 0.64, isElevated: true)
-                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("breedingRecord.registerBaby")
         .alert("등록 안내", isPresented: $isShowingRegistrationNotice) {
             Button("확인", role: .cancel) { }
         } message: {

@@ -1189,6 +1189,9 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["noticeList.row.개인정보 처리방침 개정 안내"].exists)
         XCTAssertTrue(app.buttons["noticeList.row.서버 점검 안내 (11/12 02:00–04:00)"].exists)
         XCTAssertTrue(app.buttons["noticeList.back"].exists)
+        let firstRow = app.buttons["noticeList.row.꼬리친구 1.0이 출시됐어요"]
+        XCTAssertEqual(firstRow.frame.height, 63, accuracy: 1)
+        XCTAssertEqual(firstRow.frame.width, min(app.frame.width, 390) - 50, accuracy: 1)
     }
 
     func testNoticeListRowOpensFigmaNoticeDetailAndReturnsToList() {
@@ -1466,10 +1469,14 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["카카오"].exists)
         XCTAssertTrue(app.staticTexts["연결됨 · 2025년 9월 6일 가입"].exists)
 
+        XCTAssertEqual(app.buttons["account.logout"].frame.height, 47, accuracy: 1)
+
         app.buttons["account.logout"].tap()
         XCTAssertTrue(app.staticTexts["logoutConfirmation.title"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.buttons["logoutConfirmation.cancel"].exists)
         XCTAssertTrue(app.buttons["logoutConfirmation.confirm"].exists)
+        // Figma에서 확인 창은 높이 148로 화면 가운데에 있고, 버튼은 창 아래에서 17pt 위에 있다.
+        XCTAssertEqual(app.buttons["logoutConfirmation.confirm"].frame.maxY, app.frame.midY + 57, accuracy: 2)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 09-3 to 09-4 logout confirmation iPhone 17e"
         screenshot.lifetime = .keepAlways
@@ -3968,6 +3975,7 @@ final class TailFriendsUITests: XCTestCase {
 
         let recordButton = app.buttons["sheddingHistory.recordShedding"]
         XCTAssertTrue(recordButton.waitForExistence(timeout: 3))
+        assertFigmaBottomButton(recordButton, in: app)
         recordButton.tap()
 
         let molting = app.buttons["feeding.type.molting"]
@@ -5987,6 +5995,13 @@ final class WeightTrendUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["weightTrend.currentValue"].label, "53.4")
         XCTAssertEqual(app.staticTexts["weightTrend.summary"].label, "6개월 동안 +12.4g · 건강한 증가 범위예요")
 
+        XCTAssertTrue(app.buttons["weightTrend.period.sixMonths"].isSelected)
+        // 선택한 9월 점은 Figma 그래프의 (245, 40)에 있다.
+        let chart = app.descendants(matching: .any)["weightTrend.chart.maximum"].frame
+        let september = app.buttons["weightTrend.chart.point.six-0929"].frame
+        XCTAssertEqual(september.midX - chart.minX, 243, accuracy: 2)
+        XCTAssertEqual(september.midY - chart.midY, 31, accuracy: 2)
+
         app.buttons["weightTrend.period.oneMonth"].tap()
         XCTAssertEqual(app.staticTexts["weightTrend.summary"].label, "1개월 동안 +3.3g 변화")
 
@@ -6007,6 +6022,7 @@ final class WeightTrendUITests: XCTestCase {
 
         let recordButton = app.buttons["weightTrend.recordWeight"]
         XCTAssertTrue(recordButton.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.frame.maxY - recordButton.frame.maxY, 34, accuracy: 2)
         recordButton.tap()
 
         let weightType = app.buttons["feeding.type.weight"]

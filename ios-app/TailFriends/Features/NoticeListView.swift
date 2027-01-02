@@ -14,46 +14,12 @@ struct NoticeListView: View {
 
     var body: some View {
         NavigationStack {
-            GeometryReader { geometry in
-                ZStack {
-                    NoticePalette.background.ignoresSafeArea()
-
-                    VStack(spacing: 0) {
-                        header
-                            .padding(.horizontal, 24)
-                            .padding(.top, 8)
-                            .padding(.bottom, 27)
-
-                        ScrollView(showsIndicators: false) {
-                            VStack(spacing: 0) {
-                                ForEach(Array(notices.enumerated()), id: \.element.id) { index, notice in
-                                    noticeRow(notice)
-                                    if index < notices.count - 1 {
-                                        Rectangle()
-                                            .fill(NoticePalette.divider)
-                                            .frame(height: 1)
-                                            .padding(.horizontal, 20)
-                                            .accessibilityHidden(true)
-                                    }
-                                }
-                            }
-                            .padding(.horizontal, 20)
-                            .padding(.vertical, 4)
-                            .background(.white.opacity(0.94))
-                            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .strokeBorder(.white.opacity(0.9), lineWidth: 1)
-                                    .allowsHitTesting(false)
-                            }
-                            .shadow(color: Color(red: 0.33, green: 0.29, blue: 0.18).opacity(0.06), radius: 12, x: 0, y: 6)
-                            .padding(.horizontal, 24)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                }
-                .frame(width: geometry.size.width, height: geometry.size.height)
+            FigmaScreen(title: "공지사항", idPrefix: "noticeList", spacing: 20, onBack: onBack) {
+                EmptyView()
+            } content: {
+                FigmaListCard(items: notices, row: noticeRow)
+            } bottom: {
+                EmptyView()
             }
             .navigationDestination(for: Notice.self) { notice in
                 NoticeDetailView(notice: notice)
@@ -68,30 +34,6 @@ struct NoticeListView: View {
             }
         }
         .preferredColorScheme(.light)
-    }
-
-    private var header: some View {
-        ZStack {
-            Text("공지사항")
-                .font(.custom("Jua", size: 15, relativeTo: .headline))
-                .foregroundStyle(NoticePalette.title)
-                .accessibilityIdentifier("noticeList.title")
-
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(NoticePalette.title)
-                        .frame(width: 44, height: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("뒤로")
-                .accessibilityIdentifier("noticeList.back")
-                Spacer(minLength: 0)
-            }
-        }
-        .frame(height: 44)
     }
 
     private func noticeRow(_ notice: Notice) -> some View {
@@ -113,33 +55,32 @@ struct NoticeListView: View {
     }
 
     private func noticeRowContent(_ notice: Notice) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 5) {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(notice.title)
-                    .font(.custom("Jua", size: 12, relativeTo: .body))
-                    .foregroundStyle(NoticePalette.title)
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .tracking(-0.1)
+                    .foregroundStyle(CreatureDetailStyle.ink)
                     .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(minHeight: 19)
                 Text(notice.date)
-                    .font(.custom("Jua", size: 10, relativeTo: .caption))
-                    .foregroundStyle(NoticePalette.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(CreatureDetailStyle.tertiary)
+                    .frame(minHeight: 14)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             if notice.isUnread {
                 Circle()
-                    .fill(NoticePalette.title)
-                    .frame(width: 5, height: 5)
-                    .accessibilityHidden(true)
+                    .fill(CreatureDetailStyle.ink)
+                    .frame(width: 6, height: 6)
             }
 
-            Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(NoticePalette.secondary.opacity(0.8))
-                .accessibilityHidden(true)
+            Image("my_profile_chevron")
+                .frame(width: 14, height: 14)
         }
-        .frame(minHeight: 63)
-        .padding(.horizontal, 2)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(notice.title), \(notice.date)\(notice.isUnread ? ", 읽지 않음" : "")")
@@ -271,14 +212,8 @@ private struct NoticeDetailView: View {
 }
 
 private enum NoticePalette {
-    static let background = LinearGradient(
-        colors: [Color(red: 0.98, green: 0.97, blue: 0.94), Color(red: 0.98, green: 0.97, blue: 0.94)],
-        startPoint: .top,
-        endPoint: .bottom
-    )
     static let title = Color(red: 0.16, green: 0.16, blue: 0.14)
     static let secondary = Color(red: 0.48, green: 0.47, blue: 0.42)
-    static let divider = Color(red: 0.87, green: 0.85, blue: 0.79).opacity(0.65)
     static let tertiary = Color(red: 0x73 / 255.0, green: 0x6E / 255.0, blue: 0x65 / 255.0)
     static let shadow = Color(red: 0x3D / 255.0, green: 0x33 / 255.0, blue: 0x29 / 255.0).opacity(0.08)
 }

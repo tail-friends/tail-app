@@ -139,7 +139,7 @@ enum WeightTrendSamples {
                 axisLabels: ["5월", "6월", "7월", "8월", "9월", "10월"],
                 points: [
                     .init(id: "six-0520", axisLabel: "5월", selectedLabel: "5월", weight: 41.0, xFraction: 0),
-                    .init(id: "six-0929", axisLabel: "9월", selectedLabel: "9월", weight: 50.1, xFraction: 0.8),
+                    .init(id: "six-0929", axisLabel: "9월", selectedLabel: "9월", weight: 50.1, xFraction: 0.8147),
                     .init(id: "six-1020", axisLabel: "10월", selectedLabel: "10월", weight: 53.4, xFraction: 1)
                 ],
                 records: [
@@ -171,7 +171,7 @@ enum WeightTrendSamples {
 
     private static let sixMonthPoints = [
         WeightTrendPoint(id: "six-0520", axisLabel: "5월", selectedLabel: "5월", weight: 41.0, xFraction: 0),
-        WeightTrendPoint(id: "six-0929", axisLabel: "9월", selectedLabel: "9월", weight: 50.1, xFraction: 0.8),
+        WeightTrendPoint(id: "six-0929", axisLabel: "9월", selectedLabel: "9월", weight: 50.1, xFraction: 0.8147),
         WeightTrendPoint(id: "six-1020", axisLabel: "10월", selectedLabel: "10월", weight: 53.4, xFraction: 1)
     ]
 
