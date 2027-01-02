@@ -258,19 +258,21 @@ final class TailFriendsUITests: XCTestCase {
         let islandTitle = app.staticTexts["widgetLockPreview.islandTitle"]
         let date = app.staticTexts["widgetLockPreview.date"]
         XCTAssertEqual(islandTitle.label, "욱이 오늘 급여")
-        XCTAssertGreaterThanOrEqual(islandTitle.frame.minY, 60)
+        // 아일랜드 글자는 카메라 영역(위 48pt) 아래에 놓인다.
+        XCTAssertGreaterThanOrEqual(islandTitle.frame.minY, 48)
         XCTAssertLessThan(islandTitle.frame.maxY, date.frame.minY)
         XCTAssertEqual(date.label, "10월 20일 화요일")
         let time = app.staticTexts["widgetLockPreview.time"]
         XCTAssertEqual(time.label, "9:41")
         let lockTitle = app.staticTexts["widgetLockPreview.lock.title"]
         XCTAssertEqual(lockTitle.label, "욱이 · 오늘 급여")
-        XCTAssertEqual(lockTitle.frame.minX, 103.5, accuracy: 5)
+        XCTAssertEqual(lockTitle.frame.minX, 100.3, accuracy: 3)
 
         let screenScale = app.frame.width / 390
-        XCTAssertEqual(date.frame.minY, 132 * screenScale, accuracy: 14)
-        XCTAssertEqual(time.frame.minY, 154 * screenScale, accuracy: 16)
-        XCTAssertEqual(lockTitle.frame.minY, 274 * screenScale, accuracy: 18)
+        XCTAssertEqual(date.frame.minY, 80 * screenScale, accuracy: 4)
+        XCTAssertEqual(time.frame.minY, 102 * screenScale, accuracy: 4)
+        XCTAssertEqual(lockTitle.frame.minY, 220 * screenScale, accuracy: 4)
+        XCTAssertEqual(app.staticTexts["widgetLockPreview.home.petName"].frame.minY, 524 * screenScale, accuracy: 5)
         XCTAssertGreaterThan(time.frame.minY, date.frame.maxY)
         XCTAssertGreaterThan(lockTitle.frame.minY, time.frame.maxY)
 
@@ -323,6 +325,18 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["photoHealth.row.4.detail"].label, "사진이 흐려 판단하기 어려워요")
         XCTAssertEqual(app.staticTexts["photoHealth.row.4.status"].label, "판단 불가")
 
+        // Figma 11-1: 머리글, 결과 카드, 버튼 사이 간격
+        let backCenter = app.buttons["photoHealth.back"].frame.midY
+        XCTAssertEqual(app.staticTexts["photoHealth.photoTitle"].frame.midY - backCenter, 68, accuracy: 1.5)
+        XCTAssertEqual(
+            app.staticTexts["photoHealth.row.1.title"].frame.minY - app.staticTexts["photoHealth.row.0.title"].frame.minY,
+            64, accuracy: 1
+        )
+        XCTAssertEqual(
+            app.buttons["photoHealth.retake"].frame.minY - app.staticTexts["photoHealth.disclaimer"].frame.maxY,
+            30, accuracy: 4
+        )
+
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 11-1 photo health check iPhone 17e"
         screenshot.lifetime = .keepAlways
@@ -373,7 +387,7 @@ final class TailFriendsUITests: XCTestCase {
         // between the navigation control and first section instead of pinning to screen Y.
         XCTAssertTrue((58...70).contains(backTop))
         XCTAssertEqual(extractedHeadingTop - backTop, 252, accuracy: 10)
-        XCTAssertEqual(app.otherElements["photoTheme.extracted"].frame.height, 197, accuracy: 10)
+        XCTAssertEqual(app.otherElements["photoTheme.extracted"].frame.height, 197, accuracy: 2)
         XCTAssertEqual(app.otherElements["photoTheme.habitat"].frame.minY, 590, accuracy: 10)
         XCTAssertEqual(app.buttons["photoTheme.retake"].frame.minY, 762, accuracy: 10)
 
@@ -5040,6 +5054,11 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.otherElements["healthClimate.row.oct20"].label.contains("10월 20일"))
         XCTAssertTrue(app.otherElements["healthClimate.row.oct19"].label.contains("23.5°C"))
         XCTAssertTrue(app.otherElements["healthClimate.row.oct18"].label.contains("35%"))
+        // Figma 11-4: 현재 환경 카드에서 기록 카드까지 354
+        XCTAssertEqual(
+            app.otherElements["healthClimate.history"].frame.minY - app.otherElements["healthClimate.current"].frame.minY,
+            354, accuracy: 2
+        )
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 11-4 health care temperature humidity"
@@ -5109,15 +5128,20 @@ final class TailFriendsUITests: XCTestCase {
 
         XCTAssertEqual(app.staticTexts["healthCare.title"].label, "건강 관리")
         XCTAssertEqual(app.buttons["healthCare.category.vetVisit"].value as? String, "선택됨")
-        XCTAssertEqual(app.staticTexts["healthCare.nextVisit.label"].label, "방문 예시")
+        XCTAssertEqual(app.staticTexts["healthCare.nextVisit.label"].label, "다음 방문")
         XCTAssertEqual(app.staticTexts["healthCare.nextVisit.title"].label, "11월 1일 (일) · 해든 특수동물병원")
-        XCTAssertEqual(app.staticTexts["healthCare.nextVisit.detail"].label, "치토 · 알림 미연결")
+        XCTAssertEqual(app.staticTexts["healthCare.nextVisit.detail"].label, "치토 · 하루 전에 알려드려요")
         XCTAssertEqual(app.staticTexts["healthCare.visit.parasite.title"].label, "10월 18일  치토 · 장내 기생충")
         XCTAssertEqual(app.staticTexts["healthCare.visit.parasite.detail"].label, "구충제 5일분 · 투약 일정 진행 중")
         XCTAssertEqual(app.staticTexts["healthCare.visit.checkup.title"].label, "7월 2일  욱이 · 정기 검진")
         XCTAssertEqual(app.staticTexts["healthCare.visit.checkup.detail"].label, "이상 없음")
         XCTAssertEqual(app.staticTexts["healthCare.visit.shed.title"].label, "4월 11일  레오 · 탈피 부전")
         XCTAssertEqual(app.staticTexts["healthCare.visit.shed.detail"].label, "발가락 허물 제거")
+        // Figma 11-3: 방문 행 간격 66
+        XCTAssertEqual(
+            app.buttons["healthCare.visit.checkup"].frame.minY - app.buttons["healthCare.visit.parasite"].frame.minY,
+            66, accuracy: 1
+        )
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 11-3 health care visit list"
@@ -5224,12 +5248,17 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(app.textFields["vetVisit.diagnosis"].value as? String, "경미한 장내 기생충")
         XCTAssertEqual(app.textFields["vetVisit.prescription"].value as? String, "구충제 5일분")
         XCTAssertEqual(app.textFields["vetVisit.nextVisitDate"].value as? String, "2026.11.01")
-        XCTAssertTrue(app.staticTexts["vetVisit.reminderSample"].label.hasPrefix("예시 안내"))
-        XCTAssertEqual(app.buttons["vetVisit.medicationSchedule"].value as? String, "켜짐")
+        XCTAssertEqual(app.staticTexts["vetVisit.reminderSample"].label, "다음 방문일 하루 전에 알려드려요")
+        // Figma 11-2: 입력 칸 사이 간격
+        XCTAssertEqual(
+            app.textFields["vetVisit.diagnosis"].frame.midY - app.textFields["vetVisit.symptom"].frame.midY,
+            87, accuracy: 1
+        )
+        XCTAssertEqual(app.switches["vetVisit.medicationSchedule"].value as? String, "1")
         XCTAssertTrue(app.buttons["vetVisit.save"].isHittable)
 
-        app.buttons["vetVisit.medicationSchedule"].tap()
-        XCTAssertEqual(app.buttons["vetVisit.medicationSchedule"].value as? String, "꺼짐")
+        app.switches["vetVisit.medicationSchedule"].tap()
+        XCTAssertEqual(app.switches["vetVisit.medicationSchedule"].value as? String, "0")
     }
 
     func testVetVisitRecordRequiresAValidVisitDate() {
@@ -5256,6 +5285,12 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertTrue(app.images["petPlay.placeholder"].exists)
         XCTAssertTrue(app.staticTexts["petPlay.disclaimer"].exists)
         XCTAssertTrue(app.buttons["petPlay.record"].exists)
+        // Figma 12-2: 사진 자리는 화면 가운데, 말풍선은 그 27pt 위
+        XCTAssertEqual(app.images["petPlay.placeholder"].frame.midY, app.frame.midY, accuracy: 2)
+        XCTAssertEqual(
+            app.images["petPlay.placeholder"].frame.midY - app.staticTexts["petPlay.speechBubble"].frame.midY,
+            27, accuracy: 2
+        )
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Figma 12-2 pet play iPhone 17e"

@@ -83,12 +83,13 @@ struct FigmaListCard<Item: Identifiable, Row: View>: View {
     }
 }
 
-/// Figma 공통 유리 버튼(높이 50).
+/// Figma 공통 유리 버튼(기본 높이 50).
 struct FigmaGlassButton: View {
     let title: String
     let identifier: String
     /// 화면의 보조 버튼은 더 옅고 그림자가 없다.
     var isSubtle = false
+    var height: CGFloat = 50
     let action: () -> Void
 
     var body: some View {
@@ -97,7 +98,7 @@ struct FigmaGlassButton: View {
                 .font(.custom("Jua", size: 14, relativeTo: .body))
                 .tracking(-0.2)
                 .foregroundStyle(CreatureDetailStyle.ink)
-                .frame(maxWidth: .infinity, minHeight: 50)
+                .frame(maxWidth: .infinity, minHeight: height)
                 .figmaGlass(in: Capsule(), from: isSubtle ? 0.7 : 0.94, to: isSubtle ? 0.35 : 0.64, isElevated: !isSubtle)
                 .contentShape(Capsule())
         }

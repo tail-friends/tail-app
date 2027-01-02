@@ -19,56 +19,27 @@ struct VetVisitRecordView: View {
         _visitDate = State(initialValue: initialVisitDate)
     }
 
-    private let ink = Color(red: 0x2B / 255.0, green: 0x2A / 255.0, blue: 0x26 / 255.0)
-    private let secondary = Color(red: 0x6B / 255.0, green: 0x67 / 255.0, blue: 0x5E / 255.0)
-    private let tertiary = Color(red: 0x73 / 255.0, green: 0x6E / 255.0, blue: 0x65 / 255.0)
-    private let forest = Color(red: 0x2F / 255.0, green: 0x6B / 255.0, blue: 0x57 / 255.0)
-
     var body: some View {
-        VStack(spacing: 0) {
-            Color.clear
-                .frame(height: 44)
-                .accessibilityHidden(true)
-
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 18) {
-                    textField(label: "병원명", text: $hospital, field: .hospital, id: "vetVisit.hospital")
-                    visitDateField
-                    textField(label: "증상", text: $symptom, field: .symptom, id: "vetVisit.symptom")
-                    textField(label: "진단", text: $diagnosis, field: .diagnosis, id: "vetVisit.diagnosis")
-                    textField(label: "처방", text: $prescription, field: .prescription, id: "vetVisit.prescription")
-                    medicationScheduleCard
-                    textField(label: "다음 방문일", text: $nextVisitDate, field: .nextVisitDate, id: "vetVisit.nextVisitDate")
-                    Text("예시 안내 · 다음 방문일 하루 전에 알려드려요")
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(tertiary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityIdentifier("vetVisit.reminderSample")
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 14)
-                .padding(.bottom, 18)
-            }
-            .scrollDismissesKeyboard(.interactively)
-
-            saveButton
-                .padding(.horizontal, 24)
+        FigmaScreen(title: "진료 기록", idPrefix: "vetVisit", warmY: 552, onBack: onBack) {
+            EmptyView()
+        } content: {
+            field(label: "병원명", text: $hospital, field: .hospital, id: "vetVisit.hospital")
+            visitDateField
+            field(label: "증상", text: $symptom, field: .symptom, id: "vetVisit.symptom")
+            field(label: "진단", text: $diagnosis, field: .diagnosis, id: "vetVisit.diagnosis")
+            field(label: "처방", text: $prescription, field: .prescription, id: "vetVisit.prescription")
+            medicationScheduleCard
+            field(label: "다음 방문일", text: $nextVisitDate, field: .nextVisitDate, id: "vetVisit.nextVisitDate")
+            Text("다음 방문일 하루 전에 알려드려요")
+                .font(.custom("Jua", size: 11, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.tertiary)
+                .frame(minHeight: 14)
+                .accessibilityIdentifier("vetVisit.reminderSample")
+        } bottom: {
+            FigmaPrimaryButton(title: "저장", identifier: "vetVisit.save", height: 50, action: savePreview)
                 .padding(.bottom, 3)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            GeometryReader { geometry in
-                FigmaBackground(warmY: 552)
-                    .ignoresSafeArea()
-            }
-            .ignoresSafeArea()
-        }
-        .overlay(alignment: .top) {
-            header
-                .padding(.horizontal, 24)
-                .offset(y: -4)
-        }
-        .preferredColorScheme(.light)
+        .scrollDismissesKeyboard(.interactively)
         .alert(item: $notice) { currentNotice in
             Alert(
                 title: Text(currentNotice.title),
@@ -84,188 +55,69 @@ struct VetVisitRecordView: View {
         }
     }
 
-    private var header: some View {
-        ZStack {
-            Text("진료 기록")
-                .font(.custom("Jua", size: 14, relativeTo: .headline))
-                .tracking(-0.2)
-                .foregroundStyle(ink)
-                .accessibilityIdentifier("vetVisit.title")
-
-            HStack {
-                Button(action: onBack) {
-                    Image("vet_visit_back")
-                        .resizable()
-                        .frame(width: 16, height: 16)
-                        .frame(width: 36, height: 36)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 1))
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .frame(width: 44, height: 44)
-                .accessibilityLabel("뒤로")
-                .accessibilityIdentifier("vetVisit.back")
-
-                Spacer(minLength: 0)
-                Color.clear.frame(width: 36, height: 36).accessibilityHidden(true)
-            }
-        }
-        .frame(height: 44)
-    }
-
-    private func textField(label: String, text: Binding<String>, field: Field, id: String) -> some View {
+    private func field(label: String, text: Binding<String>, field: Field, id: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label)
-                .font(.custom("Jua", size: 11, relativeTo: .caption))
-                .foregroundStyle(secondary)
-
-            TextField(label, text: text)
-                .font(.custom("Jua", size: 13, relativeTo: .body))
-                .tracking(-0.1)
-                .foregroundStyle(ink)
-                .textFieldStyle(.plain)
-                .padding(.horizontal, 16)
-                .frame(maxWidth: .infinity)
-                .frame(height: 49)
-                .background(inputSurface)
-                .focused($focusedField, equals: field)
-                .submitLabel(.done)
-                .onSubmit { focusedField = nil }
-                .accessibilityIdentifier(id)
+            FigmaFieldLabel(title: label)
+            input(label, text: text, field: field, id: id)
         }
     }
 
     private var visitDateField: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 3) {
-                Text("방문일")
-                    .font(.custom("Jua", size: 12, relativeTo: .caption))
-                    .foregroundStyle(secondary)
-                Text("필수")
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(ink)
-            }
-
-            TextField("방문일", text: $visitDate)
-                .font(.custom("Jua", size: 13, relativeTo: .body))
-                .tracking(-0.1)
-                .foregroundStyle(ink)
-                .textFieldStyle(.plain)
+            FigmaFieldLabel(title: "방문일", isRequired: true)
+            input("방문일", text: $visitDate, field: .visitDate, id: "vetVisit.visitDate")
                 .keyboardType(.numbersAndPunctuation)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-                .padding(.horizontal, 16)
-                .frame(maxWidth: .infinity)
-                .frame(height: 49)
-                .background(inputSurface)
-                .focused($focusedField, equals: .visitDate)
-                .submitLabel(.done)
-                .onSubmit { focusedField = nil }
                 .onChange(of: visitDate) { _, _ in visitDateError = nil }
-                .accessibilityIdentifier("vetVisit.visitDate")
 
             if let visitDateError {
                 Text(visitDateError)
                     .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(Color(red: 0.77, green: 0.36, blue: 0.29))
+                    .foregroundStyle(CreatureDetailStyle.clay)
                     .accessibilityIdentifier("vetVisit.visitDate.error")
             }
         }
     }
 
-    private var inputSurface: some View {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(.ultraThinMaterial)
-            .overlay {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(LinearGradient(
-                        colors: [.white.opacity(0.94), .white.opacity(0.64)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ))
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(.white.opacity(0.9), lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
+    private func input(_ label: String, text: Binding<String>, field: Field, id: String) -> some View {
+        TextField(label, text: text)
+            .font(.custom("Jua", size: 13, relativeTo: .body))
+            .tracking(-0.1)
+            .foregroundStyle(CreatureDetailStyle.ink)
+            .textFieldStyle(.plain)
+            .padding(.horizontal, 17)
+            .frame(maxWidth: .infinity, minHeight: 49)
+            .figmaGlass(in: RoundedRectangle(cornerRadius: 12), from: 0.94, to: 0.64)
+            .focused($focusedField, equals: field)
+            .submitLabel(.done)
+            .onSubmit { focusedField = nil }
+            .accessibilityIdentifier(id)
     }
 
     private var medicationScheduleCard: some View {
-        Button {
-            makeMedicationSchedule.toggle()
-        } label: {
-            HStack(spacing: 8) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("처방으로 투약 일정 만들기")
-                        .font(.custom("Jua", size: 13, relativeTo: .body))
-                        .tracking(-0.1)
-                        .foregroundStyle(ink)
-                    Text("예시 · 매일 오후 8시 · 5일")
-                        .font(.custom("Jua", size: 11, relativeTo: .caption))
-                        .foregroundStyle(tertiary)
-                }
-
-                Spacer(minLength: 0)
-
-                if makeMedicationSchedule {
-                    Image("vet_visit_switch_on")
-                        .resizable()
-                        .frame(width: 40, height: 24)
-                } else {
-                    Capsule()
-                        .fill(Color(red: 0.76, green: 0.75, blue: 0.72))
-                        .frame(width: 40, height: 24)
-                        .overlay(alignment: .leading) {
-                            Circle()
-                                .fill(.white)
-                                .frame(width: 20, height: 20)
-                                .padding(2)
-                        }
-                }
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("처방으로 투약 일정 만들기")
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .tracking(-0.1)
+                    .foregroundStyle(CreatureDetailStyle.ink)
+                    .frame(minHeight: 19)
+                Text("매일 오후 8시 · 5일")
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .foregroundStyle(CreatureDetailStyle.tertiary)
+                    .frame(minHeight: 14)
             }
-            .padding(.horizontal, 16)
-            .frame(height: 63)
-            .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(.ultraThinMaterial)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(LinearGradient(
-                                colors: [.white.opacity(0.78), .white.opacity(0.4)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ))
-                    }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(.white.opacity(0.9), lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
+            Spacer(minLength: 0)
+            FigmaSwitch(
+                title: "처방으로 투약 일정 만들기, 예시 설정",
+                isOn: $makeMedicationSchedule,
+                identifier: "vetVisit.medicationSchedule"
+            )
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("처방으로 투약 일정 만들기, 예시 설정")
-        .accessibilityValue(makeMedicationSchedule ? "켜짐" : "꺼짐")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityIdentifier("vetVisit.medicationSchedule")
-    }
-
-    private var saveButton: some View {
-        Button(action: savePreview) {
-            Text("저장")
-                .font(.custom("Jua", size: 14, relativeTo: .body))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 50)
-                .background(forest, in: Capsule())
-                .overlay(Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 1))
-                .shadow(color: Color(red: 0.08, green: 0.07, blue: 0.06).opacity(0.18), radius: 10, x: 0, y: 8)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("vetVisit.save")
+        .padding(.horizontal, 17)
+        .padding(.vertical, 15)
+        .figmaGlass(in: CreatureDetailStyle.card)
     }
 
     private func savePreview() {

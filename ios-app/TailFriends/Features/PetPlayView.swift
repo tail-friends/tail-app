@@ -13,16 +13,15 @@ struct PetPlayView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let size = geometry.size
+            // Figma 좌표는 상태 표시줄까지 포함한 화면 전체 기준이다.
+            let insets = geometry.safeAreaInsets
+            let size = CGSize(
+                width: geometry.size.width, height: geometry.size.height + insets.top + insets.bottom
+            )
 
             ZStack(alignment: .top) {
-                PetPlayPalette.habitat.ignoresSafeArea()
-                    .overlay {
-                        Rectangle()
-                            .strokeBorder(.white.opacity(0.9), lineWidth: 1)
-                            .ignoresSafeArea()
-                            .accessibilityHidden(true)
-                    }
+                PetPlayPalette.habitat
+                    .accessibilityHidden(true)
 
                 playfield(size: size)
                 foodArtwork(size: size)
@@ -33,18 +32,18 @@ struct PetPlayView: View {
 
                 header
                     .padding(.horizontal, 24)
-                    .padding(.top, 11)
+                    .padding(.top, max(58, insets.top + 4))
 
                 footer
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, 20)
+                    .padding(.bottom, 22)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(width: size.width, height: size.height)
             .overlay(alignment: .bottom) {
                 if showsRecordNotice {
                     Text("급여 기록 기능은 아직 연결되지 않았어요.")
                         .font(.custom("Jua", size: 12, relativeTo: .caption))
-                        .foregroundStyle(PetPlayPalette.ink)
+                        .foregroundStyle(CreatureDetailStyle.ink)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
                         .background(.ultraThinMaterial, in: Capsule())
@@ -53,7 +52,7 @@ struct PetPlayView: View {
                                 .strokeBorder(.white.opacity(0.9), lineWidth: 1)
                         }
                         .shadow(color: PetPlayPalette.shadow.opacity(0.08), radius: 16, x: 0, y: 12)
-                        .padding(.bottom, 92)
+                        .padding(.bottom, 118)
                         .accessibilityIdentifier("petPlay.recordNotice")
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
@@ -65,60 +64,26 @@ struct PetPlayView: View {
                 guard !Task.isCancelled else { return }
                 showsRecordNotice = false
             }
+            .offset(y: -insets.top)
         }
-        .ignoresSafeArea(edges: .bottom)
         .preferredColorScheme(.light)
     }
 
     private var header: some View {
-        HStack(spacing: 0) {
-            Button(action: onBack) {
-                Image("pet_play_back")
-                    .resizable()
-                    .frame(width: 16, height: 16)
-                    .frame(width: 36, height: 36)
-                        .background {
-                            Circle()
-                                .fill(.ultraThinMaterial)
-                                .overlay {
-                                    Circle().fill(PetPlayPalette.glassGradient)
-                                }
-                    }
-                    .overlay {
-                        Circle().strokeBorder(.white, lineWidth: 1)
-                    }
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("뒤로")
-            .accessibilityIdentifier("petPlay.back")
-
-            Spacer(minLength: 0)
-            Color.clear
-                .frame(width: 36, height: 36)
-                .accessibilityHidden(true)
-        }
-        .overlay {
+        ZStack {
             Text("바닥을 누르면 먹이가 떨어져요")
                 .font(.custom("Jua", size: 11, relativeTo: .caption))
-                .foregroundStyle(PetPlayPalette.secondary)
-                .lineLimit(1)
+                .foregroundStyle(CreatureDetailStyle.secondary)
                 .fixedSize()
-                .padding(.horizontal, 14)
-                .padding(.vertical, 7)
-                .background {
-                    Capsule()
-                        .fill(.ultraThinMaterial)
-                        .overlay {
-                            Capsule().fill(PetPlayPalette.glassGradient)
-                        }
-                }
-                .overlay {
-                    Capsule().strokeBorder(.white, lineWidth: 1)
-                }
+                .frame(minHeight: 14)
+                .padding(.horizontal, 15)
+                .padding(.vertical, 8)
+                .figmaGlass(in: Capsule(), from: 0.94, to: 0.64)
                 .accessibilityIdentifier("petPlay.instruction")
+
+            FigmaBackButton(identifier: "petPlay.back", action: onBack)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(height: 36)
     }
 
     private func playfield(size: CGSize) -> some View {
@@ -184,7 +149,7 @@ struct PetPlayView: View {
         Image("pet_play_placeholder")
             .resizable()
             .frame(width: 28, height: 24)
-            .position(x: size.width * 0.5, y: size.height * 0.462)
+            .position(x: size.width * 0.5, y: size.height * 0.5)
             .accessibilityLabel("사육장 사진 자리")
             .accessibilityIdentifier("petPlay.placeholder")
     }
@@ -192,21 +157,12 @@ struct PetPlayView: View {
     private func speechBubble(size: CGSize) -> some View {
         Text("군먹!")
             .font(.custom("Jua", size: 12, relativeTo: .caption))
-            .foregroundStyle(PetPlayPalette.ink)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-                        .background {
-                            Capsule()
-                                .fill(.ultraThinMaterial)
-                                .overlay {
-                                    Capsule().fill(PetPlayPalette.glassGradient)
-                                }
-                        }
-            .overlay {
-                Capsule().strokeBorder(.white, lineWidth: 1)
-            }
-            .shadow(color: PetPlayPalette.shadow.opacity(0.08), radius: 16, x: 0, y: 12)
-            .position(x: size.width * (224.5 / 390), y: size.height * 0.429)
+            .foregroundStyle(CreatureDetailStyle.ink)
+            .frame(minHeight: 16)
+            .padding(.horizontal, 13)
+            .padding(.vertical, 7)
+            .figmaGlass(in: Capsule(), from: 0.94, to: 0.64, isElevated: true)
+            .position(x: size.width * (224.5 / 390), y: size.height * (395 / 844))
             .accessibilityIdentifier("petPlay.speechBubble")
     }
 
@@ -214,15 +170,16 @@ struct PetPlayView: View {
         Image("pet_play_heart")
             .resizable()
             .frame(width: 22, height: 20)
-            .position(x: size.width * (273 / 390), y: size.height * 0.437)
+            .position(x: size.width * (273 / 390), y: size.height * (402 / 844))
             .accessibilityHidden(true)
     }
 
     private var footer: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 21) {
             HStack(spacing: 10) {
                 Text("\(foods.count)마리 먹었어요")
                     .font(.custom("Jua", size: 14, relativeTo: .body))
+                    .tracking(-0.2)
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .fixedSize()
@@ -233,28 +190,30 @@ struct PetPlayView: View {
                 } label: {
                     Text("급여 기록하기")
                         .font(.custom("Jua", size: 13, relativeTo: .body))
-                        .foregroundStyle(PetPlayPalette.ink)
+                        .tracking(-0.1)
+                        .foregroundStyle(CreatureDetailStyle.ink)
+                        .frame(minHeight: 19)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
                         .background(.white, in: Capsule())
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
+                        .contentShape(Rectangle().inset(by: -6))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("petPlay.record")
             }
             .padding(.leading, 18)
             .padding(.trailing, 8)
-            .frame(height: 48)
-            .background(PetPlayPalette.primary, in: Capsule())
+            .padding(.vertical, 8)
+            .background(CreatureDetailStyle.green, in: Capsule())
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("petPlay.footerActions")
 
             Text("화면 속 급여는 실제 기록에 자동 저장되지 않아요")
                 .font(.custom("Jua", size: 11, relativeTo: .caption))
-                .foregroundStyle(PetPlayPalette.secondary)
+                .foregroundStyle(CreatureDetailStyle.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.9)
+                .frame(minHeight: 14)
                 .accessibilityIdentifier("petPlay.disclaimer")
         }
         .frame(maxWidth: .infinity)
@@ -267,24 +226,16 @@ private struct PetPlayFood: Identifiable {
     let y: CGFloat
 
     static let figmaSample = [
-        PetPlayFood(id: 0, x: 128.0 / 390, y: 506.0 / 785),
-        PetPlayFood(id: 1, x: 258.0 / 390, y: 556.0 / 785),
-        PetPlayFood(id: 2, x: 98.0 / 390, y: 596.0 / 785)
+        PetPlayFood(id: 0, x: 128.0 / 390, y: 565.0 / 844),
+        PetPlayFood(id: 1, x: 258.0 / 390, y: 615.0 / 844),
+        PetPlayFood(id: 2, x: 98.0 / 390, y: 655.0 / 844)
     ]
 
-    static let tapSample = PetPlayFood(id: 1, x: 250.0 / 390, y: 551.0 / 785)
+    static let tapSample = PetPlayFood(id: 1, x: 250.0 / 390, y: 610.0 / 844)
 }
 
 private enum PetPlayPalette {
-    static let glassGradient = LinearGradient(
-        colors: [.white.opacity(0.94), .white.opacity(0.64)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
     static let habitat = Color(red: 228.0 / 255, green: 221.0 / 255, blue: 211.0 / 255)
-    static let primary = Color(red: 47.0 / 255, green: 107.0 / 255, blue: 87.0 / 255)
-    static let ink = Color(red: 43.0 / 255, green: 42.0 / 255, blue: 38.0 / 255)
-    static let secondary = Color(red: 107.0 / 255, green: 103.0 / 255, blue: 94.0 / 255)
     static let shadow = Color(red: 61.0 / 255, green: 51.0 / 255, blue: 41.0 / 255)
 }
 
@@ -299,12 +250,12 @@ struct PetPlayPreviewHost: View {
                 VStack(spacing: 12) {
                     Text("12-2 · 펫과 놀기")
                         .font(.custom("Jua", size: 18, relativeTo: .headline))
-                        .foregroundStyle(PetPlayPalette.ink)
+                        .foregroundStyle(CreatureDetailStyle.ink)
                         .accessibilityIdentifier("petPlay.preview.disclosure")
 
                     Text("먹이와 먹은 수는 화면 미리보기예요. 실제 급여나 기록으로 저장되지 않아요.")
                         .font(.custom("Jua", size: 12, relativeTo: .caption))
-                        .foregroundStyle(PetPlayPalette.secondary)
+                        .foregroundStyle(CreatureDetailStyle.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
 
