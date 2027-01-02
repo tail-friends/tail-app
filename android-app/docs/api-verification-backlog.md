@@ -153,3 +153,14 @@ PR #338의 develop Merge를 확인하고 origin/develop `133f5dbe79f3b3517325003
 보호된 요청 없이 Swagger 문서와 Controller/DTO/Service를 비교했다. 기본 테마는 home
 enum으로 독립 구현할 수 있지만 카탈로그의 사육장 목록 의존성은 전체 사진 선택 경로에 남는다.
 사육장 목록 GET은 최초 기본 사육장 생성 부작용이 있어 실제 검증 시 승인된 계정을 사용한다.
+
+## 기록 목록 조회 — API-LOG-GET-LOGS
+
+Android `feat/android-record-log-list-api`에서 `GET /api/v1/logs`를 기존 기록 목록
+화면에 연결했다. 백엔드 develop 계약상 `animalId`는 필수이고 `type`, `cursor`는
+선택, `size`는 기본 20이며 1–100 범위다. 응답은 `logs`와 다음 페이지가 없을 때
+null인 `nextCursor`를 포함한다. 전체 유형은 `type`을 생략하며, 서버 계약에
+다중 개체 통합 조회는 없다. 기록 목록의 실제 조회는 인증이 필요하므로 승인된
+인증 세션과 테스트 계정으로 일반 사용자 화면을 검증하기 전까지 실서버 요청,
+HTTP 결과 및 API 완료 판정은 보류한다. 계약 Fixture 기반 테스트는 실제 서버
+검증으로 간주하지 않는다.
