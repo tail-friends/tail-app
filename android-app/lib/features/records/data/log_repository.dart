@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import 'log_create_request.dart';
+import 'log_list_response.dart';
 
 class LogAuthenticationRequired implements Exception {
   const LogAuthenticationRequired();
@@ -10,8 +11,16 @@ class LogAuthenticationRequired implements Exception {
 
 abstract interface class LogRepository {
   bool get canCreate;
+  bool get canRead;
   Future<LogCreateResult> createFeed(
     LogCreateRequest request, {
+    CancelToken? cancelToken,
+  });
+  Future<LogListPage> loadLogs({
+    required int animalId,
+    LogRecordType? type,
+    int? cursor,
+    int size = 20,
     CancelToken? cancelToken,
   });
 }
@@ -32,6 +41,42 @@ final class ApiLogRepository implements LogRepository {
 
   @override
   bool get canCreate => isAuthenticated();
+
+  @override
+  bool get canRead => isAuthenticated();
+
+  @override
+  Future<LogListPage> loadLogs({
+    required int animalId,
+    LogRecordType? type,
+    int? cursor,
+    int size = 20,
+    CancelToken? cancelToken,
+  }) async {
+    if (animalId <= 0 ||
+        size < 1 ||
+        size > 100 ||
+        (cursor != null && cursor <= 0)) {
+      throw ArgumentError('Invalid log list query.');
+    }
+    if (!canRead) throw const LogAuthenticationRequired();
+    final response = await client.request<LogListPage>(
+      '/api/v1/logs',
+      queryParameters: {
+        'animalId': animalId,
+        if (type case final selectedType?) 'type': selectedType.serverValue,
+        ...?(cursor == null ? null : {'cursor': cursor}),
+        'size': size,
+      },
+      cancelToken: cancelToken,
+      decodeData: LogListPage.fromJson,
+    );
+    if (!canRead) throw const LogAuthenticationRequired();
+    if (response.data == null) {
+      throw const ApiException(ApiFailureKind.invalidResponse);
+    }
+    return response.data!;
+  }
 
   @override
   Future<LogCreateResult> createFeed(

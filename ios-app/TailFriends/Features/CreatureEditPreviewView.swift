@@ -28,6 +28,7 @@ struct CreatureEditPreviewView: View {
     private let clay = Color(creatureEditHex: 0xB23B30)
     private let fieldHeight: CGFloat = 44
     private let memoScrollID = "creatureEdit.memo.field"
+    private let deleteScrollID = "creatureEdit.delete.area"
 
     var body: some View {
         GeometryReader { geometry in
@@ -45,6 +46,7 @@ struct CreatureEditPreviewView: View {
                         memoField
                             .id(memoScrollID)
                         deleteArea
+                            .id(deleteScrollID)
                     }
                     .padding(.horizontal, 24)
                     // Figma에서 머리글은 화면 위에서 58pt 아래에 있다.
@@ -63,6 +65,12 @@ struct CreatureEditPreviewView: View {
                     scrollMemoAboveSave(scrollProxy)
                 }
                 .onChange(of: focusedInput) { _, _ in scrollMemoAboveSave(scrollProxy) }
+                .onChange(of: showsDeleteConfirmation) { _, isShown in
+                    guard isShown else { return }
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        scrollProxy.scrollTo(deleteScrollID, anchor: .bottom)
+                    }
+                }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     saveButton
                         .frame(maxWidth: 342)
@@ -85,7 +93,7 @@ struct CreatureEditPreviewView: View {
                     showsSpeciesPicker = false
                 }
             )
-            .presentationDetents([.height(493)])
+            .presentationDetents([.height(SpeciesSelectionSheet.contentHeight - 34)])
             .presentationDragIndicator(.hidden)
             .presentationCornerRadius(32)
             .presentationBackground(.white.opacity(0.98))
