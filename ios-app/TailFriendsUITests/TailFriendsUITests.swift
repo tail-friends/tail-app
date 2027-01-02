@@ -2975,6 +2975,12 @@ final class TailFriendsUITests: XCTestCase {
             app.staticTexts["registration.save.guidance"].label,
             "저장하면 사진으로 캐릭터를 만들 수 있어요"
         )
+        // Figma 03: 이름 칸 중심에서 종 칸 중심까지 100pt, 저장 버튼은 화면 아래에서 34pt 위.
+        XCTAssertEqual(
+            app.buttons["registration.species"].frame.midY - app.textFields["registration.name"].frame.midY,
+            100, accuracy: 1
+        )
+        XCTAssertEqual(app.buttons["registration.save"].frame.maxY, app.frame.maxY - 34, accuracy: 1)
 
         let name = app.textFields["registration.name"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
@@ -3089,6 +3095,11 @@ final class TailFriendsUITests: XCTestCase {
         XCTAssertEqual(
             app.staticTexts["registration.feedingInterval.error"].label,
             "1~60일 사이로 입력해 주세요"
+        )
+        // Figma 03-0은 항목 사이가 20pt다.
+        XCTAssertEqual(
+            app.buttons["registration.species"].frame.midY - app.textFields["registration.name"].frame.midY,
+            106, accuracy: 1
         )
     }
 

@@ -370,3 +370,27 @@ struct FigmaArticleScreen: View {
         }
     }
 }
+
+/// 입력 칸 위의 항목 이름. Figma에서 필수 항목 이름만 12pt다.
+struct FigmaFieldLabel: View {
+    let title: String
+    var isRequired = false
+    var requiredColor = CreatureDetailStyle.ink
+    var alignment: VerticalAlignment = .top
+
+    var body: some View {
+        HStack(alignment: alignment, spacing: 3) {
+            Text(title)
+                .font(.custom("Jua", size: isRequired ? 12 : 11, relativeTo: .caption))
+                .foregroundStyle(CreatureDetailStyle.secondary)
+                .frame(minHeight: isRequired ? 16 : 14)
+            if isRequired {
+                Text("필수")
+                    .font(.custom("Jua", size: 11, relativeTo: .caption))
+                    .tracking(-0.1)
+                    .foregroundStyle(requiredColor)
+                    .frame(minHeight: 14)
+            }
+        }
+    }
+}

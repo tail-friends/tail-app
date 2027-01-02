@@ -26,7 +26,12 @@ struct RegistrationView: View {
     @State private var isSpeciesSelectionPresented = false
     @State private var photoPreviewDestination: PhotoPreviewDestination?
 
+    @State private var speciesToastID: UUID? = UUID()
+
     private let contentWidth: CGFloat = 342
+
+    /// Figma에서 항목 사이 간격은 03이 14~16pt, 03-0이 20pt다.
+    private func gap(_ value: CGFloat) -> CGFloat { startsWithInputError ? 20 : value }
 
     init(
         photoSheetInitiallyPresented: Bool = false,
@@ -58,74 +63,23 @@ struct RegistrationView: View {
                     }
                 )
             } else {
-                RegistrationPalette.background
-                    .ignoresSafeArea()
+                GeometryReader { geometry in
+                    VStack(spacing: 0) {
+                        navigationHeader
+                            // Figma에서 머리글은 화면 위에서 58pt 아래에 있다.
+                            .padding(.top, max(4, 58 - geometry.safeAreaInsets.top))
 
-                VStack(spacing: 0) {
-                    navigationHeader
+                        form
 
-                    ScrollViewReader { scrollProxy in
-                        ScrollView(showsIndicators: false) {
-                            VStack(alignment: .leading, spacing: 0) {
-                                nameSection
-                                    .padding(.bottom, 22)
-
-                                speciesSection
-                                    .padding(.bottom, 22)
-
-                                morphSection
-                                    .padding(.bottom, 22)
-
-                                sexSection
-                                    .padding(.bottom, 22)
-
-                                hatchDateSection
-                                    .padding(.bottom, 22)
-
-                                feedingIntervalSection
-                                    .padding(.bottom, 22)
-                                    .id("registration.feedingInterval.section")
-
-                                memoSection
-                            }
+                        saveAction
                             .frame(maxWidth: contentWidth)
                             .padding(.horizontal, 24)
                             .padding(.top, 8)
-                            .padding(.bottom, 80)
-                            .frame(maxWidth: .infinity)
-                        }
-                        .scrollDismissesKeyboard(.interactively)
-                        .accessibilityIdentifier("registration.scroll")
-                        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
-                            guard focusedInput == .feedingInterval else { return }
-                            withAnimation(.easeOut(duration: 0.2)) {
-                                scrollProxy.scrollTo("registration.feedingInterval.section", anchor: .center)
-                            }
-                        }
+                            .padding(.bottom, saveBottomPadding(safeAreaBottom: geometry.safeAreaInsets.bottom))
                     }
                 }
+                .background { FigmaBackground(warmY: 615).ignoresSafeArea() }
             }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !isCompletionPresented {
-                saveAction
-                    .frame(maxWidth: contentWidth)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 8)
-                    .padding(.bottom, 8 + keyboardToolbarClearance)
-                    .frame(maxWidth: .infinity)
-                    .background {
-                        LinearGradient(
-                            colors: [
-                                RegistrationPalette.backgroundTop,
-                                RegistrationPalette.backgroundBottom
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                        .ignoresSafeArea(edges: .bottom)
-                    }
-                }
         }
         .toolbar {
             if !isSpeciesSelectionPresented {
@@ -188,34 +142,72 @@ struct RegistrationView: View {
         return 0
     }
 
+    /// Figma에서 저장 버튼은 화면 아래에서 34pt 위에 있다.
+    private func saveBottomPadding(safeAreaBottom: CGFloat) -> CGFloat {
+        focusedInput == nil ? max(0, 34 - safeAreaBottom) : 8 + keyboardToolbarClearance
+    }
+
+    private var form: some View {
+        ScrollViewReader { scrollProxy in
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) {
+                    nameSection
+                        .padding(.bottom, gap(14))
+
+                    speciesSection
+                        .padding(.bottom, gap(14))
+
+                    morphSection
+                        .padding(.bottom, gap(16))
+
+                    sexSection
+                        .padding(.bottom, gap(16))
+
+                    hatchDateSection
+                        .padding(.bottom, gap(16))
+
+                    feedingIntervalSection
+                        .padding(.bottom, gap(14))
+                        .id("registration.feedingInterval.section")
+
+                    memoSection
+                }
+                .frame(maxWidth: contentWidth)
+                .padding(.horizontal, 24)
+                .padding(.top, gap(14))
+                .padding(.bottom, 62)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .accessibilityIdentifier("registration.scroll")
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                guard focusedInput == .feedingInterval else { return }
+                withAnimation(.easeOut(duration: 0.2)) {
+                    scrollProxy.scrollTo("registration.feedingInterval.section", anchor: .center)
+                }
+            }
+        }
+    }
+
     private var navigationHeader: some View {
         HStack(spacing: 0) {
-            Button {
+            FigmaBackButton(identifier: "registration.back") {
                 focusedInput = nil
                 dismiss()
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(RegistrationPalette.primary)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("뒤로")
-            .accessibilityIdentifier("registration.back")
 
             Spacer(minLength: 0)
         }
         .overlay {
             Text("새 친구 등록")
-                .font(.custom("Jua", size: 15, relativeTo: .headline))
-                .foregroundStyle(RegistrationPalette.primary)
+                .font(.custom("Jua", size: 14, relativeTo: .headline))
+                .tracking(-0.2)
+                .foregroundStyle(CreatureDetailStyle.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
         }
+        .frame(maxWidth: contentWidth, minHeight: 44)
         .padding(.horizontal, 24)
-        .padding(.top, 2)
-        .frame(maxWidth: .infinity, minHeight: 48)
         .accessibilityIdentifier("registration.header")
     }
 
@@ -250,7 +242,7 @@ struct RegistrationView: View {
     }
 
     private var nameSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             sectionLabel("이름", required: true)
 
             EditableFormField(
@@ -268,51 +260,19 @@ struct RegistrationView: View {
     }
 
     private var speciesSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             sectionLabel("종", required: true)
 
             Button {
                 focusedInput = nil
                 isSpeciesSelectionPresented = true
             } label: {
-                HStack(spacing: 6) {
-                    Text(species)
-                        .font(.custom("Jua", size: 13, relativeTo: .body))
-                        .foregroundStyle(RegistrationPalette.primary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Image("health_care_list_chevron_right")
-                        .resizable()
-                        .frame(width: 14, height: 14)
-                        .accessibilityHidden(true)
-                }
-                .padding(.horizontal, 16)
-                .frame(height: 44)
-                .background(.white.opacity(0.62), in: RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white, lineWidth: 1))
-                .contentShape(RoundedRectangle(cornerRadius: 12))
+                FormFieldSurface(value: species)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("종")
             .accessibilityValue(species)
             .accessibilityIdentifier("registration.species")
-
-            if !startsWithInputError {
-                HStack(spacing: 6) {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 10, weight: .medium))
-                        .accessibilityHidden(true)
-
-                    Text("종별 사육 계획으로 급여 주기·체형·테마를 채웠어요")
-                        .font(.custom("Jua", size: 10, relativeTo: .caption))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(RegistrationPalette.secondary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background(RegistrationPalette.note, in: Capsule())
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.top, 2)
-            }
         }
     }
 
@@ -331,6 +291,7 @@ struct RegistrationView: View {
                     onSelect: { value in
                         species = value.name
                         speciesID = value.id
+                        speciesToastID = UUID()
                         isSpeciesSelectionPresented = false
                     }
                 )
@@ -342,7 +303,7 @@ struct RegistrationView: View {
     }
 
     private var morphSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             sectionLabel("모프 / 특징")
 
             EditableFormField(
@@ -367,45 +328,37 @@ struct RegistrationView: View {
     }
 
     private var sexSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             sectionLabel("성별")
 
-            HStack(spacing: 4) {
-                ForEach(RegistrationSex.allCases) { option in
-                    sexOption(option)
-                }
-            }
-            .padding(4)
-            .background(RegistrationPalette.controlTrack, in: Capsule())
+            FigmaSegmentedControl(
+                options: RegistrationSex.allCases.map { ($0, $0.title, "registration.sex.\($0.id)") },
+                selection: $sex,
+                isOnWhite: false
+            )
         }
     }
 
     private var hatchDateSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             sectionLabel("해칭일")
 
             Button {
                 focusedInput = nil
                 isDatePickerPresented = true
             } label: {
-                FormFieldSurface(
-                    value: formattedHatchDate,
-                    trailingSymbol: "chevron.right"
-                )
+                FormFieldSurface(value: formattedHatchDate)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("해칭일, \(formattedHatchDate)")
             .accessibilityIdentifier("registration.hatchDate")
 
-            Text(hatchAgeDescription)
-                .font(.custom("Jua", size: 11, relativeTo: .caption))
-                .foregroundStyle(RegistrationPalette.secondary)
-                .padding(.top, 1)
+            hint(hatchAgeDescription)
         }
     }
 
     private var feedingIntervalSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             sectionLabel("급여 주기", required: true)
 
             EditableFormField(
@@ -421,52 +374,42 @@ struct RegistrationView: View {
             )
 
             if let feedingIntervalError {
-                Text(feedingIntervalError)
-                    .font(.custom("Jua", size: 11, relativeTo: .caption))
-                    .foregroundStyle(RegistrationPalette.required)
+                hint(feedingIntervalError, color: CreatureDetailStyle.clay)
                     .accessibilityIdentifier("registration.feedingInterval.error")
             } else {
-                Text("성체 기준이에요. 해칭 개체나 번식기라면 바꿔 주세요")
-                    .font(.custom("Jua", size: 10, relativeTo: .caption))
-                    .foregroundStyle(RegistrationPalette.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 1)
+                hint("성체 기준이에요. 해칭 개체나 번식기라면 바꿔 주세요")
             }
         }
     }
 
     private var memoSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             sectionLabel("메모")
 
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(RegistrationPalette.field)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(RegistrationPalette.fieldBorder, lineWidth: 1)
-                    }
-
                 if memo.isEmpty {
                     Text("메모를 입력해 주세요")
-                        .font(.custom("Jua", size: 12, relativeTo: .body))
-                        .foregroundStyle(RegistrationPalette.secondary.opacity(0.72))
-                        .padding(.horizontal, 20)
-                        .padding(.top, 14)
+                        .font(.custom("Jua", size: 13, relativeTo: .body))
+                        .tracking(-0.1)
+                        .foregroundStyle(CreatureDetailStyle.tertiary)
+                        .padding(.horizontal, 17)
+                        .padding(.top, 15)
                         .accessibilityHidden(true)
                 }
 
                 TextEditor(text: $memo)
-                    .font(.custom("Jua", size: 12, relativeTo: .body))
-                    .foregroundStyle(RegistrationPalette.primary)
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .tracking(-0.1)
+                    .foregroundStyle(CreatureDetailStyle.ink)
                     .scrollContentBackground(.hidden)
                     .focused($focusedInput, equals: .memo)
                     .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 7)
                     .accessibilityLabel("메모")
                     .accessibilityIdentifier("registration.memo")
             }
-            .frame(minHeight: 92)
+            .frame(height: 84)
+            .figmaGlass(in: RoundedRectangle(cornerRadius: 12), from: 0.94, to: 0.64)
             .onChange(of: memo) { _, newValue in
                 hasEditedMemo = true
                 if newValue.count > 300 {
@@ -484,30 +427,53 @@ struct RegistrationView: View {
     }
 
     private var saveAction: some View {
-        VStack(spacing: 6) {
-            Text(startsWithInputError ? "이름·종·급여 주기를 채우면 저장할 수 있어요" : "저장하면 사진으로 캐릭터를 만들 수 있어요")
-                .font(.custom("Jua", size: 10, relativeTo: .caption))
-                .foregroundStyle(RegistrationPalette.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 8) {
+            hint(startsWithInputError ? "이름·종·급여 주기를 채우면 저장할 수 있어요" : "저장하면 사진으로 캐릭터를 만들 수 있어요")
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("registration.save.guidance")
 
-            Button {
+            FigmaPrimaryButton(title: "저장", identifier: "registration.save", height: 50) {
                 focusedInput = nil
                 isCompletionPresented = true
-            } label: {
-                Text("저장")
-                    .font(.custom("Jua", size: 14, relativeTo: .body))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(RegistrationPalette.action, in: Capsule())
-                    .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
             .disabled(!canSave)
-            .opacity(canSave ? 1 : 0.62)
-            .accessibilityIdentifier("registration.save")
+            .opacity(canSave ? 1 : 0.3)
         }
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .top) {
+            if !startsWithInputError, let speciesToastID {
+                speciesToast
+                    .offset(y: -25)
+                    .transition(.opacity)
+                    .task(id: speciesToastID) {
+                        try? await Task.sleep(for: .seconds(3))
+                        guard !Task.isCancelled else { return }
+                        withAnimation { self.speciesToastID = nil }
+                    }
+            }
+        }
+    }
+
+    private var speciesToast: some View {
+        HStack(spacing: 10) {
+            Image("toast_check")
+                .accessibilityHidden(true)
+            Text("종 정보로 급여 주기·체형·테마를 채웠어요")
+                .font(.custom("Jua", size: 13, relativeTo: .body))
+                .tracking(-0.1)
+                .foregroundStyle(.white)
+                .frame(minHeight: 19)
+                .accessibilityIdentifier("registration.species.toast")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background {
+            Capsule()
+                .fill(CreatureDetailStyle.ink)
+                .shadow(color: Color(red: 20 / 255, green: 18 / 255, blue: 15 / 255).opacity(0.2), radius: 12, y: 10)
+        }
+        .fixedSize()
+        .allowsHitTesting(false)
     }
 
     private var completionSummary: RegistrationCompleteSummary {
@@ -565,18 +531,22 @@ struct RegistrationView: View {
     }
 
     private func sectionLabel(_ title: String, required: Bool = false) -> some View {
-        HStack(spacing: 4) {
-            Text(title)
-                .font(.custom("Jua", size: 12, relativeTo: .subheadline))
-                .foregroundStyle(RegistrationPalette.primary)
+        // Figma 03은 이름과 종의 "필수"만 빨간색이고 03-0은 모두 검은색이다.
+        let isRed = !startsWithInputError && title != "급여 주기"
+        return FigmaFieldLabel(
+            title: title,
+            isRequired: required,
+            requiredColor: isRed ? CreatureDetailStyle.clay : CreatureDetailStyle.ink,
+            alignment: startsWithInputError ? .top : .bottom
+        )
+    }
 
-            if required {
-                Text("필수")
-                    .font(.custom("Jua", size: 10, relativeTo: .caption))
-                    .foregroundStyle(RegistrationPalette.required)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
+    private func hint(_ text: String, color: Color = CreatureDetailStyle.tertiary) -> some View {
+        Text(text)
+            .font(.custom("Jua", size: 11, relativeTo: .caption))
+            .foregroundStyle(color)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(minHeight: 14)
     }
 
     private func characterCount(
@@ -586,38 +556,12 @@ struct RegistrationView: View {
         displayCount: Int? = nil
     ) -> some View {
         Text("\(displayCount ?? value.count)/\(limit)")
-            .font(.custom("Jua", size: 10, relativeTo: .caption))
-            .foregroundStyle(RegistrationPalette.secondary)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.top, -2)
+            .font(.custom("Jua", size: 11, relativeTo: .caption))
+            .foregroundStyle(CreatureDetailStyle.tertiary)
+            .frame(maxWidth: .infinity, minHeight: 14, alignment: .trailing)
             .accessibilityIdentifier(identifier)
     }
 
-    private func sexOption(_ option: RegistrationSex) -> some View {
-        let isSelected = sex == option
-
-        return Button {
-            sex = option
-        } label: {
-            Text(option.title)
-                .font(.custom("Jua", size: 12, relativeTo: .subheadline))
-                .foregroundStyle(isSelected ? RegistrationPalette.primary : RegistrationPalette.secondary)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background {
-                    if isSelected {
-                        Capsule()
-                            .fill(RegistrationPalette.selected)
-                            .shadow(color: RegistrationPalette.shadow, radius: 3, x: 0, y: 2)
-                    }
-                }
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("성별 \(option.title)")
-        .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier("registration.sex.\(option.id)")
-    }
 }
 
 private struct HatchDateSelectionSheet: View {
@@ -732,7 +676,6 @@ private struct EditableFormField: View {
     @Binding var text: String
     let accessibilityIdentifier: String
     var characterLimit: Int? = nil
-    var trailingSymbol: String? = nil
     var trailingText: String? = nil
     var usesNumberPad = false
     var keepsDigitsOnly = false
@@ -744,10 +687,11 @@ private struct EditableFormField: View {
     }
 
     var body: some View {
-        HStack(spacing: 10) {
-            TextField(title, text: $text, prompt: Text(placeholder))
+        HStack(spacing: 6) {
+            TextField(title, text: $text, prompt: Text(placeholder).foregroundStyle(CreatureDetailStyle.tertiary))
                 .font(.custom("Jua", size: 13, relativeTo: .body))
-                .foregroundStyle(RegistrationPalette.primary)
+                .tracking(-0.1)
+                .foregroundStyle(CreatureDetailStyle.ink)
                 .textInputAutocapitalization(.never)
                 .keyboardType(usesNumberPad ? .numberPad : .default)
                 .submitLabel(.done)
@@ -762,7 +706,7 @@ private struct EditableFormField: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 15, weight: .regular))
-                        .foregroundStyle(RegistrationPalette.secondary.opacity(0.72))
+                        .foregroundStyle(CreatureDetailStyle.secondary.opacity(0.72))
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -773,24 +717,14 @@ private struct EditableFormField: View {
 
             if let trailingText {
                 Text(trailingText)
-                    .font(.custom("Jua", size: 12, relativeTo: .subheadline))
-                    .foregroundStyle(RegistrationPalette.secondary)
-            }
-
-            if let trailingSymbol {
-                Image(systemName: trailingSymbol)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(RegistrationPalette.secondary)
-                    .accessibilityHidden(true)
+                    .font(.custom("Jua", size: 13, relativeTo: .body))
+                    .tracking(-0.1)
+                    .foregroundStyle(CreatureDetailStyle.secondary)
             }
         }
-        .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, minHeight: 50)
-        .background(RegistrationPalette.field, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(RegistrationPalette.fieldBorder, lineWidth: 1)
-        }
+        .padding(.horizontal, 17)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .figmaGlass(in: RoundedRectangle(cornerRadius: 12), from: 0.94, to: 0.64)
         .onChange(of: text) { _, newValue in
             var updatedValue = newValue
 
@@ -811,31 +745,24 @@ private struct EditableFormField: View {
 
 private struct FormFieldSurface: View {
     let value: String
-    var trailingSymbol: String? = nil
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 6) {
             Text(value)
                 .font(.custom("Jua", size: 13, relativeTo: .body))
-                .foregroundStyle(RegistrationPalette.primary)
+                .tracking(-0.1)
+                .foregroundStyle(CreatureDetailStyle.ink)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 0)
 
-            if let trailingSymbol {
-                Image(systemName: trailingSymbol)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(RegistrationPalette.secondary)
-                    .accessibilityHidden(true)
-            }
+            Image("my_profile_chevron")
+                .accessibilityHidden(true)
         }
-        .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, minHeight: 50)
-        .background(RegistrationPalette.field, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(RegistrationPalette.fieldBorder, lineWidth: 1)
-        }
+        .padding(.horizontal, 17)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .figmaGlass(in: RoundedRectangle(cornerRadius: 12), from: 0.94, to: 0.64)
+        .contentShape(RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -860,37 +787,5 @@ private enum RegistrationSex: String, CaseIterable, Identifiable {
         case .female: return "암컷"
         case .unspecified: return "미구분"
         }
-    }
-}
-
-private enum RegistrationPalette {
-    static let background = LinearGradient(
-        colors: [backgroundTop, backgroundBottom],
-        startPoint: .top,
-        endPoint: .bottom
-    )
-    static let backgroundTop = Color(registrationHex: 0xF8F5F0)
-    static let backgroundBottom = Color(registrationHex: 0xE8EAE3)
-    static let primary = Color(registrationHex: 0x1E1C1A)
-    static let secondary = Color(registrationHex: 0x6C665D)
-    static let required = Color(registrationHex: 0xB0705F)
-    static let field = Color.white.opacity(0.84)
-    static let fieldBorder = Color.white.opacity(0.96)
-    static let note = Color.white.opacity(0.75)
-    static let controlTrack = Color.white.opacity(0.55)
-    static let selected = Color.white.opacity(0.94)
-    static let action = Color(registrationHex: 0x2F6B57)
-    static let shadow = Color(registrationHex: 0x3D3329).opacity(0.12)
-}
-
-private extension Color {
-    init(registrationHex hex: UInt) {
-        self.init(
-            .sRGB,
-            red: Double((hex >> 16) & 0xFF) / 255,
-            green: Double((hex >> 8) & 0xFF) / 255,
-            blue: Double(hex & 0xFF) / 255,
-            opacity: 1
-        )
     }
 }

@@ -158,8 +158,15 @@ struct FigmaPrimaryButton: View {
                 }
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(FigmaButtonStyle())
         .accessibilityIdentifier(identifier)
+    }
+}
+
+/// `.plain`과 달리 비활성 상태에서 글자를 따로 흐리게 하지 않는다. Figma는 버튼 전체의 투명도만 낮춘다.
+struct FigmaButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.75 : 1)
     }
 }
 
